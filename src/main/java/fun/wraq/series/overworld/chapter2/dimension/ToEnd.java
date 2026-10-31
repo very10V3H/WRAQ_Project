@@ -52,7 +52,7 @@ public class ToEnd extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         if (!level.isClientSide && interactionHand.equals(InteractionHand.MAIN_HAND)) {
-            if (player.experienceLevel >= 75) {
+            if (player.experienceLevel >= 75 || player.isCreative()) {
                 ServerLevel end = level.getServer().getLevel(Level.END);
                 ServerPlayer serverPlayer = (ServerPlayer) player;
 

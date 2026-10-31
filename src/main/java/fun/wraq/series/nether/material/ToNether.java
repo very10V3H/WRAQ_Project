@@ -37,7 +37,7 @@ public class ToNether extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         if (!level.isClientSide() && interactionHand.equals(InteractionHand.MAIN_HAND)) {
-            if (player.experienceLevel >= 75) {
+            if (player.experienceLevel >= 75 || player.isCreative()) {
                 Compute.playerItemUseWithRecord(player);
                 ServerLevel nether = level.getServer().getLevel(Level.NETHER);
                 ServerPlayer serverPlayer = (ServerPlayer) player;
