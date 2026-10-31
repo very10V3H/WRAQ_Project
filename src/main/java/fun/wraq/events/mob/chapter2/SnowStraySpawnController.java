@@ -66,9 +66,6 @@ public class SnowStraySpawnController extends MobSpawnController {
         // 设置物品
         MobSpawn.setStainArmorOnMob(stray, style);
         stray.setItemInHand(InteractionHand.MAIN_HAND, ModItems.SNOW_SWORD_0.get().getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(stray), list);
         return stray;
     }
 

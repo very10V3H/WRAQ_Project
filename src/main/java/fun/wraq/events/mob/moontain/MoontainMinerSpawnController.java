@@ -90,10 +90,6 @@ public class MoontainMinerSpawnController extends MobSpawnController {
         diamondPickaxe.enchant(Enchantments.UNBREAKING, 5);
         zombieVillager.setItemSlot(EquipmentSlot.MAINHAND, diamondPickaxe);
         zombieVillager.setItemSlot(EquipmentSlot.OFFHAND, Items.TORCH.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(zombieVillager), list);
         return zombieVillager;
     }
 

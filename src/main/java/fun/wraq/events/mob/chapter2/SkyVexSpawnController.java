@@ -58,10 +58,6 @@ public class SkyVexSpawnController extends MobSpawnController {
         MobSpawn.setMobCustomName(vex, Te.s(mobName, style), xpLevel);
         // 设置物品
         vex.setItemInHand(InteractionHand.MAIN_HAND, Items.DIAMOND_SWORD.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(vex), list);
         // 直接送至背包
         MobSpawn.dropsDirectToInventory.put(MobSpawn.getMobOriginName(vex), true);
         return vex;

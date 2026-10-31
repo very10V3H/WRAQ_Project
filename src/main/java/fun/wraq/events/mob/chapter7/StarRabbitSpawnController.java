@@ -65,10 +65,6 @@ public class StarRabbitSpawnController extends MobSpawnController {
         MobSpawn.setMobCustomName(mob, Te.s(mobName, style), xpLevel);
         mob.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).setBaseValue(0.013);
 
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(mob), list);
         // 直接送至背包
         MobSpawn.dropsDirectToInventory.put(MobSpawn.getMobOriginName(mob), true);
         return mob;

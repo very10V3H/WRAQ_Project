@@ -72,10 +72,6 @@ public class PiglinSpawnController extends MobSpawnController {
             piglin.setItemSlot(equipmentSlots[i], itemStacks[i]);
         }
         piglin.setItemInHand(InteractionHand.MAIN_HAND, Items.GOLDEN_SWORD.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(piglin), list);
         return piglin;
     }
 

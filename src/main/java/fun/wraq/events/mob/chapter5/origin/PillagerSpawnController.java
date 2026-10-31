@@ -60,10 +60,6 @@ public class PillagerSpawnController extends MobSpawnController {
         MobSpawn.setMobCustomName(pillager, Te.s(mobName, style), xpLevel);
         // 设置物品
         pillager.setItemInHand(InteractionHand.MAIN_HAND, Items.CROSSBOW.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(pillager), list);
         return pillager;
     }
 

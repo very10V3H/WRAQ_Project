@@ -67,9 +67,6 @@ public class Ore3SpawnController extends MobSpawnController {
         // 设置物品
         zombie.setItemInHand(InteractionHand.MAIN_HAND, Items.NETHERITE_PICKAXE.getDefaultInstance());
         MobSpawn.setStainArmorOnMob(zombie, style);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(zombie), list);
         return zombie;
     }
 

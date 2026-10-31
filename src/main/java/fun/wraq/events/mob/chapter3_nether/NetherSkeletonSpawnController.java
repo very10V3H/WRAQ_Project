@@ -75,10 +75,6 @@ public class NetherSkeletonSpawnController extends MobSpawnController {
             skeleton.setItemSlot(equipmentSlots[i], itemStacks[i]);
         }
         skeleton.setItemInHand(InteractionHand.MAIN_HAND, Items.BOW.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(skeleton), list);
         return skeleton;
     }
 

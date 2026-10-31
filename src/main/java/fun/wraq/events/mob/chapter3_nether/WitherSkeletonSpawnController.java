@@ -67,10 +67,6 @@ public class WitherSkeletonSpawnController extends MobSpawnController {
         MobSpawn.setMobCustomName(witherSkeleton, Te.s(mobName, style), xpLevel);
         // 设置物品
         witherSkeleton.setItemInHand(InteractionHand.MAIN_HAND, Items.STONE_SWORD.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(witherSkeleton), list);
         return witherSkeleton;
     }
 

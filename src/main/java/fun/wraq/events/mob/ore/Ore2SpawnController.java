@@ -88,9 +88,6 @@ public class Ore2SpawnController extends MobSpawnController {
             zombieVillager.setItemSlot(equipmentSlots[i], itemStacks[i]);
         }
         zombieVillager.setVillagerData(new VillagerData(VillagerType.SNOW, VillagerProfession.TOOLSMITH, 3));
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(zombieVillager), list);
         return zombieVillager;
     }
 

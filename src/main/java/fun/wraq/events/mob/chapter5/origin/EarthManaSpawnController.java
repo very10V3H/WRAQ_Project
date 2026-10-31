@@ -67,10 +67,6 @@ public class EarthManaSpawnController extends MobSpawnController {
         zombie.setBaby(true);
         // 设置物品
         MobSpawn.setStainArmorOnMob(zombie, style);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(zombie), list);
         return zombie;
     }
 

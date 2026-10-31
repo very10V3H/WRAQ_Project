@@ -79,10 +79,6 @@ public class BeaconSpawnController extends MobSpawnController {
             beacon.setItemSlot(equipmentSlots[i], itemStacks[i]);
         }
         beacon.setItemInHand(InteractionHand.MAIN_HAND, Items.BOW.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(beacon), list);
         return beacon;
     }
 

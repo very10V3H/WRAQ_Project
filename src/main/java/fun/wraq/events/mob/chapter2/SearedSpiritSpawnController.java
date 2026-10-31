@@ -28,16 +28,17 @@ public class SearedSpiritSpawnController extends MobSpawnController {
     public static SearedSpiritSpawnController getInstance(Level world) {
         if (instance == null) {
             List<Vec3> spawnPos = List.of(
-                    new Vec3(1494, 80, 22),
-                    new Vec3(1476, 79, 26),
-                    new Vec3(1454, 78, 20),
-                    new Vec3(1439, 80, 27),
-                    new Vec3(1437, 80, 8),
-                    new Vec3(1450, 79, -12),
-                    new Vec3(1465, 78, -27),
-                    new Vec3(1476, 74, -49)
+                    new Vec3(1274, 77, 112),
+                    new Vec3(1265, 75, 101),
+                    new Vec3(1274, 77, 90),
+                    new Vec3(1267, 73, 79),
+                    new Vec3(1283, 76, 72),
+                    new Vec3(1273, 74, 64),
+                    new Vec3(1284, 76, 53),
+                    new Vec3(1276, 75, 42),
+                    new Vec3(1284, 76, 25)
             );
-            instance = new SearedSpiritSpawnController(spawnPos, 1526, 43, 1405, -107, world, 48);
+            instance = new SearedSpiritSpawnController(spawnPos, 1313, 126, 1243, -8, world, 20);
         }
         return instance;
     }
@@ -49,7 +50,7 @@ public class SearedSpiritSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(200, 35, 35, 0.3, 2, 0.1, 3, 10, 4500, 0.3);
+        return new MobAttributes(150, 30, 30, 0.3, 2, 0.1, 3, 10, 1500, 0.3);
     }
 
     @Override
@@ -60,10 +61,6 @@ public class SearedSpiritSpawnController extends MobSpawnController {
         // 设置颜色与名称
         Style style = CustomStyle.styleOfVolcano;
         MobSpawn.setMobCustomName(searedSpiritEntity, Te.s(mobName, style), xpLevel);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(searedSpiritEntity), list);
         return searedSpiritEntity;
     }
 

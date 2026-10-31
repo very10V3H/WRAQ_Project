@@ -65,10 +65,6 @@ public class LumberJackSpawnController extends MobSpawnController {
         MobSpawn.setMobCustomName(zombieLumberjackEntity, Component.literal("伐木工").withStyle(style), xpLevel);
         // 设置物品
         MobSpawn.setStainArmorOnMob(zombieLumberjackEntity, style);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(zombieLumberjackEntity), list);
         return zombieLumberjackEntity;
     }
 

@@ -69,10 +69,6 @@ public class SpiderSpawnController extends MobSpawnController {
         MobSpawn.setMobCustomName(spider, Te.s(mobName, style), xpLevel);
         // 设置物品
         MobSpawn.setStainArmorOnMob(spider, style);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(spider), list);
         return spider;
     }
 

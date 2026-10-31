@@ -62,10 +62,6 @@ public class FireLightSpawnController extends MobSpawnController {
         // 设置颜色与名称
         Style style = CustomStyle.styleOfVolcano;
         MobSpawn.setMobCustomName(firelight, Te.s(mobName, style), xpLevel);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(firelight), list);
         return firelight;
     }
 

@@ -75,10 +75,6 @@ public class MushroomLinSpawnController extends MobSpawnController {
         } else {
             mob.setItemInHand(InteractionHand.MAIN_HAND, Compute.getSimpleFoiledItemStack(Items.CROSSBOW));
         }
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(mob), list);
         return mob;
     }
 

@@ -68,9 +68,6 @@ public class LakeDrownSpawnController extends MobSpawnController {
         // 设置物品
         MobSpawn.setStainArmorOnMob(drowned, style);
         drowned.setItemInHand(InteractionHand.MAIN_HAND, Items.TRIDENT.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(drowned), list);
         return drowned;
     }
 

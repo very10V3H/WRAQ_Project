@@ -61,9 +61,6 @@ public class GuardianSpawnController extends MobSpawnController {
         int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         Style style = CustomStyle.styleOfSea;
         MobSpawn.setMobCustomName(guardian, Te.s(mobName, style), xpLevel);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(guardian), list);
         return guardian;
     }
 

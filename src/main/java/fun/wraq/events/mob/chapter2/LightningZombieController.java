@@ -77,10 +77,6 @@ public class LightningZombieController extends MobSpawnController {
             zombie.setItemSlot(equipmentSlots[i], itemStacks[i]);
         }
         zombie.setItemInHand(InteractionHand.MAIN_HAND, Items.IRON_SWORD.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(zombie), list);
         return zombie;
     }
 

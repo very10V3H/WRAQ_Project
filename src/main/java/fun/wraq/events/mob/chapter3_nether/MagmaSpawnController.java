@@ -63,10 +63,6 @@ public class MagmaSpawnController extends MobSpawnController {
         Style style = CustomStyle.styleOfMagma;
         MobSpawn.setMobCustomName(magmaCube, Te.s(mobName, style), xpLevel);
         magmaCube.setSize(2, true);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(magmaCube), list);
         return magmaCube;
     }
 

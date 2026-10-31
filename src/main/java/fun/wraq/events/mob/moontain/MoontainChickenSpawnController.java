@@ -73,10 +73,6 @@ public class MoontainChickenSpawnController extends MobSpawnController {
         MobSpawn.setMobCustomName(chicken, Te.s(mobName, style), xpLevel);
         // 设置物品
         chicken.setItemSlot(EquipmentSlot.HEAD, Items.EMERALD_BLOCK.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(chicken), list);
         return chicken;
     }
 

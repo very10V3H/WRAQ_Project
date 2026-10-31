@@ -73,9 +73,6 @@ public class MineSkeletonSpawnController extends MobSpawnController {
             skeleton.setItemSlot(equipmentSlots[i], itemStacks[i]);
         }
         skeleton.setItemInHand(InteractionHand.MAIN_HAND, Items.STONE_PICKAXE.getDefaultInstance());
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(skeleton), list);
         return skeleton;
     }
 

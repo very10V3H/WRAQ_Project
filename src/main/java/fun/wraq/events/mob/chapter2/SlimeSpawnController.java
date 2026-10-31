@@ -61,10 +61,6 @@ public class SlimeSpawnController extends MobSpawnController {
         Style style = CustomStyle.styleOfLife;
         MobSpawn.setMobCustomName(slime, Te.s(mobName, style), xpLevel);
         slime.setSize(2, true);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(slime), list);
         return slime;
     }
 

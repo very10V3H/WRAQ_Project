@@ -61,10 +61,6 @@ public class HuskEx0SpawnController extends MobSpawnController {
         MobSpawn.setMobCustomName(husk, Te.s(mobName, style), xpLevel);
         // 设置物品
         husk.setItemSlot(EquipmentSlot.MAINHAND, new ItemStack(Items.STONE_SWORD));
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(husk), list);
         return husk;
     }
 

@@ -63,10 +63,6 @@ public class DreadHoundSpawnController extends MobSpawnController {
         // 设置颜色与名称
         Style style = CustomStyle.styleOfForest;
         MobSpawn.setMobCustomName(dreadHoundEntity, Te.s(mobName, style), xpLevel);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(dreadHoundEntity), list);
         return dreadHoundEntity;
     }
 

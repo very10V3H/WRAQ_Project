@@ -66,10 +66,6 @@ public class MoontainCommon2SpawnController extends MobSpawnController {
         // 设置颜色与名称
         Style style = CustomStyle.styleOfMoontain;
         MobSpawn.setMobCustomName(felsteedEntity, Te.s(mobName, style), xpLevel);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(felsteedEntity), list);
         return felsteedEntity;
     }
 

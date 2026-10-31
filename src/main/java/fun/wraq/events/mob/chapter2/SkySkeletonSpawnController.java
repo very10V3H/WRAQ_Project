@@ -78,10 +78,6 @@ public class SkySkeletonSpawnController extends MobSpawnController {
         skeleton.setItemInHand(InteractionHand.MAIN_HAND, Items.BOW.getDefaultInstance());
         skeleton.addEffect(new MobEffectInstance(MobEffects.GLOWING, 88888, 1, false, false));
         skeleton.getAttribute(ForgeMod.ENTITY_GRAVITY.get()).setBaseValue(0.013);
-        // 设置掉落
-        List<ItemAndRate> list = getDropList();
-        // 添加至掉落物列表
-        MobSpawn.dropList.put(MobSpawn.getMobOriginName(skeleton), list);
         // 直接送至背包
         MobSpawn.dropsDirectToInventory.put(MobSpawn.getMobOriginName(skeleton), true);
         return skeleton;
