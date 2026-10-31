@@ -414,7 +414,8 @@ public class ServerPlayerTickEvent {
                 ModNetworking.sendToClient(new Attribute4S2CPacket(PlayerAttributes.healthRecover(player),
                         PlayerAttributes.extraSwiftness(player),
                         PlayerAttributes.manaHealthSteal(player),
-                        PlayerAttributes.dodgeRate(player)), (ServerPlayer) player);
+                        PlayerAttributes.dodgeRate(player),
+                        PlayerAttributes.getAttacksPerSecond(player)), (ServerPlayer) player);
             }
             List<Shield> shieldQueue = Utils.playerShieldQueue.get(player.getName().getString());
             boolean flag = true;

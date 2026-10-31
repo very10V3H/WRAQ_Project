@@ -11,12 +11,15 @@ public class Attribute4S2CPacket {
     private final double swiftness;
     private final double manaHealthSteal;
     private final double dodgeRate;
+    private final double attackSpeed;
 
-    public Attribute4S2CPacket(double healthRecover, double swiftness, double manaHealthSteal, double dodgeRate) {
+    public Attribute4S2CPacket(double healthRecover, double swiftness, double manaHealthSteal,
+                               double dodgeRate, double attackSpeed) {
         this.healthRecover = healthRecover;
         this.swiftness = swiftness;
         this.manaHealthSteal = manaHealthSteal;
         this.dodgeRate = dodgeRate;
+        this.attackSpeed = attackSpeed;
     }
 
     public Attribute4S2CPacket(FriendlyByteBuf buf) {
@@ -24,6 +27,7 @@ public class Attribute4S2CPacket {
         this.swiftness = buf.readDouble();
         this.manaHealthSteal = buf.readDouble();
         this.dodgeRate = buf.readDouble();
+        this.attackSpeed = buf.readDouble();
     }
 
     public void toBytes(FriendlyByteBuf buf) {
@@ -31,6 +35,7 @@ public class Attribute4S2CPacket {
         buf.writeDouble(this.swiftness);
         buf.writeDouble(this.manaHealthSteal);
         buf.writeDouble(this.dodgeRate);
+        buf.writeDouble(this.attackSpeed);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
@@ -40,6 +45,7 @@ public class Attribute4S2CPacket {
             ClientUtils.clientSwiftness = this.swiftness;
             ClientUtils.clientManaHealthSteal = this.manaHealthSteal;
             ClientUtils.clientDodgeRate = this.dodgeRate;
+            ClientUtils.clientAttackSpeed = this.attackSpeed;
         });
         return true;
     }

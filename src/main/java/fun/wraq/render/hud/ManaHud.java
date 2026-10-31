@@ -1,6 +1,7 @@
 package fun.wraq.render.hud;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.client.Minecraft;
@@ -69,7 +70,17 @@ public class ManaHud {
                 }
                 guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f", CurrentMana)).withStyle(CustomStyle.styleOfMana), x + 107, y - 38, 0);
 
-                guiGraphics.blit(Swiftness_Bar, x + 135, y - 30, 0, 0, 16, 32, 16, 32);
+                // 法力回复数值：较深的紫色、略小，放在法力瓶下方。
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(x + 107, y - 12, 0);
+                guiGraphics.pose().scale(0.68f, 0.68f, 1.0f);
+                Component manaRecoverText = Component.literal(String.format("%.1f", ClientUtils.ManaReplyC + 5));
+                guiGraphics.drawString(fontRenderer, manaRecoverText, -fontRenderer.width(manaRecoverText) / 2, 0,
+                        0xFF5B2A86, false);
+                guiGraphics.pose().popPose();
+
+                guiGraphics.blit(Swiftness_Bar, x + 135, y - 30, 0, 0,
+                        16, 32, 16, 32);
 
                 double MaxSwift = SwiftData.getMaxSwift();
                 double CurrentSwift = SwiftData.getCurrentSwift();

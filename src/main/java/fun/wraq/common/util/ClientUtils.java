@@ -65,6 +65,7 @@ public class ClientUtils {
     public static double clientSwiftness = 0;
     public static double clientManaHealthSteal = 0;
     public static double clientDodgeRate = 0;
+    public static double clientAttackSpeed = 0;
 
     public static int PlainRune = -1;
     public static int ForestRune = -1;

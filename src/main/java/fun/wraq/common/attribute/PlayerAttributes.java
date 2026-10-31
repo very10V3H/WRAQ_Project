@@ -1558,6 +1558,14 @@ public class PlayerAttributes {
         return rate;
     }
 
+    /**
+     * 每秒攻击次数。普通攻击基础冷却为 15 tick，攻速加成按比例缩短冷却。
+     */
+    public static double getAttacksPerSecond(Player player) {
+        double speedRate = Math.max(0.05, 1 + getAttackSpeedEnhanceRate(player));
+        return 20.0 / (15.0 / speedRate);
+    }
+
     public static double getElementStrength(Player player) {
         double value = 0;
         value += computeAllEquipSlotBaseAttributeValue(player, Utils.elementStrength, false);

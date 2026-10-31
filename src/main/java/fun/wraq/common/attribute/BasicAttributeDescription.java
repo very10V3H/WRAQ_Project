@@ -172,7 +172,7 @@ public class BasicAttributeDescription {
                 Style style = spell ? CustomStyle.styleOfMana
                         : swordOrBow ? CustomStyle.styleOfPower : CustomStyle.styleOfSea;
                 String value = (adaptivePower > 0 ? "+" : "") + getDecimal(adaptivePower, 1);
-                MutableComponent component = Component.literal("适应之力 ").withStyle(style)
+                MutableComponent component = Component.literal(" 适应之力 ").withStyle(style)
                         .append(Component.literal(value).withStyle(style));
                 index++;
                 event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(component,

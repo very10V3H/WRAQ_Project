@@ -6,7 +6,6 @@ import fun.wraq.common.equip.SceptreAttribute;
 import fun.wraq.common.equip.SwordAttribute;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ClientUtils;
-import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -14,8 +13,6 @@ import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
 import static fun.wraq.render.hud.main.HudUtils.*;
@@ -25,8 +22,6 @@ public class PlayerSelfAttributesHud {
 
         Minecraft mc = Minecraft.getInstance();
         Font fontRenderer = mc.font;
-        ItemStack mainHandStack = mc.player.getMainHandItem();
-        Item mainHandItem = mainHandStack.getItem();
 
         GuiGraphics guiGraphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
@@ -64,14 +59,16 @@ public class PlayerSelfAttributesHud {
         guiGraphics.blit(CRIT_DAMAGE, x - 244 + xOffset, y - 11, 0, 0, 12, 12, 12, 12);
         guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f%%", ClientUtils.CritDamageC * 100)), x - 219 + xOffset, y - 8, 5592575);
 
-        if (mainHandItem instanceof SwordAttribute) {
-            RenderSystem.setShaderTexture(0, HEALTH_RECOVER);
-            guiGraphics.blit(HEALTH_RECOVER, x - 202 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
-            guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f", ClientUtils.clientHealthRecover)).withStyle(CustomStyle.styleOfLife), x - 177 + xOffset, y - 38, 0);
-        } else if (Utils.mainHandTag.containsKey(mainHandItem)) {
-            RenderSystem.setShaderTexture(0, DODGE);
-            guiGraphics.blit(DODGE, x - 202 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
-            guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f%%", ClientUtils.clientDodgeRate * 100)).withStyle(CustomStyle.styleOfFlexible), x - 177 + xOffset, y - 38, 0);
+        boolean holdingWeapon = SwordAttribute.isHandling(mc.player)
+                || BowAttribute.isHandling(mc.player)
+                || SceptreAttribute.isHandling(mc.player);
+        if (holdingWeapon) {
+            RenderSystem.setShaderTexture(0, ATTACK_SPEED);
+            guiGraphics.blit(ATTACK_SPEED, x - 202 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
+            guiGraphics.drawCenteredString(fontRenderer,
+                    Component.literal(String.format("%.1f", ClientUtils.clientAttackSpeed))
+                            .withStyle(CustomStyle.styleOfFlexible),
+                    x - 177 + xOffset, y - 38, 0);
         } else {
             RenderSystem.setShaderTexture(0, MANA_DAMAGE);
             guiGraphics.blit(MANA_DAMAGE, x - 202 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
@@ -89,9 +86,9 @@ public class PlayerSelfAttributesHud {
         }
 
 
-        RenderSystem.setShaderTexture(0, MANA_REPLY);
-        guiGraphics.blit(MANA_REPLY, x - 202 + xOffset, y - 21, 0, 0, 12, 12, 12, 12);
-        guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f", ClientUtils.ManaReplyC + 5)), x - 177 + xOffset, y - 18, 16733695);
+        RenderSystem.setShaderTexture(0, HEALTH_RECOVER);
+        guiGraphics.blit(HEALTH_RECOVER, x - 202 + xOffset, y - 21, 0, 0, 12, 12, 12, 12);
+        guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f", ClientUtils.clientHealthRecover)).withStyle(CustomStyle.styleOfLife), x - 177 + xOffset, y - 18, 0);
 
         RenderSystem.setShaderTexture(0, COOL_DOWN);
         guiGraphics.blit(COOL_DOWN, x - 202 + xOffset, y - 11, 0, 0, 12, 12, 12, 12);
@@ -101,9 +98,9 @@ public class PlayerSelfAttributesHud {
             guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f", ClientUtils.CoolDownC * 100)), x - 177 + xOffset, y - 8, 5636095);
 
         if (BowAttribute.isHandling(mc.player)) {
-            RenderSystem.setShaderTexture(0, SWIFT);
-            guiGraphics.blit(SWIFT, x - 160 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
-            guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f", ClientUtils.clientSwiftness)).withStyle(CustomStyle.styleOfFlexible), x - 135 + xOffset, y - 38, 0);
+            RenderSystem.setShaderTexture(0, HEALTH_STEAL);
+            guiGraphics.blit(HEALTH_STEAL, x - 160 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
+            guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f‰", ClientUtils.HealStealC * 100)), x - 135 + xOffset, y - 38, 16733525);
         } else if (SceptreAttribute.isHandling(mc.player)) {
             RenderSystem.setShaderTexture(0, MANA_HEALTH_STEAL);
             guiGraphics.blit(MANA_HEALTH_STEAL, x - 160 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);

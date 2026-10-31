@@ -37,6 +37,8 @@ public class HudUtils {
             "textures/hud/dodge.png");
     public static final ResourceLocation HEALTH_RECOVER = new ResourceLocation(Utils.MOD_ID,
             "textures/hud/healthrecover.png");
+    public static final ResourceLocation ATTACK_SPEED = new ResourceLocation(Utils.MOD_ID,
+            "textures/hud/attack_speed.png");
 
     public static final ResourceLocation EMPTYMANA = new ResourceLocation(Utils.MOD_ID,
             "textures/hud/emptymana.png");

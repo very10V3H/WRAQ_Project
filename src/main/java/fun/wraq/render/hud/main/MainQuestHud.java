@@ -44,6 +44,13 @@ public final class MainQuestHud {
         Component mainTitle = MainQuestHelper.clientTitle();
         List<Component> mainObjectives = MainQuestHelper.clientObjectiveLines();
         List<MissionV2> sideQuests = clientSideQuests();
+        boolean hasInProgressSideQuest = sideQuests.stream()
+                .anyMatch(mission -> clientStatus(mission).equals(MissionV2.Status.IN_PROGRESS));
+        int acceptableSideQuestCount = clientAcceptableSideQuestCount();
+        boolean showSideDetails = hasInProgressSideQuest;
+        boolean showSideCount = !showSideDetails && acceptableSideQuestCount > 0;
+        boolean hasSideSection = showSideDetails || showSideCount;
+        Component sideCountLine = sideCountLine(acceptableSideQuestCount);
         Component hint = Te.s("按 ", KeyBoradInput.Mission.getTranslatedKeyMessage(),
                 " 打开任务列表", ChatFormatting.GRAY);
         Font font = mc.font;
@@ -55,15 +62,19 @@ public final class MainQuestHud {
         for (Component objective : mainObjectives) {
             textWidth = Math.max(textWidth, font.width(objective));
         }
-        for (MissionV2 mission : sideQuests) {
-            textWidth = Math.max(textWidth, font.width(sideTitle(mission)));
-            textWidth = Math.max(textWidth, font.width(sideObjective(mission)));
+        if (showSideDetails) {
+            for (MissionV2 mission : sideQuests) {
+                textWidth = Math.max(textWidth, font.width(sideTitle(mission)));
+                textWidth = Math.max(textWidth, font.width(sideObjective(mission)));
+            }
+        } else if (showSideCount) {
+            textWidth = Math.max(textWidth, font.width(sideCountLine));
         }
 
         int hudHeight = height();
         guiGraphics.fill(X, Y, X + textWidth + PADDING * 2, Y + hudHeight, 0x90000000);
         int line = 0;
-        boolean hasSeparator = mainTitle != null && !sideQuests.isEmpty();
+        boolean hasSeparator = mainTitle != null && hasSideSection;
         if (mainTitle != null) {
             guiGraphics.drawString(font, mainTitle.copy().withStyle(ChatFormatting.AQUA),
                     X + PADDING, Y + 4, 0xFFFFFFFF);
@@ -81,25 +92,39 @@ public final class MainQuestHud {
                     X + PADDING + textWidth, separatorY + 1, 0xFFFFFFFF);
             line++;
         }
-        for (MissionV2 mission : sideQuests) {
-            guiGraphics.drawString(font, sideTitle(mission), X + PADDING,
-                    Y + 4 + LINE_HEIGHT * line, 0xFFFFFFFF);
-            line++;
-            guiGraphics.drawString(font, sideObjective(mission), X + PADDING,
+        if (showSideDetails) {
+            for (MissionV2 mission : sideQuests) {
+                guiGraphics.drawString(font, sideTitle(mission), X + PADDING,
+                        Y + 4 + LINE_HEIGHT * line, 0xFFFFFFFF);
+                line++;
+                guiGraphics.drawString(font, sideObjective(mission), X + PADDING,
+                        Y + 4 + LINE_HEIGHT * line, 0xFFFFFFFF);
+                line++;
+            }
+        } else if (showSideCount) {
+            guiGraphics.drawString(font, sideCountLine, X + PADDING,
                     Y + 4 + LINE_HEIGHT * line, 0xFFFFFFFF);
             line++;
         }
         guiGraphics.drawString(font, hint, X + PADDING, Y + 4 + LINE_HEIGHT * line, 0xFFA0A0A0);
     };
 
-    /** 主线标题/目标 + 已解锁支线 + 快捷键提示，行数随内容变化；供其它左上角 HUD 计算纵向位置。 */
+    /** 主线标题/目标 + 支线详情/可接受数量 + 快捷键提示，行数随内容变化；供其它左上角 HUD 计算纵向位置。 */
     public static int height() {
         int mainLines = 0;
         if (MainQuestHelper.clientTitle() != null) {
             mainLines = 1 + Math.max(1, MainQuestHelper.clientObjectiveLines().size());
         }
-        int sideLines = clientSideQuests().size() * 2;
-        int separatorLines = MainQuestHelper.clientTitle() != null && !clientSideQuests().isEmpty() ? 1 : 0;
+        List<MissionV2> sideQuests = clientSideQuests();
+        boolean hasInProgressSideQuest = sideQuests.stream()
+                .anyMatch(mission -> clientStatus(mission).equals(MissionV2.Status.IN_PROGRESS));
+        int sideLines;
+        if (hasInProgressSideQuest) {
+            sideLines = sideQuests.size() * 2;
+        } else {
+            sideLines = clientAcceptableSideQuestCount() > 0 ? 1 : 0;
+        }
+        int separatorLines = MainQuestHelper.clientTitle() != null && sideLines > 0 ? 1 : 0;
         return PADDING + LINE_HEIGHT * (mainLines + sideLines + separatorLines + 1);
     }
 
@@ -108,7 +133,10 @@ public final class MainQuestHud {
         if (mc.player == null || mc.screen != null || mc.options.hideGui) {
             return false;
         }
-        if (MainQuestHelper.clientTitle() == null && clientSideQuests().isEmpty()) {
+        boolean hasSideSection = clientSideQuests().stream()
+                .anyMatch(mission -> clientStatus(mission).equals(MissionV2.Status.IN_PROGRESS))
+                || clientAcceptableSideQuestCount() > 0;
+        if (MainQuestHelper.clientTitle() == null && !hasSideSection) {
             return false;
         }
         return !ClientUtils.isInBattle;
@@ -136,6 +164,17 @@ public final class MainQuestHud {
             }
         }
         return result;
+    }
+
+    /** 客户端当前可接受、但尚未接取的支线数量。 */
+    private static int clientAcceptableSideQuestCount() {
+        return (int) clientSideQuests().stream()
+                .filter(mission -> clientStatus(mission).equals(MissionV2.Status.NOT_ACCEPTED))
+                .count();
+    }
+
+    private static Component sideCountLine(int count) {
+        return Te.s("有", count, ChatFormatting.GREEN, "个可接受的", "支线任务", ChatFormatting.GREEN);
     }
 
     private static Component sideTitle(MissionV2 mission) {
