@@ -1653,6 +1653,18 @@ public class ModNetworking {
                 .consumerMainThread(AchievementClaimC2SPacket::handle)
                 .add();
         V2_PACKAGE_CLASS.add(AchievementClaimC2SPacket.class);
+        netV2.messageBuilder(OpenForgingStationC2SPacket.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(OpenForgingStationC2SPacket::new)
+                .encoder(OpenForgingStationC2SPacket::toBytes)
+                .consumerMainThread(OpenForgingStationC2SPacket::handle)
+                .add();
+        V2_PACKAGE_CLASS.add(OpenForgingStationC2SPacket.class);
+        netV2.messageBuilder(OpenForgeScreenC2SPacket.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(OpenForgeScreenC2SPacket::new)
+                .encoder(OpenForgeScreenC2SPacket::toBytes)
+                .consumerMainThread(OpenForgeScreenC2SPacket::handle)
+                .add();
+        V2_PACKAGE_CLASS.add(OpenForgeScreenC2SPacket.class);
     }
 
     @SuppressWarnings("unchecked")

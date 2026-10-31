@@ -14,6 +14,7 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.system.forge.networking.ForgeC2SPacket;
+import fun.wraq.process.system.forge.networking.OpenForgingStationC2SPacket;
 import fun.wraq.render.gui.WraqScreen;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
@@ -44,6 +45,7 @@ public class ForgeScreen extends WraqScreen {
     private List<ItemStack> playerStacks = new ArrayList<>();
     private List<ItemStack> products = new ArrayList<>();
     private final List<Button> reforgeButtons = new ArrayList<>();
+    private final List<Button> stationButtons = new ArrayList<>();
 
     public ForgeScreen() {
         super(Component.translatable("menu.forge"));
@@ -84,6 +86,7 @@ public class ForgeScreen extends WraqScreen {
         int X = this.width / 2;
         int Y = this.height / 2;
         reforgeButtons.clear();
+        stationButtons.clear();
         this.addRenderableWidget(Button.builder(Component.translatable("←"), (p_280814_) -> {
             if (page > 0) page--;
         }).pos(X - 39 + 2, Y - 20 + 97).size(20, 20).build());
@@ -113,6 +116,12 @@ public class ForgeScreen extends WraqScreen {
             reforgeButton.visible = false;
             this.addRenderableWidget(reforgeButton);
             reforgeButtons.add(reforgeButton);
+            Button stationButton = Button.builder(Component.literal("强化/宝石"), (p_280814_) -> {
+                ModNetworking.sendToServer(new OpenForgingStationC2SPacket());
+            }).pos(X + xOffset - 24, Y + yOffset + 86).size(64, 16).build();
+            stationButton.visible = false;
+            this.addRenderableWidget(stationButton);
+            stationButtons.add(stationButton);
         }
         updateReforgeButtons();
     }
@@ -121,6 +130,8 @@ public class ForgeScreen extends WraqScreen {
         for (int i = 0; i < reforgeButtons.size(); i++) {
             int index = page * 3 + i;
             reforgeButtons.get(i).visible = index < products.size()
+                    && canReforge(products.get(index));
+            stationButtons.get(i).visible = index < products.size()
                     && canReforge(products.get(index));
         }
     }

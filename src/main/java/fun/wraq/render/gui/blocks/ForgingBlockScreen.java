@@ -7,13 +7,19 @@ import fun.wraq.common.equip.WraqMainHandEquip;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.Utils;
+import fun.wraq.items.forge.ForgeEnhancePaper;
+import fun.wraq.items.forge.ForgeProtect;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.Limit.ScreenCloseC2SPacket;
+import fun.wraq.process.system.forge.EquipPiece;
+import fun.wraq.process.system.forge.networking.OpenForgeScreenC2SPacket;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.process.system.forge.networking.CraftC2SPacket;
 import fun.wraq.process.system.forge.networking.DecomposeC2SPacket;
 import fun.wraq.render.toolTip.CustomStyle;
+import fun.wraq.series.events.ForgePaper;
 import fun.wraq.series.gems.GemItems;
+import fun.wraq.series.gems.WraqGem;
 import fun.wraq.series.overworld.forging.ForgingMaterial;
 import fun.wraq.series.overworld.forging.ForgingStone0;
 import fun.wraq.series.overworld.forging.ForgingStone1;
@@ -29,6 +35,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
@@ -40,6 +47,12 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
 
     private static final ResourceLocation TEXTURE =
             new ResourceLocation(Utils.MOD_ID, "textures/gui/gem_infusing_station_gui3.png");
+
+    private static final int[] SLOT_X = {33, 33, 83, 135, 135};
+    private static final int[] SLOT_Y = {15, 43, 43, 15, 43};
+    private static final int[] SLOT_COLORS = {
+            0xFFFF5555, 0xFFFFB84D, 0xFF66DD66, 0xFF55AAFF, 0xFFCC88FF
+    };
 
     public ForgingBlockScreen(ForgingBlockMenu menu, Inventory inventory, Component component) {
         super(menu, inventory, component);
@@ -58,6 +71,10 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
         this.addRenderableWidget(Button.builder(Component.translatable("锻造"), (p_280814_) -> {
             ModNetworking.sendToServer(new CraftC2SPacket(menu.blockEntity.getBlockPos()));
         }).pos(this.width / 2 - 13, this.height / 2 - 64).size(32, 16).build());
+
+        this.addRenderableWidget(Button.builder(Component.literal("锻造装备"), (p_280814_) -> {
+            ModNetworking.sendToServer(new OpenForgeScreenC2SPacket());
+        }).pos(this.width / 2 + 88, this.height / 2 - 92).size(64, 16).build());
     }
 
     @Override
@@ -73,6 +90,63 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
         if (menu.isCrafting()) {
             guiGraphics.blit(TEXTURE, x + 105, y + 33, 176, 0, 8, menu.getScaledProgress());
         }
+
+        renderSlotHints(guiGraphics);
+    }
+
+    /** 五个锻造槽位的彩色边框，并给玩家背包中可放入对应槽位的物品标色。 */
+    private void renderSlotHints(GuiGraphics graphics) {
+        for (int i = 0; i < SLOT_X.length; i++) {
+            drawSlotBorder(graphics, leftPos + SLOT_X[i], topPos + SLOT_Y[i], SLOT_COLORS[i]);
+        }
+        for (int i = 0; i < 36 && i < menu.slots.size(); i++) {
+            Slot slot = menu.slots.get(i);
+            int targetSlot = matchingSlot(slot.getItem());
+            if (targetSlot >= 0) {
+                drawSlotBorder(graphics, leftPos + slot.x, topPos + slot.y, SLOT_COLORS[targetSlot]);
+            }
+        }
+    }
+
+    private static void drawSlotBorder(GuiGraphics graphics, int slotX, int slotY, int color) {
+        int left = slotX - 1;
+        int top = slotY - 1;
+        int right = slotX + 17;
+        int bottom = slotY + 17;
+        graphics.fill(left, top, right, top + 1, color);
+        graphics.fill(left, bottom - 1, right, bottom, color);
+        graphics.fill(left, top, left + 1, bottom, color);
+        graphics.fill(right - 1, top, right, bottom, color);
+    }
+
+    private static int matchingSlot(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return -1;
+        }
+        Item item = stack.getItem();
+        if (item instanceof WraqMainHandEquip || item instanceof WraqArmor) {
+            return 1;
+        }
+        if (item == ModItems.FORGE_TEMPLATE.get()
+                || item instanceof ForgeProtect
+                || item instanceof ForgeEnhancePaper
+                || item instanceof ForgePaper
+                || item == GemItems.OPEN_SLOT.get()
+                || item == GemItems.OPEN_SLOT_GOLDEN.get()
+                || item == GemItems.OPEN_SLOT_DIAMOND.get()
+                || item == GemItems.DISMANTLE.get()) {
+            return 3;
+        }
+        if (item instanceof ForgingMaterial
+                || item instanceof WraqGem
+                || item == ModItems.WORLD_FORGE_STONE.get()
+                || item instanceof EquipPiece
+                || item == ModItems.CASTLE_CRYSTAL.get()
+                || item == ModItems.CASTLE_CRYSTAL_NORTH.get()
+                || item == ModItems.CASTLE_CRYSTAL_SOUTH.get()) {
+            return 0;
+        }
+        return -1;
     }
 
     public static List<Component> components = new ArrayList<>() {{
