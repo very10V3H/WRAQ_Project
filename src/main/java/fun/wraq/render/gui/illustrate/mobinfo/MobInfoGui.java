@@ -40,10 +40,16 @@ public class MobInfoGui extends Screen {
     public static final Minecraft mc = Minecraft.getInstance();
     private static final Font fontRenderer = mc.font;
     private int page = 0;
+    private List<MobInfo> displayedMobInfo = List.of();
 
     public MobInfoGui() {
+        this(0);
+    }
+
+    public MobInfoGui(int page) {
         super(Component.translatable("menu.mob_info"));
         this.showPauseMenu = true;
+        this.page = Math.max(0, page);
     }
 
     protected void init() {
@@ -62,7 +68,7 @@ public class MobInfoGui extends Screen {
             if (page > 0) page --;
         }).pos(X - 39 + 5, Y - 20 + 97).size(20, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("→"), (p_280814_) -> {
-            if (page < 100) page ++;
+            if (page < maxPage()) page ++;
         }).pos(X + 20 + 5, Y - 20 + 97).size(20, 20).build());
         this.addRenderableWidget(Button.builder(Component.translatable("x"), (p_280814_) -> {
             this.minecraft.setScreen((Screen) null);
@@ -74,7 +80,7 @@ public class MobInfoGui extends Screen {
     }
 
     public void render(GuiGraphics p_96310_, int x, int y, float v) {
-        GuiGraphics guiGraphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        GuiGraphics guiGraphics = p_96310_;
         this.renderBackground(guiGraphics);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -97,31 +103,16 @@ public class MobInfoGui extends Screen {
             mobInfoList.clear();
             mobInfoList.addAll(newMobInfoList);
         }
-        if (ClientUtils.clientPlayer != null && ClientUtils.clientPlayer.experienceLevel > 230) {
-            mobInfoList.sort(new Comparator<MobInfo>() {
-                @Override
-                public int compare(MobInfo o1, MobInfo o2) {
-                    return o2.mobLevel - o1.mobLevel;
-                }
-            });
-        } else {
-            mobInfoList.sort(new Comparator<MobInfo>() {
-                @Override
-                public int compare(MobInfo o1, MobInfo o2) {
-                    if (Math.abs(o1.mobLevel - mc.player.experienceLevel) == Math.abs(o2.mobLevel - mc.player.experienceLevel)) {
-                        return o2.mobLevel - o1.mobLevel;
-                    }
-                    return Math.abs(o1.mobLevel - mc.player.experienceLevel) - Math.abs(o2.mobLevel - mc.player.experienceLevel);
-                }
-            });
-        }
+        mobInfoList.sort(Comparator.comparingInt((MobInfo mobInfo) -> mobInfo.mobLevel)
+                .thenComparing(mobInfo -> mobInfo.name.getString()));
+        this.displayedMobInfo = mobInfoList;
+        page = Math.min(page, maxPage());
         for (int i = 0 ; i < 5 ; i ++) {
             if (page * 5 + i < mobInfoList.size()) {
                 MobInfo mobInfo = mobInfoList.get(page * 5 + i);
                 guiGraphics.drawCenteredString(font, mobInfo.name, this.width / 2 - 100,
                         this.height / 2 - 73 + 32 * i,0);
-                guiGraphics.drawCenteredString(font, Te.s("「掉落物表」", ChatFormatting.AQUA),
-                        this.width / 2, this.height / 2 - 73 + 32 * i,0);
+                renderDropPreview(guiGraphics, mobInfo, this.width / 2, this.height / 2 - 73 + 32 * i, x, y);
                 if (mobInfo.introduction != null && !mobInfo.introduction.isEmpty()) {
                     guiGraphics.drawCenteredString(font, Te.s("「特殊机制」", ChatFormatting.RED),
                             this.width / 2 + 100, this.height / 2 - 73 + 32 * i,0);
@@ -185,19 +176,6 @@ public class MobInfoGui extends Screen {
                         guiGraphics.renderComponentTooltip(fontRenderer, description, x, y);
                     }
                 }
-                if (x > this.width / 2 - 20 && x < this.width / 2 + 20
-                        && y > this.height / 2 - 73 + 32 * i - 4 && y < this.height / 2 - 73 + 32 * i + 8) {
-                    List<Component> description = new ArrayList<>();
-                    description.add(Te.s("掉落物及其概率:"));
-                    mobInfo.dropList.forEach(itemAndRate -> {
-                        description.add(Te.m("  ").append(itemAndRate.getItemStack().getDisplayName())
-                                .append(Te.m(" * " + itemAndRate.getItemStack().getCount(), ChatFormatting.AQUA))
-                                .append(Te.m(" [", ChatFormatting.AQUA))
-                                .append(Te.m(BasicAttributeDescription.getDecimal(itemAndRate.getRate() * 100, 3) + "%"))
-                                .append(Te.m("]", ChatFormatting.AQUA)));
-                    });
-                    guiGraphics.renderComponentTooltip(fontRenderer, description, x, y);
-                }
             }
         }
 
@@ -218,6 +196,111 @@ public class MobInfoGui extends Screen {
                 .withStyle(ChatFormatting.WHITE), this.width / 2 + 5, this.height / 2 - 22 + 105, 0);
         this.nameSearchBox.render(guiGraphics, x, y, v);
         super.render(p_96310_, x, y, v);
+    }
+
+    private void renderDropPreview(GuiGraphics graphics, MobInfo mobInfo, int centerX, int rowY, int mouseX, int mouseY) {
+        List<ItemAndRate> drops = sortedDrops(mobInfo);
+        int shown = Math.min(3, drops.size());
+        int startX = centerX - 36;
+        for (int i = 0; i < shown; i++) {
+            ItemAndRate drop = drops.get(i);
+            int itemX = startX + i * 20;
+            graphics.renderItem(drop.getItemStack(), itemX, rowY - 4);
+            graphics.renderItemDecorations(fontRenderer, drop.getItemStack(), itemX, rowY - 4);
+            ChatFormatting color = rateColor(drop.getRate());
+            graphics.pose().pushPose();
+            graphics.pose().translate(itemX + 8, rowY + 12, 0);
+            graphics.pose().scale(0.75f, 0.75f, 1);
+            graphics.drawCenteredString(fontRenderer, formatRate(drop.getRate()), 0, 0,
+                    color.getColor() == null ? 0xFFFFFFFF : color.getColor());
+            graphics.pose().popPose();
+            if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= rowY - 4 && mouseY < rowY + 12) {
+                graphics.renderTooltip(fontRenderer, drop.getItemStack(), mouseX, mouseY);
+            }
+        }
+        if (drops.size() > shown) {
+            int moreX = centerX + 24;
+            graphics.drawString(fontRenderer, "[...]", moreX, rowY - 4, 0xFFFFFFFF);
+            if (mouseX >= moreX && mouseX < moreX + fontRenderer.width("[...]")
+                    && mouseY >= rowY - 4 && mouseY < rowY + 12) {
+                graphics.renderComponentTooltip(fontRenderer, List.of(
+                        Te.s("剩余" + (drops.size() - shown) + "个物品", ChatFormatting.GRAY),
+                        Te.s("点击查看详情", ChatFormatting.AQUA)
+                ), mouseX, mouseY);
+            }
+        }
+    }
+
+    private static List<ItemAndRate> sortedDrops(MobInfo mobInfo) {
+        return mobInfo.dropList.stream()
+                .filter(drop -> !drop.getItemStack().isEmpty())
+                .sorted(Comparator.comparingDouble(ItemAndRate::getRate))
+                .toList();
+    }
+
+    private static String formatRate(double rate) {
+        return BasicAttributeDescription.getDecimal(rate * 100, 3) + "%";
+    }
+
+    private static ChatFormatting rateColor(double rate) {
+        double percent = rate * 100;
+        if (percent < 1) {
+            return ChatFormatting.RED;
+        }
+        if (percent < 5) {
+            return ChatFormatting.GOLD;
+        }
+        if (percent < 10) {
+            return ChatFormatting.AQUA;
+        }
+        return ChatFormatting.WHITE;
+    }
+
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (super.mouseClicked(mouseX, mouseY, button)) {
+            return true;
+        }
+        for (int i = 0; i < 5; i++) {
+            MobInfo mobInfo = getDisplayMobInfo(i);
+            if (mobInfo == null) {
+                continue;
+            }
+            List<ItemAndRate> drops = sortedDrops(mobInfo);
+            if (drops.size() > 3) {
+                int rowY = this.height / 2 - 73 + 32 * i;
+                int moreX = this.width / 2 + 24;
+                if (mouseX >= moreX && mouseX < moreX + fontRenderer.width("[...]")
+                        && mouseY >= rowY - 4 && mouseY < rowY + 12) {
+                    this.minecraft.setScreen(new MobDropDetailScreen(mobInfo, page));
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        if (displayedMobInfo.isEmpty()) {
+            return false;
+        }
+        int direction = delta > 0 ? -1 : 1;
+        int nextPage = Math.max(0, Math.min(page + direction, maxPage()));
+        if (nextPage == page) {
+            return false;
+        }
+        page = nextPage;
+        return true;
+    }
+
+    private int maxPage() {
+        return Math.max(0, (displayedMobInfo.size() - 1) / 5);
+    }
+
+    private MobInfo getDisplayMobInfo(int index) {
+        int target = page * 5 + index;
+        return target < displayedMobInfo.size() ? displayedMobInfo.get(target) : null;
     }
 
     @Override
@@ -252,10 +335,14 @@ public class MobInfoGui extends Screen {
             });
             MobSpawn.getAllControllers(false).forEach(mobSpawnController -> {
                 String mobName = mobSpawnController.mobName.getString();
+                List<ItemAndRate> drops = mobSpawnController.getDropList();
+                if (drops.isEmpty()) {
+                    drops = mobSpawnController.getDropList(mobSpawnController.averageLevel);
+                }
                 mobInfoList.add(new MobInfo(Te.s(Utils.getLevelDescription(mobSpawnController.averageLevel),
                         " ", mobSpawnController.mobName),
                         mobSpawnController.averageLevel,
-                        mobSpawnController.getDropList(),
+                        drops,
                         List.of(),
                         resolveAttributes(mobName, mobSpawnController.getMobAttributes())));
             });

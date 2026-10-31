@@ -530,6 +530,15 @@ public class Illustrate extends Screen {
             }
             return true;
         }
+        if (subPanel == null) {
+            currentEntries();
+            int direction = delta > 0 ? -1 : 1;
+            int nextPage = net.minecraft.util.Mth.clamp(page + direction, 0, maxPage());
+            if (nextPage != page) {
+                page = nextPage;
+                return true;
+            }
+        }
         return super.mouseScrolled(mouseX, mouseY, delta);
     }
 

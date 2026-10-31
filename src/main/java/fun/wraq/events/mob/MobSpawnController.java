@@ -197,7 +197,7 @@ public abstract class MobSpawnController {
         this(mobName, attrAndDropRateMap.keySet().stream().toList(),
                 attrAndDropRateMap.size() * 3, Integer.MAX_VALUE, Integer.MAX_VALUE, Integer.MAX_VALUE,
                 -Integer.MAX_VALUE, -Integer.MAX_VALUE, -Integer.MAX_VALUE, 2, 16,
-                level, 1, -1);
+                level, 1, averageLevel(attrAndDropRateMap));
         this.posToAttrAndDropMap = attrAndDropRateMap;
         this.multiBoundaryList = multiBoundaryList;
 
@@ -206,6 +206,18 @@ public abstract class MobSpawnController {
             dropRateMap.put(entry.getValue().xpLevel, entry.getValue().dropRate);
         }
         MobSpawn.MobBaseAttributes.mobXpDropRateMap.put(mobName.getString(), dropRateMap);
+    }
+
+    /** RateAttr 刷新点没有显式 averageLevel 时，以刷新点等级均值作为图鉴显示等级。 */
+    private static int averageLevel(Map<Vec3, RateAttr> attrAndDropRateMap) {
+        if (attrAndDropRateMap.isEmpty()) {
+            return 1;
+        }
+        double average = attrAndDropRateMap.values().stream()
+                .mapToInt(rateAttr -> rateAttr.xpLevel)
+                .average()
+                .orElse(1);
+        return Math.max(1, (int) Math.round(average));
     }
 
     public void handleTick() {
