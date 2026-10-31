@@ -483,41 +483,17 @@ public class InjectRecipe {
                 new InjectingRecipe(16, ModItems.PURPLE_IRON_INGOT.get(), 16,
                         ModItems.PURPLE_IRON_BUD_3.get()));
 
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_SWORD.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_SWORD_1.get()));
+        injectingRecipeMap.put(GemItems.PURPLE_IRON_HEART.get(),
+                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_2.get(), 1,
+                        GemItems.PURPLE_IRON_HEART_1.get()));
 
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_SWORD_1.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_SWORD_2.get()));
+        injectingRecipeMap.put(GemItems.PURPLE_IRON_HEART_1.get(),
+                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_2.get(), 2,
+                        GemItems.PURPLE_IRON_HEART_2.get()));
 
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_SWORD_2.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_SWORD_3.get()));
-
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_BOW.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_BOW_1.get()));
-
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_BOW_1.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_BOW_2.get()));
-
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_BOW_2.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_BOW_3.get()));
-
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_SCEPTRE.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_SCEPTRE_1.get()));
-
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_SCEPTRE_1.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_SCEPTRE_2.get()));
-
-        injectingRecipeMap.put(ModItems.PURPLE_IRON_SCEPTRE_2.get(),
-                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_3.get(), 1,
-                        ModItems.PURPLE_IRON_SCEPTRE_3.get()));
+        injectingRecipeMap.put(GemItems.PURPLE_IRON_HEART_2.get(),
+                new InjectingRecipe(ModItems.PURPLE_IRON_BUD_2.get(), 4,
+                        GemItems.PURPLE_IRON_HEART_3.get()));
 
         injectingRecipeMap.put(ModItems.STAR_RUNE.get(),
                 new InjectingRecipe(8, ModItems.STAR_SOUL.get(), 64,

@@ -140,41 +140,6 @@ public class ToolTipEvent {
                 }
                 ComponentUtils.descriptionDash(event.getToolTip(), ChatFormatting.WHITE, CustomStyle.styleOfBrew, ChatFormatting.WHITE);
             }
-            if (stack.is(ModItems.FOREST_BOSS_SWORD.get())) {
-                List<Component> components = event.getToolTip();
-                components.add(Component.literal("∰当前").withStyle(ChatFormatting.WHITE).
-                        append(Component.literal("森林次元熵").withStyle(CustomStyle.styleOfHealth)).
-                        append(Component.literal("为:").withStyle(ChatFormatting.WHITE)).
-                        append(Component.literal(" " + ClientUtils.Entropy.Forest).withStyle(CustomStyle.styleOfHealth)));
-            }
-            if (stack.is(ModItems.VOLCANO_BOSS_SWORD.get())) {
-                List<Component> components = event.getToolTip();
-                components.add(Component.literal("∰当前").withStyle(ChatFormatting.WHITE).
-                        append(Component.literal("熔岩次元熵").withStyle(CustomStyle.styleOfVolcano)).
-                        append(Component.literal("为:").withStyle(ChatFormatting.WHITE)).
-                        append(Component.literal(" " + ClientUtils.Entropy.Volcano).withStyle(CustomStyle.styleOfVolcano)));
-            }
-            if (stack.is(ModItems.LAKE_BOSS_SWORD.get())) {
-                List<Component> components = event.getToolTip();
-                components.add(Component.literal("∰当前").withStyle(ChatFormatting.WHITE).
-                        append(Component.literal("湖泊次元熵").withStyle(ChatFormatting.BLUE)).
-                        append(Component.literal("为:").withStyle(ChatFormatting.WHITE)).
-                        append(Component.literal(" " + ClientUtils.Entropy.Lake).withStyle(ChatFormatting.BLUE)));
-            }
-            if (stack.is(ModItems.SKY_BOSS_BOW.get())) {
-                List<Component> components = event.getToolTip();
-                components.add(Component.literal("∰当前").withStyle(ChatFormatting.WHITE).
-                        append(Component.literal("天空次元熵").withStyle(CustomStyle.styleOfSky)).
-                        append(Component.literal("为:").withStyle(ChatFormatting.WHITE)).
-                        append(Component.literal(" " + ClientUtils.Entropy.Sky).withStyle(CustomStyle.styleOfSky)));
-            }
-            if (stack.is(ModItems.SNOW_BOSS_CHEST.get())) {
-                List<Component> components = event.getToolTip();
-                components.add(Component.literal("∰当前").withStyle(ChatFormatting.WHITE).
-                        append(Component.literal("冰川次元熵").withStyle(CustomStyle.styleOfSnow)).
-                        append(Component.literal("为:").withStyle(ChatFormatting.WHITE)).
-                        append(Component.literal(" " + ClientUtils.Entropy.Snow).withStyle(CustomStyle.styleOfSnow)));
-            }
             if (data.contains(InventoryCheck.owner)) {
                 event.getToolTip().add(Component.literal("「").withStyle(ChatFormatting.AQUA).
                         append(Component.literal("绑定于 " + data.getString(InventoryCheck.owner)).withStyle(CustomStyle.styleOfMoon)).

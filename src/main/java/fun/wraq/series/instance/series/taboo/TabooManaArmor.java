@@ -64,7 +64,7 @@ public class TabooManaArmor extends WraqArmor implements OnCostManaEquip, InCuri
     public List<ItemStack> forgeRecipe() {
         return List.of(
                 new ItemStack(ModItems.CONSTRAINT_TABOO.get(), 1),
-                new ItemStack(ModItems.PURPLE_IRON_BOOTS.get(), 1),
+                new ItemStack(ModItems.PURPLE_IRON_INGOT.get(), 16),
                 new ItemStack(OreItems.WRAQ_ORE_3_ITEM.get(), 32)
         );
     }

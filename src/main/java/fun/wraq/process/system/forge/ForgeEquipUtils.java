@@ -121,9 +121,6 @@ public class ForgeEquipUtils {
         List<Item> lake = List.of(
                 ModItems.LAKE_SWORD_0.get(),
                 ModItems.LAKE_HELMET.get(),
-                ModItems.LAKE_CHEST.get(),
-                ModItems.LAKE_LEGGINGS.get(),
-                ModItems.LAKE_BOOTS.get(),
                 ModItems.SLIME_BOOTS.get()
         );
         zoneForgeItemListMap.put(LAKE_VILLAGE, new ArrayList<>() {{
@@ -259,16 +256,6 @@ public class ForgeEquipUtils {
         );
         zoneForgeItemListMap.put(XUNNAN_VILLAGE, new ArrayList<>() {{
             xunNan.forEach(item -> add(item.getDefaultInstance()));
-        }});
-
-        List<Item> xunXi = List.of(
-                ModItems.PURPLE_IRON_HELMET.get(),
-                ModItems.PURPLE_IRON_CHEST.get(),
-                ModItems.PURPLE_IRON_LEGGINGS.get(),
-                ModItems.PURPLE_IRON_BOOTS.get()
-        );
-        zoneForgeItemListMap.put(XUNXI_VILLAGE, new ArrayList<>() {{
-            xunXi.forEach(item -> add(item.getDefaultInstance()));
         }});
 
         List<Item> moontain_strong_hold = List.of(

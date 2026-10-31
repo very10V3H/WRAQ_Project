@@ -438,27 +438,6 @@ public class ServerPlayerTickEvent {
                     ModNetworking.sendToClient(new SoundsS2CPacket(2), (ServerPlayer) player);
                 }
             }
-            if (TmpNum % 60 == 0) {
-                if (player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.SNOW_BOSS_CHEST.get())) {
-                    Level level = player.level();
-                    List<Mob> mobList = level.getEntitiesOfClass(Mob.class, AABB.ofSize(new Vec3(player.getX(), player.getY(), player.getZ()), 6, 6, 6));
-                    mobList.forEach(mob -> {
-                        CompoundTag MobData = mob.getPersistentData();
-                        MobData.putInt(StringUtils.SnowBossSwordActive.PareTime, TickCount + 40);
-                        MobData.putDouble(StringUtils.SnowBossSwordActive.Pare, 0.1 + 0.01 * Compute.EntropyRate(data.getInt(StringUtils.Entropy.Snow)));
-                        mob.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 40, 2, false, false));
-                        player.getServer().getPlayerList().getPlayers().forEach(TmpServerPlayer -> {
-                            ModNetworking.sendToClient(new SlowDownParticleS2CPacket(mob.getId(), 40), TmpServerPlayer);
-                            ModNetworking.sendToClient(new DefencePenetrationParticleS2CPacket(mob.getId(), 40), TmpServerPlayer);
-                        });
-                        if (level.getBlockState(new BlockPos(mob.getBlockX(), mob.getBlockY() + 1, mob.getBlockZ())).is(Blocks.AIR)) {
-                            level.setBlockAndUpdate(new BlockPos(mob.getBlockX(), mob.getBlockY() + 1, mob.getBlockZ()), Blocks.ICE.defaultBlockState());
-                            level.destroyBlock(new BlockPos(mob.getBlockX(), mob.getBlockY() + 1, mob.getBlockZ()), false);
-                        }
-                    });
-                    ParticleProvider.VerticleCircleParticle(serverPlayer, 1, 5, 60, ParticleTypes.SNOWFLAKE);
-                }
-            }
         }
 
     }

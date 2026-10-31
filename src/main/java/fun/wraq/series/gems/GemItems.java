@@ -9,6 +9,7 @@ import fun.wraq.series.WraqItem;
 import fun.wraq.series.instance.series.mushroom.gem.MushroomParasitismGem;
 import fun.wraq.series.instance.series.mushroom.gem.MushroomSplitGem;
 import fun.wraq.series.instance.series.mushroom.gem.MushroomSputterGem;
+import fun.wraq.series.instance.series.purple.PurpleIronHeartGem;
 import fun.wraq.series.instance.series.warden.gem.AncientDarknessGem;
 import fun.wraq.series.instance.series.warden.gem.AncientEchoGem;
 import fun.wraq.series.instance.series.warden.gem.AncientSilentGem;
@@ -350,6 +351,15 @@ public class GemItems {
                     CustomStyle.MUSHROOM_STYLE,
                     Te.s("繁育与扩张的生命魔力", CustomStyle.MUSHROOM_STYLE),
                     ComponentUtils.getSuffixOfMushroom(), false));
+
+    public static final RegistryObject<Item> PURPLE_IRON_HEART = ITEMS.register("purple_iron_heart",
+            () -> new PurpleIronHeartGem(new Item.Properties().rarity(CustomStyle.PurpleIronBold), 0));
+    public static final RegistryObject<Item> PURPLE_IRON_HEART_1 = ITEMS.register("purple_iron_heart1",
+            () -> new PurpleIronHeartGem(new Item.Properties().rarity(CustomStyle.PurpleIronBold), 1));
+    public static final RegistryObject<Item> PURPLE_IRON_HEART_2 = ITEMS.register("purple_iron_heart2",
+            () -> new PurpleIronHeartGem(new Item.Properties().rarity(CustomStyle.PurpleIronBold), 2));
+    public static final RegistryObject<Item> PURPLE_IRON_HEART_3 = ITEMS.register("purple_iron_heart3",
+            () -> new PurpleIronHeartGem(new Item.Properties().rarity(CustomStyle.PurpleIronBold), 3));
 
     public static final RegistryObject<Item> OPEN_SLOT = ITEMS.register("open_slot",
             () -> new WraqItem(new Item.Properties().rarity(Rarity.UNCOMMON), false, false, List.of(

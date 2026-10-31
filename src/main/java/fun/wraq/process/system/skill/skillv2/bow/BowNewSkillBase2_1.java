@@ -118,7 +118,7 @@ public class BowNewSkillBase2_1 extends SkillV2PassiveSkill {
             }
             case 1 -> {
                 return List.of(
-                        new ItemStack(ModItems.PURPLE_IRON_WEAPON_PIECE.get(), 1),
+                        new ItemStack(ModItems.PURPLE_IRON_BUD_2.get(), 1),
                         new ItemStack(ModItems.BOND.get(), 1)
                 );
             }

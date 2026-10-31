@@ -52,26 +52,6 @@ public class RecycleCommand implements Command<CommandSourceStack> {
             }
         }
 
-        if (itemStack.is(ModItems.PURPLE_IRON_SWORD.get())
-                || itemStack.is(ModItems.PURPLE_IRON_BOW.get())
-                || itemStack.is(ModItems.PURPLE_IRON_SCEPTRE.get())) {
-            if (!Utils.playerRecycleMap.containsKey(player)
-                    || !Utils.playerRecycleMap.get(player)) {
-                Utils.playerRecycleMap.put(player, true);
-                Compute.sendFormatMSG(player, Component.literal("回收").withStyle(ChatFormatting.GOLD),
-                        Component.literal(" 再次输入指令确定回收！").withStyle(ChatFormatting.WHITE));
-            } else {
-                InventoryOperation.giveItemStack(player, new ItemStack(ModItems.PURPLE_IRON_BUD_2.get(), 1));
-                Compute.formatBroad(player.level(), Component.literal("回收").withStyle(ChatFormatting.GOLD),
-                        Component.literal("").withStyle(ChatFormatting.WHITE).
-                                append(player.getDisplayName()).
-                                append(Component.literal(" 回收了:").withStyle(ChatFormatting.GOLD)).
-                                append(itemStack.getDisplayName()));
-                Compute.playerItemUseWithRecord(player);
-                Utils.playerRecycleMap.put(player, false);
-            }
-        }
-
         return 0;
     }
 }

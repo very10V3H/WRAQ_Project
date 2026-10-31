@@ -99,9 +99,6 @@ import fun.wraq.series.instance.series.moon.MoonLoot;
 import fun.wraq.series.instance.series.moon.MoonSoul;
 import fun.wraq.series.instance.series.plain.*;
 import fun.wraq.series.instance.series.purple.EnhancePurpleIronArmor;
-import fun.wraq.series.instance.series.purple.PurpleIronBow;
-import fun.wraq.series.instance.series.purple.PurpleIronSceptre;
-import fun.wraq.series.instance.series.purple.PurpleIronSword;
 import fun.wraq.series.instance.series.sakura.Boss2AttackRing;
 import fun.wraq.series.instance.series.sakura.Boss2DefenceRing;
 import fun.wraq.series.instance.series.sakura.Boss2HealthRing;
@@ -137,7 +134,6 @@ import fun.wraq.series.overworld.chapter1.snow.*;
 import fun.wraq.series.overworld.chapter1.volcano.*;
 import fun.wraq.series.overworld.chapter1.waterSystem.LakePower;
 import fun.wraq.series.overworld.chapter1.waterSystem.LakeRing;
-import fun.wraq.series.overworld.chapter1.waterSystem.bossItems.LakeBoss;
 import fun.wraq.series.overworld.chapter1.waterSystem.crest.LakeCrest;
 import fun.wraq.series.overworld.chapter1.waterSystem.equip.LakeArmor;
 import fun.wraq.series.overworld.chapter1.waterSystem.equip.LakeBow;
@@ -160,7 +156,6 @@ import fun.wraq.series.overworld.chapter2.sea.SeaBow;
 import fun.wraq.series.overworld.chapter2.sea.SeaCore;
 import fun.wraq.series.overworld.chapter2.sea.Sword.SeaSword;
 import fun.wraq.series.overworld.chapter2.sky.Armor.SkyArmor;
-import fun.wraq.series.overworld.chapter2.sky.BossItems.SkyBoss;
 import fun.wraq.series.overworld.chapter2.sky.Crest.SkyCrest;
 import fun.wraq.series.overworld.chapter2.sky.*;
 import fun.wraq.series.overworld.chapter2.spider.SpiderArmorBoots;
@@ -186,7 +181,6 @@ import fun.wraq.series.overworld.sakura.EarthMana.EarthManaArmor;
 import fun.wraq.series.overworld.sakura.EarthMana.EarthManaCurios;
 import fun.wraq.series.overworld.sakura.EarthMana.EarthPower;
 import fun.wraq.series.overworld.sakura.MineWorker.MinePants;
-import fun.wraq.series.overworld.sakura.MineWorker.PurpleIronArmor;
 import fun.wraq.series.overworld.sakura.SakuraMob.SakuraArmorHelmet;
 import fun.wraq.series.overworld.sakura.SakuraMob.SakuraBow;
 import fun.wraq.series.overworld.sakura.SakuraMob.SakuraCore;
@@ -390,12 +384,6 @@ public class ModItems {
 
     public static final RegistryObject<Item> LAKE_HELMET = ITEMS.register("lakearmorhelmet",
             () -> new LakeArmor(ModArmorMaterials.Lake, ArmorItem.Type.HELMET));
-    public static final RegistryObject<Item> LAKE_CHEST = ITEMS.register("lakearmorchest",
-            () -> new LakeArmor(ModArmorMaterials.LakeMaterialChest, ArmorItem.Type.CHESTPLATE));
-    public static final RegistryObject<Item> LAKE_LEGGINGS = ITEMS.register("lakearmorleggings",
-            () -> new LakeArmor(ModArmorMaterials.LakeMaterialLeggings, ArmorItem.Type.LEGGINGS));
-    public static final RegistryObject<Item> LAKE_BOOTS = ITEMS.register("lakearmorboots",
-            () -> new LakeArmor(ModArmorMaterials.LakeMaterialBoots, ArmorItem.Type.BOOTS));
 
     public static final RegistryObject<Item> MINE_SWORD_0 = ITEMS.register("minesword0",
             () -> new MineSword(new Item.Properties().rarity(CustomStyle.MineItalic), 0));
@@ -998,11 +986,6 @@ public class ModItems {
     public static final RegistryObject<Item> ID_CARD = ITEMS.register("id_card",
             () -> new ID_Card(new Item.Properties().rarity(Rarity.RARE)));
 
-    public static final RegistryObject<Item> FOREST_BOSS_SWORD = ITEMS.register("forest_boss_sword",
-            () -> new ForestBossSword(fun.wraq.common.registry.ItemTier.VMaterial, 2, 0));
-    public static final RegistryObject<Item> VOLCANO_BOSS_SWORD = ITEMS.register("volcano_boss_sword",
-            () -> new VolcanoBossSword(fun.wraq.common.registry.ItemTier.VMaterial, 2, 0));
-
     public static final RegistryObject<Item> SAKURA_PETAL = ITEMS.register("sakura_petal",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.SakuraBold)));
     public static final RegistryObject<Item> SAKURA_PETAL_POCKET = ITEMS.register("sakura_petal_pocket",
@@ -1030,11 +1013,6 @@ public class ModItems {
             () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.LEGGINGS));
     public static final RegistryObject<Item> SNOW_BOOTS = ITEMS.register("snowarmorboots",
             () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.BOOTS));
-
-    public static final RegistryObject<Item> LAKE_BOSS_SWORD = ITEMS.register("lake_boss_sword",
-            () -> new LakeBoss.LakeBossSword(ItemTier.VMaterial, 2, 0));
-    public static final RegistryObject<Item> SKY_BOSS_BOW = ITEMS.register("sky_boss_bow",
-            () -> new SkyBoss.SkyBossBow(new Item.Properties().rarity(CustomStyle.EntropyItalic).stacksTo(1)));
 
     public static final RegistryObject<Item> SKY_LINE = ITEMS.register("skyline",
             () -> new SkyLineOffhand(new Item.Properties().rarity(CustomStyle.SkyBold).stacksTo(1)));
@@ -1137,9 +1115,6 @@ public class ModItems {
             () -> new ManaCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
     public static final RegistryObject<Item> MANA_CREST_4 = ITEMS.register("mana_crest_4",
             () -> new ManaCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
-
-    public static final RegistryObject<Item> SNOW_BOSS_CHEST = ITEMS.register("snow_boss_armor_chest",
-            () -> new SnowBoss.SnowBossArmorChest(ModArmorMaterials.SkyMaterial, ArmorItem.Type.CHESTPLATE));
 
     public static final RegistryObject<Item> RAILWAY_PILLAR_SET_TOOL = ITEMS.register("railway_pillar_set_tool",
             () -> new RailwayPillarSetTool(new Item.Properties().rarity(Rarity.EPIC)));
@@ -1246,19 +1221,6 @@ public class ModItems {
             () -> new Item(new Item.Properties().rarity(CustomStyle.PurpleIron)));
     public static final RegistryObject<Item> PURPLE_IRON_PIECE = ITEMS.register("purpleiron_piece",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.PurpleIron)));
-
-    public static final RegistryObject<Item> PURPLE_IRON_HELMET = ITEMS.register("purpleiron_armor_helmet",
-            () -> new PurpleIronArmor(ModArmorMaterials.PurpleIron,
-                    ArmorItem.Type.HELMET, new Item.Properties().rarity(CustomStyle.PurpleIronItalic)));
-    public static final RegistryObject<Item> PURPLE_IRON_CHEST = ITEMS.register("purpleiron_armor_chest",
-            () -> new PurpleIronArmor(ModArmorMaterials.PurpleIron,
-                    ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(CustomStyle.PurpleIronItalic)));
-    public static final RegistryObject<Item> PURPLE_IRON_LEGGINGS = ITEMS.register("purpleiron_armor_leggings",
-            () -> new PurpleIronArmor(ModArmorMaterials.PurpleIron,
-                    ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(CustomStyle.PurpleIronItalic)));
-    public static final RegistryObject<Item> PURPLE_IRON_BOOTS = ITEMS.register("purpleiron_armor_boots",
-            () -> new PurpleIronArmor(ModArmorMaterials.PurpleIron,
-                    ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.PurpleIronItalic)));
 
     public static final RegistryObject<Item> ENHANCE_PURPLE_IRON_CHEST =
             ITEMS.register("enhance_purple_iron_chest",
@@ -1656,36 +1618,6 @@ public class ModItems {
 
     public static final RegistryObject<Item> CASTLE_CURIOS_POWDER = ITEMS.register("castle_curios_powder",
             () -> new Item(new Item.Properties().rarity(CustomStyle.CastleCrystalBold)));
-
-    public static final RegistryObject<Item> PURPLE_IRON_WEAPON_PIECE = ITEMS.register("purple_iron_weapon_piece",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.PurpleIronItalic)));
-
-    public static final RegistryObject<Item> PURPLE_IRON_BOW = ITEMS.register("purple_iron_bow",
-            () -> new PurpleIronBow(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 0));
-    public static final RegistryObject<Item> PURPLE_IRON_BOW_1 = ITEMS.register("purple_iron_bow1",
-            () -> new PurpleIronBow(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 1));
-    public static final RegistryObject<Item> PURPLE_IRON_BOW_2 = ITEMS.register("purple_iron_bow2",
-            () -> new PurpleIronBow(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 2));
-    public static final RegistryObject<Item> PURPLE_IRON_BOW_3 = ITEMS.register("purple_iron_bow3",
-            () -> new PurpleIronBow(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 3));
-
-    public static final RegistryObject<Item> PURPLE_IRON_SWORD = ITEMS.register("purple_iron_sword",
-            () -> new PurpleIronSword(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 0));
-    public static final RegistryObject<Item> PURPLE_IRON_SWORD_1 = ITEMS.register("purple_iron_sword1",
-            () -> new PurpleIronSword(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 1));
-    public static final RegistryObject<Item> PURPLE_IRON_SWORD_2 = ITEMS.register("purple_iron_sword2",
-            () -> new PurpleIronSword(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 2));
-    public static final RegistryObject<Item> PURPLE_IRON_SWORD_3 = ITEMS.register("purple_iron_sword3",
-            () -> new PurpleIronSword(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 3));
-
-    public static final RegistryObject<Item> PURPLE_IRON_SCEPTRE = ITEMS.register("purple_iron_sceptre",
-            () -> new PurpleIronSceptre(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 0));
-    public static final RegistryObject<Item> PURPLE_IRON_SCEPTRE_1 = ITEMS.register("purple_iron_sceptre1",
-            () -> new PurpleIronSceptre(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 1));
-    public static final RegistryObject<Item> PURPLE_IRON_SCEPTRE_2 = ITEMS.register("purple_iron_sceptre2",
-            () -> new PurpleIronSceptre(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 2));
-    public static final RegistryObject<Item> PURPLE_IRON_SCEPTRE_3 = ITEMS.register("purple_iron_sceptre3",
-            () -> new PurpleIronSceptre(new Item.Properties().rarity(CustomStyle.PurpleIronItalic), 3));
 
     public static final RegistryObject<Item> PURPLE_IRON_BUD_1 = ITEMS.register("purple_iron_bud1",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.PurpleIronBold), true, true));
@@ -2628,14 +2560,13 @@ public class ModItems {
     public static final RegistryObject<Item> SUPPLY_BOX_TIER_0 = ITEMS.register("supply_box_tier_0",
             () -> new SupplyBox(new Item.Properties().rarity(CustomStyle.Green), new ArrayList<>() {{
                 add(new ItemStack(REVELATION_HEART.get(), 1));
-                add(new ItemStack(NOTE_PAPER.get(), 64));
+                add(new ItemStack(Items.BAKED_POTATO, 64));
             }}));
 
     public static final RegistryObject<Item> SUPPLY_BOX_TIER_1 = ITEMS.register("supply_box_tier_1",
             () -> new SupplyBox(new Item.Properties().rarity(Rarity.UNCOMMON), new ArrayList<>() {{
                 add(new ItemStack(REVELATION_HEART.get(), 2));
                 add(new ItemStack(KILL_PAPER_LOOT.get(), 12));
-                add(new ItemStack(NOTE_PAPER.get(), 80));
                 add(new ItemStack(REVELATION_BOOK.get(), 8));
             }}));
 
@@ -2643,7 +2574,6 @@ public class ModItems {
             () -> new SupplyBox(new Item.Properties().rarity(Rarity.RARE), new ArrayList<>() {{
                 add(new ItemStack(REVELATION_HEART.get(), 4));
                 add(new ItemStack(KILL_PAPER_LOOT.get(), 24));
-                add(new ItemStack(NOTE_PAPER.get(), 96));
                 add(new ItemStack(REVELATION_BOOK.get(), 16));
                 add(new ItemStack(WORLD_SOUL_5.get(), 120));
             }}));
@@ -2652,7 +2582,6 @@ public class ModItems {
             () -> new SupplyBox(new Item.Properties().rarity(Rarity.EPIC), new ArrayList<>() {{
                 add(new ItemStack(REVELATION_HEART.get(), 6));
                 add(new ItemStack(KILL_PAPER_LOOT.get(), 48));
-                add(new ItemStack(NOTE_PAPER.get(), 128));
                 add(new ItemStack(REVELATION_BOOK.get(), 32));
                 add(new ItemStack(WORLD_SOUL_5.get(), 240));
             }}));

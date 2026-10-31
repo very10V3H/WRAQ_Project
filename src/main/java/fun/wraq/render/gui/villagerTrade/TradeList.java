@@ -148,7 +148,6 @@ public class TradeList {
         springEvent();
         divineIsland();
         bunker();
-        purpleIronWeapon();
         mushroomGem();
         divineGem();
         iceHoly();
@@ -832,11 +831,7 @@ public class TradeList {
 
                 new ItemStack(ModItems.DEVIL_ATTACK_SOUL.get(), 32),
                 new ItemStack(ModItems.DEVIL_SWIFT_SOUL.get(), 32),
-                new ItemStack(ModItems.DEVIL_MANA_SOUL.get(), 32),
-
-                new ItemStack(ModItems.PURPLE_IRON_BUD_3.get(), 1),
-                new ItemStack(ModItems.PURPLE_IRON_BUD_3.get(), 1),
-                new ItemStack(ModItems.PURPLE_IRON_BUD_3.get(), 1)
+                new ItemStack(ModItems.DEVIL_MANA_SOUL.get(), 32)
         };
         List<ItemStack> contentList = new ArrayList<>();
         Collections.addAll(contentList, itemStacks);
@@ -877,18 +872,6 @@ public class TradeList {
                 case 9 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.DEVIL_ATTACK_SOUL.get(), 32));
                     add(new ItemStack(ModItems.DEVIL_SWIFT_SOUL.get(), 32));
-                }});
-
-                case 10 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.PURPLE_IRON_SWORD.get(), 1));
-                }});
-
-                case 11 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.PURPLE_IRON_BOW.get(), 1));
-                }});
-
-                case 12 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.PURPLE_IRON_SCEPTRE.get(), 1));
                 }});
             }
         }
@@ -1051,9 +1034,6 @@ public class TradeList {
     public static void LakeVolcanoRune() {
         ItemStack[] itemStacks = {
                 ModItems.LAKE_MANA.get().getDefaultInstance(),
-                ModItems.LAKE_MANA.get().getDefaultInstance(),
-                ModItems.LAKE_MANA.get().getDefaultInstance(),
-                ModItems.LAKE_MANA.get().getDefaultInstance(),
                 ModItems.VOLCANO_MANA.get().getDefaultInstance(),
                 GemItems.OBSI_MANA_GEM.get().getDefaultInstance(),
         };
@@ -1069,21 +1049,9 @@ public class TradeList {
                 }});
                 case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.MANA_BALANCE_EMPTY.get(), 5));
-                    add(new ItemStack(ModItems.LAKE_CHEST.get(), 1));
-                }});
-                case 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.MANA_BALANCE_EMPTY.get(), 5));
-                    add(new ItemStack(ModItems.LAKE_LEGGINGS.get(), 1));
-                }});
-                case 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.MANA_BALANCE_EMPTY.get(), 5));
-                    add(new ItemStack(ModItems.LAKE_BOOTS.get(), 1));
-                }});
-                case 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.MANA_BALANCE_EMPTY.get(), 5));
                     add(new ItemStack(ModItems.VOLCANO_HELMET.get(), 1));
                 }});
-                case 5 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.MANA_BALANCE_EMPTY.get(), 10));
                     add(new ItemStack(GemItems.LAKE_GEM.get(), 1));
                     add(new ItemStack(GemItems.VOLCANO_GEM.get(), 1));
@@ -3040,29 +3008,6 @@ public class TradeList {
                         new ItemStack(BunkerItems.BUNKER_BOSS_RUNE.get(), 4)));
         tradeRecipeMap.put(bunkerManaCrest4_E,
                 List.of(new ItemStack(BunkerItems.BUNKER_MANA_CREST_3.get(), 4)));
-    }
-
-    public static void purpleIronWeapon() {
-        ItemStack purpleIronBud2 = new ItemStack(ModItems.PURPLE_IRON_BUD_2.get(), 2);
-        ItemStack purpleIronSword = new ItemStack(ModItems.PURPLE_IRON_SWORD.get());
-        ItemStack purpleIronBow = new ItemStack(ModItems.PURPLE_IRON_BOW.get());
-        ItemStack purpleIronSceptre = new ItemStack(ModItems.PURPLE_IRON_SCEPTRE.get());
-        ItemStack[] itemStacks = {
-                purpleIronBud2,
-                purpleIronSword, purpleIronBow, purpleIronSceptre
-        };
-        List<ItemStack> contentList = new ArrayList<>();
-        Collections.addAll(contentList, itemStacks);
-        MyVillagerData.setMyVillagerData("紫晶工匠", "purpleIronWeapon",
-                CustomStyle.styleOfPurpleIron, VillagerType.PLAINS, VillagerProfession.TOOLSMITH, contentList);
-        tradeRecipeMap.put(purpleIronBud2,
-                List.of(new ItemStack(ModItems.PURPLE_IRON_WEAPON_PIECE.get(), 1)));
-        tradeRecipeMap.put(purpleIronSword,
-                List.of(new ItemStack(ModItems.PURPLE_IRON_WEAPON_PIECE.get(), 2)));
-        tradeRecipeMap.put(purpleIronBow,
-                List.of(new ItemStack(ModItems.PURPLE_IRON_WEAPON_PIECE.get(), 2)));
-        tradeRecipeMap.put(purpleIronSceptre,
-                List.of(new ItemStack(ModItems.PURPLE_IRON_WEAPON_PIECE.get(), 2)));
     }
 
     public static void mushroomGem() {

@@ -83,24 +83,6 @@ public class ForgeRecipe {
             add(new ItemStack(Items.LEATHER, 10));
         }});
 
-        recipes.put(ModItems.LAKE_CHEST.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.LEATHER, 16));
-        }});
-
-        recipes.put(ModItems.LAKE_LEGGINGS.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.LEATHER, 14));
-        }});
-
-        recipes.put(ModItems.LAKE_BOOTS.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.LEATHER, 8));
-        }});
-
         recipes.put(ModItems.LAKE_SWORD_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
             add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));

@@ -309,8 +309,6 @@ public class Utils {
         CoolDownItem.add(WindItems.WIND_SWORD_1.get());
         CoolDownItem.add(WindItems.WIND_SWORD_2.get());
         CoolDownItem.add(WindItems.WIND_SWORD_3.get());
-        CoolDownItem.add(ModItems.FOREST_BOSS_SWORD.get());
-        CoolDownItem.add(ModItems.VOLCANO_BOSS_SWORD.get());
         CoolDownItem.add(ModItems.SAKURA_SWORD.get());
     }
 

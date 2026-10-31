@@ -78,7 +78,7 @@ public class TabooSwiftArmor extends WraqArmor implements ForgeItem {
     public List<ItemStack> forgeRecipe() {
         return List.of(
                 new ItemStack(ModItems.CONSTRAINT_TABOO.get(), 1),
-                new ItemStack(ModItems.PURPLE_IRON_HELMET.get(), 1),
+                new ItemStack(ModItems.PURPLE_IRON_INGOT.get(), 16),
                 new ItemStack(OreItems.WRAQ_ORE_3_ITEM.get(), 32)
         );
     }

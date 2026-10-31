@@ -264,8 +264,7 @@ public class WraqForge extends Item {
         if (forestEquips.contains(item)) {
             Guide.trigV2(player, Guide.StageV2.FOREST_EQUIP);
         }
-        Set<Item> lakeEquips = Set.of(ModItems.LAKE_HELMET.get(), ModItems.LAKE_CHEST.get(),
-                ModItems.LAKE_LEGGINGS.get(), ModItems.LAKE_BOOTS.get(),
+        Set<Item> lakeEquips = Set.of(ModItems.LAKE_HELMET.get(),
                 ModItems.LAKE_SWORD_0.get(), ModItems.LAKE_BOW_0.get(), ModItems.LAKE_SCEPTRE_0.get());
         if (lakeEquips.contains(item)) {
             Guide.trigV2(player, Guide.StageV2.LAKE_EQUIP);

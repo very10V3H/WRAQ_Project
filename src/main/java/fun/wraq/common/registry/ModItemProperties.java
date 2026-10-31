@@ -11,7 +11,6 @@ public class ModItemProperties {
         MakeBow(fun.wraq.common.registry.ModItems.VOLCANO_BOW_0.get());
         MakeBow(fun.wraq.common.registry.ModItems.SKY_BOW.get());
         MakeBow(fun.wraq.common.registry.ModItems.NETHER_BOW.get());
-        MakeBow(fun.wraq.common.registry.ModItems.SKY_BOSS_BOW.get());
         MakeBow(fun.wraq.common.registry.ModItems.WITHER_BOW_0.get());
     }
 

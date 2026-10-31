@@ -26,6 +26,7 @@ import fun.wraq.series.instance.series.castle.CastleManaArmor;
 import fun.wraq.series.instance.series.castle.CastleSwiftArmor;
 import fun.wraq.series.instance.series.castle.RandomCuriosAttributesUtil;
 import fun.wraq.series.instance.series.harbinger.curio.HarbingerCurio;
+import fun.wraq.series.instance.series.purple.PurpleIronHeartGem;
 import fun.wraq.series.moontain.equip.MoontainEquip;
 import fun.wraq.series.overworld.forging.ForgingStone0;
 import fun.wraq.series.overworld.forging.ForgingStone1;
@@ -44,6 +45,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -599,10 +601,16 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
         }
 
         boolean correctType = (!gem.getItem().equals(GemItems.CASTLE_WEAPON_GEM.get()) || Utils.mainHandTag.containsKey(equip.getItem()))
-                && (!gem.getItem().equals(GemItems.CASTLE_ARMOR_GEM.get()) || Utils.armorTag.containsKey(equip.getItem()));
+                && (!gem.getItem().equals(GemItems.CASTLE_ARMOR_GEM.get()) || Utils.armorTag.containsKey(equip.getItem()))
+                && (!(gem.getItem() instanceof PurpleIronHeartGem) || isChestplate(equip));
         return hasGemInFirstSlot && canInsertItemIntoOutPutSlot(inventory) && hasSwordBowSceptreInSecondSlot &&
                 inventory.getItem(2).isEmpty() && correctType;
     }   //镶嵌
+
+    private static boolean isChestplate(ItemStack stack) {
+        return stack.getItem() instanceof ArmorItem armorItem
+                && armorItem.getType() == ArmorItem.Type.CHESTPLATE;
+    }
 
     private static boolean hasRecipeOfOpenSlot(ForgingBlockEntity blockEntity) {
         SimpleContainer inventory = new SimpleContainer(blockEntity.itemStackHandler.getSlots());
