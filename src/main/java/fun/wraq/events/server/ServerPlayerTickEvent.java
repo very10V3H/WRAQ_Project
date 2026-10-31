@@ -360,13 +360,15 @@ public class ServerPlayerTickEvent {
                         data.putDouble("Xp", xpValue - needXpForLevelUp);
                         player.experienceProgress = (float) rate;
 
-                        // AI-Generated, 2026-10-18 精通系统：每级 +1 点，合并后的点数池 = 等级
-                        MasteryData.onLevelUp(player, oldLevel, oldLevel + 1);
+                        // AI-Generated, 2026-10-18 精通系统：初始 45 点，45 级后每级 +1 点
+                        int masteryGained = MasteryData.onLevelUp(player, oldLevel, oldLevel + 1);
                         MasteryData.sync(serverPlayer);
-                        Compute.sendFormatMSG(player, Component.literal("维瑞阿契").withStyle(ChatFormatting.AQUA),
-                                Component.literal("你获得了一点精通点，当前剩余的精通点为: " +
-                                        (data.getInt(StringUtils.MasteryPoint_Total)
-                                                - data.getInt(StringUtils.MasteryPoint_Used))).withStyle(ChatFormatting.WHITE));
+                        if (masteryGained > 0) {
+                            Compute.sendFormatMSG(player, Component.literal("维瑞阿契").withStyle(ChatFormatting.AQUA),
+                                    Component.literal("你获得了 " + masteryGained + " 点精通点，当前剩余的精通点为: " +
+                                            (data.getInt(StringUtils.MasteryPoint_Total)
+                                                    - data.getInt(StringUtils.MasteryPoint_Used))).withStyle(ChatFormatting.WHITE));
+                        }
                         if (player.experienceLevel % 5 == 0) {
                             ModNetworking.sendToClient(new SoundsS2CPacket(3), (ServerPlayer) player);
                             Compute.formatBroad(player.level(), Te.m("经验", ChatFormatting.LIGHT_PURPLE),

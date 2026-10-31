@@ -156,7 +156,8 @@ public class MasteryScreen extends Screen {
                 Component.literal("精通页名称"));
         presetNameBox.setMaxLength(16);
         presetNameBox.setBordered(false);
-        presetNameBox.setTextColor(TEXT);
+        // 原版 EditBox 会绘制文字阴影，重命名弹窗中使用无阴影自定义绘制。
+        presetNameBox.setTextColor(0x00000000);
         presetNameBox.setVisible(false);
         this.addRenderableWidget(presetNameBox);
         updatePresetNameBoxPosition();
@@ -389,6 +390,25 @@ public class MasteryScreen extends Screen {
             graphics.renderComponentTooltip(this.font, tooltip, mouseX, mouseY);
         }
         super.render(graphics, mouseX, mouseY, partialTick);
+        if (renameOpen) {
+            drawPresetNameText(graphics);
+        }
+    }
+
+    /** EditBox 原版文字带阴影；这里用无阴影文字重绘，并补上光标。 */
+    private void drawPresetNameText(GuiGraphics graphics) {
+        if (presetNameBox == null || !presetNameBox.isVisible()) {
+            return;
+        }
+        int x = presetNameBox.getX() + 4;
+        int y = presetNameBox.getY() + (presetNameBox.getHeight() - 8) / 2;
+        String value = presetNameBox.getValue();
+        graphics.drawString(this.font, value, x, y, TEXT, false);
+        if (presetNameBox.isFocused() && (System.currentTimeMillis() / 500) % 2 == 0) {
+            int cursor = Math.max(0, Math.min(value.length(), presetNameBox.getCursorPosition()));
+            int cursorX = x + this.font.width(value.substring(0, cursor));
+            graphics.fill(cursorX, y - 1, cursorX + 1, y + 9, TEXT);
+        }
     }
 
     private void drawPanel(GuiGraphics graphics, int mouseX, int mouseY) {
