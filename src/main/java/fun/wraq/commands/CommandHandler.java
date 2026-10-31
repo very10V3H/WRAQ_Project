@@ -48,6 +48,8 @@ public class CommandHandler {
         ItemAttributeCommand.register(event.getDispatcher());
         // AI-Generated, 2026-10-30 /vmd trade 运行时 NPC 交易内容与配方调整
         TradeCommand.register(event.getDispatcher());
+        // AI-Generated, 2026-10-31 /vmd summonmod <mod|all> 召唤指定模组及其依赖模组的全部生物
+        SummonModMobsCommand.register(event.getDispatcher());
         event.getDispatcher().register(
                 Commands.literal(Utils.MOD_ID).then(
                         Commands.literal("info")
