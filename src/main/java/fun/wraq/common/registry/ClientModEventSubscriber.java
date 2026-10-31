@@ -174,6 +174,7 @@ public class ClientModEventSubscriber {
         event.registerAboveAll("mob_attributes_hud", MobAttributesHud.MOB_ATTRIBUTES_HUD);
         event.registerAboveAll("player_other_attributes_hud", PlayerOtherAttributesHud.OTHER_PLAYER_HUD);
         event.registerAboveAll("item_exp_get_hud", ItemAndExpGetHud.ITEM_EXP_GET_HUD);
+        event.registerAboveAll("attack_hint_hud", AttackHintHud.ATTACK_HINT_HUD);
 
         event.registerAboveAll("main_quest_hud", MainQuestHud.MAIN_QUEST_HUD);
         event.registerAboveAll("waypoint_hud", WaypointHud.WAYPOINT_HUD);
