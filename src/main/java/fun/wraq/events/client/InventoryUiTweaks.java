@@ -19,6 +19,7 @@ import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -122,16 +123,18 @@ public final class InventoryUiTweaks {
         if (!isTargetScreen(screen)) {
             return;
         }
-        int recipeX = screen.getGuiLeft() + RECIPE_BUTTON_X;
-        int recipeY = screen.getGuiTop() + RECIPE_BUTTON_Y;
-        for (GuiEventListener listener : screen.children()) {
-            if (listener instanceof ImageButton button
-                    && button.getWidth() == RECIPE_BUTTON_WIDTH
-                    && button.getHeight() == RECIPE_BUTTON_HEIGHT
-                    && button.getX() == recipeX
-                    && button.getY() == recipeY) {
-                button.visible = false;
-                button.active = false;
+        if (!(screen instanceof CreativeModeInventoryScreen)) {
+            int recipeX = screen.getGuiLeft() + RECIPE_BUTTON_X;
+            int recipeY = screen.getGuiTop() + RECIPE_BUTTON_Y;
+            for (GuiEventListener listener : screen.children()) {
+                if (listener instanceof ImageButton button
+                        && button.getWidth() == RECIPE_BUTTON_WIDTH
+                        && button.getHeight() == RECIPE_BUTTON_HEIGHT
+                        && button.getX() == recipeX
+                        && button.getY() == recipeY) {
+                    button.visible = false;
+                    button.active = false;
+                }
             }
         }
         addIdCardUi(screen, event);
@@ -152,11 +155,17 @@ public final class InventoryUiTweaks {
      * </pre>
      */
     private static void addIdCardUi(AbstractContainerScreen<?> screen, ScreenEvent.Init.Post event) {
+        boolean creative = screen instanceof CreativeModeInventoryScreen;
         int panelY = Math.max(4, Math.min(screen.getGuiTop(), screen.height - PANEL_HEIGHT - 4));
         int panelX = findPanelX(screen);
         int barX = (screen.width - BAR_WIDTH) / 2;
-        int barTopY = panelY - 24;
-        int barBottomY = panelY + PANEL_HEIGHT + 4;
+        // 创造模式物品栏贴靠屏幕顶部，横排放到物品栏下方，避免遮住原有页签。
+        int barTopY = creative
+                ? screen.getGuiTop() + screen.getYSize() + 34
+                : panelY - 24;
+        int barBottomY = creative
+                ? barTopY + BAR_HEIGHT + 4
+                : panelY + PANEL_HEIGHT + 4;
 
         boolean fullLayoutFits = panelX >= 0
                 && barX >= 4 && barX + BAR_WIDTH <= screen.width - 4
@@ -352,7 +361,7 @@ public final class InventoryUiTweaks {
      * 避免 compileOnly API 依赖缺少 client 实现时编译失败。
      */
     private static boolean isTargetScreen(AbstractContainerScreen<?> screen) {
-        if (screen instanceof InventoryScreen) {
+        if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen) {
             return true;
         }
         String name = screen.getClass().getName();
