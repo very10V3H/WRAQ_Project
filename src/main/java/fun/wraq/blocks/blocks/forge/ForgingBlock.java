@@ -2,6 +2,9 @@ package fun.wraq.blocks.blocks.forge;
 
 import fun.wraq.blocks.entity.ForgingBlockEntity;
 import fun.wraq.blocks.entity.ModBlockEntities;
+import fun.wraq.networking.ModNetworking;
+import fun.wraq.networking.misc.TeamPackets.ScreenSetS2CPacket;
+import fun.wraq.process.system.forge.ForgeEquipUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -86,6 +89,11 @@ public class ForgingBlock extends BaseEntityBlock {
     public InteractionResult use(BlockState pState, Level pLevel, BlockPos pPos,
                                  Player pPlayer, InteractionHand pHand, BlockHitResult pHit) {
         if (!pLevel.isClientSide()) {
+            if (pHand == InteractionHand.MAIN_HAND && !pPlayer.isShiftKeyDown()
+                    && !ForgeEquipUtils.getPlayerInZoneItemList(pPlayer).isEmpty()) {
+                ModNetworking.sendToClient(new ScreenSetS2CPacket(4), (ServerPlayer) pPlayer);
+                return InteractionResult.sidedSuccess(false);
+            }
             BlockEntity entity = pLevel.getBlockEntity(pPos);
             if (entity instanceof ForgingBlockEntity) {
                 NetworkHooks.openScreen(((ServerPlayer) pPlayer), (ForgingBlockEntity) entity, pPos);

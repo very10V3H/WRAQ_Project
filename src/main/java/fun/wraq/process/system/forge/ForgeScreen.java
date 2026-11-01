@@ -10,6 +10,7 @@ import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.forge.ForgeRandomEquip;
 import fun.wraq.common.impl.forge.ForgeRandomEquipUtils;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.item.InventoryOperation;
@@ -29,6 +30,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
@@ -45,7 +47,7 @@ public class ForgeScreen extends WraqScreen {
     private List<ItemStack> playerStacks = new ArrayList<>();
     private List<ItemStack> products = new ArrayList<>();
     private final List<Button> reforgeButtons = new ArrayList<>();
-    private final List<Button> stationButtons = new ArrayList<>();
+    private ItemStack hoveredMaterialStack;
 
     public ForgeScreen() {
         super(Component.translatable("menu.forge"));
@@ -86,7 +88,6 @@ public class ForgeScreen extends WraqScreen {
         int X = this.width / 2;
         int Y = this.height / 2;
         reforgeButtons.clear();
-        stationButtons.clear();
         this.addRenderableWidget(Button.builder(Component.translatable("←"), (p_280814_) -> {
             if (page > 0) page--;
         }).pos(X - 39 + 2, Y - 20 + 97).size(20, 20).build());
@@ -116,13 +117,11 @@ public class ForgeScreen extends WraqScreen {
             reforgeButton.visible = false;
             this.addRenderableWidget(reforgeButton);
             reforgeButtons.add(reforgeButton);
-            Button stationButton = Button.builder(Component.literal("强化/宝石"), (p_280814_) -> {
-                ModNetworking.sendToServer(new OpenForgingStationC2SPacket());
-            }).pos(X + xOffset - 24, Y + yOffset + 86).size(64, 16).build();
-            stationButton.visible = false;
-            this.addRenderableWidget(stationButton);
-            stationButtons.add(stationButton);
         }
+        // 左下角固定入口：打开附近锻造台，用于强化与宝石镶嵌。
+        this.addRenderableWidget(Button.builder(Component.literal("强化/宝石镶嵌"), (p_280814_) -> {
+            ModNetworking.sendToServer(new OpenForgingStationC2SPacket());
+        }).pos(X - 144, Y + 76).size(90, 18).build());
         updateReforgeButtons();
     }
 
@@ -130,8 +129,6 @@ public class ForgeScreen extends WraqScreen {
         for (int i = 0; i < reforgeButtons.size(); i++) {
             int index = page * 3 + i;
             reforgeButtons.get(i).visible = index < products.size()
-                    && canReforge(products.get(index));
-            stationButtons.get(i).visible = index < products.size()
                     && canReforge(products.get(index));
         }
     }
@@ -155,6 +152,7 @@ public class ForgeScreen extends WraqScreen {
 
     public void render(GuiGraphics p_96310_, int x, int y, float v) {
         GuiGraphics guiGraphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
+        hoveredMaterialStack = null;
         this.renderBackground(guiGraphics);
         RenderSystem.setShader(GameRenderer::getPositionTexShader);
         RenderSystem.setShaderColor(1, 1, 1, 1);
@@ -234,7 +232,11 @@ public class ForgeScreen extends WraqScreen {
         guiGraphics.drawCenteredString(fontRenderer,
                 Te.s("共" + ((size - 1) / 3 + 1) + "页 " + (size) + "件物品", ChatFormatting.BLUE),
                 this.width / 2 + 80, this.height / 2 - 22 + 105, 0);
-        if (hoveredComponents != null) {
+        if (hoveredMaterialStack != null) {
+            super.render(p_96310_, x, y, v);
+            guiGraphics.flush();
+            guiGraphics.renderTooltip(font, hoveredMaterialStack, x, y);
+        } else if (hoveredComponents != null) {
             super.render(p_96310_, x, y, v);
             guiGraphics.flush();
             guiGraphics.renderComponentTooltip(fontRenderer, hoveredComponents, x, y);
@@ -314,7 +316,9 @@ public class ForgeScreen extends WraqScreen {
         guiGraphics.flush();
 
         if (hoveredIndex >= 0) {
-            return materialTooltip(materials.get(hoveredIndex));
+            // 材料悬浮和锻造产物使用同一种原版物品 tooltip 渲染方式。
+            hoveredMaterialStack = materials.get(hoveredIndex);
+            return List.of();
         }
         if (ellipsisHovered) {
             return remainingMaterialTooltip(materials);
@@ -338,7 +342,12 @@ public class ForgeScreen extends WraqScreen {
     private List<Component> materialTooltip(ItemStack material) {
         List<Component> lines = new ArrayList<>();
         int need = material.getCount();
-        int have = mc.player == null ? 0 : InventoryOperation.itemStackCount(mc.player, material.getItem());
+        int have;
+        if (material.is(ModItems.GOLDEN_VB.get())) {
+            have = (int) ClientUtils.VBNUM;
+        } else {
+            have = mc.player == null ? 0 : InventoryOperation.itemStackCount(mc.player, material.getItem());
+        }
         if (have >= need) {
             lines.add(Te.s(material, " (", have, ChatFormatting.AQUA, "/", need,
                     CustomStyle.styleOfMoon, ")", " √", ChatFormatting.GREEN));
@@ -350,6 +359,9 @@ public class ForgeScreen extends WraqScreen {
             lines.add(Component.literal("这件物品可由村民兑换/灌注获取.")
                     .withStyle(ChatFormatting.AQUA));
         }
+        // 在需求数量下方补充物品完整 tooltip（名称、描述、属性等）。
+        lines.addAll(material.getTooltipLines(mc.player,
+                mc.options.advancedItemTooltips ? TooltipFlag.Default.ADVANCED : TooltipFlag.Default.NORMAL));
         return lines;
     }
 

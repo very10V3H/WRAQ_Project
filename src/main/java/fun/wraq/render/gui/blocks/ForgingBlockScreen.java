@@ -51,7 +51,7 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
     private static final int[] SLOT_X = {33, 33, 83, 135, 135};
     private static final int[] SLOT_Y = {15, 43, 43, 15, 43};
     private static final int[] SLOT_COLORS = {
-            0xFFFF5555, 0xFFFFB84D, 0xFF66DD66, 0xFF55AAFF, 0xFFCC88FF
+            0xFFFF5555, 0xFFFFB84D, 0xFF66DD66, 0xFF55AAFF, 0xFFFFB84D
     };
 
     public ForgingBlockScreen(ForgingBlockMenu menu, Inventory inventory, Component component) {
@@ -222,6 +222,7 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
     public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float delta) {
         renderBackground(guiGraphics);
         super.render(guiGraphics, mouseX, mouseY, delta);
+        renderCarriedSlotBorder(guiGraphics, mouseX, mouseY);
         renderTooltip(guiGraphics, mouseX, mouseY);
 
         Minecraft mc = Minecraft.getInstance();
@@ -305,6 +306,20 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
                 guiGraphics.renderComponentTooltip(fontRenderer, ForgeEquipUtils.getTierAndValueDescription(), mouseX, mouseY);
             }
         }
+    }
+
+    /** 鼠标拿着物品时，为光标上的物品绘制对应槽位的颜色边框。 */
+    private void renderCarriedSlotBorder(GuiGraphics graphics, int mouseX, int mouseY) {
+        ItemStack carried = menu.getCarried();
+        if (carried.isEmpty()) {
+            return;
+        }
+        int targetSlot = matchingSlot(carried);
+        if (targetSlot < 0) {
+            return;
+        }
+        // 原版光标物品以鼠标为中心绘制在 16x16 区域内。
+        drawSlotBorder(graphics, mouseX - 8, mouseY - 8, SLOT_COLORS[targetSlot]);
     }
 
     @Override

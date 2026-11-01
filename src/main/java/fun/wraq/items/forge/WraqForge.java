@@ -59,7 +59,8 @@ public class WraqForge extends Item {
     public static void tryToForge(Player player, Item forgedItem) throws IOException {
         ItemStack forgeHammer = player.getMainHandItem();
         Item hammer = forgeHammer.getItem();
-        if (!(hammer instanceof ForgeHammer || hammer instanceof SmithHammer)) {
+        boolean ignoreForgeQuality = ForgeEquipUtils.ignoresForgeQuality(forgedItem);
+        if (!(hammer instanceof ForgeHammer || hammer instanceof SmithHammer) && !ignoreForgeQuality) {
             Compute.sendFormatMSG(player, Te.s("锻造", ChatFormatting.GRAY),
                     Te.s("请手持 ", "锻造锤", ChatFormatting.GOLD, "  进行锻造."));
             return;
@@ -97,9 +98,11 @@ public class WraqForge extends Item {
                 if (!ForgeEquipUtils.ignoresForgeQuality(forgedItem)) {
                     Compute.playerItemUseWithRecord(player);
                 }
-            } else {
-                SmithHammer smithHammer = (SmithHammer) hammer;
+            } else if (hammer instanceof SmithHammer smithHammer) {
                 tier = ForgeEquipUtils.getOneTimeForgeTier(smithHammer.getTier());
+            } else {
+                // 无视锻造品质的装备无需锻造锤，品质取基础值即可。
+                tier = 1;
             }
             // 重铸随机属性装备：清除旧属性并重新 roll
             if (sameStack.getItem() instanceof ForgeRandomEquip randomEquip) {
@@ -140,9 +143,11 @@ public class WraqForge extends Item {
                     if (!ForgeEquipUtils.ignoresForgeQuality(forgedItem)) {
                         Compute.playerItemUseWithRecord(player);
                     }
-                } else {
-                    SmithHammer smithHammer = (SmithHammer) hammer;
+                } else if (hammer instanceof SmithHammer smithHammer) {
                     tier = ForgeEquipUtils.getOneTimeForgeTier(smithHammer.getTier());
+                } else {
+                    // 无视锻造品质的装备无需锻造锤，品质取基础值即可。
+                    tier = 1;
                 }
                 if (tier < result.oldTier()) {
                     tier = result.oldTier();
