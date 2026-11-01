@@ -28,9 +28,11 @@ import fun.wraq.process.system.xp.MyExpSystem;
 import fun.wraq.projectiles.mana.ManaArrow;
 import fun.wraq.projectiles.mana.swordair.SwordAir;
 import fun.wraq.render.hud.networking.ExpGetResetS2CPacket;
+import fun.wraq.render.hud.networking.PlayerIsInBattleS2CPacket;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.WraqItem;
 import fun.wraq.series.instance.series.warden.gem.AncientEchoGem;
+import fun.wraq.series.overworld.chapter7.star.StarBottle;
 import fun.wraq.series.overworld.divine.DivineUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -61,6 +63,7 @@ import net.minecraftforge.event.entity.item.ItemTossEvent;
 import net.minecraftforge.event.entity.living.LivingConversionEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.event.entity.player.PlayerXpEvent;
@@ -150,6 +153,15 @@ public class VariousEvents {
     }
 
     @SubscribeEvent
+    public static void onPlayerDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            // 玩家死亡立即解除战斗状态，不等脱战窗口结束。
+            StarBottle.playerLastBattleTick.remove(serverPlayer);
+            ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(false), serverPlayer);
+        }
+    }
+
+    @SubscribeEvent
     public static void Clone(PlayerEvent.Clone event) {
         if (!event.getEntity().level().isClientSide) {
             // AI-Generated, 2026-10-18: 死亡重生会重建玩家实体，
@@ -158,6 +170,9 @@ public class VariousEvents {
             Player player = event.getOriginal();
             ServerPlayer serverPlayer = (ServerPlayer) player;
             if (event.isWasDeath()) {
+                StarBottle.playerLastBattleTick.remove(player);
+                StarBottle.playerLastBattleTick.remove(event.getEntity());
+                ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(false), (ServerPlayer) event.getEntity());
                 serverPlayer.teleportTo(serverPlayer.getServer().getLevel(Level.OVERWORLD),
                         437.5, 69, 916.6, 0, 0);
                 NewTeamInstanceHandler.getInstances().forEach(instance -> {
