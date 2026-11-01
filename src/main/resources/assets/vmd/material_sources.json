@@ -1278,18 +1278,6 @@
   "vmd:lavender_bracelet": [
     "挑战「紫水晶巨蟹」获得"
   ],
-  "vmd:life_armor_boots_e": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:life_armor_chest_e": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:life_armor_helmet_e": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:life_armor_leggings_e": [
-    "通过灌注台灌注获得"
-  ],
   "vmd:life_crystal1": [
     "通过灌注台灌注获得"
   ],
@@ -1310,16 +1298,13 @@
     "通过灌注台灌注获得"
   ],
   "vmd:lifemanaarmorboots": [
-    "在「魔力装备制作师」处获取"
+    "在炼金术士锻造台锻造获得"
   ],
   "vmd:lifemanaarmorchest": [
-    "在「魔力装备制作师」处获取"
-  ],
-  "vmd:lifemanaarmorhelmet": [
-    "在「魔力装备制作师」处获取"
+    "在炼金术士锻造台锻造获得"
   ],
   "vmd:lifemanaarmorleggings": [
-    "在「魔力装备制作师」处获取"
+    "在炼金术士锻造台锻造获得"
   ],
   "vmd:lightning_crystal1": [
     "通过灌注台灌注获得"
@@ -1788,35 +1773,14 @@
     "在每周商店兑换",
     "在「无尽核心商店」兑换"
   ],
-  "vmd:obsi_armor_boots_e": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:obsi_armor_chest_e": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:obsi_armor_helmet_e": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:obsi_armor_leggings_e": [
-    "通过灌注台灌注获得"
-  ],
   "vmd:obsi_mana_gem": [
     "在「黑曜能量提取师」处获取"
   ],
   "vmd:obsi_mana_gem_d": [
     "通过灌注台灌注获得"
   ],
-  "vmd:obsimanaarmorboots": [
-    "在「魔力装备制作师」处获取"
-  ],
-  "vmd:obsimanaarmorchest": [
-    "在「魔力装备制作师」处获取"
-  ],
   "vmd:obsimanaarmorhelmet": [
-    "在「魔力装备制作师」处获取"
-  ],
-  "vmd:obsimanaarmorleggings": [
-    "在「魔力装备制作师」处获取"
+    "在炼金术士锻造台锻造获得"
   ],
   "vmd:olive_oil": [
     "在「中秋活动商店」兑换"

@@ -1,7 +1,0 @@
-{
-    "parent": "item/generated",
-    "textures": {
-        "layer0": "vmd:item/obsimana_leggings",
-        "layer1": "vmd:item/obsimana_leggings_overlay"
-    }
-}

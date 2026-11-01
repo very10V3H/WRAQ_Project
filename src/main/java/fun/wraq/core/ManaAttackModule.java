@@ -33,6 +33,7 @@ import fun.wraq.projectiles.mana.ManaArrow;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.comsumable.passive.mixture.Mixture;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
+import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
 import fun.wraq.series.overworld.extraordinary.equip.KanupusSword;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -100,6 +101,7 @@ public class ManaAttackModule {
         NormalAttackDamageEnhance += DamageInfluence.getPlayerNormalManaAttackDamageEnhance(player); // 普通法球攻击伤害提升
         if (mainShoot) {
             VolcanoArmor.onAttack(player);
+            ObsiManaArmor.onAttack(player);
         }
         Random random = new Random();
         boolean isCrit = random.nextDouble(1) < PlayerAttributes.critRate(player);

@@ -34,46 +34,38 @@ public class ForgeRecipe {
     public static void forgeDrawRecipeInit() {
         recipes.put(ModItems.PLAIN_BOOTS.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
-            add(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_0.get(), 7));
             add(new ItemStack(Items.LEATHER, 4));
         }});
 
         recipes.put(ModItems.PLAIN_SWORD_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
-            add(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_0.get(), 7));
         }});
 
         recipes.put(ModItems.PLAIN_BOW_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
-            add(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_0.get(), 7));
         }});
 
         recipes.put(ModItems.LIFE_SCEPTRE_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
-            add(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_0.get(), 7));
         }});
 
         recipes.put(ModItems.FOREST_CHEST.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
-            add(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_0.get(), 14));
             add(new ItemStack(Items.LEATHER, 16));
         }});
 
         recipes.put(ModItems.FOREST_LEGGINGS.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
-            add(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_0.get(), 14));
             add(new ItemStack(Items.LEATHER, 14));
         }});
 
         recipes.put(ModItems.FOREST_SWORD_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
-            add(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_0.get(), 14));
             add(new ItemStack(ModItems.PLAIN_SWORD_0.get()));
         }});
 
         recipes.put(ModItems.FOREST_BOW_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
-            add(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_0.get(), 14));
             add(new ItemStack(ModItems.PLAIN_BOW_0.get()));
         }});
 
@@ -99,20 +91,18 @@ public class ForgeRecipe {
         }});
 
         recipes.put(ModItems.VOLCANO_HELMET.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.VOLCANO_RUNE.get(), 3));
-            add(new ItemStack(ModItems.FIRE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.LEATHER, 10));
+            add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 10));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 3));
         }});
 
         recipes.put(ModItems.VOLCANO_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.VOLCANO_RUNE.get(), 3));
-            add(new ItemStack(ModItems.FIRE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.IRON_INGOT, 16));
+            add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 10));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 3));
         }});
 
         recipes.put(ModItems.VOLCANO_BOW_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.VOLCANO_RUNE.get(), 3));
-            add(new ItemStack(ModItems.FIRE_ELEMENT_PIECE_0.get(), 14));
+            add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 10));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 3));
         }});
 
         recipes.put(NewC1Items.MINE_CHEST.get(), new ArrayList<>() {{

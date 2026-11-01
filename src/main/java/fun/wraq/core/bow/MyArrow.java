@@ -31,6 +31,7 @@ import fun.wraq.series.comsumable.passive.quiver.QuiverAttack;
 import fun.wraq.series.instance.series.castle.CastleBow;
 import fun.wraq.series.instance.series.taboo.TabooSwiftArmor;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
+import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
 import fun.wraq.series.overworld.chapter2.blackForest.HuskSword;
 import fun.wraq.series.overworld.chapter2.sea.Sword.SeaSword;
 import fun.wraq.series.overworld.chapter7.BoneImpKnife;
@@ -164,6 +165,7 @@ public class MyArrow extends AbstractArrow {
         double defencePenetration0 = PlayerAttributes.defencePenetration0(player);
         if (shootByPlayer && myArrow.mainShoot) {
             VolcanoArmor.onAttack(player);
+            ObsiManaArmor.onAttack(player);
         }
         double critRate = PlayerAttributes.critRate(player);
         double critDamage = PlayerAttributes.critDamage(player);

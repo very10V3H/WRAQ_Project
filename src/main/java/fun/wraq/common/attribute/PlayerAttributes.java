@@ -80,6 +80,8 @@ import fun.wraq.series.overworld.chapter1.forest.ForestArmor;
 import fun.wraq.series.overworld.chapter1.mine.MineShield;
 import fun.wraq.series.overworld.chapter1.plain.PlainArmor;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
+import fun.wraq.series.overworld.chapter2.manaArmor.LifeMana.LifeManaArmor;
+import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
 import fun.wraq.series.overworld.cold.sc4.ColdIronArmor;
 import fun.wraq.series.overworld.divine.DivineUtils;
 import fun.wraq.series.overworld.sakura.EarthMana.EarthPower;
@@ -314,7 +316,7 @@ public class PlayerAttributes {
     }
 
     public static double critRate(Player player) {
-        if (VolcanoArmor.isGuaranteedCrit(player)) {
+        if (VolcanoArmor.isGuaranteedCrit(player) || ObsiManaArmor.isGuaranteedCrit(player)) {
             return 1;
         }
         if (canGetFromCache(player, Utils.critRate)) {
@@ -469,6 +471,8 @@ public class PlayerAttributes {
         movementSpeedUp += ChangedAttributesModifier.getModifierValue(player, ChangedAttributesModifier.movementSpeedUp);
         // 平原靴子 - 平原之风：每损失1%生命值提供1%移动速度
         movementSpeedUp += PlainArmor.getMissingHealthMovementSpeed(player);
+        // 生机魔力靴子：每损失1%生命值提供1.5%移动速度
+        movementSpeedUp += LifeManaArmor.getMissingHealthMovementSpeed(player);
 
         if (data.contains(StringUtils.SakuraDemonSword) && data.getInt(StringUtils.SakuraDemonSword) > tick)
             movementSpeedUp += 0.2;
@@ -626,6 +630,8 @@ public class PlayerAttributes {
         // 以下为额外护甲
         // 森林胸甲 - 森之壁垒：生命值低于50%时获得20额外护甲
         exDefence += ForestArmor.getLowHealthDefence(player);
+        // 生机魔力胸甲 - 生命值低于50%时获得20额外护甲
+        exDefence += LifeManaArmor.getLowHealthDefence(player);
         if (player.getEffect(ModEffects.DefenceUP.get()) != null
                 && player.getEffect(ModEffects.DefenceUP.get()).getAmplifier() == 0) {
             exDefence += baseDefence * 0.25 + 5;
@@ -1269,6 +1275,7 @@ public class PlayerAttributes {
                 StringUtils.RandomAttributes.xpLevelManaDefence) * player.experienceLevel;
 
         // 以下为额外魔法抗性
+        exDefence += LifeManaArmor.getLowHealthManaDefence(player);
         if (player.getEffect(ModEffects.MANADefenceUP.get()) != null && player.getEffect(ModEffects.MANADefenceUP.get()).getAmplifier() == 0)
             exDefence += baseDefence * 0.25 + 3;
         if (player.getEffect(ModEffects.MANADefenceUP.get()) != null && player.getEffect(ModEffects.MANADefenceUP.get()).getAmplifier() == 1)

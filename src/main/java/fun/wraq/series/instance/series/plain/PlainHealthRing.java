@@ -16,7 +16,7 @@ public class PlainHealthRing extends WraqCurios implements Decomposable {
 
     public PlainHealthRing(Properties p_41383_, int level) {
         super(p_41383_);
-        Utils.maxHealth.put(this, new double[]{800, 1600, 2400, 3200}[level]);
+        Utils.maxHealth.put(this, new double[]{400, 700, 1000, 1500}[level]);
     }
 
     @Override

@@ -450,6 +450,9 @@ public class VMD {
             event.accept(ModItems.FORGE_PROTECT.get().getDefaultInstance());
             event.accept(GemItems.DISMANTLE.get().getDefaultInstance());
             event.accept(ModItems.FORGE_TEMPLATE.get().getDefaultInstance());
+            event.accept(GemItems.OPEN_SLOT.get().getDefaultInstance());
+            event.accept(GemItems.OPEN_SLOT_GOLDEN.get().getDefaultInstance());
+            event.accept(GemItems.OPEN_SLOT_DIAMOND.get().getDefaultInstance());
         }
         if (event.getTabKey().equals(ModCreativeModeTab.MONEYANDMISSION_TAB.getKey())) {
             event.accept(ModItems.PICK_UPGRADE_PAPER.get().getDefaultInstance());
@@ -460,6 +463,7 @@ public class VMD {
             event.accept(ModItems.GOLD_COIN.get().getDefaultInstance());
             event.accept(ModItems.SILVER_COIN.get().getDefaultInstance());
             event.accept(ModItems.COPPER_COIN.get().getDefaultInstance());
+            event.accept(ModItems.GOLDEN_VB.get().getDefaultInstance());
             event.accept(ModItems.ATTACK_UP_POTION_BAG.get().getDefaultInstance());
             event.accept(ModItems.DEFENCE_PENETRATION_POTION_BAG.get().getDefaultInstance());
             event.accept(ModItems.CRIT_RATE_UP_POTION_BAG.get().getDefaultInstance());

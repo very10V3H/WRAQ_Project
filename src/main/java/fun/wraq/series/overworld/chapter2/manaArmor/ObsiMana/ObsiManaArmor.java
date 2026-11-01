@@ -1,37 +1,35 @@
 package fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana;
 
+import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
+import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
+import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
+import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.render.toolTip.CustomStyle;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-public class ObsiManaArmor extends WraqArmor {
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+public class ObsiManaArmor extends WraqArmor implements ForgeItem {
 
     public ObsiManaArmor(ModArmorMaterials material, Type type) {
         super(material, type, new Properties().rarity(CustomStyle.EvokerItalic));
         if (type.equals(Type.HELMET)) {
-            Utils.healthRecover.put(this, 5d);
-            Utils.defence.put(this, 5d);
+            Utils.coolDownDecrease.put(this, 0.2d);
+            Utils.attackDamage.put(this, 45d);
+            Utils.manaDamage.put(this, 45d);
         }
-        if (type.equals(Type.CHESTPLATE)) {
-            Utils.defence.put(this, 10d);
-            Utils.maxHealth.put(this, 300d);
-        }
-        if (type.equals(Type.LEGGINGS)) {
-            Utils.maxHealth.put(this, 600d);
-            Utils.defence.put(this, 5d);
-        }
-        if (type.equals(Type.BOOTS)) {
-            Utils.movementSpeedCommon.put(this, 0.1);
-            Utils.maxHealth.put(this, 300d);
-        }
-        Utils.manaDamage.put(this, 75d);
-        Utils.maxMana.put(this, 10d);
-        Utils.manaPenetration0.put(this, 2d);
     }
 
     @Override
@@ -40,13 +38,63 @@ public class ObsiManaArmor extends WraqArmor {
     }
 
     @Override
+    public List<Component> getAdditionalComponents(ItemStack stack) {
+        List<Component> components = new ArrayList<>();
+        if (type.equals(Type.HELMET)) {
+            Compute.DescriptionPassive(components,
+                    Component.literal("黑曜蓄势").withStyle(CustomStyle.styleOfMana));
+            components.add(Component.literal(" 每第三次攻击必定暴击").withStyle(ChatFormatting.WHITE));
+        }
+        return components;
+    }
+
+    @Override
     public Component getSuffix() {
         return ComponentUtils.getSuffixOfChapterII();
     }
 
     @Override
-    public boolean isFoil(ItemStack p_41453_) {
-        return true;
+    public void tick(Player player) {
+        super.tick(player);
     }
 
+    @Override
+    public List<ItemStack> forgeRecipe() {
+        if (!type.equals(Type.HELMET)) {
+            return List.of();
+        }
+        return List.of(
+                new ItemStack(ModItems.LAKE_HELMET.get()),
+                new ItemStack(ModItems.VOLCANO_HELMET.get()),
+                new ItemStack(ModItems.EVOKER_SOUL.get(), 20));
+    }
+
+    @Override
+    public List<Zone> forgeZones() {
+        return List.of(ForgeEquipUtils.ALCHEMIST);
+    }
+
+    private static final Map<Player, Integer> attackCounts = new WeakHashMap<>();
+    private static final Map<Player, Integer> guaranteedCritTicks = new WeakHashMap<>();
+
+    /** 记录一次普通攻击；第三次攻击当 tick 内所有暴击判定必定成功。 */
+    public static void onAttack(Player player) {
+        if (!(player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ObsiManaArmor)) {
+            attackCounts.remove(player);
+            guaranteedCritTicks.remove(player);
+            return;
+        }
+        int count = attackCounts.getOrDefault(player, 0) + 1;
+        if (count >= 3) {
+            attackCounts.put(player, 0);
+            guaranteedCritTicks.put(player, player.tickCount);
+        } else {
+            attackCounts.put(player, count);
+        }
+    }
+
+    public static boolean isGuaranteedCrit(Player player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ObsiManaArmor
+                && guaranteedCritTicks.getOrDefault(player, -1) == player.tickCount;
+    }
 }

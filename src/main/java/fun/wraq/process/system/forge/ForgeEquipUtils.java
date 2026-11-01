@@ -49,8 +49,10 @@ public class ForgeEquipUtils {
     public static final Component BIRCH_VILLAGE_NAME = Te.s("沙岸村", CustomStyle.styleOfSunIsland);
     public static final ForgeItem.Zone SAKURA_VILLAGE = new ForgeItem.Zone(2445, 1799, 2353, 1719);
     public static final Component SAKURA_VILLAGE_NAME = Te.s("绯樱村", CustomStyle.styleOfSakura);
-    public static final ForgeItem.Zone SKY_CITY = new ForgeItem.Zone(1013, 64, 900, -42);
-    public static final Component SKY_CITY_NAME = Te.s("天空城", CustomStyle.styleOfSky);
+    public static final ForgeItem.Zone SKY_CITY = new ForgeItem.Zone(982, 41, 971, 29);
+    public static final Component SKY_CITY_NAME = Te.s("天空城锻造台", CustomStyle.styleOfSky);
+    public static final ForgeItem.Zone ALCHEMIST = new ForgeItem.Zone(979, 14, 961, -3);
+    public static final Component ALCHEMIST_NAME = Te.s("炼金术士锻造台", CustomStyle.styleOfWorld);
     public static final ForgeItem.Zone XUNNAN_VILLAGE = new ForgeItem.Zone(1268, -1024, 1066, -1132);
     public static final Component XUNNAN_VILLAGE_NAME = Te.s("薰楠村", CustomStyle.styleOfJacaranda);
     public static final ForgeItem.Zone XUNXI_VILLAGE = new ForgeItem.Zone(1093, -1241, 970, -1358);
@@ -77,6 +79,7 @@ public class ForgeEquipUtils {
         put(BIRCH_VILLAGE, BIRCH_VILLAGE_NAME);
         put(SAKURA_VILLAGE, SAKURA_VILLAGE_NAME);
         put(SKY_CITY, SKY_CITY_NAME);
+        put(ALCHEMIST, ALCHEMIST_NAME);
         put(XUNNAN_VILLAGE, XUNNAN_VILLAGE_NAME);
         put(XUNXI_VILLAGE, XUNXI_VILLAGE_NAME);
         put(MOONTAIN_STRONG_HOLD, MOONTAIN_STRONG_HOLD_NAME);
@@ -109,10 +112,7 @@ public class ForgeEquipUtils {
                 NewC1Items.MINE_HELMET.get(),
                 NewC1Items.MINE_CHEST.get(),
                 NewC1Items.MINE_LEGGINGS.get(),
-                NewC1Items.MINE_BOOTS.get(),
-                ModItems.VOLCANO_SWORD_0.get(),
-                ModItems.VOLCANO_BOW_0.get(),
-                ModItems.VOLCANO_HELMET.get()
+                NewC1Items.MINE_BOOTS.get()
         );
         zoneForgeItemListMap.put(FOREST_VILLAGE, new ArrayList<>() {{
             forest.forEach(item -> add(item.getDefaultInstance()));
@@ -128,13 +128,23 @@ public class ForgeEquipUtils {
         }});
 
         List<Item> volcano = List.of(
-                ModItems.VOLCANO_SWORD_0.get(),
-                ModItems.VOLCANO_BOW_0.get(),
-                ModItems.VOLCANO_HELMET.get(),
                 C7Items.BONE_IMP_KNIFE.get()
         );
         zoneForgeItemListMap.put(VOLCANO_VILLAGE, new ArrayList<>() {{
             volcano.forEach(item -> add(item.getDefaultInstance()));
+        }});
+
+        List<Item> alchemist = List.of(
+                ModItems.VOLCANO_SWORD_0.get(),
+                ModItems.VOLCANO_BOW_0.get(),
+                ModItems.VOLCANO_HELMET.get(),
+                ModItems.LIFE_MANA_CHEST.get(),
+                ModItems.LIFE_MANA_LEGGINGS.get(),
+                ModItems.LIFE_MANA_BOOTS.get(),
+                ModItems.OBSI_MANA_HELMET.get()
+        );
+        zoneForgeItemListMap.put(ALCHEMIST, new ArrayList<>() {{
+            alchemist.forEach(item -> add(item.getDefaultInstance()));
         }});
 
         List<Item> snow = List.of(
@@ -400,6 +410,24 @@ public class ForgeEquipUtils {
                         }
                     });
                 });
+    }
+
+    public static ForgeItem.Zone getZoneAt(double x, double z) {
+        for (ForgeItem.Zone zone : zoneForgeItemListMap.keySet()) {
+            if (x < zone.boundaryX1() && x > zone.boundaryX2()
+                    && z < zone.boundaryZ1() && z > zone.boundaryZ2()) {
+                return zone;
+            }
+        }
+        return null;
+    }
+
+    public static List<ItemStack> getZoneItemList(ForgeItem.Zone zone) {
+        return zone == null ? List.of() : zoneForgeItemListMap.getOrDefault(zone, List.of());
+    }
+
+    public static Component getZoneName(ForgeItem.Zone zone) {
+        return zone == null ? Te.s("锻造台") : zoneNameMap.getOrDefault(zone, Te.s("锻造台"));
     }
 
     public static List<ItemStack> getPlayerInZoneItemList(Player player) {

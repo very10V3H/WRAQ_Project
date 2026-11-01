@@ -207,38 +207,6 @@ public class InjectRecipe {
                 new InjectingRecipe(ModItems.QUARTZ_RUNE.get(), 1,
                         ModItems.NETHER_BOW.get()));
 
-        injectingRecipeMap.put(ModItems.LIFE_MANA_HELMET.get(),
-                new InjectingRecipe(ModItems.NATURAL_CORE.get(), 3,
-                        ModItems.LIFE_MANA_HELMET_E.get()));
-
-        injectingRecipeMap.put(ModItems.LIFE_MANA_CHEST.get(),
-                new InjectingRecipe(ModItems.NATURAL_CORE.get(), 3,
-                        ModItems.LIFE_MANA_CHEST_E.get()));
-
-        injectingRecipeMap.put(ModItems.LIFE_MANA_LEGGINGS.get(),
-                new InjectingRecipe(ModItems.NATURAL_CORE.get(), 3,
-                        ModItems.LIFE_MANA_LEGGINGS_E.get()));
-
-        injectingRecipeMap.put(ModItems.LIFE_MANA_BOOTS.get(),
-                new InjectingRecipe(ModItems.NATURAL_CORE.get(), 3,
-                        ModItems.LIFE_MANA_BOOTS_E.get()));
-
-        injectingRecipeMap.put(ModItems.OBSI_MANA_HELMET.get(),
-                new InjectingRecipe(ModItems.ORE_RUNE.get(), 3,
-                        ModItems.OBSI_MANA_HELMET_E.get()));
-
-        injectingRecipeMap.put(ModItems.OBSI_MANA_CHEST.get(),
-                new InjectingRecipe(ModItems.ORE_RUNE.get(), 3,
-                        ModItems.OBSI_MANA_CHEST_E.get()));
-
-        injectingRecipeMap.put(ModItems.OBSI_MANA_LEGGINGS.get(),
-                new InjectingRecipe(ModItems.ORE_RUNE.get(), 3,
-                        ModItems.OBSI_MANA_LEGGINGS_E.get()));
-
-        injectingRecipeMap.put(ModItems.OBIS_MANA_BOOTS.get(),
-                new InjectingRecipe(ModItems.ORE_RUNE.get(), 3,
-                        ModItems.OBSI_MANA_BOOTS_E.get()));
-
         injectingRecipeMap.put(ModItems.EVOKER_BOOK_0.get(),
                 new InjectingRecipe(ModItems.ICE_HEART.get(), 2,
                         ModItems.ICE_BOOK.get()));

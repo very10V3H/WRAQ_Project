@@ -1062,14 +1062,10 @@ public class TradeList {
 
     public static void ManaArmor() {
         ItemStack[] itemStacks = {
-                ModItems.LIFE_MANA_HELMET.get().getDefaultInstance(),
                 ModItems.LIFE_MANA_CHEST.get().getDefaultInstance(),
                 ModItems.LIFE_MANA_LEGGINGS.get().getDefaultInstance(),
                 ModItems.LIFE_MANA_BOOTS.get().getDefaultInstance(),
                 ModItems.OBSI_MANA_HELMET.get().getDefaultInstance(),
-                ModItems.OBSI_MANA_CHEST.get().getDefaultInstance(),
-                ModItems.OBSI_MANA_LEGGINGS.get().getDefaultInstance(),
-                ModItems.OBIS_MANA_BOOTS.get().getDefaultInstance(),
         };
         List<ItemStack> contentList = new ArrayList<>();
         Collections.addAll(contentList, itemStacks);
@@ -1077,11 +1073,11 @@ public class TradeList {
 
         for (int i = 0; i < itemStacks.length; i++) {
             switch (i) {
-                case 0, 1, 2, 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 0, 1, 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.FOREST_MANA.get(), 1));
                     add(new ItemStack(ModItems.PLAIN_MANA.get(), 1));
                 }});
-                case 4, 5, 6, 7 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.VOLCANO_MANA.get(), 1));
                     add(new ItemStack(ModItems.LAKE_MANA.get(), 1));
                 }});

@@ -149,9 +149,7 @@ import fun.wraq.series.overworld.chapter2.evoker.ManaCrest;
 import fun.wraq.series.overworld.chapter2.lavender.LavenderBracelet;
 import fun.wraq.series.overworld.chapter2.lightningIsland.LightningArmor;
 import fun.wraq.series.overworld.chapter2.manaArmor.LifeMana.LifeManaArmor;
-import fun.wraq.series.overworld.chapter2.manaArmor.LifeMana1;
 import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
-import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana1;
 import fun.wraq.series.overworld.chapter2.sea.SeaBow;
 import fun.wraq.series.overworld.chapter2.sea.SeaCore;
 import fun.wraq.series.overworld.chapter2.sea.Sword.SeaSword;
@@ -242,6 +240,17 @@ public class ModItems {
                 @Override
                 public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
                     components.add(Te.s("等价于: ", CustomStyle.styleOfWorld, stack.getCount() + "vb", CustomStyle.styleOfGold));
+                    super.appendHoverText(stack, level, components, flag);
+                }
+            });
+
+    /** 虚拟货币物品：仅用于在材料需求中展示 VB 数量 */
+    public static final RegistryObject<Item> GOLDEN_VB = ITEMS.register("golden_vb",
+            () -> new Item(new Item.Properties().rarity(CustomStyle.GoldBold)) {
+                @Override
+                public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
+                    components.add(Te.s("用于表示 VB 需求", CustomStyle.styleOfGold));
+                    components.add(Te.s("1 个 = 1 VB", ChatFormatting.GRAY));
                     super.appendHoverText(stack, level, components, flag);
                 }
             });
@@ -514,8 +523,6 @@ public class ModItems {
             () -> new ManaNote(new Item.Properties().rarity(CustomStyle.EvokerItalic), 5,
                     120, 0.22, 2, 225, 17, 0.3, 0.35));
 
-    public static final RegistryObject<Item> LIFE_MANA_HELMET = ITEMS.register("lifemanaarmorhelmet",
-            () -> new LifeManaArmor(ModArmorMaterials.LifeMana, ArmorItem.Type.HELMET, new Item.Properties().rarity(CustomStyle.LifeItalic)));
     public static final RegistryObject<Item> LIFE_MANA_CHEST = ITEMS.register("lifemanaarmorchest",
             () -> new LifeManaArmor(ModArmorMaterials.LifeMana, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(CustomStyle.LifeItalic)));
     public static final RegistryObject<Item> LIFE_MANA_LEGGINGS = ITEMS.register("lifemanaarmorleggings",
@@ -523,32 +530,8 @@ public class ModItems {
     public static final RegistryObject<Item> LIFE_MANA_BOOTS = ITEMS.register("lifemanaarmorboots",
             () -> new LifeManaArmor(ModArmorMaterials.LifeMana, ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.LifeItalic)));
 
-    public static final RegistryObject<Item> LIFE_MANA_HELMET_E = ITEMS.register("life_armor_helmet_e",
-            () -> new LifeMana1(ModArmorMaterials.ArmorLifeE, ArmorItem.Type.HELMET, new Item.Properties().rarity(CustomStyle.LifeItalic)));
-    public static final RegistryObject<Item> LIFE_MANA_CHEST_E = ITEMS.register("life_armor_chest_e",
-            () -> new LifeMana1(ModArmorMaterials.ArmorLifeE, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(CustomStyle.LifeItalic)));
-    public static final RegistryObject<Item> LIFE_MANA_LEGGINGS_E = ITEMS.register("life_armor_leggings_e",
-            () -> new LifeMana1(ModArmorMaterials.ArmorLifeE, ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(CustomStyle.LifeItalic)));
-    public static final RegistryObject<Item> LIFE_MANA_BOOTS_E = ITEMS.register("life_armor_boots_e",
-            () -> new LifeMana1(ModArmorMaterials.ArmorLifeE, ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.LifeItalic)));
-
     public static final RegistryObject<Item> OBSI_MANA_HELMET = ITEMS.register("obsimanaarmorhelmet",
             () -> new ObsiManaArmor(ModArmorMaterials.ObsiMana, ArmorItem.Type.HELMET));
-    public static final RegistryObject<Item> OBSI_MANA_CHEST = ITEMS.register("obsimanaarmorchest",
-            () -> new ObsiManaArmor(ModArmorMaterials.ObsiMana, ArmorItem.Type.CHESTPLATE));
-    public static final RegistryObject<Item> OBSI_MANA_LEGGINGS = ITEMS.register("obsimanaarmorleggings",
-            () -> new ObsiManaArmor(ModArmorMaterials.ObsiMana, ArmorItem.Type.LEGGINGS));
-    public static final RegistryObject<Item> OBIS_MANA_BOOTS = ITEMS.register("obsimanaarmorboots",
-            () -> new ObsiManaArmor(ModArmorMaterials.ObsiMana, ArmorItem.Type.BOOTS));
-
-    public static final RegistryObject<Item> OBSI_MANA_HELMET_E = ITEMS.register("obsi_armor_helmet_e",
-            () -> new ObsiMana1(ModArmorMaterials.ArmorObsiE, ArmorItem.Type.HELMET, new Item.Properties().rarity(CustomStyle.EvokerItalic)));
-    public static final RegistryObject<Item> OBSI_MANA_CHEST_E = ITEMS.register("obsi_armor_chest_e",
-            () -> new ObsiMana1(ModArmorMaterials.ArmorObsiE, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(CustomStyle.EvokerItalic)));
-    public static final RegistryObject<Item> OBSI_MANA_LEGGINGS_E = ITEMS.register("obsi_armor_leggings_e",
-            () -> new ObsiMana1(ModArmorMaterials.ArmorObsiE, ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(CustomStyle.EvokerItalic)));
-    public static final RegistryObject<Item> OBSI_MANA_BOOTS_E = ITEMS.register("obsi_armor_boots_e",
-            () -> new ObsiMana1(ModArmorMaterials.ArmorObsiE, ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.EvokerItalic)));
 
     public static final RegistryObject<Item> PLAIN_MANA = ITEMS.register("plainmana",
             () -> new WraqItem(new Item.Properties().rarity(Rarity.EPIC)));
@@ -1255,7 +1238,7 @@ public class ModItems {
             () -> new UnCommonLotteries(new Item.Properties().rarity(Rarity.EPIC)));
 
     public static final RegistryObject<Item> REVELATION_BOOK = ITEMS.register("revelation_book",
-            () -> new ExpItem(new Item.Properties().rarity(CustomStyle.Fantasy), 0.05, 0.1));
+            () -> new ExpItem(new Item.Properties().rarity(CustomStyle.Fantasy), 0.05, 0.1, true));
     public static final RegistryObject<Item> REVELATION_HEART = ITEMS.register("revelation_heart",
             () -> new ExpItem(new Item.Properties().rarity(CustomStyle.Fantasy), 0.9, 1.1));
 
@@ -2558,10 +2541,10 @@ public class ModItems {
             () -> new TpPass(new Item.Properties().rarity(CustomStyle.EndBold), 3));
 
     public static final RegistryObject<Item> SUPPLY_BOX_TIER_0 = ITEMS.register("supply_box_tier_0",
-            () -> new SupplyBox(new Item.Properties().rarity(CustomStyle.Green), new ArrayList<>() {{
-                add(new ItemStack(REVELATION_HEART.get(), 1));
-                add(new ItemStack(Items.BAKED_POTATO, 64));
-            }}));
+            () -> new SupplyBox(new Item.Properties().rarity(CustomStyle.Green), List.of(
+                    new ItemStack(REVELATION_HEART.get(), 1),
+                    new ItemStack(Items.BAKED_POTATO, 64)
+            )));
 
     public static final RegistryObject<Item> SUPPLY_BOX_TIER_1 = ITEMS.register("supply_box_tier_1",
             () -> new SupplyBox(new Item.Properties().rarity(Rarity.UNCOMMON), new ArrayList<>() {{

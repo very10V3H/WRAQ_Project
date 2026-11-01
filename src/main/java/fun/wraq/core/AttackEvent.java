@@ -37,6 +37,7 @@ import fun.wraq.series.instance.blade.WraqBlade;
 import fun.wraq.series.instance.series.castle.CastleSword;
 import fun.wraq.series.nether.equip.attack.sword.ManaSword;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
+import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
 import fun.wraq.series.overworld.chapter2.blackForest.HuskSword;
 import fun.wraq.series.overworld.chapter2.sea.Sword.SeaSword;
 import fun.wraq.series.overworld.chapter7.BoneImpKnife;
@@ -124,6 +125,7 @@ public class AttackEvent {
                 rate *= 0.5;
             }
             VolcanoArmor.onAttack(player);
+            ObsiManaArmor.onAttack(player);
             boolean crit = AttackEvent.crit(player, nearestMob.get(), false);
             // 精通：普攻叠层 + 强攻（只作用于最近的主目标）
             double masteryAttackRate = MasteryCombat.onNormalAttack(player, nearestMob.get());
