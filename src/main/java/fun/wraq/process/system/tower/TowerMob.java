@@ -1,15 +1,13 @@
 package fun.wraq.process.system.tower;
 
 import fun.wraq.common.attribute.PlayerAttributes;
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.process.func.damage.Damage;
-import fun.wraq.process.func.particle.ParticleProvider;
-import fun.wraq.render.particles.ModParticles;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
@@ -22,7 +20,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
@@ -37,16 +34,18 @@ public class TowerMob {
 
                 Item helmet = ModItems.MOB_ARMOR_TOWER_1_FLOOR_HELMET.get();
 
-                MobSpawn.setMobCustomName(zombie, helmet, Component.literal("本源生机元素").withStyle(CustomStyle.styleOfLife));
+                int xpLevel = 20;
+                MobSpawn.setMobCustomName(zombie, Te.s("本源生机元素", CustomStyle.styleOfLife), xpLevel);
+                MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(zombie), xpLevel);
+
                 zombie.setItemSlot(EquipmentSlot.HEAD, helmet.getDefaultInstance());
                 zombie.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_LIFE_ELEMENT_CHEST.get().getDefaultInstance());
                 zombie.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_LIFE_ELEMENT_LEGGINGS.get().getDefaultInstance());
                 zombie.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_LIFE_ELEMENT_BOOTS.get().getDefaultInstance());
                 zombie.setItemSlot(EquipmentSlot.MAINHAND, ModItems.LIFE_ELEMENT_SWORD.get().getDefaultInstance());
 
-                MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(zombie), 100);
-                MobSpawn.MobBaseAttributes.setMobBaseAttributes(zombie, 500, 60, 60,
-                        0.35, 3, 0.2, 10, 15, 15000, 0.3);
+                MobSpawn.MobBaseAttributes.setMobBaseAttributes(zombie, 400, 50, 50,
+                        0, 0, 0, 0, 0, 4000, 0.3);
 
                 zombie.setHealth(zombie.getMaxHealth());
 
@@ -187,20 +186,6 @@ public class TowerMob {
             zombie.moveTo(pos);
             mobList.add(zombie);
             level.addFreshEntity(zombie);
-        }
-    }
-
-    public static void tickControl1Floor(List<Mob> mobList) {
-        for (Mob mob : mobList) {
-            if (mob != null && mob.isAlive()) {
-                ParticleProvider.DisperseParticle(mob.position(), (ServerLevel) mob.level(), 1, 1, 120, ModParticles.LONG_PLAIN.get(), 2);
-                ParticleProvider.DisperseParticle(mob.position(), (ServerLevel) mob.level(), 1.5, 1, 120, ModParticles.LONG_PLAIN.get(), 2);
-
-                List<Player> playerList = mob.level().getEntitiesOfClass(Player.class, AABB.ofSize(mob.position(), 30, 30, 30));
-                playerList.removeIf(player -> player.distanceTo(mob) > 9);
-                playerList.forEach(player -> Damage.causeManaDamageToPlayer(mob, player, 600));
-                mob.heal(3000);
-            }
         }
     }
 

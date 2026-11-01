@@ -5,8 +5,10 @@ import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.util.Utils;
 import fun.wraq.events.core.InventoryCheck;
+import fun.wraq.events.mob.MobSkillUtil;
 import fun.wraq.items.m.BackSpawn;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.guide.Guide;
@@ -19,6 +21,7 @@ import fun.wraq.process.system.respawn.MyRespawnRule;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -139,8 +142,29 @@ public class Tower {
                 }
 
                 if (!tower.allMobIsClear()) {
-                    if (tickCount % 20 == 0 && serialNum == 0) TowerMob.tickControl1Floor(tower.mobList);
-                    if (serialNum == 5) TowerMob.tickControl6Floor(tower.mobList);
+
+                    if (serialNum == 5) {
+                        TowerMob.tickControl6Floor(tower.mobList);
+                    }
+                    if (serialNum < 5) {
+                        // 1-5层怪物每 3 秒向当前挑战者发射一颗等同于自身攻击力的法球。
+                        Player target = tower.currentPlayer;
+                        if (target != null && target.isAlive()) {
+                            Style projectileStyle = switch (serialNum) {
+                                case 0 -> CustomStyle.styleOfLife;
+                                case 1 -> CustomStyle.styleOfWater;
+                                case 2 -> CustomStyle.styleOfFire;
+                                case 3 -> CustomStyle.styleOfStone;
+                                default -> CustomStyle.styleOfIce;
+                            };
+                            for (Mob mob : tower.mobList) {
+                                if (mob.isAlive() && mob.tickCount % 60 == 0) {
+                                    MobSkillUtil.shootManaProjectile(mob, target, false, 0.6f,
+                                            MobAttributes.attackDamage(mob), projectileStyle, 0, 0);
+                                }
+                            }
+                        }
+                    }
                     String[] elementType = {Element.life, Element.water, Element.fire,
                             Element.stone, Element.ice, Element.lightning};
                     tower.mobList.forEach(mob -> {
