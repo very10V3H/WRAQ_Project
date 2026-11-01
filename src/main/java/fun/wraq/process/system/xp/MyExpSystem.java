@@ -39,6 +39,17 @@ public class MyExpSystem {
         giveExpToPlayer(player, num, expUp, false, null, expLevel);
     }
 
+    /**
+     * 给予固定经验值，不经过经验加成、等级差衰减或百分比换算。
+     */
+    public static void giveFixedExpToPlayer(Player player, double num) {
+        if (player.experienceLevel >= levelUpperLimit) return;
+        CompoundTag data = player.getPersistentData();
+        double currentExp = data.getDouble("Xp");
+        data.putDouble("Xp", currentExp + num);
+        ModNetworking.sendToClient(new ExpGetS2CPacket(num), (ServerPlayer) player);
+    }
+
     public static void givePercentExpToPlayer(Player player, double num, double expUp, int expLevel,
                                               boolean sendMSG, Component sourceType) {
         if (player.experienceLevel >= levelUpperLimit) return;
