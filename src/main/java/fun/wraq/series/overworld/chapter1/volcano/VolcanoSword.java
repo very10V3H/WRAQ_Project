@@ -32,8 +32,8 @@ public class VolcanoSword extends WraqSword implements ActiveItem {
     public VolcanoSword(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.attackDamage.put(this, new double[]{80, 85, 90, 100, 120}[tier]);
-        Utils.defencePenetration0.put(this, new double[]{2, 2, 3, 3, 6}[tier]);
+        Utils.attackDamage.put(this, new double[]{60, 85, 90, 100, 120}[tier]);
+        Utils.defencePenetration0.put(this, new double[]{5, 2, 3, 3, 6}[tier]);
         Utils.critRate.put(this, new double[]{0.2, 0.2, 0.2, 0.2, 0.2}[tier]);
         Element.fireElementValue.put(this, new double[]{0.2, 0.4, 0.6, 0.8, 1}[tier]);
     }

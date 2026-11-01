@@ -34,6 +34,7 @@ public class PurpleIronInstance extends NoTeamInstance {
 
     public static String mobName = "紫水晶巨蟹";
     public static final Vec3 POS = new Vec3(1171, -36, -172);
+    private static final int XP_LEVEL = 30;
 
     public static PurpleIronInstance getInstance() {
         if (instance == null) {
@@ -44,7 +45,7 @@ public class PurpleIronInstance extends NoTeamInstance {
     }
 
     public PurpleIronInstance(Vec3 pos, double range, int delayTick, Vec3 armorStandPos, MutableComponent name) {
-        super(pos, range, delayTick, armorStandPos, name, 120);
+        super(pos, range, delayTick, armorStandPos, name, XP_LEVEL);
     }
 
     @Override
@@ -57,26 +58,27 @@ public class PurpleIronInstance extends NoTeamInstance {
 
     @Override
     public MobAttributes getMainMobAttributes() {
-        double maxHealth = 150000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
-        return new MobAttributes(1000, 120, 120, 0.35, 3, 0.2, 25, 0, maxHealth, 0.3);
+        double maxHealth = 20000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
+        return new MobAttributes(400, 50, 50, 0, 0, 0.2, 25, 0, maxHealth, 0.3);
     }
 
     @Override
     public void summonModule(Level level) {
         Amethyst_Crab_Entity amethystCrabEntity = new Amethyst_Crab_Entity(ModEntities.AMETHYST_CRAB.get(), level);
-        MobSpawn.setMobCustomName(amethystCrabEntity, Component.literal("紫水晶巨蟹").withStyle(CustomStyle.styleOfPurpleIron), 120);
-        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(amethystCrabEntity), 120);
+        MobSpawn.setMobCustomName(amethystCrabEntity, Component.literal("紫水晶巨蟹").withStyle(CustomStyle.styleOfPurpleIron), XP_LEVEL);
+        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(amethystCrabEntity), XP_LEVEL);
         applyBossAttributes(amethystCrabEntity, "main", getMainMobAttributes());
         amethystCrabEntity.setHealth(amethystCrabEntity.getMaxHealth());
         amethystCrabEntity.moveTo(pos);
         level.addFreshEntity(amethystCrabEntity);
         mobList.add(amethystCrabEntity);
-        ServerBossEvent serverBossEvent = (ServerBossEvent) (new ServerBossEvent(amethystCrabEntity.getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
+        ServerBossEvent serverBossEvent
+                = (ServerBossEvent) (new ServerBossEvent(amethystCrabEntity.getDisplayName(), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
         getNearPlayers(level).forEach(player -> {
             serverBossEvent.addPlayer((ServerPlayer) player);
         });
         bossInfoList.add(serverBossEvent);
-        double maxHealth = 150000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
+        double maxHealth = 8000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
         Utils.fourPosOffset.forEach(offset -> {
             spawnEndermite(level, maxHealth * 0.25, pos.add(offset));
         });
@@ -86,7 +88,7 @@ public class PurpleIronInstance extends NoTeamInstance {
     private void spawnEndermite(Level level, double maxHealth, Vec3 pos) {
         Endermite endermite = new Endermite(EntityType.ENDERMITE, level);
         MobSpawn.MobBaseAttributes.setMobBaseAttributes(endermite, Te.s("紫晶螨", CustomStyle.styleOfPurpleIron),
-                120, 500, 80, 80, 0.35, 3,
+                XP_LEVEL, 200, 20, 20, 0, 0,
                 0.2, 25, 0, maxHealth, 0.3);
         endermite.moveTo(pos);
         level.addFreshEntity(endermite);

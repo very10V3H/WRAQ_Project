@@ -24,25 +24,21 @@ import java.util.Random;
 
 public class LakeDrownSpawnController extends MobSpawnController {
 
-    public static String mobName = "河流故灵";
+    public static String mobName = "澈源溺尸";
     private static LakeDrownSpawnController instance;
 
     public static LakeDrownSpawnController getInstance(Level world) {
         if (instance == null) {
             List<Vec3> spawnPos = List.of(
-                    new Vec3(1225, 63, 18),
-                    new Vec3(1240, 63, 23),
-                    new Vec3(1211, 63, 28),
-                    new Vec3(1226, 63, 34),
-                    new Vec3(1241, 63, 41),
-                    new Vec3(1209, 63, 43),
-                    new Vec3(1226, 63, 49),
-                    new Vec3(1241, 63, 171),
-                    new Vec3(1203, 63, 55),
-                    new Vec3(1233, 63, 61),
-                    new Vec3(1215, 63, 63)
+                    new Vec3(850, 64, -548),
+                    new Vec3(840, 64, -533),
+                    new Vec3(828, 64, -526),
+                    new Vec3(824, 64, -512),
+                    new Vec3(823, 64, -498),
+                    new Vec3(822, 64, -483),
+                    new Vec3(823, 64, -467)
             );
-            instance = new LakeDrownSpawnController(spawnPos, 1262, 71, 1182, -4, world, 18);
+            instance = new LakeDrownSpawnController(spawnPos, 880, -440, 800, -570, world, 35);
         }
         return instance;
     }
@@ -50,12 +46,12 @@ public class LakeDrownSpawnController extends MobSpawnController {
     public LakeDrownSpawnController(List<Vec3> canSpawnPos, int boundaryUpX, int boundaryUpZ,
                                     int boundaryDownX, int boundaryDownZ,
                                     Level level, int averageLevel) {
-        super(Te.s("河流故灵", CustomStyle.styleOfWater), canSpawnPos, boundaryUpX, boundaryUpZ, boundaryDownX, boundaryDownZ, level, averageLevel);
+        super(Te.s(mobName, CustomStyle.styleOfWater), canSpawnPos, boundaryUpX, boundaryUpZ, boundaryDownX, boundaryDownZ, level, averageLevel);
     }
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(80, 10, 10, 0.2, 1, 0, 0, 0, 750, 0.2);
+        return new MobAttributes(400, 50, 50, 0.2, 1, 0, 0, 15, 4000, 0.3);
     }
 
     @Override
@@ -78,11 +74,12 @@ public class LakeDrownSpawnController extends MobSpawnController {
 
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.LAKE_SOUL.get(), 1.5));
+            add(new ItemAndRate(ModItems.LAKE_SOUL.get(), 0.1));
             add(new ItemAndRate(ModItems.COPPER_COIN.get(), 3));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.01));
             add(new ItemAndRate(ModItems.WATER_ELEMENT_PIECE_0.get(), 0.1));
             add(new ItemAndRate(NewRuneItems.LAKE_NEW_RUNE.get(), 0.001));
+            add(ItemAndRate.ofExp(4.5, averageLevel));
         }};
     }
 

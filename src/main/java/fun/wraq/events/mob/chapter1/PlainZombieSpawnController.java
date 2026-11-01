@@ -53,7 +53,7 @@ public class PlainZombieSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(20, 0, 0, 0.2, 1, 0, 0, 0, 20, 0.2);
+        return new MobAttributes(20, 0, 0, 0, 0, 0, 0, 0, 20, 0.2);
     }
 
     @Override
@@ -76,7 +76,7 @@ public class PlainZombieSpawnController extends MobSpawnController {
         drops.add(new ItemAndRate(ModItems.PLAIN_SOUL.get(), 0.1));
         drops.add(new ItemAndRate(ModItems.COPPER_COIN.get(), 1));
         drops.add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.01));
-        drops.add(ItemAndRate.ofExp(1));
+        drops.add(ItemAndRate.ofExp(1, averageLevel));
         if (xpLevel >= 10) {
             drops.add(ItemAndRate.ofExp(1));
             drops.add(new ItemAndRate(ModItems.LIFE_ELEMENT_PIECE_0.get(), 0.1));

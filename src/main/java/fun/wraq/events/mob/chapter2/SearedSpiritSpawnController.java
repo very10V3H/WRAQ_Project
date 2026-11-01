@@ -50,7 +50,7 @@ public class SearedSpiritSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(150, 30, 30, 0.3, 2, 0.1, 3, 10, 1500, 0.3);
+        return new MobAttributes(150, 30, 30, 0, 0, 0.1, 3, 10, 1500, 0.3);
     }
 
     @Override

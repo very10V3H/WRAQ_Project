@@ -198,7 +198,7 @@ public class PlainInstance extends NoTeamInstance {
                 new ItemAndRate(ModItems.PLAIN_DEFENCE_RING_0.get(), 0.1),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
                 new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
-                ItemAndRate.ofExp(10)
+                ItemAndRate.ofExp(10, BOSS_LEVEL)
         );
     }
 

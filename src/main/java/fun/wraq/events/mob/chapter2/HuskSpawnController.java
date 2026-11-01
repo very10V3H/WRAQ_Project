@@ -31,33 +31,27 @@ public class HuskSpawnController extends MobSpawnController {
     public static HuskSpawnController getInstance(Level world) {
         if (instance == null) {
             List<Vec3> spawnPos = List.of(
-                    new Vec3(783, 67, 407),
-                    new Vec3(786, 67, 390),
-                    new Vec3(795, 67, 381),
-                    new Vec3(782, 67, 380),
-                    new Vec3(789, 68, 371),
-                    new Vec3(805, 67, 374),
-                    new Vec3(814, 67, 367),
-                    new Vec3(799, 69, 360),
-                    new Vec3(822, 66, 361),
-                    new Vec3(811, 68, 352),
-                    new Vec3(829, 67, 351),
-                    new Vec3(855, 69, 330)
+                    new Vec3(885, 65, -504),
+                    new Vec3(862, 65, -531),
+                    new Vec3(862, 65, -502),
+                    new Vec3(835, 64, -500),
+                    new Vec3(844, 63, -519),
+                    new Vec3(874, 67, -524),
+                    new Vec3(865, 66, -545)
             );
-            instance = new HuskSpawnController(spawnPos, world, 1, 84);
+            instance = new HuskSpawnController(spawnPos, world, 1, 35);
         }
         return instance;
     }
 
     public HuskSpawnController(List<Vec3> canSpawnPos, Level level, int mobPlayerRate, int averageLevel) {
         super(Te.s("脆弱的岩灵", CustomStyle.styleOfHusk), canSpawnPos,16, level, mobPlayerRate, averageLevel,
-                List.of(new Boundary(new Vec3(933, 1000, 415), new Vec3(760, -100, 289)),
-                        new Boundary(new Vec3(1230, 1000, 453), new Vec3(1034, -100, 270))));
+                List.of(new Boundary(new Vec3(910, 1000, -475), new Vec3(810, -100, -575))));
     }
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(400, 50, 50, 0.35, 3, 0.2, 5, 15, 12000, 0.3);
+        return new MobAttributes(400, 50, 50, 0.2, 1, 0, 0, 15, 4000, 0.3);
     }
 
     @Override
@@ -75,17 +69,18 @@ public class HuskSpawnController extends MobSpawnController {
 
     @Override
     public Element.Unit getElement() {
-        return new Element.Unit(Element.stone, 2);
+        return new Element.Unit(Element.stone, 1);
     }
 
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.HUSK_SOUL.get(), 1));
-            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.4375));
+            add(new ItemAndRate(ModItems.HUSK_SOUL.get(), 0.1));
+            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 3));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
-            add(new ItemAndRate(ModItems.STONE_ELEMENT_PIECE_0.get(), 0.2));
+            add(new ItemAndRate(ModItems.STONE_ELEMENT_PIECE_0.get(), 0.1));
             add(new ItemAndRate(NewRuneItems.HUSK_NEW_RUNE.get(), 0.001));
+            add(ItemAndRate.ofExp(4.5, averageLevel));
         }};
     }
 

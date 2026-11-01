@@ -5,7 +5,6 @@ import fun.wraq.common.attribute.BasicAttributeDescription;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ClientUtils;
-import fun.wraq.common.util.MobAttrCsvLoader;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.items.ItemAndRate;
 import fun.wraq.events.mob.MobSpawn;
@@ -126,8 +125,8 @@ public class MobInfoGui extends Screen {
                 }
                 if (mobInfo.attributes != null) {
                     guiGraphics.drawCenteredString(font, Te.s("「属性」", ChatFormatting.GREEN),
-                            this.width / 2 + 50, this.height / 2 - 73 + 32 * i,0);
-                    if (x > this.width / 2 + 50 - 20 && x < this.width / 2 + 50 + 20
+                            this.width / 2 + 55, this.height / 2 - 73 + 32 * i,0);
+                    if (x > this.width / 2 + 55 - 20 && x < this.width / 2 + 55 + 20
                             && y > this.height / 2 - 73 + 32 * i - 4 && y < this.height / 2 - 73 + 32 * i + 8) {
                         List<Component> description = new ArrayList<>();
                         description.add(Te.s(mobInfo.name));
@@ -313,12 +312,8 @@ public class MobInfoGui extends Screen {
 
     public static List<MobInfo> mobInfoList = new ArrayList<>();
 
-    /** Resolve attributes: prefer CSV values over hardcoded, falling back if no CSV entry exists */
+    /** 暂时废弃 CSV 属性覆盖，统一使用代码中定义的怪物属性。 */
     private static MobAttributes resolveAttributes(String mobName, MobAttributes fallback) {
-        MobAttrCsvLoader.MobAttrEntry entry = MobAttrCsvLoader.getByMobName(mobName);
-        if (entry != null) {
-            return MobAttrCsvLoader.toMobAttributes(entry);
-        }
         return fallback;
     }
 

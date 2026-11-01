@@ -54,7 +54,7 @@ public class EvokerSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(200, 40, 40, 0.3, 2, 0.1, 3, 10, 5500, 0.3);
+        return new MobAttributes(200, 40, 40, 0, 0, 0.1, 3, 10, 3000, 0.3);
     }
 
     @Override
@@ -76,12 +76,12 @@ public class EvokerSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.EVOKER_SOUL.get(), 1));
+            add(new ItemAndRate(ModItems.EVOKER_SOUL.get(), 0.15));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.375));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
             add(new ItemAndRate(ModItems.LIFE_ELEMENT_PIECE_0.get(), 0.2));
             add(new ItemAndRate(NewRuneItems.EVOKER_NEW_RUNE.get(), 0.001));
-            add(ItemAndRate.ofExp(3));
+            add(ItemAndRate.ofExp(3.5, averageLevel));
         }};
     }
 

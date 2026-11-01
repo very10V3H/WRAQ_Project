@@ -84,18 +84,18 @@ public class MineSkeletonSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return List.of(
-                new ItemAndRate(ModItems.MINE_SOUL.get(), 0.8),
-                new ItemAndRate(ModItems.MINE_SOUL_1.get(), 0.1),
+                new ItemAndRate(ModItems.MINE_SOUL.get(), 0.1),
+                new ItemAndRate(ModItems.MINE_SOUL_1.get(), 0.01),
                 new ItemAndRate(ModItems.COPPER_COIN.get(), 3),
                 new ItemAndRate(ModItems.GEM_PIECE.get(), 0.01),
                 new ItemAndRate(ModItems.STONE_ELEMENT_PIECE_0.get(), 0.1),
                 new ItemAndRate(NewRuneItems.MINE_NEW_RUNE.get(), 0.001),
-
                 // 以下为矿石掉落
                 new ItemAndRate(Items.RAW_COPPER, 0.2),
                 new ItemAndRate(Items.RAW_IRON, 0.2),
                 new ItemAndRate(Items.RAW_GOLD, 0.05),
-                new ItemAndRate(Items.DIAMOND, 0.05)
+                new ItemAndRate(Items.DIAMOND, 0.05),
+                ItemAndRate.ofExp(3)
         );
     }
 

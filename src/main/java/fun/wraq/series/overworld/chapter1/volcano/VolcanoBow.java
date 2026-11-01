@@ -25,13 +25,13 @@ public class VolcanoBow extends WraqBow implements OnHitEffectEquip {
     public VolcanoBow(Properties p_40524_, int tier) {
         super(p_40524_);
         this.tier = tier;
-        Utils.attackDamage.put(this, new double[]{80, 85, 90, 100}[tier]);
-        Utils.defencePenetration0.put(this, new double[]{2, 2, 3, 3}[tier]);
+        Utils.attackDamage.put(this, new double[]{60, 85, 90, 100}[tier]);
+        Utils.defencePenetration0.put(this, new double[]{5, 2, 3, 3}[tier]);
         Utils.critRate.put(this, new double[]{0.2, 0.2, 0.2, 0.25}[tier]);
         Element.fireElementValue.put(this, new double[]{0.2, 0.4, 0.6, 0.8}[tier]);
     }
 
-    private final double[] passiveRate = new double[]{30, 40, 50, 60};
+    private final double[] passiveRate = new double[]{15, 40, 50, 60};
 
     @Override
     public Style getMainStyle() {
