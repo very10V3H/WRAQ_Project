@@ -54,7 +54,7 @@ public abstract class SkillV2PassiveSkill extends SkillV2 {
                 return List.of(new ItemStack(ModItems.PLAIN_COMPLETE_GEM.get()));
             }
             case 4 -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 2));
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 200));
             }
             case 5 -> {
                 return List.of(new ItemStack(ModItems.FOILED_NETHER_IMPRINT.get()));
@@ -88,7 +88,7 @@ public abstract class SkillV2PassiveSkill extends SkillV2 {
                 return List.of(new ItemStack(ExtraordinaryItems.DAZZLING_DIAMOND.get(), 2));
             }
             default -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get()));
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 100));
             }
         }
     }

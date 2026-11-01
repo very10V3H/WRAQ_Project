@@ -56,21 +56,21 @@ public abstract class SkillV2BaseSkill extends SkillV2 {
     public static List<ItemStack> getUpgradeNeedMaterial(int skillLevel) {
         switch (skillLevel) {
             case 5 -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 3));
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 300));
             }
             case 6 -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 5));
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 500));
             }
             case 7 -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 32),
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 3200),
                         new ItemStack(ModItems.GOLDEN_BEANS.get(), 3));
             }
             case 8 -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 64),
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 6400),
                         new ItemStack(ModItems.GOLDEN_BEANS.get(), 6));
             }
             case 9 -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 128),
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 12800),
                         new ItemStack(ModItems.GOLDEN_BEANS.get(), 9));
             }
             case 10 -> {
@@ -81,9 +81,9 @@ public abstract class SkillV2BaseSkill extends SkillV2 {
             }
             default -> {
                 if (skillLevel < 3) {
-                    return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 1));
+                    return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 100));
                 } else {
-                    return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 2));
+                    return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 200));
                 }
             }
         }

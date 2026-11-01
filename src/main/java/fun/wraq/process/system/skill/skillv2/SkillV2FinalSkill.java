@@ -49,7 +49,7 @@ public abstract class SkillV2FinalSkill extends SkillV2 {
                 return List.of(new ItemStack(ModItems.PLAIN_COMPLETE_GEM.get(), 3));
             }
             case 4 -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 2));
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 200));
             }
             case 5 -> {
                 return List.of(new ItemStack(ModItems.FOILED_NETHER_IMPRINT.get(), 3));
@@ -83,7 +83,7 @@ public abstract class SkillV2FinalSkill extends SkillV2 {
                 return List.of(new ItemStack(ExtraordinaryItems.DAZZLING_DIAMOND.get(), 6));
             }
             default -> {
-                return List.of(new ItemStack(ModItems.GOLD_COIN.get(), 3));
+                return List.of(new ItemStack(ModItems.GOLDEN_VB.get(), 300));
             }
         }
     }

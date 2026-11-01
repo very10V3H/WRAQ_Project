@@ -54,11 +54,35 @@ public class InventoryOperation {
     }
 
     public static boolean checkPlayerHasItem(Player player, Item item, int requirementNum) {
-        return requirementNum == 0 || itemStackCount(player.getInventory(), item) >= requirementNum;
+        return checkPlayerHasItem(player.getInventory(), item, requirementNum);
     }
 
     public static boolean checkPlayerHasItem(Inventory inventory, Item item, int requirementNum) {
-        return requirementNum == 0 || itemStackCount(inventory, item) >= requirementNum;
+        if (requirementNum <= 0) {
+            return true;
+        }
+        Player player = inventory.player;
+        if (item == ModItems.GOLDEN_VB.get()) {
+            return player != null && Compute.getCurrentVB(player) >= requirementNum;
+        }
+        int coinValue = coinVbValue(item);
+        if (coinValue > 0 && itemStackCount(inventory, item) < requirementNum) {
+            return player != null && Compute.getCurrentVB(player) >= (double) requirementNum * coinValue;
+        }
+        return itemStackCount(inventory, item) >= requirementNum;
+    }
+
+    private static int coinVbValue(Item item) {
+        if (item == ModItems.COPPER_COIN.get()) {
+            return 1;
+        }
+        if (item == ModItems.SILVER_COIN.get()) {
+            return 10;
+        }
+        if (item == ModItems.GOLD_COIN.get()) {
+            return 100;
+        }
+        return 0;
     }
 
     public static boolean checkPlayerHasItem(Player player, List<ItemStack> list) {
@@ -99,21 +123,41 @@ public class InventoryOperation {
     }
 
     public static boolean removeItem(Inventory inventory, Item item, int removeNum) {
+        if (removeNum <= 0) {
+            return true;
+        }
+        Player player = inventory.player;
+        if (item == ModItems.GOLDEN_VB.get()) {
+            if (player == null || Compute.getCurrentVB(player) < removeNum) {
+                return false;
+            }
+            Compute.VBExpenseAndMSGSend(player, removeNum);
+            return true;
+        }
+        int coinValue = coinVbValue(item);
+        if (coinValue > 0 && itemStackCount(inventory, item) < removeNum) {
+            double vbCost = (double) removeNum * coinValue;
+            if (player == null || Compute.getCurrentVB(player) < vbCost) {
+                return false;
+            }
+            Compute.VBExpenseAndMSGSend(player, vbCost);
+            return true;
+        }
+        if (itemStackCount(inventory, item) < removeNum) {
+            return false;
+        }
         int num = removeNum;
-        if (!checkPlayerHasItem(inventory, item, removeNum)) return false;
-        else {
-            for (int i = 0; i < inventory.getContainerSize(); i++) {
-                if (inventory.getItem(i).is(item)) {
-                    ItemStack itemStack = inventory.getItem(i);
-                    if (itemStack.getCount() < num) {
-                        num -= itemStack.getCount();
-                        itemStack.setCount(0);
-                        inventory.setItem(i, itemStack);
-                    } else {
-                        itemStack.setCount(itemStack.getCount() - num);
-                        inventory.setItem(i, itemStack);
-                        return true;
-                    }
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (inventory.getItem(i).is(item)) {
+                ItemStack itemStack = inventory.getItem(i);
+                if (itemStack.getCount() < num) {
+                    num -= itemStack.getCount();
+                    itemStack.setCount(0);
+                    inventory.setItem(i, itemStack);
+                } else {
+                    itemStack.setCount(itemStack.getCount() - num);
+                    inventory.setItem(i, itemStack);
+                    return true;
                 }
             }
         }
