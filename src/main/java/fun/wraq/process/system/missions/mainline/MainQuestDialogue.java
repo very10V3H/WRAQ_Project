@@ -7,6 +7,7 @@ import fun.wraq.process.system.dialog.DialogManager;
 import fun.wraq.process.system.dialog.DialogOption;
 import fun.wraq.process.system.dialog.DialogPage;
 import fun.wraq.process.system.dialog.DialogTrees;
+import fun.wraq.process.system.entrustment.mob.MobKillEntrustment;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.Dialogue;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.Kind;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.Stage;
@@ -41,6 +42,25 @@ public final class MainQuestDialogue implements DialogTrees.DialogTree {
     public static final MainQuestDialogue INSTANCE = new MainQuestDialogue();
 
     private MainQuestDialogue() {
+    }
+
+    /** 当前主线/支线是否确实需要与贝贝交互。 */
+    public static boolean requiresQuestInteraction(Player player) {
+        Stage stage = MainQuestHelper.current(player);
+        if (stage == null) {
+            return false;
+        }
+        String status = MainQuestHelper.status(player, stage);
+        if (status.isEmpty()) {
+            return false;
+        }
+        // 研院委托阶段进行中时，贝贝应打开委托界面，便于接取/查看委托。
+        if ("main_10a_entrustment".equals(stage.id())
+                && status.equals(MissionV2.Status.IN_PROGRESS)) {
+            return false;
+        }
+        return stage.npc().equals(NpcIds.MAIN_BEIBEI)
+                || stage.effectiveReportNpc().equals(NpcIds.MAIN_BEIBEI);
     }
 
     @Override
@@ -98,6 +118,10 @@ public final class MainQuestDialogue implements DialogTrees.DialogTree {
         }
         if ("accept".equals(actionId)) {
             if (stage.npc().equals(dialogId) && MainQuestHelper.accept(player, stage)) {
+                // 贝贝的「研院委托」阶段：接受主线后自动接取一个委托。
+                if ("main_10a_entrustment".equals(stage.id())) {
+                    MobKillEntrustment.playerTryToAcceptFromNpc(player);
+                }
                 return buildPage(player, dialogId, sessionId, null);
             }
             return null;

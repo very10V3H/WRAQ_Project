@@ -2,11 +2,13 @@ package fun.wraq.process.system.missions.mainline;
 
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.events.mob.chapter1.LakeDrownSpawnController;
 import fun.wraq.events.mob.instance.instances.element.PlainInstance;
 import fun.wraq.events.mob.instance.instances.element.PurpleIronInstance;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.*;
 import fun.wraq.process.system.npc.NpcIds;
 import fun.wraq.render.toolTip.CustomStyle;
+import fun.wraq.series.gems.GemItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -234,10 +236,11 @@ public final class MainQuestData {
                     new Objective.Level(5)),
             List.of(
                     new Reward(() -> new ItemStack(ModItems.PLAIN_SOUL.get(), 10)),
-                    new Reward(() -> new ItemStack(ModItems.COPPER_COIN.get(), 300)),
+                    new Reward(() -> new ItemStack(ModItems.GOLD_COIN.get(), 2)),
                     new Reward(() -> new ItemStack(ModItems.PLAIN_BOOTS.get(), 1)),
                     new Reward(() -> new ItemStack(ModItems.FOREST_CHEST.get(), 1)),
                     new Reward(() -> new ItemStack(ModItems.FOREST_LEGGINGS.get(), 1)),
+                    new Reward(() -> new ItemStack(ModItems.GOLD_HAMMER.get(), 5)),
                     new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 10))),
             wp("主线 · 平原村", 754, 84, 207),
             wp("主线 · 平原村", 754, 84, 207),
@@ -254,6 +257,26 @@ public final class MainQuestData {
                     null,
                     "你已经是能独当一面的考察员了。"));
 
+    public static final Stage MAIN_05A = new Stage(
+            "main_05a_passive_skill", "MAIN_05A_PASSIVE_SKILL",
+            NpcIds.MAIN_PP, null, Kind.AUTO,
+            Te.s("技能觉醒", CustomStyle.styleOfFlexible),
+            Te.s("将任意被动技能提升到1级"),
+            Te.s("按 K 打开技能界面"),
+            Te.s("需完成 平原清剿"),
+            List.of(new Objective.PassiveSkill(1)),
+            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 10))),
+            wp("主线 · 平原村", 754, 84, 207),
+            wp("主线 · 平原村", 754, 84, 207),
+            new Dialogue(
+                    List.of(
+                            Te.s("打开技能界面，选择任意一个被动技能。"),
+                            Te.s("将它提升到 1 级后，任务会自动完成。")),
+                    List.of(),
+                    "「明白了」", "「完成」",
+                    "打开技能界面，将任意被动技能提升到 1 级。",
+                    "被动技能已经提升到 1 级了？"));
+
     // =================================================================
     // 第三章 · 雨林
     // =================================================================
@@ -264,7 +287,7 @@ public final class MainQuestData {
             Te.s("雨林村的委托", CustomStyle.styleOfForest),
             Te.s("了解雨林与支线"),
             Te.s("雨林村 · Chen"),
-            Te.s("需完成 平原清剿"),
+            Te.s("需完成 技能觉醒"),
             List.of(new Objective.Talk(NpcIds.MAIN_CHEN)),
             List.of(new Reward(() -> new ItemStack(ModItems.FOREST_SOUL.get(), 10))),
             wp("主线 · 雨林村", 1102, 80, 43),
@@ -292,6 +315,7 @@ public final class MainQuestData {
             List.of(new Objective.Instance("普莱尼", "普莱尼", 1)),
             List.of(
                     new Reward(() -> new ItemStack(ModItems.PLAIN_BOSS_SOUL.get(), 4)),
+                    new Reward(() -> new ItemStack(ModItems.PLAIN_RING.get(), 4)),
                     new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 80)),
                     new Reward(() -> new ItemStack(ModItems.FORGING_STONE_1.get(), 3))),
             wp("主线 · 雨林村", 1102, 80, 43),
@@ -343,7 +367,9 @@ public final class MainQuestData {
             List.of(
                     new Objective.Kill("焰芒虫", 10),
                     new Objective.Kill("唤魔者", 10)),
-            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
+            List.of(
+                    new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20)),
+                    new Reward(() -> new ItemStack(ModItems.EVOKER_SOUL.get(), 10))),
             wp("主线 · 天空城城主", 956, 232, 19),
             wp("主线 · 唤魔湖", 1484, 63, -240),
             new Dialogue(
@@ -371,7 +397,11 @@ public final class MainQuestData {
             Te.s("天空城 · 索尔"),
             Te.s("需完成 炼金术士的请求"),
             List.of(new Objective.Instance("紫水晶巨蟹", "紫晶巨蟹", 1)),
-            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
+            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20)),
+                    new Reward(() -> new ItemStack(GemItems.PURPLE_IRON_HEART.get(), 1)),
+                    new Reward(() -> new ItemStack(GemItems.OPEN_SLOT.get(), 5)),
+                    new Reward(() -> new ItemStack(GemItems.DISMANTLE.get(), 5))
+            ),
             wp("主线 · 天空城城主", 956, 232, 19),
             new QuestWaypoint("主线 · 紫晶巨蟹", PurpleIronInstance.POS),
             new Dialogue(
@@ -422,14 +452,14 @@ public final class MainQuestData {
             Te.s("需完成 本源回廊-I"),
             List.of(
                     new Objective.Kill("脆弱的岩灵", 10),
-                    new Objective.Kill("神殿守卫", 10)),
+                    new Objective.Kill(LakeDrownSpawnController.mobName, 10)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 海岸村", 881, 62, -423),
             wp("主线 · 海岸村", 881, 62, -423),
             new Dialogue(
                     List.of(
                             Te.s("【剧情占位】海岸村外的海底神殿近来躁动，连海面都不平静了。"),
-                            Te.s("主线：清理海岸一带的脆弱灵魂（脆弱的岩灵）与神殿守卫；深处的澈源之灵也会出现。"),
+                            Te.s("主线：清理海岸一带的脆弱灵魂（脆弱的岩灵）与" + LakeDrownSpawnController.mobName + "；深处的澈源之灵也会出现。"),
                             Te.s("支线：附近的史莱姆最近很活跃，可以顺路处理。"),
                             Te.s("两种怪物各 10 只（建议值），完成后回来找我。")),
                     List.of(
@@ -466,6 +496,27 @@ public final class MainQuestData {
                     null,
                     "常来啊。"));
 
+    public static final Stage MAIN_10A = new Stage(
+            "main_10a_entrustment", "MAIN_10A_ENTRUSTMENT",
+            NpcIds.MAIN_BEIBEI, null, Kind.AUTO,
+            Te.s("研院委托", CustomStyle.styleOfWorld),
+            Te.s("接取并完成一次委托"),
+            Te.s("天空城 · 贝贝"),
+            Te.s("需完成 薰曦村的访客"),
+            List.of(new Objective.Entrustment(1)),
+            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
+            wp("主线 · 天空城", 956, 232, 17),
+            wp("主线 · 天空城", 956, 232, 17),
+            new Dialogue(
+                    List.of(
+                            Te.s("联合研院最近的委托积压了不少。"),
+                            Te.s("去找秘书贝贝，接取并完成一次委托。"),
+                            Te.s("委托完成后会自动记录，不需要再回来交付。")),
+                    List.of(),
+                    "「我去看看」", "「完成」",
+                    "找到天空城的研院秘书贝贝，接取并完成一次委托。",
+                    "委托已经完成了吗？"));
+
     // =================================================================
     // 第七章 · 下界I
     // =================================================================
@@ -476,7 +527,7 @@ public final class MainQuestData {
             Te.s("下界I", CustomStyle.styleOfMana),
             Te.s("完成下界I"),
             Te.s("天空城 · 辛Gi德"),
-            Te.s("需完成 薰曦村的访客"),
+            Te.s("需完成 研院委托"),
             List.of(new Objective.Instance("燃魂", "下界I（燃魂）", 1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 天空城炼金区", 967, 230, 5),
@@ -1008,7 +1059,7 @@ public final class MainQuestData {
 
     public static final List<Stage> STAGES = List.of(
             MAIN_01, MAIN_02, MAIN_03, MAIN_04, MAIN_04A, MAIN_04B, MAIN_04C,
-            MAIN_05, MAIN_06, MAIN_07, MAIN_07A, MAIN_08, MAIN_08A, MAIN_08B, MAIN_09, MAIN_10,
+            MAIN_05, MAIN_05A, MAIN_06, MAIN_07, MAIN_07A, MAIN_08, MAIN_08A, MAIN_08B, MAIN_09, MAIN_10, MAIN_10A,
             MAIN_11, MAIN_12, MAIN_13, MAIN_14, MAIN_15, MAIN_16, MAIN_17, MAIN_18, MAIN_19, MAIN_20,
             MAIN_21, MAIN_22, MAIN_23, MAIN_24, MAIN_25, MAIN_26, MAIN_27, MAIN_28, MAIN_29);
 

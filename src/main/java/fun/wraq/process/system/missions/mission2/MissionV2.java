@@ -13,6 +13,7 @@ import fun.wraq.process.system.missions.netWorking.MissionScreenOpenS2CPacket;
 import fun.wraq.process.system.missions.netWorking.MissionV2DataS2CPacket;
 import fun.wraq.process.system.missions.side.ElementStudyQuest;
 import fun.wraq.process.system.missions.side.ForgeMasterQuest;
+import fun.wraq.process.system.missions.side.SideQuestData;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -74,6 +75,7 @@ public enum MissionV2 {
     MAIN_04B_SKILL_GROUP(MainQuestData.MAIN_04B),
     MAIN_04C_MASTERY(MainQuestData.MAIN_04C),
     MAIN_05_PLAIN_PURGE(MainQuestData.MAIN_05),
+    MAIN_05A_PASSIVE_SKILL(MainQuestData.MAIN_05A),
     MAIN_06_FOREST_CHIEF(MainQuestData.MAIN_06),
     MAIN_07_PLAINI(MainQuestData.MAIN_07),
     MAIN_07A_VP_SUPPLY(MainQuestData.MAIN_07A),
@@ -82,6 +84,7 @@ public enum MissionV2 {
     MAIN_08B_ORIGIN_CORRIDOR(MainQuestData.MAIN_08B),
     MAIN_09_COAST_CHIEF(MainQuestData.MAIN_09),
     MAIN_10_XUNXI_VISIT(MainQuestData.MAIN_10),
+    MAIN_10A_ENTRUSTMENT(MainQuestData.MAIN_10A),
     MAIN_11_NETHER_I(MainQuestData.MAIN_11),
     MAIN_12_BEIFU_CHIEF(MainQuestData.MAIN_12),
     MAIN_13_WIND_HIGHLAND(MainQuestData.MAIN_13),
@@ -103,10 +106,10 @@ public enum MissionV2 {
     MAIN_29_POLAR(MainQuestData.MAIN_29),
 
     // ---- 支线：锻造师 ----
-    SIDE_FORGE_I(Te.s("锻造师I", CustomStyle.styleOfPlain),
-            Te.s("锻造任意平原武器"),
-            Te.s("锻造师"),
-            Te.s("需完成 平原清剿"),
+    SIDE_FORGE_I(SideQuestData.FORGE_I.title(),
+            SideQuestData.FORGE_I.description(),
+            SideQuestData.FORGE_I.tips(),
+            SideQuestData.FORGE_I.frontCondition(),
             true,
             ForgeMasterQuest::canAccept,
             null,
@@ -114,10 +117,10 @@ public enum MissionV2 {
             ForgeMasterQuest::claimReward,
             ForgeMasterQuest.rewardDescription()),
 
-    SIDE_FORGE_II(Te.s("锻造师II", CustomStyle.styleOfPlain),
-            Te.s("将任意装备强化至2级"),
-            Te.s("锻造师"),
-            Te.s("需完成 锻造师I"),
+    SIDE_FORGE_II(SideQuestData.FORGE_II.title(),
+            SideQuestData.FORGE_II.description(),
+            SideQuestData.FORGE_II.tips(),
+            SideQuestData.FORGE_II.frontCondition(),
             true,
             ForgeMasterQuest::canAcceptII,
             null,
@@ -125,10 +128,10 @@ public enum MissionV2 {
             ForgeMasterQuest::claimRewardII,
             ForgeMasterQuest.rewardDescriptionII()),
 
-    SIDE_FORGE_III(Te.s("锻造师III", CustomStyle.styleOfPlain),
-            Te.s("锻造森林粉碎者、森林长弓或生机权杖-X"),
-            Te.s("锻造师"),
-            Te.s("需完成 锻造师II"),
+    SIDE_FORGE_III(SideQuestData.FORGE_III.title(),
+            SideQuestData.FORGE_III.description(),
+            SideQuestData.FORGE_III.tips(),
+            SideQuestData.FORGE_III.frontCondition(),
             true,
             ForgeMasterQuest::canAcceptIII,
             null,
@@ -137,10 +140,10 @@ public enum MissionV2 {
             ForgeMasterQuest.rewardDescriptionIII()),
 
     // ---- 支线：元素学 ----
-    SIDE_ELEMENT_I(Te.s("元素学I", CustomStyle.styleOfWorld),
-            Te.s("按左ALT打开元素轮盘"),
-            Te.s("元素学"),
-            Te.s("等级达到135级"),
+    SIDE_ELEMENT_I(SideQuestData.ELEMENT_I.title(),
+            SideQuestData.ELEMENT_I.description(),
+            SideQuestData.ELEMENT_I.tips(),
+            SideQuestData.ELEMENT_I.frontCondition(),
             true,
             ElementStudyQuest::canAccept,
             null,

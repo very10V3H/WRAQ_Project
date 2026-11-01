@@ -114,7 +114,7 @@ public class MobKillEntrustmentHud {
             return true;
         }
         // 未达到接取等级时不显示，避免新手被无用信息干扰
-        if (mc.player.experienceLevel < 75) {
+        if (mc.player.experienceLevel < 20) {
             return true;
         }
         // 1.战斗时立即隐藏

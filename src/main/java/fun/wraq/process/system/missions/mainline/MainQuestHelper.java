@@ -16,6 +16,7 @@ import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.process.system.missions.mission2.MissionV2;
 import fun.wraq.process.system.missions.mission2.MissionV2Helper;
 import fun.wraq.process.system.npc.NpcIds;
+import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.tower.Tower;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
@@ -153,6 +154,18 @@ public final class MainQuestHelper {
             ensureChain(player);
             autoComplete(player);
         }
+    }
+
+    private static boolean hasAnyPassiveSkillLevel(Player player, int level) {
+        for (int profession = 0; profession < 3; profession++) {
+            for (SkillV2 skill : SkillV2.getSkillV2ListByProfession(profession)) {
+                if (skill.getSkillType() == 0
+                        && SkillV2.getPlayerSkillLevelBySkillV2(player, skill) >= level) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**
@@ -333,6 +346,9 @@ public final class MainQuestHelper {
         if (objective instanceof Objective.Level level) {
             return player.experienceLevel >= level.level();
         }
+        if (objective instanceof Objective.PassiveSkill passiveSkill) {
+            return hasAnyPassiveSkillLevel(player, passiveSkill.level());
+        }
         if (objective instanceof Objective.CollectItem item) {
             return InventoryOperation.checkPlayerHasItem(player, item.item().get(), item.count());
         }
@@ -347,6 +363,9 @@ public final class MainQuestHelper {
         }
         if (objective instanceof Objective.Daily daily) {
             return progress.getInt(daily.counterKey()) >= 1;
+        }
+        if (objective instanceof Objective.Entrustment entrustment) {
+            return progress.getInt(entrustment.counterKey()) >= entrustment.count();
         }
         if (objective instanceof Objective.Roll roll) {
             return progress.getInt(roll.counterKey()) >= roll.count();
@@ -453,6 +472,21 @@ public final class MainQuestHelper {
     /** 成功使用一次翻滚（Z）：供「翻滚练习」类阶段计数。 */
     public static void recordRoll(Player player) {
         recordCounter(player, "roll");
+    }
+
+    /** 完成一次研院委托：供「研院委托」阶段计数。 */
+    public static void recordEntrustment(Player player) {
+        Stage stage = current(player);
+        if (stage == null) {
+            return;
+        }
+        for (Objective objective : stage.objectives()) {
+            if (objective instanceof Objective.Entrustment entrustment) {
+                increment(player, stage, entrustment.counterKey());
+                autoComplete(player);
+                return;
+            }
+        }
     }
 
     /** 选择一个技能组（N 打开技能界面后选择职业）：供「选择技能组」类阶段计数。 */

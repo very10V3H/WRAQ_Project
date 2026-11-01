@@ -67,7 +67,8 @@ public final class MainQuestStage {
      */
     public sealed interface Objective permits Objective.Kill, Objective.Reach, Objective.Level,
             Objective.CollectItem, Objective.Instance, Objective.Tower, Objective.SupplyPack,
-            Objective.Daily, Objective.Talk,
+            Objective.Daily, Objective.Talk, Objective.PassiveSkill, Objective.Entrustment,
+            Objective.ForgeWeapon, Objective.EnhanceLevel, Objective.ElementRoulette,
             Objective.Roll, Objective.SelectSkillGroup, Objective.MapTeleport, Objective.Mastery {
 
         /** 进度文本（击杀类会显示 当前/目标）。 */
@@ -108,6 +109,53 @@ public final class MainQuestStage {
             @Override
             public Component text(CompoundTag stageProgress) {
                 return Te.s("达到 ", level, " 级");
+            }
+        }
+
+        record PassiveSkill(int level) implements Objective {
+            @Override
+            public Component text(CompoundTag stageProgress) {
+                return Te.s("将任意被动技能提升至 ", level, " 级");
+            }
+        }
+
+        record Entrustment(int count) implements Objective {
+            @Override
+            public Component text(CompoundTag stageProgress) {
+                int current = Math.min(count, stageProgress.getInt(counterKey()));
+                if (current >= count) {
+                    MutableComponent done = Te.s("✓ ", ChatFormatting.GREEN);
+                    done.append(Te.s("完成委托 ", count, "/", count)
+                            .withStyle(ChatFormatting.STRIKETHROUGH, ChatFormatting.GRAY));
+                    return done;
+                }
+                return Te.s("接取并完成委托 ", current, "/", count);
+            }
+
+            @Override
+            public String counterKey() {
+                return "entrustment";
+            }
+        }
+
+        record ForgeWeapon(String display) implements Objective {
+            @Override
+            public Component text(CompoundTag stageProgress) {
+                return Te.s(display);
+            }
+        }
+
+        record EnhanceLevel(int level) implements Objective {
+            @Override
+            public Component text(CompoundTag stageProgress) {
+                return Te.s("将任意装备强化至 ", level, " 级");
+            }
+        }
+
+        record ElementRoulette() implements Objective {
+            @Override
+            public Component text(CompoundTag stageProgress) {
+                return Te.s("按左 ALT 打开元素轮盘");
             }
         }
 

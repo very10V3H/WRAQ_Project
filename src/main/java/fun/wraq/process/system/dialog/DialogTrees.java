@@ -183,7 +183,7 @@ public final class DialogTrees {
         }
 
         return new DialogPage(dialogId, sessionId,
-                Te.s("联合研院秘书 - 贝尔", CustomStyle.styleOfWorld), lines, options);
+                Te.s("联合研院秘书 - 贝贝", CustomStyle.styleOfWorld), lines, options);
     }
 
     // ------------------------------------------------------------------
@@ -209,7 +209,7 @@ public final class DialogTrees {
                 " -> ", ModItems.TP_TICKET, " * 3", " + ", ModItems.JUNIOR_SUPPLY, " * 1",
                 " + ", level * 200 + "VB", CustomStyle.styleOfGold));
         return new DialogPage(npcId, sessionId,
-                Te.s("联合研院秘书 - 贝尔", CustomStyle.styleOfWorld), lines, progressOptions());
+                Te.s("联合研院秘书 - 贝贝", CustomStyle.styleOfWorld), lines, progressOptions());
     }
 
     private static DialogPage buildWeekly(Player player, String npcId, String sessionId) {
@@ -233,7 +233,7 @@ public final class DialogTrees {
                 " -> ", ModItems.SPECIAL_BOND, " * 1", " + ", ModItems.WORLD_SOUL_5, " * 50",
                 " + ", ModItems.SENIOR_SUPPLY, " * 1"));
         return new DialogPage(npcId, sessionId,
-                Te.s("联合研院秘书 - 贝尔", CustomStyle.styleOfWorld), lines, progressOptions());
+                Te.s("联合研院秘书 - 贝贝", CustomStyle.styleOfWorld), lines, progressOptions());
     }
 
     private static List<DialogOption> progressOptions() {

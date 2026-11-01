@@ -44,6 +44,70 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.*;
 
+/**
+ * AI-Generated, 2026-10-17
+ * 委托任务系统：接取、击杀进度、完成评级、单次奖励以及每日/每周进度奖励。
+ *
+ * <h2>接取与击杀数量</h2>
+ * <ul>
+ *     <li>接取等级：20 级。</li>
+ *     <li>可接取怪物从当前阶段等级以下的普通刷新控制器中随机选择。</li>
+ *     <li>击杀数量下限 = {@code min(玩家等级, 原档位下限)}：原档位下限按计划/职级 Tier 为
+ *         96 / 80 / 64 / 48。</li>
+ *     <li>击杀数量上限 = 下限 × 2，最终在 {@code [下限, 上限]} 内随机。</li>
+ * </ul>
+ *
+ * <h2>完成时间评级</h2>
+ * <ul>
+ *     <li>普通玩家：≤4min A+（倍率 2）；≤5min A（1.8）；≤8min B+（1.5）；
+ *         ≤10min B（1.25）；≤12min C（1）；超过 12min 为 D，基础倍率 0.8。</li>
+ *     <li>计划/职级 Tier &gt; 0 的玩家：使用更宽松的表，
+ *         ≤5min A+（2）；≤6min A（1.8）；超过 6min 按 B+ 显示，基础倍率 0.8。</li>
+ *     <li>评级倍率记为 {@code rate}，未进入任何档位时使用默认 0.8。</li>
+ * </ul>
+ *
+ * <h2>单次完成奖励</h2>
+ * <p>每次提交委托都会结算：</p>
+ * <ol>
+ *     <li><b>声望</b>：
+ *         {@code rate * (玩家等级 / 20) * (1 + 声望加成 * 6) + 8}。</li>
+ *     <li><b>声望加成</b>：声望 &lt; 5 时为 0；5~9 时为 {@code (声望 - 5) * 0.1}；
+ *         ≥10 时固定为 0.5。</li>
+ *     <li><b>职级额外声望</b>：若 {@link fun.wraq.process.func.rank.RankData}
+ *         返回额外倍率，则再发放 {@code 基础声望奖励 * 额外倍率}。</li>
+ *     <li><b>银行 GB</b>：声望 &gt; 5 时，额外获得 {@code 声望加成 * 0.5} GB。</li>
+ *     <li><b>经验</b>：按当前等级经验需求发放
+ *         {@code 0.05 * (1 + rate) * (1 + 声望加成)} 的比例经验；
+ *         {@code MyExpSystem} 内部还会叠加精通经验加成。</li>
+ *     <li><b>固定物品</b>：1 张 {@code NOTE_PAPER}。</li>
+ *     <li><b>高评级额外奖励</b>：普通玩家在 B+ 或更高（≤8min），
+ *         以及所有计划/职级玩家，会额外获得 1 个金豆、声望 +1（上限 15），
+ *         并刷新 10 分钟声望保护时间；同时推进铁匠委托进度。</li>
+ * </ol>
+ *
+ * <h2>每日完成次数奖励</h2>
+ * <ul>
+ *     <li>5 次：传送券 ×2、聚星 ×5、{@code 50 * 玩家等级} VB。</li>
+ *     <li>10 次：传送券 ×2、债券 ×1、金豆 ×2、{@code 100 * 玩家等级} VB。</li>
+ *     <li>15 次：传送券 ×3、聚星 ×5、{@code 150 * 玩家等级} VB。</li>
+ *     <li>20 次：传送券 ×3、启航补给包 ×1、金豆 ×2、
+ *         {@code 200 * 玩家等级} VB。</li>
+ *     <li>活动期间额外发放青团活动宝箱；具体由 {@code QingTuan} 日期决定。</li>
+ * </ul>
+ *
+ * <h2>每周完成次数奖励</h2>
+ * <ul>
+ *     <li>20 次：特殊债券 ×1、聚星 ×10、非凡补给包 ×1。</li>
+ *     <li>40 次：特殊债券 ×1、聚星 ×20、矿物补给包 ×1。</li>
+ *     <li>60 次：特殊债券 ×1、聚星 ×30、启航补给包 ×1。</li>
+ *     <li>80 次：特殊债券 ×1、聚星 ×40、高级药剂补给包 ×1。</li>
+ *     <li>100 次：特殊债券 ×1、聚星 ×50、远洋补给包 ×1。</li>
+ * </ul>
+ *
+ * <p>此外，委托完成还会触发职级、铁匠、活动、指南与主线委托目标等外部奖励/进度钩子；
+ * 平均完成时间仅用于统计与 HUD 展示。高评级设置的“声望保护时间”耗尽后，
+ * 每分钟会衰减 1 点声望，从而影响后续委托的声望加成与奖励。</p>
+ */
 public class MobKillEntrustment {
     public Component mobName;
     public int targetCount;
@@ -354,7 +418,7 @@ public class MobKillEntrustment {
 
     public static void playerTryToAccept(Player player) {
         if (Compute.getNearEntity(player, Villager.class, 8).isEmpty()) {
-            sendMSG(player, Te.s("似乎需要找到贝尔才能接取", "委托任务", CustomStyle.styleOfWorld));
+            sendMSG(player, Te.s("似乎需要找到贝贝才能接取", "委托任务", CustomStyle.styleOfWorld));
             return;
         }
         playerTryToAcceptFromNpc(player);
@@ -366,9 +430,9 @@ public class MobKillEntrustment {
      */
     public static void playerTryToAcceptFromNpc(Player player) {
         String name = player.getName().getString();
-        if (player.experienceLevel < 75) {
+        if (player.experienceLevel < 20) {
             sendMSG(player, Te.s("委托任务", CustomStyle.styleOfWorld, "需要达到",
-                    Utils.getLevelDescription(75), "才能接取"));
+                    Utils.getLevelDescription(20), "才能接取"));
             MySound.soundToPlayer(player, SoundEvents.VILLAGER_NO);
             return;
         }
@@ -420,8 +484,9 @@ public class MobKillEntrustment {
         Random random = new Random();
         int tier = PlanPlayer.getPlayerTier(player);
         int[] originCount = new int[]{96, 80, 64, 48};
-        int[] boundCount = new int[]{192, 160, 128, 96};
-        return random.nextInt(originCount[tier], boundCount[tier]);
+        int lower = Math.max(1, Math.min(player.experienceLevel, originCount[tier]));
+        int upper = lower * 2;
+        return random.nextInt(lower, upper + 1);
     }
 
     public static void playerTryToCancel(Player player) {
@@ -571,6 +636,7 @@ public class MobKillEntrustment {
                 incrementDailyFinishedTimes(player, 1);
                 incrementTotalFinishedTimes(player, 1);
                 onFinished(player, costTick);
+                fun.wraq.process.system.missions.mainline.MainQuestHelper.recordEntrustment(player);
                 playerCurrentEntrustmentMap.remove(name);
                 playerKillProcessMap.remove(name);
                 // 完成委托后保留 1min 显示

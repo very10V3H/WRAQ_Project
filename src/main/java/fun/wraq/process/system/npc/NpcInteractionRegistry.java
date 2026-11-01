@@ -42,10 +42,7 @@ public final class NpcInteractionRegistry {
 
     static {
         // ---- 对话型 ----
-        register(NpcIds.ENTRUSTMENT, (player, npc) -> {
-            DialogManager.open(player, npc, NpcIds.ENTRUSTMENT);
-            return true;
-        });
+        // 委托对话已转移到天空城贝贝；原贝尔交互入口移除。
         // ---- 直接打开界面 / 业务动作 ----
         register(NpcIds.BANK_CLERK, (player, npc) -> {
             Bank.onPlayerInteractWithVillager(player);
@@ -95,11 +92,24 @@ public final class NpcInteractionRegistry {
         });
         // ---- 主线任务 NPC：打开主线对话树 ----
         for (String mainQuestNpc : fun.wraq.process.system.missions.mainline.MainQuestData.NPC_IDS) {
+            if (NpcIds.MAIN_BEIBEI.equals(mainQuestNpc)) {
+                continue;
+            }
             register(mainQuestNpc, (player, npc) -> {
                 DialogManager.open(player, npc, mainQuestNpc);
                 return true;
             });
         }
+        // 贝贝：主线/支线需要她时打开对话，否则打开原贝尔的委托界面。
+        register(NpcIds.MAIN_BEIBEI, (player, npc) -> {
+            if (fun.wraq.process.system.missions.mainline.MainQuestDialogue
+                    .requiresQuestInteraction(player)) {
+                DialogManager.open(player, npc, NpcIds.MAIN_BEIBEI);
+            } else {
+                DialogManager.open(player, npc, NpcIds.ENTRUSTMENT);
+            }
+            return true;
+        });
     }
 
     public static void register(String dialogId, BiPredicate<Player, Entity> handler) {
