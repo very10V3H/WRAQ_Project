@@ -304,6 +304,10 @@ public class NewLotteries extends Item {
         this.loots = loots;
     }
 
+    public List<Loot> getLoots() {
+        return loots;
+    }
+
     public static List<Loot> getCurrentDateLotteryLoots(int date, int indexOffset, List<Item> curioList) {
         List<Loot> lootList = new ArrayList<>();
         int index = (date / 7 * 2 + indexOffset) % curioList.size();
