@@ -110,7 +110,7 @@ public class BasicAttributeDescription {
         index = newAttributeCommonDescriptionTemplate(index, TraditionalTooltip.attackDamage, Utils.attackDamage,
                 StringUtils.RandomAttributes.attackDamage, "物理攻击",
                 Style.EMPTY.applyFormat(ChatFormatting.AQUA), 1, false, itemStack, true,
-                Style.EMPTY.applyFormat(ChatFormatting.YELLOW), event.getTooltipElements());
+                Style.EMPTY.applyFormat(ChatFormatting.YELLOW), event.getTooltipElements(), true);
 
         index = newAttributeCommonDescriptionTemplate(index, TraditionalTooltip.attackDamage, Utils.percentAttackDamageEnhance,
                 StringUtils.RandomAttributes.percentAttackDamage,
@@ -122,7 +122,17 @@ public class BasicAttributeDescription {
 
         if (Utils.manaDamage.containsKey(item) || data.contains(StringUtils.RandomAttributes.manaDamage)
                 || data.contains(StringUtils.RandomAttributes.manaDamage)) {
-            if (itemStack.is(ModItems.SOUL_SCEPTRE.get())) {
+            if (isIllustrateDisplay(itemStack)) {
+                double rawDamage = rawAttributeValue(itemStack, Utils.manaDamage,
+                        StringUtils.RandomAttributes.manaDamage);
+                if (rawDamage != 0) {
+                    MutableComponent preview = illustrateAttributeLine("魔法攻击", CustomStyle.styleOfMana,
+                            rawDamage, 1, false);
+                    index++;
+                    event.getTooltipElements().add(index,
+                            Either.right(new NewTooltip.MyNewTooltip(preview, TraditionalTooltip.manaDamage)));
+                }
+            } else if (itemStack.is(ModItems.SOUL_SCEPTRE.get())) {
                 int ForgeTimes = data.getInt(StringUtils.SoulEquipForge);
                 MutableComponent mutableComponent = Component.literal("");
                 mutableComponent.append(Component.literal(" 魔法攻击").withStyle(ChatFormatting.LIGHT_PURPLE).
@@ -193,7 +203,7 @@ public class BasicAttributeDescription {
         index = newAttributeCommonDescriptionTemplate(index, TraditionalTooltip.defence, Utils.defence,
                 StringUtils.RandomAttributes.defence, "基础护甲",
                 Style.EMPTY.applyFormat(ChatFormatting.GRAY), 1, false, itemStack, true,
-                CustomStyle.styleOfStone, event.getTooltipElements());
+                CustomStyle.styleOfStone, event.getTooltipElements(), true);
 
         index = newAttributeCommonDescriptionTemplate(index, TraditionalTooltip.defence, Utils.percentDefenceEnhance,
                 StringUtils.RandomAttributes.percentDefenceEnhance,
@@ -205,27 +215,39 @@ public class BasicAttributeDescription {
                 1, false, itemStack, event.getTooltipElements(), localPlayer, false, Style.EMPTY);
 
         if (Utils.manaDefence.containsKey(item) || data.contains(StringUtils.RandomAttributes.manaDefence)) {
-            double manaDefence = 0;
-            if (Utils.manaDefence.containsKey(item))
-                manaDefence = ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, Utils.manaDefence);
-            else if (item instanceof RandomCurios)
-                manaDefence = data.getDouble(StringUtils.RandomAttributes.manaDefence) * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.manaDefence);
+            if (isIllustrateDisplay(itemStack)) {
+                double rawManaDefence = rawAttributeValue(itemStack, Utils.manaDefence,
+                        StringUtils.RandomAttributes.manaDefence);
+                if (rawManaDefence != 0) {
+                    MutableComponent preview = illustrateAttributeLine("魔法抗性",
+                            Style.EMPTY.applyFormat(ChatFormatting.BLUE), rawManaDefence, 1, false);
+                    index++;
+                    event.getTooltipElements().add(index,
+                            Either.right(new NewTooltip.MyNewTooltip(preview, TraditionalTooltip.manaDefence)));
+                }
+            } else {
+                double manaDefence = 0;
+                if (Utils.manaDefence.containsKey(item))
+                    manaDefence = ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, Utils.manaDefence);
+                else if (item instanceof RandomCurios)
+                    manaDefence = data.getDouble(StringUtils.RandomAttributes.manaDefence) * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.manaDefence);
 
-            MutableComponent mutableComponent = Component.literal("");
-            if (manaDefence > 0) {
-                mutableComponent.append(Component.literal(" 魔法抗性").withStyle(ChatFormatting.BLUE).
-                        append(Component.literal("+" + getDecimal(manaDefence, 1)).withStyle(ChatFormatting.WHITE)));
+                MutableComponent mutableComponent = Component.literal("");
+                if (manaDefence > 0) {
+                    mutableComponent.append(Component.literal(" 魔法抗性").withStyle(ChatFormatting.BLUE).
+                            append(Component.literal("+" + getDecimal(manaDefence, 1)).withStyle(ChatFormatting.WHITE)));
+                }
+                if (manaDefence < 0) {
+                    mutableComponent.append(Te.s(" 魔法抗性", ChatFormatting.BLUE,
+                            "-" + getDecimal(-manaDefence, 1), ChatFormatting.RED));
+                }
+
+                handleForge(data, manaDefence, mutableComponent);
+                handleRandomAttributeRate(itemStack, StringUtils.RandomAttributes.manaDefence, mutableComponent);
+
+                index++;
+                event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(mutableComponent, TraditionalTooltip.manaDefence)));
             }
-            if (manaDefence < 0) {
-                mutableComponent.append(Te.s(" 魔法抗性", ChatFormatting.BLUE,
-                        "-" + getDecimal(-manaDefence, 1), ChatFormatting.RED));
-            }
-
-            handleForge(data, manaDefence, mutableComponent);
-            handleRandomAttributeRate(itemStack, StringUtils.RandomAttributes.manaDefence, mutableComponent);
-
-            index++;
-            event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(mutableComponent, TraditionalTooltip.manaDefence)));
         }
 
         index = newAttributeCommonDescriptionTemplate(index, TraditionalTooltip.manaDefence, Utils.percentManaDefenceEnhance,
@@ -814,11 +836,34 @@ public class BasicAttributeDescription {
                                                             ItemStack itemStack, boolean computeTier,
                                                             Style forgeValueStyle,
                                                             List<Either<FormattedText, TooltipComponent>> components) {
+        return newAttributeCommonDescriptionTemplate(index, resourceLocation, map, randomAttributeTagKey,
+                attributeName, style, decimalScale, isPercent, itemStack, computeTier, forgeValueStyle,
+                components, false);
+    }
+
+    public static int newAttributeCommonDescriptionTemplate(int index, ResourceLocation resourceLocation,
+                                                            Map<Item, Double> map,
+                                                            String randomAttributeTagKey, String attributeName,
+                                                            Style style, int decimalScale, boolean isPercent,
+                                                            ItemStack itemStack, boolean computeTier,
+                                                            Style forgeValueStyle,
+                                                            List<Either<FormattedText, TooltipComponent>> components,
+                                                            boolean previewQuality) {
         Item item = itemStack.getItem();
         CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
         double traditionalEquipBaseValue
                 = ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, map, null, computeTier);
         double exBaseAttributeValue = ExBaseAttributeValueEquip.getExBaseAttributeValue(itemStack, map);
+        if (previewQuality && isIllustrateDisplay(itemStack)) {
+            double rawValue = rawAttributeValue(itemStack, map, randomAttributeTagKey);
+            if (rawValue != 0) {
+                MutableComponent preview = illustrateAttributeLine(attributeName, style, rawValue,
+                        decimalScale, isPercent);
+                index++;
+                components.add(index, Either.right(new NewTooltip.MyNewTooltip(preview, resourceLocation)));
+            }
+            return index;
+        }
         if (map.containsKey(item) || data.contains(randomAttributeTagKey)
                 || traditionalEquipBaseValue != 0 || exBaseAttributeValue != 0) {
             double value;
@@ -924,7 +969,54 @@ public class BasicAttributeDescription {
         return index;
     }
 
+    private static boolean isIllustrateDisplay(ItemStack itemStack) {
+        CompoundTag data = itemStack.getTagElement(Utils.MOD_ID);
+        return data != null && data.getBoolean(Illustrate.DISPLAY_FLAG);
+    }
+
+    /** 图鉴内显示五档品质数值时，读取未乘品质倍率的基础值。 */
+    private static double rawAttributeValue(ItemStack itemStack, Map<Item, Double> map, String randomAttributeTagKey) {
+        Item item = itemStack.getItem();
+        CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
+        if (map.containsKey(item)) {
+            return ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, map, null, false);
+        }
+        if (item instanceof RandomCurios) {
+            return data.getDouble(randomAttributeTagKey)
+                    * RandomCuriosAttributesUtil.attributeValueMap.get(randomAttributeTagKey);
+        }
+        return data.getDouble(randomAttributeTagKey);
+    }
+
+    /** (优秀/精良/史诗/传说/神话) 五档数值，每个数字使用对应品质颜色。 */
+    private static MutableComponent illustrateQualityValues(double rawValue, int decimalScale, boolean isPercent) {
+        MutableComponent values = Component.literal("(").withStyle(ChatFormatting.GRAY);
+        for (int tier = 1; tier <= 5; tier++) {
+            double value = rawValue * ForgeEquipUtils.getTierValueEffect(tier);
+            Style style = ForgeEquipUtils.tierValueAndDescriptionMap.get(tier).style();
+            if (tier > 1) {
+                values.append(Component.literal("/").withStyle(ChatFormatting.GRAY));
+            }
+            values.append(Component.literal(getDecimal(value * (isPercent ? 100 : 1), decimalScale))
+                    .withStyle(style));
+        }
+        return values.append(Component.literal(")").withStyle(ChatFormatting.GRAY));
+    }
+
+    private static MutableComponent illustrateAttributeLine(String name, Style nameStyle,
+                                                             double rawValue, int decimalScale,
+                                                             boolean isPercent) {
+        MutableComponent line = Component.literal(" " + name).withStyle(nameStyle);
+        if (rawValue >= 0) {
+            line.append(Component.literal(" +").withStyle(ChatFormatting.WHITE));
+        }
+        return line.append(illustrateQualityValues(rawValue, decimalScale, isPercent));
+    }
+
     public static void BasicAttributeCommonDescription(List<Component> components, ItemStack itemStack) {
+        if (isIllustrateDisplay(itemStack)) {
+            return;
+        }
         int forgeQuality = ForgeEquipUtils.getEquipForgeQuality(itemStack);
         if (itemStack.getItem() instanceof SilverDragonBloodWeapon) {
             return;

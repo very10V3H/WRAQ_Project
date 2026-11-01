@@ -1,14 +1,9 @@
 package fun.wraq.render.gui.illustrate;
 
 import fun.wraq.blocks.blocks.forge.ForgeRecipe;
-import fun.wraq.common.Compute;
-import fun.wraq.common.equip.WraqCurios;
 import fun.wraq.common.impl.display.ForgeItem;
-import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.system.forge.ForgeEquipUtils;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -536,19 +531,6 @@ public final class IllustrateData {
         itemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
         data.putBoolean(Illustrate.DISPLAY_FLAG, true);
-        if (!Screen.hasControlDown()) {
-            boolean equip = Utils.mainHandTag.containsKey(item)
-                    || Utils.armorTag.containsKey(item)
-                    || Utils.offHandTag.containsKey(item)
-                    || item instanceof WraqCurios;
-            if (equip) {
-                if (!Utils.offHandTag.containsKey(item) && !(item instanceof WraqCurios)) {
-                    ForgeEquipUtils.setForgeQualityOnEquip(itemStack,
-                            ClientUtils.clientPlayerTick / 20 % 13);
-                }
-                Compute.forgingHoverName(itemStack);
-            }
-        }
         return itemStack;
     }
 
