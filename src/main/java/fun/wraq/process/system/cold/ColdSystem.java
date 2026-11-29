@@ -1,6 +1,8 @@
 package fun.wraq.process.system.cold;
 
 import fun.wraq.common.Compute;
+import fun.wraq.common.attribute.PlayerAttributes;
+import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Name;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
@@ -80,8 +82,9 @@ public class ColdSystem {
 
     public static int getPlayerHeatTier(Player player) {
         int tier = 0;
-        for (ItemStack armor : player.getArmorSlots()) {
-            if (armor.getItem() instanceof BunkerArmor bunkerArmor) {
+        // AI-Generated, 2026-11-29: 八槽装备（含新增 3 槽）参与产热统计
+        for (ItemStack armor : PlayerAttributes.getEquipBagSlotItems(player)) {
+            if (armor.getItem() instanceof WraqArmor && armor.getItem() instanceof BunkerArmor bunkerArmor) {
                 tier += bunkerArmor.heatTier + 1;
             }
         }

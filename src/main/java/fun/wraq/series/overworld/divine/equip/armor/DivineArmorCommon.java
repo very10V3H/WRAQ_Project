@@ -1,6 +1,8 @@
 package fun.wraq.series.overworld.divine.equip.armor;
 
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.attribute.PlayerAttributes;
+import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.onkill.OnKillEffectEquip;
 import fun.wraq.common.impl.skillv2.EnhanceSkillRateEquip;
@@ -56,8 +58,9 @@ public interface DivineArmorCommon extends EnhanceSkillRateEquip, OnKillEffectEq
     }
 
     static boolean isWearingDivineArmor(Player player) {
-        for (ItemStack stack : player.getArmorSlots()) {
-            if (stack.getItem() instanceof DivineArmorCommon) {
+        // AI-Generated, 2026-11-29: 八槽装备（含新增 3 槽）均视为穿戴
+        for (ItemStack stack : PlayerAttributes.getEquipBagSlotItems(player)) {
+            if (stack.getItem() instanceof WraqArmor && stack.getItem() instanceof DivineArmorCommon) {
                 return true;
             }
         }

@@ -59,6 +59,8 @@ import fun.wraq.render.gui.blocks.BrewingScreen;
 import fun.wraq.render.gui.blocks.ForgingBlockScreen;
 import fun.wraq.render.gui.blocks.FurnaceScreen;
 import fun.wraq.render.gui.blocks.InjectBlockScreen;
+import fun.wraq.render.gui.equipbag.EquipBagMenu;
+import fun.wraq.render.gui.equipbag.EquipBagScreen;
 import fun.wraq.render.gui.illustrate.Display;
 import fun.wraq.series.overworld.chapter2.sky.SkyLineScreen;
 import fun.wraq.render.gui.testAndHelper.ModMenuTypes;
@@ -120,6 +122,7 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 import top.theillusivec4.curios.api.CuriosApi;
+import top.theillusivec4.curios.common.inventory.container.CuriosContainerV2;
 
 import java.util.Comparator;
 import java.util.List;
@@ -264,6 +267,9 @@ public class VMD {
         MenuScreens.register(ModMenuTypes.PET_MENU.get(), PetScreen::new);
         MenuScreens.register(ModMenuTypes.SKY_LINE_MENU.get(), SkyLineScreen::new);
         MenuScreens.register(BackpackMenuTypes.BACKPACK_MENU.get(), BackpackScreen::new);
+        // 八槽装备界面（按 E 打开的自定义玩家背包，复用 Curios V2 界面）
+        MenuScreens.<CuriosContainerV2, EquipBagScreen>register(ModMenuTypes.EQUIP_BAG_MENU.get(),
+                (menu, inventory, title) -> new EquipBagScreen((EquipBagMenu) menu, inventory, title));
 
         PlayerAnimationFactory.ANIMATION_DATA_FACTORY.registerFactory(
                 new ResourceLocation(Utils.MOD_ID, "animation"),

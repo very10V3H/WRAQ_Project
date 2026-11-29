@@ -8,6 +8,8 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.events.core.InventoryCheck;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.security.Security;
+import fun.wraq.process.system.equipbag.EquipBagRules;
+import fun.wraq.process.system.equipbag.EquipBagStorage;
 import fun.wraq.process.system.expired.ExpiredSystem;
 import fun.wraq.render.hud.networking.ItemGetS2CPacket;
 import net.minecraft.ChatFormatting;
@@ -316,8 +318,22 @@ public class InventoryOperation {
 
     public static List<ItemStack> getAllEquipSlotItems(Player player) {
         List<ItemStack> list = new ArrayList<>(getArmors(player));
+        // AI-Generated, 2026-11-29: 八槽装备新增 3 个独立装备槽
+        list.addAll(EquipBagStorage.getStacks(player));
         if (Utils.mainHandTag.containsKey(player.getMainHandItem().getItem())) list.add(player.getMainHandItem());
-        if (Utils.offHandTag.containsKey(player.getOffhandItem().getItem())) list.add(player.getOffhandItem());
+        // AI-Generated, 2026-11-29: 副手槽可放任意 Wraq 装备（含盔甲/武器），非空且为 Wraq 装备即计入属性
+        ItemStack offHandItem = player.getOffhandItem();
+        if (!offHandItem.isEmpty() && EquipBagRules.isWraqEquipment(offHandItem)) list.add(offHandItem);
+        return list;
+    }
+
+    /**
+     * 仅主手装备（用于主动行为分发：攻击/技能/OnHit/OnKill/OnShoot/OnCostMana 等）。
+     * 八槽中的装备只提供属性与常驻被动，不接管主手主动行为。
+     */
+    public static List<ItemStack> getPrimaryEquipSlotItems(Player player) {
+        List<ItemStack> list = new ArrayList<>();
+        if (Utils.mainHandTag.containsKey(player.getMainHandItem().getItem())) list.add(player.getMainHandItem());
         return list;
     }
 

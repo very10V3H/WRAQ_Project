@@ -114,6 +114,7 @@ import fun.wraq.process.system.wayPoints.networking.SpecificWayPointAddS2CPacket
 import fun.wraq.process.system.wayPoints.networking.SpecificWayPointRemoveS2CPacket;
 import fun.wraq.process.system.wayPoints.networking.TempWayPointToFileS2CPacket;
 import fun.wraq.render.gui.ScreenInfoS2CPacket;
+import fun.wraq.render.gui.equipbag.OpenEquipBagC2SPacket;
 import fun.wraq.render.gui.trade.single.SingleItemChangeC2SPacket;
 import fun.wraq.render.gui.trade.single.SingleItemChangeFullDataS2CPacket;
 import fun.wraq.render.gui.trade.single.SingleItemChangeSingleRecipeTimeS2CPacket;
@@ -1665,6 +1666,12 @@ public class ModNetworking {
                 .consumerMainThread(OpenForgeScreenC2SPacket::handle)
                 .add();
         V2_PACKAGE_CLASS.add(OpenForgeScreenC2SPacket.class);
+        netV2.messageBuilder(OpenEquipBagC2SPacket.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(OpenEquipBagC2SPacket::new)
+                .encoder(OpenEquipBagC2SPacket::toBytes)
+                .consumerMainThread(OpenEquipBagC2SPacket::handle)
+                .add();
+        V2_PACKAGE_CLASS.add(OpenEquipBagC2SPacket.class);
     }
 
     @SuppressWarnings("unchecked")

@@ -5,9 +5,7 @@ import fun.wraq.commands.stable.ops.RoadCommand;
 import fun.wraq.commands.stable.players.DpsCommand;
 import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.PlayerAttributes;
-import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.equip.WraqMainHandEquip;
-import fun.wraq.common.equip.WraqOffHandItem;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModItems;
@@ -47,6 +45,7 @@ import fun.wraq.process.system.element.equipAndCurios.lifeElement.LifeElementSce
 import fun.wraq.process.system.element.equipAndCurios.lifeElement.LifeElementSword;
 import fun.wraq.process.system.endlessinstance.item.special.HoursExHarvestPotion;
 import fun.wraq.process.system.entrustment.mob.MobKillEntrustment;
+import fun.wraq.process.system.equipbag.EquipBagTickHandler;
 import fun.wraq.process.system.mastery.MasteryData;
 import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
@@ -155,8 +154,8 @@ public class ServerPlayerTickEvent {
             GoldenBook.handleTick(player);
             MoontainUtils.tick(player);
             WraqMainHandEquip.serverTick(player);
-            WraqOffHandItem.serverTick(player);
-            WraqArmor.serverTick(player);
+            // AI-Generated, 2026-11-29: 八槽装备（四甲 + 副手 + 新增 3 槽）常驻被动 tick
+            EquipBagTickHandler.tick(player);
             EndCrystal.tick(player);
             HoursExHarvestPotion.tick(player);
             GemTickHandler.handleTick(player);

@@ -36,6 +36,8 @@ import fun.wraq.process.system.element.equipAndCurios.lifeElement.LifeElementBow
 import fun.wraq.process.system.element.equipAndCurios.lifeElement.LifeElementSceptre;
 import fun.wraq.process.system.element.equipAndCurios.lifeElement.LifeElementSword;
 import fun.wraq.process.system.endlessinstance.item.special.HoursExHarvestPotion;
+import fun.wraq.process.system.equipbag.EquipBagRules;
+import fun.wraq.process.system.equipbag.EquipBagStorage;
 import fun.wraq.process.system.estate.EstateUtil;
 import fun.wraq.process.system.expired.ExpiredSystem;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
@@ -1633,6 +1635,30 @@ public class PlayerAttributes {
             if (bootsTag.contains("Forging"))
                 value += Compute.forgingValue(boots, baseValue);
         }
+        // AI-Generated, 2026-11-29: 八槽装备新增 3 个独立装备槽，随机属性同样生效
+        for (ItemStack stack : EquipBagStorage.getStacks(player)) {
+            if (stack.isEmpty()) {
+                continue;
+            }
+            CompoundTag tag = stack.getOrCreateTagElement(Utils.MOD_ID);
+            if (tag.contains(attributeType)) {
+                double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, stack, attributeType);
+                value += baseValue;
+                if (tag.contains("Forging"))
+                    value += Compute.forgingValue(stack, baseValue);
+            }
+        }
+        // AI-Generated, 2026-11-29: 副手槽改为可放任意 Wraq 装备，其随机属性同样生效
+        ItemStack offHand = player.getItemBySlot(EquipmentSlot.OFFHAND);
+        if (!offHand.isEmpty() && EquipBagRules.isWraqEquipment(offHand)) {
+            CompoundTag offHandTag = offHand.getOrCreateTagElement(Utils.MOD_ID);
+            if (offHandTag.contains(attributeType)) {
+                double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, offHand, attributeType);
+                value += baseValue;
+                if (offHandTag.contains("Forging"))
+                    value += Compute.forgingValue(offHand, baseValue);
+            }
+        }
         return value;
     }
 
@@ -1665,12 +1691,30 @@ public class PlayerAttributes {
         return MasteryCombat.dodgeRate(player);
     }
 
+    /**
+     * 八槽装备（四甲 + 副手 + 新增 3 槽）的物品列表，长度固定为 8（包含空槽）。
+     * 顺序：头盔、胸甲、护腿、靴子、副手、新增槽 0-2。
+     */
+    public static List<ItemStack> getEquipBagSlotItems(Player player) {
+        List<ItemStack> list = new ArrayList<>(List.of(player.getItemBySlot(EquipmentSlot.HEAD),
+                player.getItemBySlot(EquipmentSlot.CHEST), player.getItemBySlot(EquipmentSlot.LEGS),
+                player.getItemBySlot(EquipmentSlot.FEET), player.getItemBySlot(EquipmentSlot.OFFHAND)));
+        list.addAll(EquipBagStorage.getStacks(player));
+        return list;
+    }
+
+    /**
+     * 参与属性统计的 9 件装备：四甲 + 新增 3 槽 + 主手 + 副手（主手需在 mainHandTag 中，副手非空且为 Wraq 装备即可）。
+     */
     public static List<ItemStack> getAllEquipSlotItems(Player player) {
         List<ItemStack> list = new ArrayList<>(List.of(player.getItemBySlot(EquipmentSlot.HEAD),
                 player.getItemBySlot(EquipmentSlot.CHEST), player.getItemBySlot(EquipmentSlot.LEGS),
                 player.getItemBySlot(EquipmentSlot.FEET)));
+        list.addAll(EquipBagStorage.getStacks(player));
         if (Utils.mainHandTag.containsKey(player.getMainHandItem().getItem())) list.add(player.getMainHandItem());
-        if (Utils.offHandTag.containsKey(player.getOffhandItem().getItem())) list.add(player.getOffhandItem());
+        // AI-Generated, 2026-11-29: 副手槽可放任意 Wraq 装备（含盔甲/武器），非空且为 Wraq 装备即计入属性
+        ItemStack offHandItem = player.getOffhandItem();
+        if (!offHandItem.isEmpty() && EquipBagRules.isWraqEquipment(offHandItem)) list.add(offHandItem);
         return list;
     }
 

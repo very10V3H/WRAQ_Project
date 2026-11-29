@@ -21,6 +21,8 @@ import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.func.rank.RankData;
 import fun.wraq.process.func.security.Security;
+import fun.wraq.process.system.equipbag.EquipBagEvents;
+import fun.wraq.process.system.equipbag.EquipBagStorage;
 import fun.wraq.process.system.spur.events.MineSpur;
 import fun.wraq.process.system.teamInstance.NewTeamInstanceHandler;
 import fun.wraq.process.system.wayPoints.MyWayPoint;
@@ -169,6 +171,9 @@ public class VariousEvents {
             DelayOperationWithAnimation.remove(event.getEntity());
             Player player = event.getOriginal();
             ServerPlayer serverPlayer = (ServerPlayer) player;
+            // AI-Generated, 2026-11-29: 死亡且未开启 keepInventory 时，先让新增 3 槽掉落并清空，
+            // 避免 persistentData.merge 将八槽新装备复制到重生后的玩家。
+            EquipBagEvents.beforeCloneMerge(event);
             if (event.isWasDeath()) {
                 StarBottle.playerLastBattleTick.remove(player);
                 StarBottle.playerLastBattleTick.remove(event.getEntity());
@@ -184,6 +189,8 @@ public class VariousEvents {
             }
             ModNetworking.sendToClient(new ExpGetResetS2CPacket(), serverPlayer);
             event.getEntity().getPersistentData().merge(event.getOriginal().getPersistentData());
+            // AI-Generated, 2026-11-29: 玩家实体已重建，丢弃旧容器缓存，下次访问时重新读取数据
+            EquipBagStorage.invalidate(player.getUUID());
             ModNetworking.sendToClient(new AnimationTickResetS2CPacket(), serverPlayer);
             DivineUtils.setHolyLightCount(player, 0);
             AncientEchoGem.clear(player);

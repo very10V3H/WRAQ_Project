@@ -1,6 +1,7 @@
 package fun.wraq.series.overworld.divine.equip.armor;
 
 import fun.wraq.common.equip.WraqArmor;
+import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
@@ -87,8 +88,9 @@ public class DivineArmor extends WraqArmor implements DivineArmorCommon {
     @Override
     public double getEnhanceRate(Player player) {
         ItemStack stack = null;
-        for (ItemStack armorStack : player.getArmorSlots()) {
-            if (armorStack.getItem().equals(this)) {
+        // AI-Generated, 2026-11-29: 八槽装备（含新增 3 槽）参与圣光倍率统计
+        for (ItemStack armorStack : PlayerAttributes.getEquipBagSlotItems(player)) {
+            if (armorStack.getItem() instanceof WraqArmor && armorStack.getItem().equals(this)) {
                 stack = armorStack;
             }
         }
@@ -100,8 +102,9 @@ public class DivineArmor extends WraqArmor implements DivineArmorCommon {
 
     @Override
     public void onKill(Player player, Mob mob) {
-        player.getArmorSlots().forEach(stack -> {
-            if (stack.getItem() instanceof DivineArmor) {
+        // AI-Generated, 2026-11-29: 八槽装备（含新增 3 槽）参与圣光恩赐层数累计
+        PlayerAttributes.getEquipBagSlotItems(player).forEach(stack -> {
+            if (stack.getItem() instanceof WraqArmor && stack.getItem() instanceof DivineArmor) {
                 DivineWeaponCommon.addDivineCount(stack);
             }
         });

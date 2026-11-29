@@ -2,6 +2,7 @@ package fun.wraq.series.overworld.sakura.bunker.armor;
 
 import fun.wraq.blocks.entity.Decomposable;
 import fun.wraq.common.Compute;
+import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.display.ForgeItem;
@@ -9,6 +10,7 @@ import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.system.cold.ColdSystem;
 import fun.wraq.process.system.element.Element;
+import fun.wraq.process.system.equipbag.EquipBagStorage;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.comsumable.active.HeatDevice;
 import fun.wraq.series.crystal.CrystalItems;
@@ -81,14 +83,19 @@ public class BunkerArmor extends WraqArmor implements Decomposable, ForgeItem {
         if (ColdSystem.getPlayerColdLevel(player) > 1) {
             List<ItemStack> list = new ArrayList<>();
             MutableComponent mutableComponent = Component.literal("");
-            for (ItemStack stack : player.getArmorSlots()) {
-                if (stack.getItem() instanceof BunkerArmor) {
+            // AI-Generated, 2026-11-29: 八槽装备（含新增 3 槽）参与枯竭判定
+            for (ItemStack stack : PlayerAttributes.getEquipBagSlotItems(player)) {
+                if (stack.getItem() instanceof WraqArmor && stack.getItem() instanceof BunkerArmor) {
                     list.add(stack);
                     mutableComponent.append(Te.s(stack));
                     if (!HeatDevice.isInEffect(player)) {
                         stack.shrink(1);
                     }
                 }
+            }
+            // AI-Generated, 2026-11-29: 新增 3 槽不在玩家库存中，需主动保存数量变化
+            if (!player.level().isClientSide) {
+                EquipBagStorage.save(player, EquipBagStorage.getContainer(player));
             }
             if (!list.isEmpty()) {
                 if (!HeatDevice.isInEffect(player)) {

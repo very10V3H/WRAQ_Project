@@ -8,7 +8,7 @@ public interface OnKillEffectEquip {
     void onKill(Player player, Mob mob);
 
     static void kill(Player player, Mob mob) {
-        InventoryOperation.getDistinctAllEquipSlotItems(player)
+        InventoryOperation.getPrimaryEquipSlotItems(player)
                 .stream()
                 .filter(stack -> stack.getItem() instanceof OnKillEffectEquip)
                 .map(stack -> (OnKillEffectEquip) stack.getItem())

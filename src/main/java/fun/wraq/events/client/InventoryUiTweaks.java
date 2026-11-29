@@ -2,10 +2,13 @@ package fun.wraq.events.client;
 
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.Utils;
+import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.plan.DailySupply;
 import fun.wraq.process.system.mastery.MasteryAllocation;
 import fun.wraq.process.system.mastery.MasteryClientData;
 import fun.wraq.process.system.mastery.MasteryTree;
+import fun.wraq.render.gui.equipbag.EquipBagScreen;
+import fun.wraq.render.gui.equipbag.OpenEquipBagC2SPacket;
 import fun.wraq.render.gui.skills.IdCardActions;
 import fun.wraq.render.gui.skills.IdCardGui;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -26,7 +29,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ScreenEvent;
-import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -35,7 +37,7 @@ import net.minecraftforge.fml.common.Mod;
  * 原版物品栏 / Curios 界面的身份卡整合：
  * <ul>
  *     <li>隐藏原版合成配方书按钮；</li>
- *     <li>打开物品栏时自动切到 Curios，让饰品栏一起出现；</li>
+ *     <li>按 E 时拦截原版物品栏，改为打开自定义八槽装备界面；</li>
  *     <li>在上方/下方横放 8 个功能按钮，在右侧放置精通/每日补给，</li>
  *     <li>右侧保留精通五路径点数概览、精通入口、每日补给物品渲染与悬停查看。</li>
  * </ul>
@@ -65,53 +67,22 @@ public final class InventoryUiTweaks {
     private static final int CARD_LAVENDER = 0xFFC0B8F3;
     private static final int CARD_TEXT = 0xFF143F66;
 
-    private static Screen lastScreen;
-
     private InventoryUiTweaks() {
     }
 
     /**
-     * 自动打开 Curios：从游戏/其他界面进入原版物品栏时，模拟点击 CuriosButton。
-     * 从 Curios 返回原版物品栏时跳过，否则「关闭饰品栏」会被立刻重新打开。
+     * 按 E 时客户端会先尝试打开原版物品栏，这里取消并请求服务端打开八槽装备界面。
+     * 创造模式物品栏是独立界面，不在此拦截。
      */
     @SubscribeEvent
-    public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
+    public static void onScreenOpening(ScreenEvent.Opening event) {
+        Screen newScreen = event.getNewScreen();
+        if (newScreen == null || newScreen instanceof CreativeModeInventoryScreen) {
             return;
         }
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null) {
-            lastScreen = null;
-            return;
-        }
-        Screen current = mc.screen;
-        if (current == lastScreen) {
-            return;
-        }
-        Screen previous = lastScreen;
-        lastScreen = current;
-        if (current instanceof InventoryScreen && !isCuriosScreen(previous)) {
-            clickCuriosButton(current);
-        }
-    }
-
-    private static boolean isCuriosScreen(Screen screen) {
-        return screen != null
-                && screen.getClass().getName().startsWith("top.theillusivec4.curios.client.gui.CuriosScreen");
-    }
-
-    /**
-     * 不直接 import Curios 客户端包（compileOnly 只有 API），按类名找到 CuriosButton，
-     * 调用它原本的点击逻辑；按钮自身的回调会发 CPacketOpenCurios 并处理配方书/手持物。
-     */
-    private static void clickCuriosButton(Screen screen) {
-        for (GuiEventListener listener : screen.children()) {
-            if (listener instanceof ImageButton button
-                    && button.getClass().getName().equals("top.theillusivec4.curios.client.gui.CuriosButton")
-                    && button.visible && button.active) {
-                button.mouseClicked(button.getX() + 1, button.getY() + 1, 0);
-                return;
-            }
+        if (newScreen instanceof InventoryScreen) {
+            event.setCanceled(true);
+            ModNetworking.sendToServer(new OpenEquipBagC2SPacket());
         }
     }
 
@@ -357,11 +328,12 @@ public final class InventoryUiTweaks {
     }
 
     /**
-     * 只处理原版物品栏与 Curios 的两个界面；不直接 import Curios 客户端类，
-     * 避免 compileOnly API 依赖缺少 client 实现时编译失败。
+     * 只处理原版物品栏、自定义八槽装备界面与 Curios 的两个界面；Curios 界面按类名匹配，
+     * 避免直接依赖其客户端实现。
      */
     private static boolean isTargetScreen(AbstractContainerScreen<?> screen) {
-        if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen) {
+        if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen
+                || screen instanceof EquipBagScreen) {
             return true;
         }
         String name = screen.getClass().getName();
