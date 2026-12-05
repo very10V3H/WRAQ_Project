@@ -50,13 +50,14 @@ public class Illustrate extends Screen {
     private static final int SUB_SPACING = 30;
     private static final int SUB_ROWS_MAX = 6;
 
-    private static final int PANEL_BG_TOP = 0xE8F6FAFD;
-    private static final int PANEL_BG_BOTTOM = 0xF7FFFFFF;
+    private static final int PANEL_BG_TOP = 0xFF00CAFF;
+    private static final int PANEL_BG_BOTTOM = 0xFF00CAFF;
     private static final int PANEL_BORDER = 0xFF2E9BD6;
     private static final int TEXT = 0xFF1E2D44;
     private static final int DIM = 0xFF5A6B80;
-    private static final int CARD = 0xE8FFFFFF;
-    private static final int CARD_HOVER = 0xF4FFFFFF;
+    private static final int CARD = 0xFF4E69AA;
+    private static final int CARD_HOVER = 0xFF5A78BC;
+    private static final int CARD_TEXT = 0xFFF2F7FF;
     private static final int CARD_BORDER = 0xFFB9D4E8;
     private static final int SLOT_FILL = 0xFF8C8C8C;
     private static final int SLOT_BORDER = 0xFF5A5A5A;
@@ -275,12 +276,12 @@ public class Illustrate extends Screen {
         Component displayName = entry.displayName();
         int maxNameWidth = CARD_WIDTH - 32;
         if (FONT.width(displayName) <= maxNameWidth) {
-            guiGraphics.drawString(FONT, displayName, x + 28, y + 4, TEXT, false);
+            guiGraphics.drawString(FONT, displayName, x + 28, y + 4, CARD_TEXT, false);
         } else {
             List<FormattedCharSequence> nameLines = FONT.split(displayName, maxNameWidth);
             FormattedCharSequence firstLine = nameLines.get(0);
-            guiGraphics.drawString(FONT, firstLine, x + 28, y + 4, TEXT, false);
-            guiGraphics.drawString(FONT, "…", x + 28 + FONT.width(firstLine), y + 4, TEXT, false);
+            guiGraphics.drawString(FONT, firstLine, x + 28, y + 4, CARD_TEXT, false);
+            guiGraphics.drawString(FONT, "…", x + 28 + FONT.width(firstLine), y + 4, CARD_TEXT, false);
         }
 
         if (entry.series()) {
