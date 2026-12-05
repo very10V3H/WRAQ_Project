@@ -170,7 +170,6 @@ public class MobSpawn {
         overWolrdList.add(LumberJackSpawnController.getInstance(overWorld));
         overWolrdList.add(DreadHoundSpawnController.getInstance(overWorld));
         overWolrdList.add(GuardianSpawnController.getInstance(overWorld));
-        overWolrdList.add(SpiderSpawnController.getInstance(overWorld));
         overWolrdList.add(LightningZombieController.getInstance(overWorld));
         overWolrdList.add(WindSkeletonSpawnController.getInstance(overWorld));
         overWolrdList.add(SlimeSpawnController.getInstance(overWorld));

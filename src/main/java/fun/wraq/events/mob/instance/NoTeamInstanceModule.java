@@ -4,11 +4,9 @@ import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.events.mob.MobSpawn;
-import fun.wraq.events.mob.instance.instances.c1.GrayGuardianInstance;
 import fun.wraq.events.mob.instance.instances.dimension.CitadelGuardianInstance;
 import fun.wraq.events.mob.instance.instances.dimension.NetherInstance;
 import fun.wraq.events.mob.instance.instances.element.*;
-import fun.wraq.events.mob.instance.instances.world.WorldChallengeDrowned;
 import fun.wraq.events.mob.instance.instances.moontain.MoontainBoss1Instance;
 import fun.wraq.events.mob.instance.instances.moontain.MoontainBoss2Instance;
 import fun.wraq.events.mob.instance.instances.moontain.MoontainBoss3Instance;
@@ -35,11 +33,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraftforge.event.TickEvent;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.WeakHashMap;
+import java.util.*;
 
 public class NoTeamInstanceModule {
 
@@ -109,8 +103,6 @@ public class NoTeamInstanceModule {
         add(DivineBalanceInstance.getInstance());
         add(FrostInstance.getInstance());
         add(WindBossInstance.getInstance());
-        add(WorldChallengeDrowned.getInstance());
-        add(GrayGuardianInstance.getInstance());
     }};
 
     public static List<fun.wraq.events.mob.instance.NoTeamInstance> noTeamInstancesNether = new ArrayList<>() {{
