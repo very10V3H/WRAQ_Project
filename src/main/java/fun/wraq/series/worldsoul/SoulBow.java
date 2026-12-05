@@ -2,8 +2,8 @@ package fun.wraq.series.worldsoul;
 
 import fun.wraq.common.equip.WraqBow;
 import fun.wraq.common.util.ComponentUtils;
-import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;
@@ -12,17 +12,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.List;
 
 public class SoulBow extends WraqBow {
-    public SoulBow(Properties p_40524_) {
-        super(p_40524_);
-        Utils.attackDamage.put(this, SoulEquipAttribute.BaseAttribute.SoulBow.AttackDamage);
-        Utils.critRate.put(this, SoulEquipAttribute.BaseAttribute.SoulBow.CritRate);
-        Utils.defencePenetration0.put(this, SoulEquipAttribute.BaseAttribute.SoulBow.DefencePenetration0);
-        Utils.levelRequire.put(this, 260);
+
+    public SoulBow(Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -31,9 +26,28 @@ public class SoulBow extends WraqBow {
     }
 
     @Override
+    public Component getType() {
+        return Component.literal("弓术").withStyle(CustomStyle.styleOfFlexible);
+    }
+
+    @Override
+    public Component getMainHandTypeDescription() {
+        return Component.literal("可作主手               ").withStyle(ChatFormatting.AQUA);
+    }
+
+    @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
-        List<Component> components = new ArrayList<>();
-        return components;
+        return List.of();
+    }
+
+    @Override
+    public List<Component> getDescriptionComponents(ItemStack stack) {
+        return SoulEquipDescription.of("由隙石锻造而成的锻弓，散发着本源能量。");
+    }
+
+    @Override
+    public boolean showBasicAttributeSection() {
+        return false;
     }
 
     @Override
@@ -43,13 +57,6 @@ public class SoulBow extends WraqBow {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        if (!level.isClientSide && interactionHand.equals(InteractionHand.MAIN_HAND) && player.isShiftKeyDown()) {
-            try {
-                SoulEquipAttribute.Forging(player.getItemInHand(InteractionHand.MAIN_HAND), player);
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
         return interactionHand.equals(InteractionHand.MAIN_HAND)
                 ? InteractionResultHolder.success(player.getMainHandItem()) : InteractionResultHolder.success(player.getOffhandItem());
     }

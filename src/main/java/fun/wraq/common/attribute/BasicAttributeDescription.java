@@ -9,7 +9,6 @@ import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.forge.ForgeRandomEquip;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
-import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.customized.WraqUniformCurios;
@@ -26,7 +25,6 @@ import fun.wraq.series.events._7shade.SevenShadePiece;
 import fun.wraq.series.gems.WraqGem;
 import fun.wraq.series.gems.passive.WraqPassiveGem;
 import fun.wraq.series.instance.series.castle.RandomCuriosAttributesUtil;
-import fun.wraq.series.worldsoul.SoulEquipAttribute;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
@@ -132,16 +130,6 @@ public class BasicAttributeDescription {
                     event.getTooltipElements().add(index,
                             Either.right(new NewTooltip.MyNewTooltip(preview, TraditionalTooltip.manaDamage)));
                 }
-            } else if (itemStack.is(ModItems.SOUL_SCEPTRE.get())) {
-                int ForgeTimes = data.getInt(StringUtils.SoulEquipForge);
-                MutableComponent mutableComponent = Component.literal("");
-                mutableComponent.append(Component.literal(" 魔法攻击").withStyle(ChatFormatting.LIGHT_PURPLE).
-                        append(Component.literal(" " + String.format("%.0f", SoulEquipAttribute.BaseAttribute.SoulSceptre.ManaAttackDamage)).withStyle(ChatFormatting.WHITE)).
-                        append(Component.literal("  ")).
-                        append(Component.literal("+ " + String.format("%.0f", SoulEquipAttribute.ForgingAddition.ManaAttackDamage)).withStyle(CustomStyle.styleOfWorld)).
-                        append(Component.literal(" x [" + ForgeTimes + "]").withStyle(CustomStyle.styleOfWorld)));
-                index++;
-                event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(mutableComponent, TraditionalTooltip.manaDamage)));
             } else {
                 double baseDamage;
                 if (Utils.manaDamage.containsKey(item) || data.contains(StringUtils.RandomAttributes.manaDamage)) {

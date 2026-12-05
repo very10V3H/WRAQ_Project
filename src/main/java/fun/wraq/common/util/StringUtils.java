@@ -319,8 +319,6 @@ public class StringUtils {
         public static String Instance = "Instance";
     }
 
-    public static String SoulEquipForge = "SoulEquipForge";
-
     public static String PlainSoulCount = "PlainSoulCount";
 
     public static String ForestSoulCount = "ForestSoulCount";
@@ -728,8 +726,6 @@ public class StringUtils {
     public static String RecallEndRune3 = "RecallEndRune3";
 
     public static String LogReward = "LogReward";
-
-    public static String SoulSwordKillCount = "SoulSwordKillCount";
 
     public static String getBloodCurios = "getBloodCurios";
     public static String getEarthCurios = "getEarthCurios";

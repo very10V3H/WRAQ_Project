@@ -4,14 +4,12 @@ import fun.wraq.common.equip.*;
 import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.equip.impl.Laser;
 import fun.wraq.common.equip.impl.PreventLeftClickShoot;
-import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.bowAndSceptreActive.CommonActiveC2SPacket;
 import fun.wraq.networking.misc.attack.AttackRequestC2SPacket;
 import fun.wraq.networking.misc.attack.BowAttackRequestC2SPacket;
 import fun.wraq.networking.misc.attack.ManaAttackRequestC2SPacket;
-import fun.wraq.networking.unSorted.SoulSceptreC2SPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -157,9 +155,6 @@ public class ClientAttackEvent {
         Item item = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         if ((item instanceof WraqSceptre || item instanceof WraqBow) && item instanceof ActiveItem) {
             ModNetworking.sendToServer(new CommonActiveC2SPacket(item.getDefaultInstance()));
-        }
-        if (item.equals(ModItems.SOUL_SCEPTRE.get())) {
-            ModNetworking.sendToServer(new SoulSceptreC2SPacket());
         }
     }
 }

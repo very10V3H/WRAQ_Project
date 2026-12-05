@@ -88,7 +88,6 @@ import fun.wraq.series.overworld.cold.sc4.ColdIronArmor;
 import fun.wraq.series.overworld.divine.DivineUtils;
 import fun.wraq.series.overworld.sakura.EarthMana.EarthPower;
 import fun.wraq.series.overworld.sun.TabooPaper;
-import fun.wraq.series.worldsoul.SoulEquipAttribute;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -234,11 +233,6 @@ public class PlayerAttributes {
             exDamage += 50;
         // 矿工裤被动
 
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge)
-                && (SwordAttribute.isHandling(player) || BowAttribute.isHandling(player)))
-            exDamage +=
-                    stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.AttackDamage;
-
         if (Utils.SpringScaleTime.containsKey(player) && Utils.SpringScaleTime.get(player) > TickCount) {
             int SwordSkill = data.getInt(StringUtils.SkillArray[0]);
             int BowSkill = data.getInt(StringUtils.SkillArray[1]);
@@ -246,12 +240,6 @@ public class PlayerAttributes {
             if (SwordSkill > Math.max(BowSkill, ManaSkill))
                 exDamage += baseAttackDamage * (Utils.SpringScaleEffect.get(player) + 1) * 0.1;
         } //年兽鳞片
-
-        if (mainhand.equals(ModItems.SOUL_SWORD.get())) {
-            if (stackmainhandtag.contains(StringUtils.SoulSwordKillCount)) {
-                exDamage += Math.min(256, stackmainhandtag.getInt(StringUtils.SoulSwordKillCount) / 100);
-            }
-        } // 本源被动
 
         if (Utils.MeteoriteAttackTimeMap.containsKey(player) && Utils.MeteoriteAttackTimeMap.get(player) > TickCount) {
             exDamage += baseAttackDamage * 0.1;
@@ -354,11 +342,6 @@ public class PlayerAttributes {
             critRate += luckyAbilityPoint * 0.001;
         }
 
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge)
-                && (SwordAttribute.isHandling(player) || BowAttribute.isHandling(player)))
-            critRate +=
-                    stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.CritRate;
-
         critRate += WraqCurios.CuriosAttribute.attributeValue(player, Utils.critRate, StringUtils.RandomAttributes.critRate); // 新版饰品属性加成
 
         critRate += AttackCurios2.playerCritRateUp(player);
@@ -402,11 +385,6 @@ public class PlayerAttributes {
         if (Compute.getBowSkillLevel(data, 7) > 0 && BowAttribute.isHandling(player)) {
             critDamage += Compute.getBowSkillLevel(data, 7) * 0.04;
         } // 锻矢-锋利（手持弓时，获得2%暴击伤害）
-
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge)
-                && (SwordAttribute.isHandling(player) || BowAttribute.isHandling(player)))
-            critDamage +=
-                    stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.CritDamage;
 
         if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_SHIELD.get())) {
             if (player.getHealth() / player.getMaxHealth() > 0.5) {
@@ -562,9 +540,6 @@ public class PlayerAttributes {
         if (leggings.equals(ModItems.MINE_PANTS.get()) && (Utils.overworldIsNight || player.getY() < 63))
             speedUp += 0.4;
         // 矿工裤被动
-
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge)) speedUp +=
-                stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.MovementSpeed;
 
         speedUp += WraqCurios.CuriosAttribute.attributeValue(player, Utils.movementSpeedWithoutBattle,
                 StringUtils.RandomAttributes.movementSpeed); // 新版饰品属性加成
@@ -912,11 +887,6 @@ public class PlayerAttributes {
 
         defencePenetration0 += computeAllEquipSlotBaseAttributeValue(player, Utils.defencePenetration0, false);
 
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge)
-                && (SwordAttribute.isHandling(player) || BowAttribute.isHandling(player)))
-            defencePenetration0 +=
-                    stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.DefencePenetration0;
-
         if (mainhand.equals(ModItems.SHIP_BOW.get())) {
             Set<Player> serverPlayerList = Compute.getNearPlayer(player.level(), player.position(), 8);
             AtomicInteger Count = new AtomicInteger();
@@ -1113,10 +1083,6 @@ public class PlayerAttributes {
             exDamage += 75;
         // 矿工裤被动
 
-        if (mainHandItemTag.contains(StringUtils.SoulEquipForge) && SceptreAttribute.isHandling(player))
-            exDamage +=
-                    mainHandItemTag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.ManaAttackDamage;
-
         if (Utils.SpringScaleTime.containsKey(player) && Utils.SpringScaleTime.get(player) > tickCount) {
             int SwordSkill = data.getInt(StringUtils.SkillArray[0]);
             int BowSkill = data.getInt(StringUtils.SkillArray[1]);
@@ -1235,10 +1201,6 @@ public class PlayerAttributes {
         if (Compute.getManaSkillLevel(data, 8) > 0 && SceptreAttribute.isHandling(player))
             manaRecover += Compute.getManaSkillLevel(data, 8); // 洞悉（手持法杖时，获得1额外法力回复）
 
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge) && SceptreAttribute.isHandling(player))
-            manaRecover +=
-                    stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.ManaRecover;
-
         manaRecover += WraqCurios.CuriosAttribute.attributeValue(player,
                 Utils.manaRecover, StringUtils.RandomAttributes.manaRecover); // 新版饰品属性加成
         manaRecover += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerManaRecoverModifier);
@@ -1350,10 +1312,6 @@ public class PlayerAttributes {
         if (player.getEffect(ModEffects.HEALSTEALUP.get()) != null && player.getEffect(ModEffects.HEALSTEALUP.get()).getAmplifier() == 1)
             healthSteal += 0.25;
 
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge) && (mainhand instanceof SwordAttribute))
-            healthSteal +=
-                    stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.HealthSteal;
-
         if (Utils.BloodManaCurios.containsKey(player) && Utils.BloodManaCurios.get(player)) healthSteal += 0.05;
 
         if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_SHIELD.get())) {
@@ -1453,10 +1411,6 @@ public class PlayerAttributes {
         manaPenetration0 += WraqCurios.CuriosAttribute.attributeValue(player, Utils.xpLevelManaPenetration0,
                 StringUtils.RandomAttributes.xpLevelManaPenetration0) * player.experienceLevel;
 
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge) && SceptreAttribute.isHandling(player))
-            manaPenetration0 +=
-                    stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.ManaPenetration0;
-
         if (stackmainhandtag.contains(StringUtils.ManaCore.ManaCore) && stackmainhandtag.getString(StringUtils.ManaCore.ManaCore).
                 equals(StringUtils.ManaCore.KazeCore)) {
             manaPenetration0 += movementSpeedWithoutBattle(player);
@@ -1504,9 +1458,6 @@ public class PlayerAttributes {
             maxMana += intelligentAbilityPoint * 10;
         } // 能力
 
-        if (stackmainhandtag.contains(StringUtils.SoulEquipForge) && SceptreAttribute.isHandling(player))
-            maxMana +=
-                    stackmainhandtag.getInt(StringUtils.SoulEquipForge) * SoulEquipAttribute.ForgingAddition.MaxMana;
         maxMana += WraqCurios.CuriosAttribute.attributeValue(player, Utils.maxMana, StringUtils.RandomAttributes.maxMana); // 新版饰品属性加成
         maxMana += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.maxMana); // 器灵属性加成
         maxMana += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.maxMana);

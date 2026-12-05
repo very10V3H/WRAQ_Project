@@ -209,7 +209,6 @@ public class AttackEvent {
 
         exDamage += HuskSword.getHuskSwordExDamage(player, mob); // 灵魂收割者主动
         exDamage += AttackEventModule.SwordSkill12(data, player, baseDamage); // 刀光剑影（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以自身为中心范围内造成100%伤害）
-        exDamage += AttackEventModule.SoulSwordActive(player); // 本源具象
 
         trueDamage += SeaSword.getSeaSwordExDamage(player, mob); //灵魂救赎者主动
         trueDamage += AttackEventModule.SwordSkill0(data, baseDamage); //剑术热诚（获得1%额外真实伤害）

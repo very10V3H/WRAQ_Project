@@ -403,15 +403,6 @@ public class AttackEventModule {
         else return 0;
     }
 
-    public static double SoulSwordActive(Player player) {
-        if (Utils.SoulSwordMap.containsKey(player) && Utils.SoulSwordMap.get(player)) {
-            Utils.SoulSwordMap.put(player, false);
-            BuffSystem.sendEffectLastTime(player, ModItems.SOUL_SWORD.get().getDefaultInstance(), 0);
-            return 0.5;
-        }
-        return 0;
-    }
-
     public static void snowShieldEffect(Player player, Mob mob) {
         if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.SNOW_SHIELD.get())) {
             int TickCount = Tick.get();

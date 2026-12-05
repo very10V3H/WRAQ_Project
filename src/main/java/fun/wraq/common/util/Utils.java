@@ -678,8 +678,6 @@ public class Utils {
     public static List<Boss2Damage> GiantDamageList = new ArrayList<>();
     public static List<ItemStack> GiantCommonReward = new ArrayList<>();
 
-    public static WeakHashMap<Player, Boolean> SoulSwordMap = new WeakHashMap<>();
-
     public static WeakHashMap<Player, Boolean> BloodManaCurios = new WeakHashMap<>();
     public static WeakHashMap<Player, Boolean> EarthManaCurios = new WeakHashMap<>();
 
@@ -694,8 +692,6 @@ public class Utils {
     public static WeakHashMap<Player, Integer> MeteoriteAttackTimeMap = new WeakHashMap<>();
 
     public static WeakHashMap<Player, Integer> MeteoritePenetrationTimeMap = new WeakHashMap<>();
-
-    public static WeakHashMap<Player, Integer> PlayerSoulSceptreCoolDown = new WeakHashMap<>();
 
     public static WeakHashMap<Mob, Integer> SnowShieldMobEffectMap = new WeakHashMap<>();
     public static WeakHashMap<Player, Double> SnowShieldPlayerEffectMap = new WeakHashMap<>();
