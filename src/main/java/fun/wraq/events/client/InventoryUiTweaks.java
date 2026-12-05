@@ -72,7 +72,9 @@ public final class InventoryUiTweaks {
 
     /**
      * 按 E 时客户端会先尝试打开原版物品栏，这里取消并请求服务端打开八槽装备界面。
-     * 创造模式物品栏是独立界面，不在此拦截。
+     * 创造模式的原版流程是：先创建 {@link InventoryScreen}，再在它的 {@code init()}
+     * 中替换成 {@link CreativeModeInventoryScreen}。因此创造模式不能在这里取消，
+     * 否则会停留在生存物品栏流程；让原版完成替换后，再由 {@link #onScreenInit} 附加身份卡。
      */
     @SubscribeEvent
     public static void onScreenOpening(ScreenEvent.Opening event) {
@@ -80,7 +82,9 @@ public final class InventoryUiTweaks {
         if (newScreen == null || newScreen instanceof CreativeModeInventoryScreen) {
             return;
         }
-        if (newScreen instanceof InventoryScreen) {
+        if (newScreen instanceof InventoryScreen
+                && (Minecraft.getInstance().player == null
+                || !Minecraft.getInstance().player.isCreative())) {
             event.setCanceled(true);
             ModNetworking.sendToServer(new OpenEquipBagC2SPacket());
         }
@@ -89,10 +93,6 @@ public final class InventoryUiTweaks {
     @SubscribeEvent
     public static void onScreenInit(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
-            return;
-        }
-        // 创造模式物品栏保持原版，不附加身份卡与功能按钮。
-        if (screen instanceof CreativeModeInventoryScreen) {
             return;
         }
         if (!isTargetScreen(screen)) {
@@ -336,7 +336,9 @@ public final class InventoryUiTweaks {
      * 避免直接依赖其客户端实现。
      */
     private static boolean isTargetScreen(AbstractContainerScreen<?> screen) {
-        if (screen instanceof InventoryScreen || screen instanceof EquipBagScreen) {
+        if (screen instanceof InventoryScreen
+                || screen instanceof CreativeModeInventoryScreen
+                || screen instanceof EquipBagScreen) {
             return true;
         }
         String name = screen.getClass().getName();
