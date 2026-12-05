@@ -58,16 +58,41 @@ public abstract class WraqMainHandEquip extends SwordItem {
 
     public abstract Component getType();
 
+    /**
+     * 主手类型标签，默认渲染为“主手”，可由具体物品覆写。
+     */
+    public Component getMainHandTypeDescription() {
+        return Component.literal("主手                   ").withStyle(ChatFormatting.AQUA);
+    }
+
+    /**
+     * 基础属性区域之后的额外描述，默认为空。
+     */
+    public List<Component> getDescriptionComponents(ItemStack stack) {
+        return List.of();
+    }
+
+    /**
+     * 是否渲染“基础属性”区域（标题、基础属性内容及其后的分隔线），默认渲染。
+     * 物品若不提供任何基础属性，可覆写为 false 以避免出现空的“基础属性”标题。
+     */
+    public boolean showBasicAttributeSection() {
+        return true;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
         Style style = getMainStyle();
         Compute.forgingHoverName(stack);
         if (getType() != null) {
-            components.add(Component.literal("主手                   ").withStyle(ChatFormatting.AQUA).append(getType()));
+            components.add(getMainHandTypeDescription().copy().append(getType()));
         }
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
-        ComponentUtils.descriptionOfBasic(components);
-        BasicAttributeDescription.BasicAttributeCommonDescription(components, stack);
+        boolean showBasicAttributeSection = showBasicAttributeSection();
+        if (showBasicAttributeSection) {
+            ComponentUtils.descriptionOfBasic(components);
+            BasicAttributeDescription.BasicAttributeCommonDescription(components, stack);
+        }
         if (this instanceof RandomLootEquip randomLootEquip) {
             if (randomLootEquip.levelRequire() != 0) {
                 int levelRequirement = randomLootEquip.levelRequire();
@@ -82,7 +107,14 @@ public abstract class WraqMainHandEquip extends SwordItem {
             components.add(Component.literal(" 等级需求: ").withStyle(ChatFormatting.AQUA).
                     append(Component.literal("Lv." + levelRequirement).withStyle(Utils.levelStyleList.get(levelRequirement / 25))));
         }
-        ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
+        if (showBasicAttributeSection) {
+            ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
+        }
+        List<Component> descriptionComponents = getDescriptionComponents(stack);
+        if (!descriptionComponents.isEmpty()) {
+            components.addAll(descriptionComponents);
+            ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
+        }
         boolean shouldRenderAddition = !getAdditionalComponents(stack).isEmpty();
         if (shouldRenderAddition) {
             ComponentUtils.descriptionOfAddition(components);
