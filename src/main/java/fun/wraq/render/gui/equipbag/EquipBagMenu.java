@@ -1,5 +1,6 @@
 package fun.wraq.render.gui.equipbag;
 
+import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.system.equipbag.EquipBagContainer;
 import fun.wraq.process.system.equipbag.EquipBagRules;
 import fun.wraq.process.system.equipbag.EquipBagStorage;
@@ -36,6 +37,10 @@ public class EquipBagMenu extends CuriosContainerV2 {
         }
         // 重新构建一遍槽位：此时四甲/副手已被替换，并在末尾追加新增三槽
         this.setPage(this.currentPage);
+        if (this.player != null && !this.player.level().isClientSide && this.slots.size() > 5) {
+            // 与 EquipBagSlot#set 相同，给客户端提供原头盔槽位的显示物品
+            ModNetworking.sendToClient(new SyncEquipBagHeadS2CPacket(this.slots.get(5).getItem()), this.player);
+        }
     }
 
     public EquipBagMenu(int windowId, Inventory inventory, FriendlyByteBuf buf) {

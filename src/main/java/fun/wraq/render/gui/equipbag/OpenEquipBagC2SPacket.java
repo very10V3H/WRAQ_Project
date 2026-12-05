@@ -35,6 +35,12 @@ public class OpenEquipBagC2SPacket {
                     new SimpleMenuProvider((id, inventory, p) -> new EquipBagMenu(id, inventory), Component.empty()),
                     buf -> {
                     });
+            player.server.execute(() -> {
+                if (player.containerMenu instanceof EquipBagMenu menu && menu.slots.size() > 5) {
+                    fun.wraq.networking.ModNetworking.sendToClient(
+                            new SyncEquipBagHeadS2CPacket(menu.slots.get(5).getItem()), player);
+                }
+            });
         });
         return true;
     }

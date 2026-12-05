@@ -1,6 +1,7 @@
 package fun.wraq.render.gui.equipbag;
 
 import com.mojang.datafixers.util.Pair;
+import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.system.equipbag.EquipBagRules;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.Container;
@@ -43,6 +44,25 @@ public class EquipBagSlot extends Slot {
 
     public int getLogicalIndex() {
         return this.logicalIndex;
+    }
+
+    /**
+     * 四甲槽沿用 Curios 原始槽位的底层索引（玩家库存 36..39），
+     * 但替换成普通 Slot 后需要补上原 ArmorSlot 的装备事件通知。
+     */
+    @Override
+    public void set(ItemStack stack) {
+        if (this.equipmentSlot != null) {
+            ItemStack oldStack = this.getItem();
+            super.set(stack);
+            this.player.onEquipItem(this.equipmentSlot, oldStack, stack);
+            if (this.logicalIndex == EquipBagRules.SLOT_HEAD && !this.player.level().isClientSide) {
+                // 客户端头盔槽的物品数据会被 Curios 重建流程清掉，这里单独同步给界面做兜底渲染。
+                ModNetworking.sendToClient(new SyncEquipBagHeadS2CPacket(stack), this.player);
+            }
+            return;
+        }
+        super.set(stack);
     }
 
     @Override
