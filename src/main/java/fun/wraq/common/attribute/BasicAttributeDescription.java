@@ -7,6 +7,7 @@ import fun.wraq.common.equip.*;
 import fun.wraq.common.equip.impl.ExBaseAttributeValueEquip;
 import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.forge.ForgeRandomEquip;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
 import fun.wraq.common.util.StringUtils;
@@ -124,7 +125,7 @@ public class BasicAttributeDescription {
                 double rawDamage = rawAttributeValue(itemStack, Utils.manaDamage,
                         StringUtils.RandomAttributes.manaDamage);
                 if (rawDamage != 0) {
-                    MutableComponent preview = illustrateAttributeLine("魔法攻击", CustomStyle.styleOfMana,
+                    MutableComponent preview = illustrateAttributeLine(itemStack, "魔法攻击", CustomStyle.styleOfMana,
                             rawDamage, 1, false);
                     index++;
                     event.getTooltipElements().add(index,
@@ -207,7 +208,7 @@ public class BasicAttributeDescription {
                 double rawManaDefence = rawAttributeValue(itemStack, Utils.manaDefence,
                         StringUtils.RandomAttributes.manaDefence);
                 if (rawManaDefence != 0) {
-                    MutableComponent preview = illustrateAttributeLine("魔法抗性",
+                    MutableComponent preview = illustrateAttributeLine(itemStack, "魔法抗性",
                             Style.EMPTY.applyFormat(ChatFormatting.BLUE), rawManaDefence, 1, false);
                     index++;
                     event.getTooltipElements().add(index,
@@ -845,7 +846,7 @@ public class BasicAttributeDescription {
         if (previewQuality && isIllustrateDisplay(itemStack)) {
             double rawValue = rawAttributeValue(itemStack, map, randomAttributeTagKey);
             if (rawValue != 0) {
-                MutableComponent preview = illustrateAttributeLine(attributeName, style, rawValue,
+                MutableComponent preview = illustrateAttributeLine(itemStack, attributeName, style, rawValue,
                         decimalScale, isPercent);
                 index++;
                 components.add(index, Either.right(new NewTooltip.MyNewTooltip(preview, resourceLocation)));
@@ -991,14 +992,19 @@ public class BasicAttributeDescription {
         return values.append(Component.literal(")").withStyle(ChatFormatting.GRAY));
     }
 
-    private static MutableComponent illustrateAttributeLine(String name, Style nameStyle,
+    private static MutableComponent illustrateAttributeLine(ItemStack itemStack, String name, Style nameStyle,
                                                              double rawValue, int decimalScale,
                                                              boolean isPercent) {
         MutableComponent line = Component.literal(" " + name).withStyle(nameStyle);
         if (rawValue >= 0) {
             line.append(Component.literal(" +").withStyle(ChatFormatting.WHITE));
         }
-        return line.append(illustrateQualityValues(rawValue, decimalScale, isPercent));
+        if (itemStack.getItem() instanceof ForgeItem) {
+            return line.append(illustrateQualityValues(rawValue, decimalScale, isPercent));
+        }
+        return line.append(Component.literal(getDecimal(rawValue * (isPercent ? 100 : 1), decimalScale)
+                        + (isPercent ? "%" : ""))
+                .withStyle(rawValue >= 0 ? ChatFormatting.WHITE : ChatFormatting.RED));
     }
 
     public static void BasicAttributeCommonDescription(List<Component> components, ItemStack itemStack) {
