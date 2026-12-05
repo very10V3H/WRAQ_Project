@@ -252,14 +252,6 @@ public class VariousEvents {
     }
 
     @SubscribeEvent
-    public static void PickUpItem(PlayerEvent.ItemPickupEvent event) {
-        if (!event.getEntity().level().isClientSide && event.getStack().is(ModItems.VALUE.get())) {
-            InventoryOperation.removeItem(event.getEntity().getInventory(), ModItems.VALUE.get(),
-                    InventoryOperation.itemStackCount(event.getEntity().getInventory(), ModItems.VALUE.get()));
-        }
-    }
-
-    @SubscribeEvent
     public static void Chat1(ClientChatReceivedEvent event) {
         if (!event.isSystem()) {
             String MSG = event.getMessage().getString();

@@ -20,8 +20,6 @@ import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.moontain.MoontainFloorTitle;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.AttributePackets.*;
-import fun.wraq.networking.misc.ParticlePackets.EffectParticle.DefencePenetrationParticleS2CPacket;
-import fun.wraq.networking.misc.ParticlePackets.SlowDownParticleS2CPacket;
 import fun.wraq.networking.misc.SmartPhonePackets.SmartPhoneS2CPacket;
 import fun.wraq.networking.misc.SoundsPackets.SoundsS2CPacket;
 import fun.wraq.networking.misc.TeamPackets.TeamInfoRequestC2SPacket;
@@ -35,8 +33,8 @@ import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.func.plan.PlanPlayer;
 import fun.wraq.process.func.security.Security;
+import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.process.system.border.WorldBorder;
-import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.cold.ColdSystem;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.element.equipAndCurios.fireElement.FireEquip;
@@ -47,7 +45,6 @@ import fun.wraq.process.system.endlessinstance.item.special.HoursExHarvestPotion
 import fun.wraq.process.system.entrustment.mob.MobKillEntrustment;
 import fun.wraq.process.system.equipbag.EquipBagTickHandler;
 import fun.wraq.process.system.mastery.MasteryData;
-import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
 import fun.wraq.process.system.missions.mission2.MissionV2;
 import fun.wraq.process.system.point.Point;
@@ -55,7 +52,6 @@ import fun.wraq.process.system.profession.pet.allay.AllayPet;
 import fun.wraq.process.system.randomevent.impl.special.SpringMobEvent;
 import fun.wraq.process.system.reason.Reason;
 import fun.wraq.process.system.respawn.MyRespawnRule;
-import fun.wraq.process.system.restzone.RestZone;
 import fun.wraq.process.system.skill.skillv2.mana.ManaNewSkillFinal0;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0;
 import fun.wraq.process.system.smelt.Smelt;
@@ -84,7 +80,6 @@ import fun.wraq.series.overworld.sakura.Boss2.GoldenAttackOffhand;
 import fun.wraq.series.overworld.sakura.Boss2.GoldenBook;
 import fun.wraq.series.overworld.sakura.Slime.SlimeBoots;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -97,7 +92,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -245,11 +239,6 @@ public class ServerPlayerTickEvent {
                 arrowList.removeIf(arrow -> arrow.tickCount > 100);
             }
             if (player.tickCount % 20 == 0) {
-                List<ItemEntity> list = player.level().getEntitiesOfClass(ItemEntity.class, AABB.ofSize(player.position(), 15, 15, 15));
-                list.forEach(itemEntity -> {
-                    if (itemEntity.getItem().is(ModItems.VALUE.get())
-                            && itemEntity.tickCount > 20) itemEntity.remove(Entity.RemovalReason.KILLED);
-                });
                 List<SwordAir> list1 = player.level().getEntitiesOfClass(SwordAir.class, AABB.ofSize(player.position(), 15, 15, 15));
                 list1.forEach(swordAir -> {
                     if (swordAir.tickCount > 200) swordAir.remove(Entity.RemovalReason.KILLED);
@@ -271,10 +260,6 @@ public class ServerPlayerTickEvent {
             if (TickCount % 20 == 3) {
                 Inventory inventory = player.getInventory();
                 for (int i = 0; i < inventory.getContainerSize(); i++) {
-                    if (inventory.getItem(i).is(ModItems.VALUE.get())
-                            || inventory.getItem(i).is(Items.ARROW)) {
-                        inventory.removeItem(i, 64);
-                    }
                     if (inventory.getItem(i).is(Items.NETHER_STAR)) {
                         ItemStack itemStack = inventory.getItem(i);
                         int count = itemStack.getCount();

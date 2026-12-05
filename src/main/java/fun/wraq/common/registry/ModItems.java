@@ -1251,9 +1251,6 @@ public class ModItems {
     public static final RegistryObject<Item> MOB_ARMOR_ICE_HUNTER_BOOTS = ITEMS.register("mob_armor_ice_hunter_boots",
             () -> new MobArmor(ModArmorMaterials.ArmorLeather, ArmorItem.Type.BOOTS, StringUtils.MobName.IceHunter));
 
-    public static final RegistryObject<Item> VALUE = ITEMS.register("value",
-            () -> new Item(new Item.Properties().stacksTo(1)));
-
     public static final RegistryObject<Item> ICE_SWORD = ITEMS.register("ice_sword",
             () -> new IceSword(new Item.Properties().rarity(CustomStyle.IceItalic), 0));
     public static final RegistryObject<Item> ICE_SWORD_E = ITEMS.register("ice_sword_e",
