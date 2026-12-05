@@ -13,6 +13,7 @@ import fun.wraq.process.func.guide.Guide;
 import fun.wraq.process.func.guide.networking.GuideFinishC2SPacket;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.element.networking.CurrentSeasonC2SPacket;
+import fun.wraq.process.system.achievement.AchievementScreen;
 import fun.wraq.process.system.element.piece.ElementPieceGui;
 import fun.wraq.process.system.element.render.ElementRoulette;
 import fun.wraq.process.system.forge.ForgeScreen;
@@ -25,10 +26,13 @@ import fun.wraq.process.system.smelt.SmeltProgressScreen;
 import fun.wraq.process.system.smelt.SmeltRecipeScreen;
 import fun.wraq.process.system.tower.TowerScreen;
 import fun.wraq.process.system.vp.VpStoreScreen;
+import fun.wraq.render.gui.equipbag.OpenEquipBagC2SPacket;
 import fun.wraq.render.gui.illustrate.Illustrate;
+import fun.wraq.render.gui.market.MarketScreen;
 import fun.wraq.render.gui.market.SmartPhone;
 import fun.wraq.render.gui.mission.OldMissionScreen;
 import fun.wraq.render.gui.mission.ReputationStore;
+import fun.wraq.render.gui.skills.IdCardActions;
 import fun.wraq.render.gui.skills.IdCardGui;
 import fun.wraq.render.gui.skills.MasteryScreen;
 import fun.wraq.render.gui.skills.SkillTreeGui;
@@ -39,6 +43,7 @@ import fun.wraq.series.overworld.cold.sc4.BlizzardBoots;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.api.distmarker.Dist;
@@ -75,7 +80,15 @@ public class KeyInput {
             LocalPlayer player = mc.player;
             if (player == null) return;
             if (isModScreen(mc) && event.getKey() == 69 && event.getAction() == 1) {
-                mc.popGuiLayer();
+                int inventoryOrigin = IdCardActions.consumeInventoryOrigin();
+                if (inventoryOrigin == 1) {
+                    mc.setScreen(null);
+                    ModNetworking.sendToServer(new OpenEquipBagC2SPacket());
+                } else if (inventoryOrigin == 2) {
+                    mc.setScreen(new CreativeModeInventoryScreen(player, player.level().enabledFeatures(), false));
+                } else {
+                    mc.popGuiLayer();
+                }
             }
             if (KeyBoradInput.SKILL_SCREEN.consumeClick()) {
                 // 刚进世界的前 1s 内忽略遗留点击/误触，避免技能界面自动弹出。
@@ -194,6 +207,8 @@ public class KeyInput {
     private static boolean isModScreen(Minecraft mc) {
         Screen screen = mc.screen;
         return screen instanceof Illustrate
+                || screen instanceof AchievementScreen || screen instanceof MasteryScreen
+                || screen instanceof MarketScreen
                 || screen instanceof SmartPhone || screen instanceof OldMissionScreen
                 || screen instanceof ReputationStore || screen instanceof IdCardGui
                 || screen instanceof SkillTreeGui || screen instanceof InstanceScreen
