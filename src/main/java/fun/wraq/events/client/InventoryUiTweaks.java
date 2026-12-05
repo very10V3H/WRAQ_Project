@@ -91,6 +91,10 @@ public final class InventoryUiTweaks {
         if (!(event.getScreen() instanceof AbstractContainerScreen<?> screen)) {
             return;
         }
+        // 创造模式物品栏保持原版，不附加身份卡与功能按钮。
+        if (screen instanceof CreativeModeInventoryScreen) {
+            return;
+        }
         if (!isTargetScreen(screen)) {
             return;
         }
@@ -332,8 +336,7 @@ public final class InventoryUiTweaks {
      * 避免直接依赖其客户端实现。
      */
     private static boolean isTargetScreen(AbstractContainerScreen<?> screen) {
-        if (screen instanceof InventoryScreen || screen instanceof CreativeModeInventoryScreen
-                || screen instanceof EquipBagScreen) {
+        if (screen instanceof InventoryScreen || screen instanceof EquipBagScreen) {
             return true;
         }
         String name = screen.getClass().getName();
