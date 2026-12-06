@@ -20,13 +20,4 @@ public class NewC1Items {
 
     public static final RegistryObject<Item> ARMOR_PIECE = ITEMS.register("armor_piece",
             () -> new WraqItem(new Item.Properties()));
-
-    public static final RegistryObject<Item> MINE_HELMET = ModItems.ITEMS.register("mine_helmet",
-            () -> new MineArmor(ModArmorMaterials.IslandMaterial, ArmorItem.Type.HELMET));
-    public static final RegistryObject<Item> MINE_CHEST = ModItems.ITEMS.register("mine_chest",
-            () -> new MineArmor(ModArmorMaterials.IslandMaterial, ArmorItem.Type.CHESTPLATE));
-    public static final RegistryObject<Item> MINE_LEGGINGS = ModItems.ITEMS.register("mine_leggings",
-            () -> new MineArmor(ModArmorMaterials.IslandMaterial, ArmorItem.Type.LEGGINGS));
-    public static final RegistryObject<Item> MINE_BOOTS = ModItems.ITEMS.register("mine_boots",
-            () -> new MineArmor(ModArmorMaterials.IslandMaterial, ArmorItem.Type.BOOTS));
 }

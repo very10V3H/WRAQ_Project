@@ -5,7 +5,6 @@ import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -53,7 +52,7 @@ public class WindRune extends WraqCurios implements RuneItem {
 
     @Override
     public void tick(Player player) {
-        BuffSystem.sendEffectLastTime(player, NewRuneItems.SKY_NEW_RUNE.get(), 0, true);
+        BuffSystem.sendEffectLastTime(player, this, 0, true);
     }
 
     @Override

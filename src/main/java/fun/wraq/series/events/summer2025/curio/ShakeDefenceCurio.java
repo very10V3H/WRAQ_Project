@@ -21,8 +21,8 @@ public class ShakeDefenceCurio extends WraqCurios implements InCuriosOrEquipSlot
     public ShakeDefenceCurio(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.defence.put(this, new double[]{40, 100, 250, 500}[tier]);
-        Utils.manaDefence.put(this, new double[]{40, 100, 250, 500}[tier]);
+        Utils.defence.put(this, new double[]{25, 30, 40, 50}[tier]);
+        Utils.manaDefence.put(this, new double[]{25, 30, 40, 50}[tier]);
         Utils.percentDefenceEnhance.put(this, new double[]{0, 0, 0.03, 0.06}[tier]);
         Utils.percentManaDefenceEnhance.put(this, new double[]{0, 0, 0.03, 0.06}[tier]);
         Utils.levelRequire.put(this, new int[]{80, 150, 200, 225}[tier]);

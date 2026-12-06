@@ -28,26 +28,6 @@ public class InjectRecipe {
 
     public static void setInjectingRecipeMap() {
 
-        injectingRecipeMap.put(ModItems.SEA_SWORD_0.get(),
-                new InjectingRecipe(ModItems.SEA_RUNE.get(), 1,
-                        ModItems.SEA_SWORD_1.get()));
-        injectingRecipeMap.put(ModItems.SEA_SWORD_1.get(),
-                new InjectingRecipe(ModItems.SEA_RUNE.get(), 2,
-                        ModItems.SEA_SWORD_2.get()));
-        injectingRecipeMap.put(ModItems.SEA_SWORD_2.get(),
-                new InjectingRecipe(ModItems.SEA_RUNE.get(), 3,
-                        ModItems.SEA_SWORD_3.get()));
-
-        injectingRecipeMap.put(ModItems.HUSK_SWORD_0.get(),
-                new InjectingRecipe(ModItems.HUSK_RUNE.get(), 1,
-                        ModItems.HUSK_SWORD_1.get()));
-        injectingRecipeMap.put(ModItems.HUSK_SWORD_1.get(),
-                new InjectingRecipe(ModItems.HUSK_RUNE.get(), 2,
-                        ModItems.HUSK_SWORD_2.get()));
-        injectingRecipeMap.put(ModItems.HUSK_SWORD_2.get(),
-                new InjectingRecipe(ModItems.HUSK_RUNE.get(), 3,
-                        ModItems.HUSK_SWORD_3.get()));
-
         injectingRecipeMap.put(ModItems.PIGLIN_HELMET_0.get(),
                 new InjectingRecipe(ModItems.PIGLIN_RUNE.get(), 1,
                         ModItems.PIGLIN_HELMET_1.get()));
@@ -107,53 +87,9 @@ public class InjectRecipe {
                 new InjectingRecipe(64, PickaxeItems.TINKER_IRON.get(), 1,
                         ModItems.LIGHTNING_RUNE.get()));
 
-        injectingRecipeMap.put(ModItems.HUSK_SWORD_3.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_BLACK_FOREST_SOUL.get(), 1,
-                        ModItems.HUSK_SWORD_4.get()));
-
-        injectingRecipeMap.put(ModItems.SEA_SWORD_3.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_SEA_SOUL.get(), 1,
-                        ModItems.SEA_SWORD_4.get()));
-
-        injectingRecipeMap.put(ModItems.LIGHTNING_HELMET.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_LIGHTNING_SOUL.get(), 1,
-                        ModItems.IL_HELMET.get()));
-
-        injectingRecipeMap.put(ModItems.LIGHTNING_CHEST.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_LIGHTNING_SOUL.get(), 1,
-                        ModItems.IL_CHEST.get()));
-
-        injectingRecipeMap.put(ModItems.LIGHTNING_LEGGINGS.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_LIGHTNING_SOUL.get(), 1,
-                        ModItems.IL_LEGGINGS.get()));
-
-        injectingRecipeMap.put(ModItems.LIGHTNING_BOOTS.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_LIGHTNING_SOUL.get(), 1,
-                        ModItems.IL_BOOTS.get()));
-
-        injectingRecipeMap.put(ModItems.MANA_SWORD.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_NETHER_SOUL.get(), 1,
-                        ModItems.MANA_SWORD_1.get()));
-
-        injectingRecipeMap.put(ModItems.SNOW_SWORD_0.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_SNOW_SOUL.get(), 1,
-                        ModItems.SNOW_SWORD_4.get()));
-
-        injectingRecipeMap.put(ModItems.FOREST_SWORD_0.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_FOREST_RECALL_SOUL.get(), 1,
-                        ModItems.FOREST_SWORD_4.get()));
-
-        injectingRecipeMap.put(ModItems.VOLCANO_SWORD_0.get(),
-                new InjectingRecipe(ModItems.INTENSIFIED_VOLCANO_SOUL.get(), 1,
-                        ModItems.VOLCANO_SWORD_4.get()));
-
         injectingRecipeMap.put(ModItems.MINE_SWORD_0.get(),
                 new InjectingRecipe(ModItems.SNOW_RUNE.get(), 1,
                         ModItems.SNOW_SWORD_0.get()));
-
-        injectingRecipeMap.put(ModItems.LIFE_SCEPTRE_0.get(),
-                new InjectingRecipe(ModItems.FOREST_RUNE.get(), 2,
-                        ModItems.LIFE_SCEPTRE_X.get()));
 
         injectingRecipeMap.put(ModItems.PLAIN_ATTACK_RING_0.get(),
                 new InjectingRecipe(ModItems.PLAIN_COMPLETE_GEM.get(), 1,
@@ -202,10 +138,6 @@ public class InjectRecipe {
         injectingRecipeMap.put(ModItems.ICE_BOSS_SOUL.get(),
                 new InjectingRecipe(16, ModItems.COMPLETE_GEM.get(), 1,
                         ModItems.ICE_COMPLETE_GEM.get()));
-
-        injectingRecipeMap.put(ModItems.VOLCANO_BOW_0.get(),
-                new InjectingRecipe(ModItems.QUARTZ_RUNE.get(), 1,
-                        ModItems.NETHER_BOW.get()));
 
         injectingRecipeMap.put(ModItems.EVOKER_BOOK_0.get(),
                 new InjectingRecipe(ModItems.ICE_HEART.get(), 2,
@@ -278,18 +210,6 @@ public class InjectRecipe {
         injectingRecipeMap.put(ModItems.MOON_SOUL.get(),
                 new InjectingRecipe(16, ModItems.COMPLETE_GEM.get(), 2,
                         ModItems.MOON_COMPLETE_GEM.get()));
-
-        injectingRecipeMap.put(ModItems.ICE_SWORD_E.get(),
-                new InjectingRecipe(ModItems.DEVIL_BLOOD.get(), 8,
-                        ModItems.DEVIL_SWORD.get()));
-
-        injectingRecipeMap.put(ModItems.ICE_BOW_E.get(),
-                new InjectingRecipe(ModItems.DEVIL_BLOOD.get(), 8,
-                        ModItems.DEVIL_BOW.get()));
-
-        injectingRecipeMap.put(ModItems.ICE_SCEPTRE_E.get(),
-                new InjectingRecipe(ModItems.DEVIL_BLOOD.get(), 8,
-                        ModItems.DEVIL_SCEPTRE.get()));
 
         injectingRecipeMap.put(GemItems.SKY_GEM.get(),
                 new InjectingRecipe(ModItems.CONSTRAINT_TABOO.get(), 3,

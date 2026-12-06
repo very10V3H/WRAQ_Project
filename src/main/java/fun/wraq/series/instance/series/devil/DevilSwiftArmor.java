@@ -1,36 +1,36 @@
 package fun.wraq.series.instance.series.devil;
 
-import fun.wraq.common.Compute;
-import fun.wraq.common.attribute.MobAttributes;
-import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqArmor;
-import fun.wraq.common.fast.Te;
+import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.inslot.InCuriosOrEquipSlotAttributesModify;
-import fun.wraq.common.impl.onkill.OnKillEffectEquip;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.ore.OreItems;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
-public class DevilSwiftArmor extends WraqArmor implements OnKillEffectEquip, InCuriosOrEquipSlotAttributesModify, ForgeItem {
+public class DevilSwiftArmor extends WraqArmor implements InCuriosOrEquipSlotAttributesModify, ForgeItem {
+
+    private static final Map<Player, List<Integer>> LAYER_END_TICK_MAP = new WeakHashMap<>();
+    private static final int LAYER_DURATION = 100;
+    private static final int LAYER_MAX = 30;
 
     public DevilSwiftArmor(ModArmorMaterials Material, Type Slots, Properties itemProperties) {
         super(Material, Slots, itemProperties);
-        Utils.maxHealth.put(this, 8000d);
-        Utils.movementSpeedCommon.put(this, 0.12);
-        Utils.manaRecover.put(this, 8d);
         Utils.levelRequire.put(this, 150);
     }
 
@@ -43,10 +43,14 @@ public class DevilSwiftArmor extends WraqArmor implements OnKillEffectEquip, InC
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Component.literal("猎魔追命").withStyle(style));
-        components.add(Te.s(" 获得", "最近击杀", getMainStyle(), "的",
-                "5", getMainStyle(), "名目标的", ComponentUtils.AttributeDescription.attackDamage("30%")));
-        components.add(Te.s(" 获得的攻击力不会超过基础攻击的35%.", ChatFormatting.ITALIC, ChatFormatting.GRAY));
+        ComponentUtils.descriptionPassive(components, Te.s("猎魔追命", style));
+        components.add(Component.literal(" 击杀目标时获得1层").withStyle(ChatFormatting.WHITE).
+                append(Component.literal("猎魔追命").withStyle(style)).
+                append(Component.literal("，持续5s，至多30层").withStyle(ChatFormatting.WHITE)));
+        components.add(Component.literal(" 每层提供1").withStyle(ChatFormatting.WHITE).
+                append(ComponentUtils.AttributeDescription.manaRecover("")).
+                append(Component.literal("与").withStyle(ChatFormatting.WHITE)).
+                append(ComponentUtils.AttributeDescription.movementSpeed("1%")));
         return components;
     }
 
@@ -60,27 +64,40 @@ public class DevilSwiftArmor extends WraqArmor implements OnKillEffectEquip, InC
         return true;
     }
 
-    public static Map<Player, Queue<Double>> recentKillEntityAttackDamage = new HashMap<>();
-
-    @Override
-    public List<Attribute> getAttributes(Player player, ItemStack stack) {
-        Queue<Double> q = recentKillEntityAttackDamage.getOrDefault(player, new ArrayDeque<>());
-        return List.of(new Attribute(Utils.attackDamage,
-                Math.min(PlayerAttributes.getBaseAttackDamage(player) * 0.35,
-                        q.stream().mapToDouble(value -> value).sum())));
+    private static List<Integer> getLayers(Player player) {
+        List<Integer> layers = LAYER_END_TICK_MAP.computeIfAbsent(player, key -> new ArrayList<>());
+        int now = Tick.get();
+        layers.removeIf(endTick -> endTick <= now);
+        return layers;
     }
 
     @Override
-    public void onKill(Player player, Mob mob) {
-        if (!recentKillEntityAttackDamage.containsKey(player)) {
-            recentKillEntityAttackDamage.put(player, new ArrayDeque<>());
+    public List<Attribute> getAttributes(Player player, ItemStack stack) {
+        if (stack.getItem() != this) {
+            return List.of();
         }
-        Queue<Double> q = recentKillEntityAttackDamage.get(player);
-        while (q.size() >= 5) q.poll();
-        q.add(MobAttributes.attackDamage(mob) * 0.3);
-        BuffSystem.sendEffectLastTime(player, this,
-                (int) Math.min(PlayerAttributes.getBaseAttackDamage(player) * 0.35,
-                        q.stream().mapToDouble(value -> value).sum()), true);
+        int layers = getLayers(player).size();
+        if (layers <= 0) {
+            return List.of();
+        }
+        return List.of(
+                new Attribute(Utils.manaRecover, layers),
+                new Attribute(Utils.movementSpeedCommon, layers * 0.01)
+        );
+    }
+
+    /**
+     * 击杀目标时获得1层猎魔追命（由 {@link DevilSwiftArmorKillHandler} 调用）。
+     */
+    public static void addLayer(Player player) {
+        if (!player.getItemBySlot(EquipmentSlot.FEET).is(ModItems.DEVIL_SWIFT_BOOTS.get())) {
+            return;
+        }
+        List<Integer> layers = getLayers(player);
+        if (layers.size() >= LAYER_MAX) {
+            return;
+        }
+        layers.add(Tick.get() + LAYER_DURATION);
     }
 
     @Override

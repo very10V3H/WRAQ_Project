@@ -7,7 +7,6 @@ import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -64,24 +63,7 @@ public class MoonNewRune extends WraqCurios implements RuneItem, UsageOrGetWayDe
     }
 
     public static int getPassiveCount(Player player) {
-        if (!WraqCurios.hasCurios(player, NewRuneItems.MOON_NEW_RUNE.get())) return 0;
-        int count = 0;
-        for (int i = 0; i < 6; i++) {
-            ItemStack itemStack = player.getInventory().getItem(3 + i);
-            Item item = itemStack.getItem();
-            if (item instanceof ActiveItem) {
-                if (!player.getCooldowns().isOnCooldown(item)) count++;
-            }
-        }
-        return count;
-    }
-
-    @Override
-    public void tick(Player player) {
-        int count = getPassiveCount(player);
-        if (count > 0) {
-            BuffSystem.sendEffectLastTime(player, NewRuneItems.MOON_NEW_RUNE.get(), count, true);
-        } else BuffSystem.removeEffectLastTime(player, NewRuneItems.MOON_NEW_RUNE.get());
+        return 0;
     }
 
     public static double damageEnhance(Player player) {

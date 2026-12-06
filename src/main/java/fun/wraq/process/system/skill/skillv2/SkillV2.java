@@ -8,6 +8,7 @@ import fun.wraq.common.impl.damage.ModifySkillDamageRateCurios;
 import fun.wraq.common.impl.onshoot.OnPowerReleaseCurios;
 import fun.wraq.common.impl.onshoot.OnPowerReleaseEquip;
 import fun.wraq.common.impl.onshoot.OnReleaseSkillCurios;
+import fun.wraq.common.impl.onshoot.OnReleaseSkillEquip;
 import fun.wraq.common.impl.skillv2.EnhanceSkillRateEquip;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
@@ -571,6 +572,7 @@ public abstract class SkillV2 {
                 Mixture.onReleaseNormalAttackOrHit(player);
             }
             OnReleaseSkillCurios.release(player);
+            OnReleaseSkillEquip.release(player);
         }
     }
 

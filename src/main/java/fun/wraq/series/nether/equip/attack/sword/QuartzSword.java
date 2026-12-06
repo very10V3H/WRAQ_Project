@@ -1,44 +1,42 @@
 package fun.wraq.series.nether.equip.attack.sword;
 
+import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqSword;
-import fun.wraq.common.equip.impl.ActiveItem;
-import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.fast.Te;
+import fun.wraq.common.impl.attackeffect.AttackEffectEquip;
 import fun.wraq.common.registry.ModSounds;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.damage.Damage;
-import fun.wraq.process.func.particle.ParticleProvider;
-import fun.wraq.process.system.element.Element;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
-public class QuartzSword extends WraqSword implements ActiveItem {
+public class QuartzSword extends WraqSword implements AttackEffectEquip {
+
+    private static final int MAX_CHARGE = 100;
+    private static final Map<Player, Integer> CHARGE = new WeakHashMap<>();
 
     public QuartzSword(Properties properties) {
         super(properties);
-        Utils.attackDamage.put(this, 80d);
-        Utils.manaDamage.put(this, 65d);
-        Utils.defencePenetration0.put(this, 12d);
-        Utils.healthSteal.put(this, 0.08);
-        Utils.critRate.put(this, 0.45);
-        Element.fireElementValue.put(this, 0.8);
+        Utils.attackSpeedEnhance.put(this, 0.12);
+        Utils.movementSpeedCommon.put(this, 0.04);
         Utils.levelRequire.put(this, 80);
     }
 
@@ -50,14 +48,11 @@ public class QuartzSword extends WraqSword implements ActiveItem {
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        components.add(Component.literal("主动：").withStyle(ChatFormatting.AQUA).
-                append(Component.literal("夸塔兹能量涌动").withStyle(Style.EMPTY.withColor(TextColor.parseColor("#ea7552")))));
-        components.add(Component.literal("对周围所有单位雷击，造成").withStyle(ChatFormatting.WHITE).
-                append(Component.literal("燃烧").withStyle(ChatFormatting.YELLOW)).
-                append(Component.literal("与").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.manaDamage("250%")));
-        ComponentUtils.coolDownTimeDescription(components, 5);
-        ComponentUtils.manaCostDescription(components, 90);
+        ComponentUtils.descriptionPassive(components, Te.s("夸塔兹能量涌动", getMainStyle()));
+        components.add(Component.literal("攻击、移动会为武器充能。").withStyle(ChatFormatting.WHITE));
+        components.add(Component.literal("当充能满时，下次普攻命中时会对范围内的所有目标造成").withStyle(ChatFormatting.WHITE).
+                append(ComponentUtils.AttributeDescription.attackDamage("100%")).
+                append(Component.literal("的普攻伤害。").withStyle(ChatFormatting.WHITE)));
         return components;
     }
 
@@ -67,26 +62,39 @@ public class QuartzSword extends WraqSword implements ActiveItem {
     }
 
     @Override
-    public void active(Player player) {
-        ParticleProvider.createPlayerPowerParticle(player);
+    public void tick(Player player) {
+        if (player.level().isClientSide) return;
+        if (player.getDeltaMovement().horizontalDistanceSqr() > 0.0025) {
+            addCharge(player, 1);
+        }
+    }
+
+    @Override
+    public void onAttackEffect(Player player, LivingEntity target, double rate) {
+        if (CHARGE.getOrDefault(player, 0) < MAX_CHARGE) {
+            addCharge(player, 5);
+            return;
+        }
+        CHARGE.put(player, 0);
         Level level = player.level();
-        player.getCooldowns().addCooldown(ModItems.QUARTZ_SWORD.get(), (int) (100 - 100 * PlayerAttributes.coolDownDecrease(player)));
-        List<Mob> monsterList = level.getNearbyEntities(Mob.class, TargetingConditions.DEFAULT, player, AABB.ofSize(player.position(), 10, 10, 10));
-        for (Mob monster : monsterList) {
-            Damage.causeRateApDamageToMonster(player, monster, 2.5f, true);
+        List<Mob> mobList = new ArrayList<>(Compute.getNearMob(target, 4));
+        if (target instanceof Mob mob && !mobList.contains(mob)) {
+            mobList.add(mob);
+        }
+        for (Mob mob : mobList) {
+            Damage.causeAttackDamageToMonster(player, mob, PlayerAttributes.attackDamage(player));
             LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
-            lightningBolt.setCause((ServerPlayer) player);
+            lightningBolt.setCause(player instanceof ServerPlayer serverPlayer ? serverPlayer : null);
             lightningBolt.setSilent(true);
             lightningBolt.setVisualOnly(true);
             lightningBolt.setDamage(0);
-            lightningBolt.moveTo(monster.position());
+            lightningBolt.moveTo(mob.position());
             level.addFreshEntity(lightningBolt);
         }
         MySound.soundToNearPlayer(player, ModSounds.Nether_Power.get());
     }
 
-    @Override
-    public double manaCost(Player player) {
-        return 90;
+    private static void addCharge(Player player, int value) {
+        CHARGE.merge(player, value, (oldValue, newValue) -> Math.min(MAX_CHARGE, oldValue + newValue));
     }
 }

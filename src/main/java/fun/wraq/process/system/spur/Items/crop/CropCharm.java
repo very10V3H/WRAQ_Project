@@ -15,8 +15,8 @@ public class CropCharm extends WraqCurios {
     public CropCharm(Properties properties, int serial) {
         super(properties);
         int[] levelRequires = {40, 60, 80, 100, 120, 140, 160};
-        double[] maxHealth = {800, 3200, 2800, 4400, 6400, 8800, 11500};
-        double[] healthRecover = {5, 10, 20, 35, 55, 80, 110};
+        double[] maxHealth = {100, 150, 200, 250, 300, 350, 400};
+        double[] healthRecover = {5, 8, 12, 15, 20, 25, 30};
         Utils.levelRequire.put(this, levelRequires[serial]);
         Utils.maxHealth.put(this, maxHealth[serial]);
         Utils.percentMaxHealthEnhance.put(this, new double[]{1, 2, 3, 4, 6, 9, 13}[serial] * 0.01);

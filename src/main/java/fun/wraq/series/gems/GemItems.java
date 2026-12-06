@@ -255,8 +255,7 @@ public class GemItems {
 
     public static final RegistryObject<Item> MOON_MANA_GEM = ITEMS.register("moon_mana_gem",
             () -> new WraqGem(new Item.Properties().rarity(CustomStyle.Moon1Bold), new ArrayList<>() {{
-                add(new WraqGem.AttributeMapValue(Utils.defence, 4));
-                add(new WraqGem.AttributeMapValue(Utils.manaDamage, 120));
+                add(new WraqGem.AttributeMapValue(Utils.manaDamage, 20));
             }}, CustomStyle.styleOfMoon1, Component.literal("尘月宫天镜之心").withStyle(CustomStyle.styleOfMoon1),
                     ComponentUtils.getSuffixOfMoon()));
     public static final RegistryObject<Item> MOON_MANA_GEM_D = ITEMS.register("moon_mana_gem_d",

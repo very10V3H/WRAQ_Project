@@ -20,6 +20,10 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 天空之锋：攻击力+30、暴击几率+10%。
+ * 被动「破空之锋」：普通攻击命中后获得持续5秒的5%移动速度。
+ */
 public class SkySword extends WraqSword implements OnHitEffectEquip, IgnoreForgeQuality {
 
     public SkySword(Properties properties) {
@@ -36,14 +40,9 @@ public class SkySword extends WraqSword implements OnHitEffectEquip, IgnoreForge
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        ComponentUtils.descriptionPassive(components, Te.s("锐利锋刃", getMainStyle()));
-        components.add(Te.s(" 普攻", CustomStyle.styleOfPower, "命中后，获得持续3s的:"));
-        components.add(Te.s(" 1.", getMainStyle(),
-                ComponentUtils.AttributeDescription.movementSpeed("12%")));
-        components.add(Te.s(" 2.", getMainStyle(),
-                ComponentUtils.AttributeDescription.critRate("10%")));
-        components.add(Te.s(" 3.", getMainStyle(),
-                ComponentUtils.AttributeDescription.critDamage("20%")));
+        ComponentUtils.descriptionPassive(components, Te.s("破空之锋", getMainStyle()));
+        components.add(Te.s(" 普攻", CustomStyle.styleOfPower, "命中后，获得持续5秒的:"));
+        components.add(Te.s(" ", getMainStyle(), ComponentUtils.AttributeDescription.movementSpeed("5%")));
         return components;
     }
 
@@ -55,11 +54,7 @@ public class SkySword extends WraqSword implements OnHitEffectEquip, IgnoreForge
     @Override
     public void onHit(Player player, Mob mob) {
         StableAttributesModifier.addM(player, StableAttributesModifier.playerMovementSpeedModifier,
-                "SkySword passive movementSpeed", 0.12, Tick.get() + 60);
-        StableAttributesModifier.addM(player, StableAttributesModifier.playerCritRateModifier,
-                "SkySword passive critDamage", 0.1, Tick.get() + 60);
-        StableAttributesModifier.addM(player, StableAttributesModifier.playerCritDamageModifier,
-                "SkySword passive critDamage", 0.2, Tick.get() + 60);
-        BuffSystem.sendEffectLastTime(player, ModItems.SKY_SWORD.get(), 60);
+                "SkySword passive movementSpeed", 0.05, Tick.get() + 100);
+        BuffSystem.sendEffectLastTime(player, ModItems.SKY_SWORD.get(), 100);
     }
 }

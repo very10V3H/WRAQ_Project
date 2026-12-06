@@ -31,11 +31,9 @@ public class MoonShield extends WraqOffHandItem implements OnHitEffectEquip {
     public MoonShield() {
         super(new Properties().rarity(CustomStyle.MoonItalic),
                 Te.s("手盾", CustomStyle.styleOfMine));
-        Utils.defence.put(this, 7d);
-        Utils.maxHealth.put(this, 4777d);
-        Utils.attackDamage.put(this, 177d);
-        Utils.critDamage.put(this, 0.04);
-        Utils.expUp.put(this, 0.77);
+        Utils.defence.put(this, 40d);
+        Utils.maxHealth.put(this, 500d);
+        Utils.expUp.put(this, 0.30);
         Utils.shieldTag.put(this, 1d);
         Utils.levelRequire.put(this, 160);
     }
@@ -48,7 +46,7 @@ public class MoonShield extends WraqOffHandItem implements OnHitEffectEquip {
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        Compute.DescriptionPassive(components, Component.literal("月闪").withStyle(getMainStyle()));
+        ComponentUtils.descriptionPassive(components, Component.literal("月闪").withStyle(getMainStyle()));
         components.add(Component.literal("近战攻击").withStyle(CustomStyle.styleOfPower).
                 append(Component.literal("将会标记一个敌人").withStyle(ChatFormatting.WHITE)).
                 append(Component.literal("当你对该敌人造成").withStyle(ChatFormatting.WHITE)).

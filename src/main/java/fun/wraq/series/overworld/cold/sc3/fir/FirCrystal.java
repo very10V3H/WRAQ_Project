@@ -23,11 +23,7 @@ public class FirCrystal extends WraqOffHandItem implements OnHitDamageInfluenceE
     public FirCrystal(Properties properties, Component type, int tier) {
         super(properties, type);
         this.tier = tier;
-        Utils.manaDamage.put(this, new double[]{277d, 377d, 477d, 577d}[tier] * 2);
-        Utils.manaPenetration0.put(this, new double[]{57d, 67d, 87d, 107d}[tier]);
-        Utils.maxMana.put(this, 87d);
-        Utils.coolDownDecrease.put(this, 0.23);
-        Utils.expUp.put(this, 0.88);
+        Utils.manaPenetration0.put(this, new double[]{25d, 35d, 45d, 55d}[tier]);
         Utils.levelRequire.put(this, 225);
     }
 

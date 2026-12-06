@@ -16,7 +16,6 @@ import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.render.particles.ModParticles;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.gems.GemItems;
-import fun.wraq.series.newrunes.NewRuneItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -168,8 +167,7 @@ public class MoonInstance extends NoTeamInstance {
                 new ItemAndRate(GemItems.MOON_ATTACK_GEM.get(), 0.02),
                 new ItemAndRate(GemItems.MOON_MANA_GEM.get(), 0.02),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
-                new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
-                new ItemAndRate(NewRuneItems.MOON_NEW_RUNE.get(), 0.03));
+                new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1));
     }
 
     public static void skill1(Mob AttackMob, Mob ManaMob, List<Player> playerList) {

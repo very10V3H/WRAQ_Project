@@ -13,12 +13,8 @@ import java.util.List;
 
 public class WardenShield extends WardenOffhandItem implements ForgeItem {
     public WardenShield(Properties properties, Component type) {
-        super(properties, type, false);
-        Utils.defence.put(this, 17d);
-        Utils.maxHealth.put(this, 5777d);
-        Utils.attackDamage.put(this, 377d);
-        Utils.critDamage.put(this, 0.07);
-        Utils.expUp.put(this, 0.88);
+        super(properties, type);
+        Utils.manaDefence.put(this, 40d);
         Utils.shieldTag.put(this, 1d);
         Utils.levelRequire.put(this, 215);
     }

@@ -2,6 +2,7 @@ package fun.wraq.series.nether.equip.common;
 
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.inslot.InCuriosOrEquipSlotAttributesModify;
 import fun.wraq.common.registry.ModArmorMaterials;
@@ -26,7 +27,7 @@ public class PiglinHelmet extends WraqArmor implements ForgeItem, InCuriosOrEqui
     public PiglinHelmet(ModArmorMaterials Material, Type Slots, int tier) {
         super(Material, Slots, new Properties().rarity(CustomStyle.PiglinItalic));
         this.tier = tier;
-        Utils.healthRecover.put(this, new double[]{20, 30, 40, 50}[tier]);
+        Utils.healthRecover.put(this, 5d);
         Utils.levelRequire.put(this, 80);
     }
 
@@ -39,11 +40,10 @@ public class PiglinHelmet extends WraqArmor implements ForgeItem, InCuriosOrEqui
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Component.literal("群攻").withStyle(style));
-        components.add(Component.literal("基于附近怪物数量，为你提供").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.defence("怪物数量 * "
-                        + String.format("%.0f", new double[]{3, 5, 8, 10}[tier]))));
-        components.add(Component.literal("最大值：50").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
+        ComponentUtils.descriptionPassive(components, Te.s("群攻", style));
+        components.add(Te.s(" 基于", "附近怪物数量", style, "，每只怪物为你提供",
+                ComponentUtils.AttributeDescription.defence("5")));
+        components.add(Te.s(" 至多提供", ComponentUtils.AttributeDescription.defence("50")));
         components.add(Component.literal("明明是金头盔，为什么不防猪灵呢？").withStyle(ChatFormatting.ITALIC).
                 withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.STRIKETHROUGH));
         return components;
@@ -72,6 +72,6 @@ public class PiglinHelmet extends WraqArmor implements ForgeItem, InCuriosOrEqui
 
     @Override
     public List<Attribute> getAttributes(Player player, ItemStack stack) {
-        return List.of(new Attribute(Utils.defence, Math.min(50, new double[]{3, 5, 8, 10}[tier] * Compute.getNearEntity(player, Mob.class, 8).size())));
+        return List.of(new Attribute(Utils.defence, Math.min(50, 5 * Compute.getNearEntity(player, Mob.class, 8).size())));
     }
 }

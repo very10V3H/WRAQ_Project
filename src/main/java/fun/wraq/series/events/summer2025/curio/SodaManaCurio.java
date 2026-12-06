@@ -21,7 +21,7 @@ public class SodaManaCurio extends WraqCurios implements InCuriosOrEquipSlotAttr
     public SodaManaCurio(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.manaDamage.put(this, new double[]{400, 800, 1600, 3200}[tier]);
+        Utils.manaDamage.put(this, new double[]{20, 25, 30, 35}[tier]);
         Utils.percentManaDamageEnhance.put(this, new double[]{0, 0, 0.015, 0.03}[tier]);
         Utils.levelRequire.put(this, new int[]{80, 150, 200, 225}[tier]);
     }

@@ -15,8 +15,8 @@ public abstract class WraqManaUniformCurios extends WraqUniformCurios {
 
     public WraqManaUniformCurios(Properties properties) {
         super(properties);
-        Utils.xpLevelManaDamage.put(this, 4d);
-        Utils.xpLevelManaPenetration0.put(this, 0.1d);
+        Utils.xpLevelManaDamage.put(this, 0.1d);
+        Utils.xpLevelManaPenetration0.put(this, 0.05d);
         Utils.maxMana.put(this, 80d);
         Utils.coolDownDecrease.put(this, 0.05);
         MANA_CURIOS.add(this);

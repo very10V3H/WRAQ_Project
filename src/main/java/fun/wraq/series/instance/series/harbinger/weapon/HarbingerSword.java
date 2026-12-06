@@ -1,13 +1,11 @@
 package fun.wraq.series.instance.series.harbinger.weapon;
 
 import fun.wraq.common.equip.WraqSword;
-import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.equip.impl.ExBaseAttributeValueEquip;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.ore.PickaxeItems;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.instance.series.harbinger.HarbingerItems;
@@ -21,20 +19,13 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Map;
 
-public class HarbingerSword extends WraqSword implements HarbingerMainHand, ActiveItem,
+public class HarbingerSword extends WraqSword implements HarbingerMainHand,
         ExBaseAttributeValueEquip, ForgeItem {
 
     public HarbingerSword(Properties properties) {
         super(properties);
-        Utils.attackDamage.put(this, 2500d);
-        Utils.defencePenetration0.put(this, 50d);
-        Utils.healthSteal.put(this, 0.08);
-        Utils.critRate.put(this, 0.35);
-        Utils.critDamage.put(this, 0.05);
+        Utils.attackDamage.put(this, 100d);
         Utils.levelRequire.put(this, 225);
-        Utils.maxHealth.put(this, 10000d);
-        Utils.coolDownDecrease.put(this, 0.28);
-        Element.fireElementValue.put(this, 1.6);
     }
 
     @Override
@@ -50,16 +41,6 @@ public class HarbingerSword extends WraqSword implements HarbingerMainHand, Acti
     @Override
     public Component getSuffix() {
         return ComponentUtils.getSuffixOfHarbinger();
-    }
-
-    @Override
-    public void active(Player player) {
-        HarbingerMainHand.active(player);
-    }
-
-    @Override
-    public double manaCost(Player player) {
-        return 0;
     }
 
     @Override

@@ -6,7 +6,6 @@ import fun.wraq.common.equip.WraqSceptre;
 import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
-import fun.wraq.common.impl.display.EnhancedForgedItem;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
 import fun.wraq.common.registry.ModEntityType;
@@ -35,7 +34,7 @@ import net.minecraft.world.phys.AABB;
 import java.util.ArrayList;
 import java.util.List;
 
-public class MoonSceptre extends WraqSceptre implements ActiveItem, OnHitEffectEquip, ForgeItem, EnhancedForgedItem {
+public class MoonSceptre extends WraqSceptre implements ActiveItem, OnHitEffectEquip, ForgeItem {
 
     private final double activeRate;
     private final int tier;
@@ -89,10 +88,6 @@ public class MoonSceptre extends WraqSceptre implements ActiveItem, OnHitEffectE
                 append(ComponentUtils.AttributeDescription.manaDamage("100%")).
                 append(Component.literal("的").withStyle(ChatFormatting.WHITE)).
                 append(Component.literal("护盾").withStyle(ChatFormatting.GRAY)));
-        if (tier == 0) {
-            components.add(Te.s(" 额外攻击", CustomStyle.styleOfMana, "与", "护盾倍率", CustomStyle.styleOfStone,
-                    "在", "锐化后", CustomStyle.styleOfWorld, "翻倍"));
-        }
         ComponentUtils.coolDownTimeDescription(components, 27);
         return components;
     }
@@ -109,7 +104,7 @@ public class MoonSceptre extends WraqSceptre implements ActiveItem, OnHitEffectE
             @Override
             public void hit(Player player, Mob mob) {
                 Shield.providePlayerShield(player, Tick.s(10), PlayerAttributes.manaDamage(player));
-                BuffSystem.sendEffectLastTime(player, ModItems.MOON_SCEPTRE.get().getDefaultInstance(), 200);
+                BuffSystem.sendEffectLastTime(player, MoonSceptre.this.getDefaultInstance(), 200);
                 List<Mob> mobList = mob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 15, 15, 15));
                 mobList.removeIf(mob1 -> mob1.distanceTo(mob) > 6);
                 double attackDamage = 0;
@@ -119,10 +114,10 @@ public class MoonSceptre extends WraqSceptre implements ActiveItem, OnHitEffectE
                 StableAttributesModifier.addM(player, StableAttributesModifier.playerManaDamageModifier,
                         "moonWeaponActive",
                         Math.min(PlayerAttributes.getBaseManaDamage(player) * 0.5, attackDamage * activeRate),
-                        Tick.get() + Tick.s(10), ModItems.MOON_SCEPTRE.get());
+                        Tick.get() + Tick.s(10), MoonSceptre.this);
             }
         }));
-        BuffSystem.sendEffectLastTime(player, ModItems.MOON_SCEPTRE.get().getDefaultInstance(), 8888, 0, true);
+        BuffSystem.sendEffectLastTime(player, getDefaultInstance(), 8888, 0, true);
     }
 
     @Override
@@ -137,10 +132,6 @@ public class MoonSceptre extends WraqSceptre implements ActiveItem, OnHitEffectE
                 .forEach(mob1 -> BuffSystem.causeGatherEffect(mob1, 2, mob.position()));
     }
 
-    @Override
-    public int getEnhanceTier() {
-        return tier;
-    }
 
     @Override
     public List<ItemStack> forgeRecipe() {
@@ -153,7 +144,7 @@ public class MoonSceptre extends WraqSceptre implements ActiveItem, OnHitEffectE
             );
         }
         return List.of(
-                new ItemStack(ModItems.MOON_SCEPTRE.get()),
+                new ItemStack(this),
                 new ItemStack(ModItems.COMPLETE_GEM.get(), 20),
                 new ItemStack(ModItems.REPUTATION_MEDAL.get(), 80),
                 new ItemStack(ModItems.WORLD_SOUL_3.get(), 8)

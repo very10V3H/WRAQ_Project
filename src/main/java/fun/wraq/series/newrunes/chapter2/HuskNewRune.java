@@ -9,7 +9,6 @@ import fun.wraq.events.mob.chapter2.HuskSpawnController;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -66,7 +65,7 @@ public class HuskNewRune extends WraqCurios implements RuneItem, UsageOrGetWayDe
     }
 
     public static boolean isOn(Player player) {
-        return WraqCurios.hasCurios(player, NewRuneItems.HUSK_NEW_RUNE.get());
+        return false;
     }
 
     public static Map<String, Queue<Integer>> soulCollectionMap = new HashMap<>();
@@ -75,16 +74,6 @@ public class HuskNewRune extends WraqCurios implements RuneItem, UsageOrGetWayDe
         if (!isOn(player)) return;
         handleQueue(player).add(Tick.get());
         ParticleProvider.dustParticle(player, mob.getEyePosition().add(0, 0, 0), 0.3, 8, CustomStyle.styleOfHusk.getColor().getValue());
-    }
-
-    @Override
-    public void tick(Player player) {
-        if (!isOn(player)) {
-            BuffSystem.removeEffectLastTime(player, NewRuneItems.HUSK_NEW_RUNE.get());
-            return;
-        }
-        int size = handleQueue(player).size();
-        BuffSystem.sendEffectLastTime(player, NewRuneItems.HUSK_NEW_RUNE.get(), size, true);
     }
 
     public static double damageEnhance(Player player) {

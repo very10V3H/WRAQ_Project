@@ -21,7 +21,7 @@ public class SakuraIndustrySceptre extends WraqMainHandEquip implements ActiveIt
 
     public SakuraIndustrySceptre(Properties properties) {
         super(properties);
-        Utils.expUp.put(this, 1d);
+        Utils.expUp.put(this, 0.4);
     }
 
     @Override

@@ -14,7 +14,7 @@ public class TreeSceptre extends WraqPassiveEquip {
 
     public TreeSceptre(Properties properties, int tier) {
         super(properties);
-        Utils.manaDamage.put(this, new double[]{400, 600, 800, 1000}[tier]);
+        Utils.manaDamage.put(this, new double[]{20, 25, 30, 35}[tier]);
         Utils.maxMana.put(this, new double[]{25, 50, 75, 100}[tier]);
         Utils.manaDefence.put(this, new double[]{4, 6, 8, 10}[tier]);
         Utils.manaPenetration0.put(this, new double[]{2, 3, 4, 5}[tier]);

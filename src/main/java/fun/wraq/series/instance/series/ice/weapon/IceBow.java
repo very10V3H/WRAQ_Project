@@ -1,14 +1,12 @@
 package fun.wraq.series.instance.series.ice.weapon;
 
 import fun.wraq.common.equip.WraqBow;
-import fun.wraq.common.impl.display.EnhancedForgedItem;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.onhit.OnCritHitEffectMainHandWeapon;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.ore.PickaxeItems;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
@@ -20,15 +18,15 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffectMainHandWeapon, ForgeItem, EnhancedForgedItem {
+public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffectMainHandWeapon, ForgeItem {
 
     private final int tier;
     public IceBow(Properties properties, int tier) {
         super(properties);
-        Utils.attackDamage.put(this, 700d);
-        Utils.defencePenetration0.put(this, 21d);
-        Utils.critRate.put(this, 0.25);
-        Element.iceElementValue.put(this, 1.25);
+        Utils.attackSpeedEnhance.put(this, 0.15);
+        Utils.critRate.put(this, 0.15);
+        Utils.defencePenetration.put(this, 0.15);
+        Utils.coolDownDecrease.put(this, 0.15);
         Utils.levelRequire.put(this, 135);
         this.tier = tier;
     }
@@ -41,7 +39,7 @@ public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffect
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        IceWeaponHelper.description(components, tier);
+        IceWeaponHelper.description(components, false);
         return components;
     }
 
@@ -52,18 +50,14 @@ public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffect
 
     @Override
     public void onHit(Player player, Mob mob) {
-        IceWeaponHelper.onHit(player, mob);
+        IceWeaponHelper.checkTenLayersBuff(player, mob, false);
     }
 
     @Override
     public void onCritHit(Player player, Mob mob) {
-        IceWeaponHelper.onCritHit(player, mob, ModItems.ICE_BOW.get(), 5, tier);
+        IceWeaponHelper.addColdLayer(player, mob);
     }
 
-    @Override
-    public int getEnhanceTier() {
-        return tier;
-    }
 
     @Override
     public List<ItemStack> forgeRecipe() {

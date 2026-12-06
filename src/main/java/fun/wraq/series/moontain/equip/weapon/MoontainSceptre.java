@@ -5,7 +5,6 @@ import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.equip.impl.ExBaseAttributeValueEquip;
-import fun.wraq.common.equip.impl.WraqMainHandOrPassiveEquip;
 import fun.wraq.common.equip.WraqSceptre;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.moontain.MoontainItems;
@@ -21,15 +20,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class MoontainSceptre extends WraqSceptre implements ExBaseAttributeValueEquip, WraqMainHandOrPassiveEquip,
+public class MoontainSceptre extends WraqSceptre implements ExBaseAttributeValueEquip,
         Decomposable, MoontainEquip {
 
     public MoontainSceptre(Properties properties) {
         super(properties);
-        Utils.manaDamage.put(this, 5400d);
-        Utils.manaRecover.put(this, 25d);
-        Utils.manaPenetration0.put(this, 60d);
-        Utils.coolDownDecrease.put(this, 0.3);
+        Utils.manaDamage.put(this, 100d);
         Utils.levelRequire.put(this, 210);
     }
 
@@ -61,11 +57,6 @@ public class MoontainSceptre extends WraqSceptre implements ExBaseAttributeValue
     @Override
     public Component getSuffix() {
         return ComponentUtils.getSuffixOfMoontain();
-    }
-
-    @Override
-    public double rate() {
-        return 0.25;
     }
 
     @Override

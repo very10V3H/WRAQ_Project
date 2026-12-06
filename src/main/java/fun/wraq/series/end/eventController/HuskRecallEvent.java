@@ -96,7 +96,6 @@ public class HuskRecallEvent {
                             Utils.HuskRecallHusk = new Husk(EntityType.HUSK, level1);
                             MobSpawn.setMobCustomName(Utils.HuskRecallHusk, ModItems.ARMOR_HUSK_RECALL.get(), Component.literal("模糊记忆中的脆弱灵魂").withStyle(style));
                             Utils.HuskRecallHusk.setItemSlot(EquipmentSlot.HEAD, ModItems.ARMOR_HUSK_RECALL.get().getDefaultInstance());
-                            Utils.HuskRecallHusk.setItemSlot(EquipmentSlot.MAINHAND, ModItems.HUSK_SWORD_4.get().getDefaultInstance());
                             Utils.HuskRecallHusk.getAttribute(Attributes.MAX_HEALTH).setBaseValue(115200.0D);
                             Utils.HuskRecallHusk.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(200.0D);
                             Utils.HuskRecallHusk.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.5D);

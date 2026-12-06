@@ -3,7 +3,6 @@ package fun.wraq.series.moontain.equip.weapon;
 import fun.wraq.blocks.entity.Decomposable;
 import fun.wraq.common.equip.WraqSword;
 import fun.wraq.common.equip.impl.ExBaseAttributeValueEquip;
-import fun.wraq.common.equip.impl.WraqMainHandOrPassiveEquip;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
@@ -21,18 +20,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class MoontainSword extends WraqSword implements ExBaseAttributeValueEquip, WraqMainHandOrPassiveEquip,
+public class MoontainSword extends WraqSword implements ExBaseAttributeValueEquip,
         Decomposable, MoontainEquip {
 
     public MoontainSword(Properties properties) {
         super(properties);
-        Utils.attackDamage.put(this, 1800d);
-        Utils.defencePenetration0.put(this, 40d);
-        Utils.healthSteal.put(this, 0.08);
-        Utils.critRate.put(this, 0.30d);
+        Utils.attackDamage.put(this, 100d);
         Utils.levelRequire.put(this, 210);
-        Utils.maxHealth.put(this, 9000d);
-        Utils.coolDownDecrease.put(this, 0.24);
     }
 
     @Override
@@ -62,11 +56,6 @@ public class MoontainSword extends WraqSword implements ExBaseAttributeValueEqui
     @Override
     public Component getSuffix() {
         return ComponentUtils.getSuffixOfMoontain();
-    }
-
-    @Override
-    public double rate() {
-        return 0.25;
     }
 
     @Override

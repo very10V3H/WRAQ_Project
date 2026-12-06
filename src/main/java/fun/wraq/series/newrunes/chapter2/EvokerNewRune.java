@@ -12,7 +12,6 @@ import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.hud.Mana;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -58,26 +57,6 @@ public class EvokerNewRune extends WraqCurios implements RuneItem, UsageOrGetWay
     @Override
     public Component suffix() {
         return ComponentUtils.getSuffixOfChapterII();
-    }
-
-    @Override
-    public void tick(Player player) {
-        if (WraqCurios.hasCurios(player, NewRuneItems.EVOKER_NEW_RUNE.get())) {
-            int tick = Tick.get();
-            if (tick % 80 == 0) {
-                List<Mob> mobList = Compute.getNearMob(player, 8);
-                if (mobList.isEmpty()) {
-                    return;
-                }
-                mobList.forEach(mob -> {
-                    Damage.causeRateApDamageToMonster(player, mob, 1, false);
-                    ParticleProvider.createLineParticle(player.level(), (int) (mob.distanceTo(player) * 5),
-                            player.position().add(0, 1, 0), mob.getEyePosition(), ParticleTypes.WITCH);
-                });
-                Mana.addOrCostPlayerMana(player, Mana.getPlayerMaxManaNum(player) * Math.min(5, mobList.size()) * 0.02);
-                BuffSystem.sendCoolDownTime(player, NewRuneItems.EVOKER_NEW_RUNE.get(), 80);
-            }
-        }
     }
 
     @Override

@@ -132,7 +132,8 @@ public interface SuperColdDragonWeaponCommon extends Decomposable, ForgeItem {
         components.add(Te.s(" 间隔1s，对准星选定或最近的敌人释放", "极寒龙息", style));
         components.add(Te.s(" 造成", "自适应伤害", CustomStyle.styleOfSea));
         components.add(Te.s(" 倍率基于", "冰元素强度", style, "，至多提升至", "100%", style));
-        components.add(Te.s(" 拥有", "1000冰元素强度", style, "获得最大倍率"));
+        components.add(Te.s(" 拥有", ComponentUtils.AttributeDescription.getElementStrength("1000"),
+                "获得最大倍率"));
     }
 
     static void handleSwordPassive2Description(List<Component> components) {

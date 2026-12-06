@@ -20,7 +20,7 @@ public class ManaCrest extends WraqCurios implements RepeatableCurios {
 
     public ManaCrest(Properties properties, int tier) {
         super(properties, 16);
-        Utils.manaDamage.put(this, new double[]{50, 100, 150, 200, 500}[tier]);
+        Utils.manaDamage.put(this, new double[]{10, 15, 20, 25, 30}[tier]);
         Element.lightningElementValue.put(this, new double[]{0.05, 0.12, 0.2, 0.32, 0.5}[tier]);
         crestList.add(this);
     }

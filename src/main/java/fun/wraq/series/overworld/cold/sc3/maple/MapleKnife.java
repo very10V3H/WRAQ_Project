@@ -23,11 +23,7 @@ public class MapleKnife extends WraqOffHandItem implements OnHitDamageInfluenceE
     public MapleKnife(Properties properties, Component type, int tier) {
         super(properties, type);
         this.tier = tier;
-        Utils.attackDamage.put(this, new double[]{277d, 377d, 477d, 577d}[tier]);
-        Utils.defencePenetration0.put(this, new double[]{57d, 67d, 87d, 107d}[tier]);
-        Utils.critRate.put(this, 0.17);
-        Utils.critDamage.put(this, 0.08);
-        Utils.expUp.put(this, 0.88);
+        Utils.defencePenetration0.put(this, new double[]{25d, 35d, 45d, 55d}[tier]);
         Utils.levelRequire.put(this, 225);
     }
 

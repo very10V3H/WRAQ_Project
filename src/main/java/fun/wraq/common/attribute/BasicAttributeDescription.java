@@ -7,7 +7,6 @@ import fun.wraq.common.equip.*;
 import fun.wraq.common.equip.impl.ExBaseAttributeValueEquip;
 import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
-import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.forge.ForgeRandomEquip;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
 import fun.wraq.common.util.StringUtils;
@@ -977,30 +976,12 @@ public class BasicAttributeDescription {
         return data.getDouble(randomAttributeTagKey);
     }
 
-    /** (优秀/精良/史诗/传说/神话) 五档数值，每个数字使用对应品质颜色。 */
-    private static MutableComponent illustrateQualityValues(double rawValue, int decimalScale, boolean isPercent) {
-        MutableComponent values = Component.literal("(").withStyle(ChatFormatting.GRAY);
-        for (int tier = 1; tier <= 5; tier++) {
-            double value = rawValue * ForgeEquipUtils.getTierValueEffect(tier);
-            Style style = ForgeEquipUtils.tierValueAndDescriptionMap.get(tier).style();
-            if (tier > 1) {
-                values.append(Component.literal("/").withStyle(ChatFormatting.GRAY));
-            }
-            values.append(Component.literal(getDecimal(value * (isPercent ? 100 : 1), decimalScale))
-                    .withStyle(style));
-        }
-        return values.append(Component.literal(")").withStyle(ChatFormatting.GRAY));
-    }
-
     private static MutableComponent illustrateAttributeLine(ItemStack itemStack, String name, Style nameStyle,
                                                              double rawValue, int decimalScale,
                                                              boolean isPercent) {
         MutableComponent line = Component.literal(" " + name).withStyle(nameStyle);
         if (rawValue >= 0) {
             line.append(Component.literal(" +").withStyle(ChatFormatting.WHITE));
-        }
-        if (itemStack.getItem() instanceof ForgeItem) {
-            return line.append(illustrateQualityValues(rawValue, decimalScale, isPercent));
         }
         return line.append(Component.literal(getDecimal(rawValue * (isPercent ? 100 : 1), decimalScale)
                         + (isPercent ? "%" : ""))

@@ -10,7 +10,6 @@ import fun.wraq.common.util.items.ItemAndRate;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -84,8 +83,7 @@ public class EvokerMasterSpawnController extends JungleMobSpawnController {
                 new ItemAndRate(ModItems.EVOKER_SOUL.get(), 16),
                 new ItemAndRate(ModItems.GOLD_COIN.get(), 1),
                 new ItemAndRate(ModItems.GEM_PIECE.get(), 3),
-                new ItemAndRate(ModItems.LIGHTNING_ELEMENT_PIECE_0.get(), 4),
-                new ItemAndRate(NewRuneItems.EVOKER_NEW_RUNE.get(), 0.02)
+                new ItemAndRate(ModItems.LIGHTNING_ELEMENT_PIECE_0.get(), 4)
         );
     }
 

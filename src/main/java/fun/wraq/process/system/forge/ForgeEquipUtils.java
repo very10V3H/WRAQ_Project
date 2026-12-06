@@ -2,6 +2,8 @@ package fun.wraq.process.system.forge;
 
 import fun.wraq.common.equip.impl.ExBaseAttributeValueEquip;
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.impl.display.ForgeItem;
+import fun.wraq.common.impl.forge.IgnoreForgeQuality;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.Utils;
 import fun.wraq.events.mob.loot.RandomLootEquip;
@@ -9,15 +11,12 @@ import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.end.citadel.CitadelItems;
 import fun.wraq.series.instance.series.harbinger.HarbingerItems;
 import fun.wraq.series.instance.series.warden.WardenItems;
-import fun.wraq.series.overworld.c1.NewC1Items;
 import fun.wraq.series.overworld.chapter7.C7Items;
 import fun.wraq.series.overworld.cold.SuperColdItems;
 import fun.wraq.series.overworld.divine.DivineIslandItems;
 import fun.wraq.series.overworld.extraordinary.ExtraordinaryItems;
 import fun.wraq.series.overworld.sakura.bunker.BunkerItems;
 import fun.wraq.series.overworld.wind.WindItems;
-import fun.wraq.common.impl.display.ForgeItem;
-import fun.wraq.common.impl.forge.IgnoreForgeQuality;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -93,9 +92,7 @@ public class ForgeEquipUtils {
     public static void setZoneForgeItemListMap() {
         List<Item> plain = List.of(
                 ModItems.PLAIN_BOOTS.get(),
-                ModItems.PLAIN_SWORD_0.get(),
-                ModItems.PLAIN_BOW_0.get(),
-                ModItems.LIFE_SCEPTRE_0.get()
+                ModItems.PLAIN_SWORD_0.get()
         );
 
         zoneForgeItemListMap.put(PLAIN_VILLAGE, new ArrayList<>() {{
@@ -104,15 +101,10 @@ public class ForgeEquipUtils {
 
         List<Item> forest = List.of(
                 ModItems.FOREST_SWORD_0.get(),
-                ModItems.FOREST_BOW_0.get(),
                 ModItems.FOREST_CHEST.get(),
                 ModItems.FOREST_LEGGINGS.get(),
                 ModItems.MINE_SWORD_0.get(),
-                ModItems.MINE_BOW_0.get(),
-                NewC1Items.MINE_HELMET.get(),
-                NewC1Items.MINE_CHEST.get(),
-                NewC1Items.MINE_LEGGINGS.get(),
-                NewC1Items.MINE_BOOTS.get()
+                ModItems.MINE_BOW_0.get()
         );
         zoneForgeItemListMap.put(FOREST_VILLAGE, new ArrayList<>() {{
             forest.forEach(item -> add(item.getDefaultInstance()));
@@ -136,7 +128,6 @@ public class ForgeEquipUtils {
 
         List<Item> alchemist = List.of(
                 ModItems.VOLCANO_SWORD_0.get(),
-                ModItems.VOLCANO_BOW_0.get(),
                 ModItems.VOLCANO_HELMET.get(),
                 ModItems.LIFE_MANA_CHEST.get(),
                 ModItems.LIFE_MANA_LEGGINGS.get(),
@@ -154,11 +145,8 @@ public class ForgeEquipUtils {
                 ModItems.SNOW_LEGGINGS.get(),
                 ModItems.SNOW_BOOTS.get(),
                 ModItems.ICE_SWORD.get(),
-                ModItems.ICE_SWORD_E.get(),
                 ModItems.ICE_BOW.get(),
-                ModItems.ICE_BOW_E.get(),
                 ModItems.ICE_SCEPTRE.get(),
-                ModItems.ICE_SCEPTRE_E.get(),
                 ModItems.ICE_HELMET.get(), ModItems.ICE_CHEST.get(),
                 ModItems.ICE_LEGGINGS.get(), ModItems.ICE_BOOTS.get()
         );
@@ -170,13 +158,6 @@ public class ForgeEquipUtils {
                 ModItems.SEA_SWORD_0.get(),
                 ModItems.HUSK_SWORD_0.get(),
                 ModItems.SEA_BOW.get(),
-                ModItems.SHIP_SWORD.get(),
-                ModItems.SHIP_BOW.get(),
-                ModItems.SHIP_SCEPTRE.get(),
-                ModItems.LIGHTNING_HELMET.get(),
-                ModItems.LIGHTNING_CHEST.get(),
-                ModItems.LIGHTNING_LEGGINGS.get(),
-                ModItems.LIGHTNING_BOOTS.get(),
                 HarbingerItems.HARBINGER_SWORD.get(),
                 HarbingerItems.HARBINGER_BOW.get(),
                 HarbingerItems.HARBINGER_SCEPTRE.get()
@@ -190,16 +171,7 @@ public class ForgeEquipUtils {
                 ModItems.SAKURA_BOW.get(),
                 ModItems.GOLDEN_SHIELD.get(),
                 ModItems.GOLDEN_KNIFE.get(),
-                ModItems.MANA_SHIELD.get(),
                 ModItems.MANA_KNIFE.get(),
-                ModItems.EARTH_MANA_HELMET.get(),
-                ModItems.EARTH_MANA_CHEST.get(),
-                ModItems.EARTH_MANA_LEGGINGS.get(),
-                ModItems.EARTH_MANA_BOOTS.get(),
-                ModItems.BLOOD_MANA_HELMET.get(),
-                ModItems.BLOOD_MANA_CHEST.get(),
-                ModItems.BLOOD_MANA_LEGGINGS.get(),
-                ModItems.BLOOD_MANA_BOOTS.get(),
                 ModItems.DEVIL_ATTACK_CHEST.get(),
                 ModItems.DEVIL_SWIFT_BOOTS.get(),
                 ModItems.DEVIL_MANA_HELMET.get(),
@@ -214,9 +186,7 @@ public class ForgeEquipUtils {
         List<Item> sky = List.of(
                 ModItems.SKY_BOW.get(),
                 ModItems.SKY_SWORD.get(),
-                ModItems.SKY_HELMET.get(),
                 ModItems.SKY_CHEST.get(),
-                ModItems.SKY_LEGGINGS.get(),
                 ModItems.SKY_BOOTS.get(),
                 ModItems.NETHER_SHIELD.get(),
                 ModItems.WITHER_SWORD_0.get(),
@@ -224,11 +194,8 @@ public class ForgeEquipUtils {
                 ModItems.WITHER_BOW_0.get(),
                 ModItems.MAGMA_SCEPTRE_0.get(),
                 ModItems.NETHER_SWORD.get(),
-                ModItems.NETHER_SWORD_E.get(),
                 ModItems.NETHER_SCEPTRE.get(),
-                ModItems.NETHER_SCEPTRE_E.get(),
                 ModItems.NETHER_KNIFE.get(),
-                ModItems.NETHER_KNIFE_E.get(),
                 ModItems.NETHER_HELMET.get(),
                 ModItems.NETHER_CHEST.get(),
                 ModItems.NETHER_LEGGINGS.get(),
@@ -252,11 +219,7 @@ public class ForgeEquipUtils {
 
         List<Item> xunNan = List.of(
                 ModItems.MOON_SWORD.get(),
-                ModItems.MOON_SWORD_E.get(),
                 ModItems.MOON_BOW.get(),
-                ModItems.MOON_BOW_E.get(),
-                ModItems.MOON_SCEPTRE.get(),
-                ModItems.MOON_SCEPTRE_E.get(),
                 ModItems.MOON_SHIELD.get(),
                 ModItems.MOON_KNIFE.get(),
                 ModItems.MOON_BOOK.get(),
@@ -270,11 +233,8 @@ public class ForgeEquipUtils {
 
         List<Item> moontain_strong_hold = List.of(
                 ModItems.CASTLE_SWORD.get(),
-                ModItems.CASTLE_SWORD_E.get(),
                 ModItems.CASTLE_BOW.get(),
-                ModItems.CASTLE_BOW_E.get(),
                 ModItems.CASTLE_SCEPTRE.get(),
-                ModItems.CASTLE_SCEPTRE_E.get(),
                 ModItems.CASTLE_ATTACK_HELMET.get(), ModItems.CASTLE_ATTACK_CHEST.get(),
                 ModItems.CASTLE_ATTACK_LEGGINGS.get(), ModItems.CASTLE_ATTACK_BOOTS.get(),
                 ModItems.CASTLE_SWIFT_HELMET.get(), ModItems.CASTLE_SWIFT_CHEST.get(),
@@ -283,10 +243,7 @@ public class ForgeEquipUtils {
                 ModItems.CASTLE_MANA_LEGGINGS.get(), ModItems.CASTLE_MANA_BOOTS.get(),
                 WardenItems.WARDEN_SHIELD.get(),
                 WardenItems.WARDEN_KNIFE.get(),
-                WardenItems.WARDEN_BOOK.get(),
-                WardenItems.DARK_MOON_SHIELD.get(),
-                WardenItems.DARK_MOON_KNIFE.get(),
-                WardenItems.DARK_MOON_BOOK.get()
+                WardenItems.WARDEN_BOOK.get()
         );
         zoneForgeItemListMap.put(MOONTAIN_STRONG_HOLD, new ArrayList<>() {{
             moontain_strong_hold.forEach(item -> add(item.getDefaultInstance()));
@@ -316,9 +273,6 @@ public class ForgeEquipUtils {
                 BunkerItems.BUNKER_SWORD.get(),
                 BunkerItems.BUNKER_BOW.get(),
                 BunkerItems.BUNKER_SCEPTRE.get(),
-                BunkerItems.BUNKER_SHIELD.get(),
-                BunkerItems.BUNKER_KNIFE.get(),
-                BunkerItems.BUNKER_BOOK.get(),
                 BunkerItems.BUNKER_CURIO_1.get(),
                 BunkerItems.BUNKER_HELMET_2.get(),
                 BunkerItems.BUNKER_CHEST_2.get(),
@@ -438,10 +392,6 @@ public class ForgeEquipUtils {
                 itemList.addAll(list);
             }
         });
-        // TODO: 测试用——任何区域都可锻造矿洞头盔
-        if (itemList.isEmpty()) {
-            itemList.add(new ItemStack(NewC1Items.MINE_HELMET.get()));
-        }
         return itemList;
     }
 

@@ -9,7 +9,6 @@ import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.hud.Mana;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -69,7 +68,7 @@ public class TabooRune extends WraqCurios implements RuneItem {
                             player.position().add(0, 1, 0), mob.getEyePosition(), ParticleTypes.WITCH);
                 });
                 Mana.addOrCostPlayerMana(player, Mana.getPlayerMaxManaNum(player) * Math.min(5, mobList.size()) * 0.02);
-                BuffSystem.sendCoolDownTime(player, NewRuneItems.EVOKER_NEW_RUNE.get(), 80);
+                BuffSystem.sendCoolDownTime(player, this, 80);
             }
         }
     }

@@ -16,7 +16,7 @@ public class PlainManaAttackRing extends WraqCurios implements Decomposable {
 
     public PlainManaAttackRing(Properties p_41383_, int level) {
         super(p_41383_);
-        Utils.manaDamage.put(this, new double[]{50, 100, 150, 200}[level]);
+        Utils.manaDamage.put(this, new double[]{5, 10, 15, 20}[level]);
     }
 
     @Override

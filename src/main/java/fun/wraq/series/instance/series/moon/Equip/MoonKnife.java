@@ -32,11 +32,9 @@ public class MoonKnife extends WraqOffHandItem implements OnArrowHitEffectCurios
     public MoonKnife() {
         super(new Properties().rarity(CustomStyle.MoonItalic).stacksTo(1),
                 Te.s("玉钩", CustomStyle.styleOfMoon));
-        Utils.attackDamage.put(this, 177d);
-        Utils.defencePenetration0.put(this, 6d);
-        Utils.critRate.put(this, 0.17);
-        Utils.critDamage.put(this, 0.07);
-        Utils.expUp.put(this, 0.77);
+        Utils.critRate.put(this, 0.10);
+        Utils.attackSpeedEnhance.put(this, 0.12);
+        Utils.expUp.put(this, 0.30);
         Utils.levelRequire.put(this, 160);
     }
 
@@ -49,7 +47,7 @@ public class MoonKnife extends WraqOffHandItem implements OnArrowHitEffectCurios
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Component.literal("清辉夜凝").withStyle(style));
+        ComponentUtils.descriptionPassive(components, Component.literal("清辉夜凝").withStyle(style));
         components.add(Component.literal("箭矢攻击").withStyle(CustomStyle.styleOfFlexible).
                 append(Component.literal("将会标记一个敌人").withStyle(ChatFormatting.WHITE)).
                 append(Component.literal("当你对该敌人造成").withStyle(ChatFormatting.WHITE)).

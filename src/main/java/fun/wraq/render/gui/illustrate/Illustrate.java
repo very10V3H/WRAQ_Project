@@ -4,6 +4,7 @@ import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.gui.illustrate.mobinfo.MobInfoGui;
 import fun.wraq.render.toolTip.CustomStyle;
+import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -22,9 +23,9 @@ import java.util.List;
 /**
  * AI-Generated, 2025-10-18
  * <p>
- * 物品图鉴：两列五排展示物品（系列物品聚合为一条并显示系列名）。
- * 每条目提供「系列」与「来源」按钮：
- * 「系列」子窗口浏览同系列其他物品；「来源」子窗口从代码中检索并展示制作材料、灌注配方与获取途径。
+ * 物品图鉴：两列五排展示物品；系列物品聚合为一条，并在条目内直接平铺展示全部系列物品（一般不超过 4 个）。
+ * 系列名称显示在条目「来源」按钮上方的空位，不再提供「系列」切换按钮；
+ * 「来源」子窗口从代码中检索并展示制作材料、灌注配方与获取途径。
  * 子窗口内的物品保留原有 tooltip 特性，且点击任意位置即可收起子窗口。
  */
 @OnlyIn(Dist.CLIENT)
@@ -40,12 +41,21 @@ public class Illustrate extends Screen {
     private static final int CARD_HEIGHT = 32;
     private static final int CARD_GAP_X = 8;
     private static final int CARD_GAP_Y = 4;
-    private static final int SERIES_BUTTON_X = 106;
-    private static final int SERIES_BUTTON_WIDTH = 30;
     private static final int SOURCE_BUTTON_X = 158;
     private static final int SOURCE_BUTTON_WIDTH = 32;
     private static final int CARD_BUTTON_Y = 18;
     private static final int CARD_BUTTON_HEIGHT = 12;
+    /** 系列物品在条目内平铺：单个图标 16x16，槽位 20x20 紧邻排列。 */
+    private static final int SERIES_ITEM_SIZE = 16;
+    private static final int SERIES_ITEM_SPACING = 20;
+    private static final int SERIES_ITEM_X = 4;
+    private static final int SERIES_ITEM_Y = 8;
+    /** 条目内最多直接平铺 4 个系列物品（系列物品一般不超过 4 个），超出的用「+N」兜底入口。 */
+    private static final int SERIES_MAX_VISIBLE = 4;
+    private static final int SERIES_OVERFLOW_WIDTH = 16;
+    /** 卡片右内边距：与「来源」按钮右边缘对齐，系列名称右对齐到这里。 */
+    private static final int CARD_RIGHT = CARD_WIDTH - 6;
+    private static final int SERIES_NAME_MAX_WIDTH = 84;
     private static final int SUB_COLUMNS = 8;
     private static final int SUB_SPACING = 30;
     private static final int SUB_ROWS_MAX = 6;
@@ -77,6 +87,10 @@ public class Illustrate extends Screen {
 
     private record SubPanel(Component title, List<ItemStack> stacks,
                             List<ItemSourceInfo.Line> lines) {
+    }
+
+    /** 条目渲染时的悬浮反馈：stack 用于单个物品 tooltip，tooltip 用于「+N」溢出物品清单。 */
+    private record EntryHover(ItemStack stack, List<Component> tooltip) {
     }
 
     public Illustrate(boolean p_96308_, int type) {
@@ -219,6 +233,7 @@ public class Illustrate extends Screen {
                 centerX, panelY + 8, TEXT);
 
         ItemStack hoveredStack = null;
+        List<Component> overflowTooltip = null;
         if (entryList.isEmpty()) {
             drawCenteredNoShadow(guiGraphics, Component.literal("暂无物品"),
                     centerX, centerY, DIM);
@@ -230,10 +245,15 @@ public class Illustrate extends Screen {
                 }
                 int column = index % IllustrateData.COLUMNS;
                 int row = index / IllustrateData.COLUMNS;
-                ItemStack stack = this.renderEntry(guiGraphics, entryList.get(entryIndex),
+                EntryHover hoverInfo = this.renderEntry(guiGraphics, entryList.get(entryIndex),
                         entryX(panelX, column), entryY(panelY, row), mouseX, mouseY);
-                if (stack != null) {
-                    hoveredStack = stack;
+                if (hoverInfo != null) {
+                    if (hoverInfo.stack() != null) {
+                        hoveredStack = hoverInfo.stack();
+                    }
+                    if (hoverInfo.tooltip() != null) {
+                        overflowTooltip = hoverInfo.tooltip();
+                    }
                 }
             }
         }
@@ -247,7 +267,11 @@ public class Illustrate extends Screen {
 
         super.render(guiGraphics, mouseX, mouseY, partialTick);
 
-        if (hoveredStack != null) {
+        if (overflowTooltip != null) {
+            // 「+N」溢出提示优先：先提交已有批次，保证 tooltip 绘制在最上层
+            guiGraphics.flush();
+            guiGraphics.renderComponentTooltip(FONT, overflowTooltip, mouseX, mouseY);
+        } else if (hoveredStack != null) {
             // 先提交已有批次，保证 tooltip 绘制在最上层
             guiGraphics.flush();
             guiGraphics.renderTooltip(FONT, hoveredStack, mouseX, mouseY);
@@ -259,40 +283,111 @@ public class Illustrate extends Screen {
         border(guiGraphics, x, y, x + width, y + height, PANEL_BORDER);
     }
 
-    private ItemStack renderEntry(GuiGraphics guiGraphics, IllustrateData.Entry entry,
-                                  int x, int y, int mouseX, int mouseY) {
+    /**
+     * 渲染单个图鉴条目。
+     * <p>普通条目保持「左侧图标 + 右侧名称 + 右下「来源」按钮」；
+     * 系列条目把系列内物品直接平铺在卡片左侧，系列名称右对齐显示在「来源」按钮上方。
+     */
+    private EntryHover renderEntry(GuiGraphics guiGraphics, IllustrateData.Entry entry,
+                                   int x, int y, int mouseX, int mouseY) {
         boolean hover = isHover(mouseX, mouseY, x, y, CARD_WIDTH, CARD_HEIGHT);
-        boolean seriesHover = entry.series()
-                && isHover(mouseX, mouseY, x + SERIES_BUTTON_X, y + CARD_BUTTON_Y,
-                SERIES_BUTTON_WIDTH, CARD_BUTTON_HEIGHT);
         boolean sourceHover = entry.hasSource()
                 && isHover(mouseX, mouseY, x + SOURCE_BUTTON_X, y + CARD_BUTTON_Y,
                 SOURCE_BUTTON_WIDTH, CARD_BUTTON_HEIGHT);
         guiGraphics.fill(x, y, x + CARD_WIDTH, y + CARD_HEIGHT, hover ? CARD_HOVER : CARD);
         border(guiGraphics, x, y, x + CARD_WIDTH, y + CARD_HEIGHT, CARD_BORDER);
-        renderItemSlot(guiGraphics, x + 4, y + 6);
-        guiGraphics.renderItem(entry.icon(), x + 6, y + 8);
 
-        Component displayName = entry.displayName();
-        int maxNameWidth = CARD_WIDTH - 32;
-        if (FONT.width(displayName) <= maxNameWidth) {
-            guiGraphics.drawString(FONT, displayName, x + 28, y + 4, CARD_TEXT, false);
-        } else {
-            List<FormattedCharSequence> nameLines = FONT.split(displayName, maxNameWidth);
-            FormattedCharSequence firstLine = nameLines.get(0);
-            guiGraphics.drawString(FONT, firstLine, x + 28, y + 4, CARD_TEXT, false);
-            guiGraphics.drawString(FONT, "…", x + 28 + FONT.width(firstLine), y + 4, CARD_TEXT, false);
-        }
-
+        ItemStack hoveredStack = null;
+        List<Component> overflowTooltip = null;
         if (entry.series()) {
-            renderSmallButton(guiGraphics, "系列", x + SERIES_BUTTON_X, y + CARD_BUTTON_Y,
-                    SERIES_BUTTON_WIDTH, CARD_BUTTON_HEIGHT, seriesHover);
+            // 系列物品直接平铺展示，不再通过「系列」按钮切换
+            List<ItemStack> stacks = entry.seriesItems();
+            int visible = Math.min(SERIES_MAX_VISIBLE, stacks.size());
+            for (int index = 0; index < visible; index++) {
+                int itemX = x + SERIES_ITEM_X + index * SERIES_ITEM_SPACING;
+                int itemY = y + SERIES_ITEM_Y;
+                renderItemSlot(guiGraphics, itemX - 2, itemY - 2);
+                guiGraphics.renderItem(stacks.get(index), itemX, itemY);
+                if (!sourceHover && isHover(mouseX, mouseY, itemX, itemY,
+                        SERIES_ITEM_SIZE, SERIES_ITEM_SIZE)) {
+                    hoveredStack = stacks.get(index);
+                }
+            }
+            if (stacks.size() > SERIES_MAX_VISIBLE) {
+                // 超过 4 个时用「+N」占位：悬停列出其余物品，点击打开全部物品列表兜底
+                int overflowX = seriesOverflowX(x);
+                boolean overflowHover = !sourceHover && isHover(mouseX, mouseY,
+                        overflowX, y + SERIES_ITEM_Y, SERIES_OVERFLOW_WIDTH, SERIES_ITEM_SIZE);
+                guiGraphics.drawString(FONT,
+                        Component.literal("+" + (stacks.size() - SERIES_MAX_VISIBLE)),
+                        overflowX, y + SERIES_ITEM_Y + 4, CARD_TEXT, false);
+                if (overflowHover) {
+                    hoveredStack = null;
+                    overflowTooltip = seriesOverflowTooltip(
+                            stacks.subList(SERIES_MAX_VISIBLE, stacks.size()));
+                }
+            }
+            // 系列名称放在「来源」按钮上方的空位；悬浮显示完整系列名与物品数
+            Component nameText = seriesNameText(entry.displayName());
+            int nameWidth = FONT.width(nameText);
+            int nameX = x + CARD_RIGHT - nameWidth;
+            guiGraphics.drawString(FONT, nameText, nameX, y + SERIES_ITEM_Y, CARD_TEXT, false);
+            if (!sourceHover && isHover(mouseX, mouseY, nameX, y + SERIES_ITEM_Y, nameWidth, 8)) {
+                hoveredStack = null;
+                overflowTooltip = List.of(
+                        Component.literal("系列：").append(entry.displayName()),
+                        Component.literal("共 " + stacks.size() + " 件").withStyle(ChatFormatting.GRAY));
+            }
+        } else {
+            renderItemSlot(guiGraphics, x + 4, y + 6);
+            guiGraphics.renderItem(entry.icon(), x + 6, y + 8);
+
+            Component displayName = entry.displayName();
+            int maxNameWidth = CARD_WIDTH - 32;
+            if (FONT.width(displayName) <= maxNameWidth) {
+                guiGraphics.drawString(FONT, displayName, x + 28, y + 4, CARD_TEXT, false);
+            } else {
+                List<FormattedCharSequence> nameLines = FONT.split(displayName, maxNameWidth);
+                FormattedCharSequence firstLine = nameLines.get(0);
+                guiGraphics.drawString(FONT, firstLine, x + 28, y + 4, CARD_TEXT, false);
+                guiGraphics.drawString(FONT, "…", x + 28 + FONT.width(firstLine), y + 4, CARD_TEXT, false);
+            }
         }
+
         if (entry.hasSource()) {
             renderSmallButton(guiGraphics, "来源", x + SOURCE_BUTTON_X, y + CARD_BUTTON_Y,
                     SOURCE_BUTTON_WIDTH, CARD_BUTTON_HEIGHT, sourceHover);
         }
-        return hover && !seriesHover && !sourceHover ? entry.icon() : null;
+        if (hoveredStack == null && overflowTooltip == null && hover && !sourceHover) {
+            hoveredStack = entry.icon();
+        }
+        return new EntryHover(hoveredStack, overflowTooltip);
+    }
+
+    /** 系列名称文本：过长时截断为省略号（悬浮时显示完整名称）。 */
+    private Component seriesNameText(Component name) {
+        String full = name.getString();
+        String shown = FONT.plainSubstrByWidth(full, SERIES_NAME_MAX_WIDTH);
+        if (shown.length() < full.length()) {
+            return Component.literal(shown + "…").withStyle(name.getStyle());
+        }
+        return name;
+    }
+
+    private static int seriesOverflowX(int cardX) {
+        return cardX + SERIES_ITEM_X + SERIES_MAX_VISIBLE * SERIES_ITEM_SPACING + 2;
+    }
+
+    /** 「+N」溢出物品的悬浮清单。 */
+    private List<Component> seriesOverflowTooltip(List<ItemStack> hidden) {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Component.literal("其余系列物品").withStyle(ChatFormatting.GRAY));
+        for (ItemStack stack : hidden) {
+            lines.add(Component.literal("· ").withStyle(ChatFormatting.DARK_GRAY)
+                    .append(stack.getHoverName()));
+        }
+        lines.add(Component.literal("点击查看全部").withStyle(ChatFormatting.DARK_GRAY));
+        return lines;
     }
 
     private void renderSmallButton(GuiGraphics guiGraphics, String label, int x, int y,
@@ -493,8 +588,10 @@ public class Illustrate extends Screen {
                 IllustrateData.Entry entry = entryList.get(entryIndex);
                 int x = entryX(panelX, index % IllustrateData.COLUMNS);
                 int y = entryY(panelY, index / IllustrateData.COLUMNS);
-                if (entry.series() && isHover(mouseX, mouseY, x + SERIES_BUTTON_X, y + CARD_BUTTON_Y,
-                        SERIES_BUTTON_WIDTH, CARD_BUTTON_HEIGHT)) {
+                if (entry.series() && entry.seriesItems().size() > SERIES_MAX_VISIBLE
+                        && isHover(mouseX, mouseY, seriesOverflowX(x), y + SERIES_ITEM_Y,
+                        SERIES_OVERFLOW_WIDTH, SERIES_ITEM_SIZE)) {
+                    // 仅当系列物品超过 4 个时，点击「+N」打开全部物品列表兜底
                     openSubPanel(Component.literal("系列 · ").append(entry.displayName())
                             .append(Component.literal("（" + entry.seriesItems().size() + "）")),
                             entry.seriesItems());

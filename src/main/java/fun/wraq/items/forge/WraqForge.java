@@ -241,7 +241,7 @@ public class WraqForge extends Item {
         Set<Item> iceKnightEquips = Set.of(ModItems.ICE_SWORD.get(),
                 ModItems.ICE_BOW.get(), ModItems.ICE_SCEPTRE.get());
         Set<Item> moonEquips = Set.of(ModItems.MOON_SWORD.get(), ModItems.MOON_BOW.get(),
-                ModItems.MOON_SCEPTRE.get(), ModItems.MOON_SHIELD.get(),
+                ModItems.MOON_SHIELD.get(),
                 ModItems.MOON_KNIFE.get(), ModItems.MOON_BOOK.get(),
                 ModItems.MOON_BELT.get());
         Set<Item> castleEquips = Set.of(ModItems.CASTLE_SWORD.get(),
@@ -265,34 +265,28 @@ public class WraqForge extends Item {
         // 引导触发
         Set<Item> forestEquips = Set.of(ModItems.FOREST_CHEST.get(),
                 ModItems.FOREST_LEGGINGS.get(),
-                ModItems.FOREST_SWORD_0.get(), ModItems.FOREST_BOW_0.get());
+                ModItems.FOREST_SWORD_0.get());
         if (forestEquips.contains(item)) {
             Guide.trigV2(player, Guide.StageV2.FOREST_EQUIP);
         }
         Set<Item> lakeEquips = Set.of(ModItems.LAKE_HELMET.get(),
-                ModItems.LAKE_SWORD_0.get(), ModItems.LAKE_BOW_0.get(), ModItems.LAKE_SCEPTRE_0.get());
+                ModItems.LAKE_SWORD_0.get());
         if (lakeEquips.contains(item)) {
             Guide.trigV2(player, Guide.StageV2.LAKE_EQUIP);
         }
-        Set<Item> mineEquips = Set.of(NewC1Items.MINE_HELMET.get(), NewC1Items.MINE_CHEST.get(),
-                NewC1Items.MINE_LEGGINGS.get(), NewC1Items.MINE_BOOTS.get(),
-                ModItems.MINE_SWORD_0.get(), ModItems.MINE_BOW_0.get());
+        Set<Item> mineEquips = Set.of(ModItems.MINE_SWORD_0.get(), ModItems.MINE_BOW_0.get());
         if (mineEquips.contains(item)) {
             Guide.trigV2(player, Guide.StageV2.MINE_EQUIP);
         }
         Set<Item> volcanoEquips = Set.of(ModItems.VOLCANO_HELMET.get(),
-                ModItems.VOLCANO_SWORD_0.get(), ModItems.VOLCANO_BOW_0.get());
+                ModItems.VOLCANO_SWORD_0.get());
         if (volcanoEquips.contains(item)) {
             Guide.trigV2(player, Guide.StageV2.VOLCANO_EQUIP);
         }
-        Set<Item> enhanceEquips = Set.of(ModItems.SKY_HELMET.get(),
-                ModItems.SKY_CHEST.get(), ModItems.SKY_LEGGINGS.get(), ModItems.SKY_BOOTS.get(),
+        Set<Item> enhanceEquips = Set.of(ModItems.SKY_CHEST.get(), ModItems.SKY_BOOTS.get(),
                 ModItems.SKY_BOW.get(), ModItems.SKY_SWORD.get());
         if (enhanceEquips.contains(item)) {
             Guide.trigV2(player, Guide.StageV2.ENHANCE_EQUIP);
-        }
-        if (item.equals(NewC1Items.MINE_HELMET.get())) {
-            Guide.trigV2(player, Guide.StageV2.FORGE_MINE_HELMET);
         }
         Guide.trigV2(player, Guide.StageV2.FIRST_FORGE);
         if (!StringUtils.FlagInTag.getPlayerFlag(player, firstTimeForge)) {

@@ -104,10 +104,8 @@ public final class SideQuestHelper {
             return;
         }
         String type = null;
-        if (forgedItem == ModItems.FOREST_SWORD_0.get() || forgedItem == ModItems.FOREST_SWORD_4.get()) {
+        if (forgedItem == ModItems.FOREST_SWORD_0.get()) {
             type = "sword";
-        } else if (forgedItem == ModItems.FOREST_BOW_0.get()) {
-            type = "bow";
         } else if (forgedItem == ModItems.LIFE_SCEPTRE_X.get()) {
             type = "sceptre";
         }
@@ -180,8 +178,6 @@ public final class SideQuestHelper {
                 String type = player.getPersistentData().getString(FORGED_FORGE_III_KEY);
                 Item reward = switch (type) {
                     case "sword" -> ModItems.PLAIN_SWORD_0.get();
-                    case "bow" -> ModItems.PLAIN_BOW_0.get();
-                    case "sceptre" -> ModItems.LIFE_SCEPTRE_0.get();
                     default -> null;
                 };
                 if (reward != null) {
@@ -198,9 +194,7 @@ public final class SideQuestHelper {
     public static List<Component> rewardDescription(Stage stage) {
         if (stage == SideQuestData.FORGE_III) {
             return List.of(
-                    Te.s("森林粉碎者 → ", new ItemStack(ModItems.PLAIN_SWORD_0.get())),
-                    Te.s("森林长弓 → ", new ItemStack(ModItems.PLAIN_BOW_0.get())),
-                    Te.s("生机权杖-X → ", new ItemStack(ModItems.LIFE_SCEPTRE_0.get())));
+                    Te.s("森林粉碎者 → ", new ItemStack(ModItems.PLAIN_SWORD_0.get())));
         }
         return ComponentUtils.getItemStackDescriptionList(stage.rewards().stream()
                 .map(reward -> reward.stack().get())

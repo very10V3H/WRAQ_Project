@@ -18,7 +18,6 @@ import fun.wraq.networking.misc.EarthPower.EarthPowerC2SPacket;
 import fun.wraq.networking.misc.SkillPackets.Charging.ChargedFullC2SPacket;
 import fun.wraq.networking.misc.SkillPackets.SkillRequestC2SPacket;
 import fun.wraq.networking.misc.SmartPhonePackets.Currency.AllCurrencyC2SPacket;
-import fun.wraq.networking.misc.WaterBlockCountsC2SPacket;
 import fun.wraq.networking.unSorted.MineHatConfirmC2SPacket;
 import fun.wraq.networking.unSorted.PlayerIsNearbyCampfireC2SPacket;
 import fun.wraq.networking.unSorted.UdiskWorldSoulC2SPacket;
@@ -242,24 +241,6 @@ public class ClientPlayerTickEvent {
                 }
             }
 
-            if (event.player.tickCount % 20 == 0) {
-                if (event.player.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.SHIP_SCEPTRE.get())) {
-                    Level level = player.level();
-                    int X = player.getBlockX();
-                    int Y = player.getBlockY();
-                    int Z = player.getBlockZ();
-                    int WaterBlockCount = 0;
-                    for (int i = 0; i < 10; i++) {
-                        for (int j = 0; j < 10; j++) {
-                            for (int k = 0; k < 10; k++) {
-                                if (level.getBlockState(new BlockPos(X + i - 5, Y + j - 5, Z + k - 5)).is(Blocks.WATER))
-                                    WaterBlockCount++;
-                            }
-                        }
-                    }
-                    ModNetworking.sendToServer(new WaterBlockCountsC2SPacket(WaterBlockCount));
-                }
-            }
 
             if (event.player.tickCount % 200 == 0) {
                 Inventory inventory = event.player.getInventory();

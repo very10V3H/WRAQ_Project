@@ -31,7 +31,6 @@ public class ExpiredInfo {
 
             expiredTypeMap.put(ModItems.MOON_SWORD_BELL.get(), disabled);
             expiredTypeMap.put(ModItems.MOON_BOW_BELL.get(), disabled);
-            expiredTypeMap.put(ModItems.MOON_SCEPTRE_BELL.get(), disabled);
             expiredTypeMap.put(ModItems.MOON_HELMET_BELL.get(), disabled);
             expiredTypeMap.put(ModItems.MOON_LEGGINGS_BELL.get(), disabled);
         }
@@ -61,7 +60,6 @@ public class ExpiredInfo {
 
             expiredHours.put(ModItems.MOON_SWORD_BELL.get(), 18);
             expiredHours.put(ModItems.MOON_BOW_BELL.get(), 18);
-            expiredHours.put(ModItems.MOON_SCEPTRE_BELL.get(), 18);
             expiredHours.put(ModItems.MOON_HELMET_BELL.get(), 18);
             expiredHours.put(ModItems.MOON_LEGGINGS_BELL.get(), 18);
         }

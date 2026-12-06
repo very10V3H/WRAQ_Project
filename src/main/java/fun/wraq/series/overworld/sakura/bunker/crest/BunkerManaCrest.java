@@ -7,7 +7,7 @@ public class BunkerManaCrest extends BunkerCrest {
 
     public BunkerManaCrest(Properties properties, int tier) {
         super(properties);
-        Utils.xpLevelManaDamage.put(this, new double[]{0.3, 0.6, 0.9, 1.2, 2}[tier] * 2);
+        Utils.xpLevelManaDamage.put(this, new double[]{0.2, 0.25, 0.3, 0.35, 0.4}[tier]);
         Utils.levelRequire.put(this, 230);
         Element.fireElementValue.put(this, new double[]{0.05, 0.12, 0.2, 0.32, 0.5}[tier]);
     }

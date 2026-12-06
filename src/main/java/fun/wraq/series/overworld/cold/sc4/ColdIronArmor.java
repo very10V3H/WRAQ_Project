@@ -27,20 +27,14 @@ public class ColdIronArmor extends WraqArmor implements ForgeItem {
         super(armorMaterial, type, properties);
         this.tier = tier;
         if (type.equals(Type.HELMET)) {
-            Utils.percentHealthRecover.put(this, new double[]{0.015, 0.02, 0.025}[tier]);
-            Utils.healthRecover.put(this, new double[]{200, 250, 300}[tier]);
-            Utils.defence.put(this, new double[]{75d, 85d, 100d}[tier]);
-            Utils.manaDefence.put(this, new double[]{40d, 45d, 50d}[tier]);
+            Utils.percentHealthRecover.put(this, new double[]{0.01, 0.011, 0.012}[tier]);
         }
         if (type.equals(Type.CHESTPLATE)) {
-            Utils.defence.put(this, new double[]{150d, 170d, 200d}[tier]);
-            Utils.manaDefence.put(this, new double[]{80d, 90d, 100d}[tier]);
-            Utils.maxHealth.put(this, new double[]{30000, 35000, 40000}[tier]);
+            Utils.defence.put(this, new double[]{60d, 70d, 80d}[tier]);
+            Utils.manaDefence.put(this, new double[]{60d, 70d, 80d}[tier]);
         }
         if (type.equals(Type.LEGGINGS)) {
-            Utils.maxHealth.put(this, new double[]{60000, 70000, 80000}[tier]);
-            Utils.defence.put(this, new double[]{75d, 85d, 100d}[tier]);
-            Utils.manaDefence.put(this, new double[]{40d, 45d, 50d}[tier]);
+            Utils.maxHealth.put(this, new double[]{800d, 900d, 1000d}[tier]);
         }
         Element.iceElementValue.put(this, new double[]{0.35, 0.5, 0.8}[tier]);
         Utils.movementSpeedCommon.put(this, -0.25);
@@ -75,12 +69,14 @@ public class ColdIronArmor extends WraqArmor implements ForgeItem {
         List<Component> components = new ArrayList<>();
         ComponentUtils.descriptionPassive(components, Te.s("寒铁坚甲", getMainStyle()));
         if (getType().equals(Type.HELMET)) {
-            components.add(Te.s(" 减少" + String.format("%.0f%%", getCritDamageReductionRate[tier] * 100),
-                    "受到的", ComponentUtils.AttributeDescription.critDamage("")));
+            components.add(Te.s(" ",
+                    ComponentUtils.AttributeDescription.critDamage(
+                            "减少" + String.format("%.0f%%", getCritDamageReductionRate[tier] * 100) + "受到的")));
         }
         if (getType().equals(Type.CHESTPLATE)) {
-            components.add(Te.s(" 减少" + String.format("%.0f%%", getWithstandDamageReductionRate[tier] * 100),
-                    "受到的", "任意伤害", CustomStyle.styleOfMoon));
+            components.add(Te.s(" ",
+                    ComponentUtils.AttributeDescription.damageTaken(
+                            "减少" + String.format("%.0f%%", getWithstandDamageReductionRate[tier] * 100))));
         }
         if (getType().equals(Type.LEGGINGS)) {
             if (tier >= 2) {

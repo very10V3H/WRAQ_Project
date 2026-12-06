@@ -9,7 +9,6 @@ import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.MobSpawnController;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -95,7 +94,6 @@ public class EnderManSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.625));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.05));
             add(new ItemAndRate(ModItems.END_PEARL.get(), 0.01));
-            add(new ItemAndRate(NewRuneItems.END_NEW_RUNE.get(), 0.001));
         }};
     }
 

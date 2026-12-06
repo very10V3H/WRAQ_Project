@@ -17,7 +17,8 @@ public class BunkerBow extends HarbingerBow implements BunkerMainHand {
 
     public BunkerBow(Properties properties) {
         super(properties);
-        Utils.attackDamage.put(this, 2800d);
+        Utils.attackDamage.put(this, 60d);
+        Utils.critRate.put(this, 0.15);
         Utils.defencePenetration0.put(this, 60d);
         Element.fireElementValue.put(this, 2d);
     }

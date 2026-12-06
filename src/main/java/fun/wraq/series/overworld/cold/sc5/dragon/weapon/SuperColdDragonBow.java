@@ -26,10 +26,10 @@ public class SuperColdDragonBow extends WraqBow implements SuperColdDragonWeapon
     public SuperColdDragonBow(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.attackDamage.put(this, new double[]{3000, 3500, 4500}[tier]);
-        Utils.defencePenetration0.put(this, new double[]{60, 75, 90}[tier]);
-        Utils.critRate.put(this, 0.3);
-        Utils.critDamage.put(this, new double[]{0.2, 0.3, 0.45}[tier]);
+        Utils.attackDamage.put(this, new double[]{70, 85, 100}[tier]);
+        Utils.attackSpeedEnhance.put(this, new double[]{0.15, 0.2, 0.25}[tier]);
+        Utils.defencePenetration0.put(this, new double[]{40, 55, 70}[tier]);
+        Utils.coolDownDecrease.put(this, new double[]{0.4, 0.55, 0.7}[tier]);
         Element.iceElementValue.put(this, new double[]{2.5, 3.5, 5}[tier]);
         Utils.levelRequire.put(this, 225);
         items.add(this);

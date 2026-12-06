@@ -14,7 +14,7 @@ public class Boss2ManaAttackRing extends WraqCurios {
 
     public Boss2ManaAttackRing(Properties properties, int tier) {
         super(properties);
-        Utils.manaDamage.put(this, new double[]{280, 360, 440, 520}[tier]);
+        Utils.manaDamage.put(this, 25d);
         Utils.percentManaDamageEnhance.put(this, new double[]{0.01, 0.015, 0.02, 0.025}[tier]);
         Utils.levelRequire.put(this, 150);
     }

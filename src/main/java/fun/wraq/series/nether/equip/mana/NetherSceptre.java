@@ -9,7 +9,6 @@ import fun.wraq.common.equip.impl.Laser;
 import fun.wraq.common.fast.Name;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
-import fun.wraq.common.impl.display.EnhancedForgedItem;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModEntityType;
 import fun.wraq.common.registry.ModItems;
@@ -38,32 +37,14 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.*;
 
-public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem, EnhancedForgedItem,
+public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem,
         SwordAttribute, BowAttribute {
 
     private final int tier;
     public NetherSceptre(Properties properties, int tier) {
         super(properties.rarity(CustomStyle.NetherItalic));
-        if (tier < 2) {
-            if (tier > 0) {
-                Utils.critRate.put(this, 0.25);
-            }
-            Utils.manaDamage.put(this, 480d);
-            Utils.manaRecover.put(this, 14d);
-            Utils.coolDownDecrease.put(this, 0.35);
-            Utils.manaPenetration0.put(this, 24d);
-            Element.fireElementValue.put(this, 1d);
-            Utils.levelRequire.put(this, 80);
-        } else {
-            Utils.manaDamage.put(this, 6000d);
-            Utils.critRate.put(this, 0.4);
-            Utils.critDamage.put(this, 0.1);
-            Utils.manaRecover.put(this, 40d);
-            Utils.manaPenetration0.put(this, 60d);
-            Utils.coolDownDecrease.put(this, 0.3);
-            Element.fireElementValue.put(this, 1.5);
-            Utils.levelRequire.put(this, 225);
-        }
+        Utils.manaPenetration.put(this, 0.1);
+        Utils.levelRequire.put(this, tier >= 2 ? 225 : 80);
         this.tier = tier;
     }
 
@@ -114,7 +95,7 @@ public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem, Enha
             components.add(Te.s(" 3.", ChatFormatting.RED, "伤害被视为",
                     "普通法球攻击", CustomStyle.styleOfMana));
             components.add(Te.s(" 解构射线", ChatFormatting.RED, "每秒消耗",
-                    "90法力", CustomStyle.styleOfMana));
+                    ComponentUtils.AttributeDescription.manaValue("90")));
         } else {
             ComponentUtils.descriptionPassive(components, Te.m("解构射线-EX", CustomStyle.styleOfNether));
             components.add(Te.s("你的", "普通法球攻击", CustomStyle.styleOfMana,
@@ -176,8 +157,4 @@ public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem, Enha
         );
     }
 
-    @Override
-    public int getEnhanceTier() {
-        return tier;
-    }
 }

@@ -14,7 +14,6 @@ import fun.wraq.series.crystal.CrystalItems;
 import fun.wraq.series.crystal.OriginStone;
 import fun.wraq.series.events.midautumn.MidAutumnStoreRecipe;
 import fun.wraq.series.events.summer2025.Summer2025StoreRecipe;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.overworld.c1.NewC1Items;
 import fun.wraq.series.overworld.chapter7.C7Items;
 import fun.wraq.series.overworld.cold.SuperColdItems;
@@ -93,17 +92,11 @@ public class TradeListNew {
                 List.of(
                         Pair.of(Is.n(PLAIN_SWORD_0),
                                 List.of(Is.n(COPPER_COIN, 30))),
-                        Pair.of(Is.n(PLAIN_BOW_0),
-                                List.of(Is.n(COPPER_COIN, 30))),
-                        Pair.of(Is.n(LIFE_SCEPTRE_0),
-                                List.of(Is.n(COPPER_COIN, 30))),
                         Pair.of(Is.n(PLAIN_BOOTS),
                                 List.of(Is.n(COPPER_COIN, 30))),
 
                         Pair.of(Is.n(PLAIN_RUNE),
                                 List.of(Is.n(COPPER_COIN, 200), Is.n(PLAIN_SOUL, 30))),
-                        Pair.of(Is.n(NewRuneItems.PLAIN_NEW_RUNE),
-                                List.of(Is.n(PLAIN_RUNE, 2))),
                         Pair.of(Is.n(U_DISK),
                                 List.of(Is.n(COPPER_COIN, 300)))
                 ));
@@ -114,15 +107,11 @@ public class TradeListNew {
                 List.of(
                         Pair.of(Is.n(FOREST_SWORD_0),
                                 List.of(Is.n(COPPER_COIN, 100))),
-                        Pair.of(Is.n(FOREST_BOW_0),
-                                List.of(Is.n(COPPER_COIN, 100))),
                         Pair.of(Is.n(FOREST_CHEST),
                                 List.of(Is.n(COPPER_COIN, 100))),
 
                         Pair.of(Is.n(FOREST_RUNE),
                                 List.of(Is.n(COPPER_COIN, 300), Is.n(FOREST_SOUL, 30))),
-                        Pair.of(Is.n(NewRuneItems.FOREST_NEW_RUNE),
-                                List.of(Is.n(FOREST_RUNE, 2))),
                         Pair.of(Is.n(FORGING_STONE_0),
                                 List.of(Is.n(COPPER_COIN, 150)))
                 ));

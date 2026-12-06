@@ -1,6 +1,5 @@
 package fun.wraq.series.overworld.chapter1.volcano;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
 import fun.wraq.common.util.ComponentUtils;
@@ -25,8 +24,7 @@ public class VolcanoArmor extends WraqArmor implements IgnoreForgeQuality {
         super(armorMaterial, type, new Properties().rarity(CustomStyle.VolcanoItalic));
         switch (type) {
             case HELMET -> {
-                Utils.attackDamage.put(this, 30d);
-                Utils.manaDamage.put(this, 30d);
+                Utils.adaptivePower.put(this, 10d);
             }
             case CHESTPLATE -> {
                 Utils.attackDamage.put(this, 16d);
@@ -53,7 +51,7 @@ public class VolcanoArmor extends WraqArmor implements IgnoreForgeQuality {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         if (type.equals(Type.HELMET)) {
-            Compute.DescriptionPassive(components,
+            ComponentUtils.descriptionPassive(components,
                     Component.literal("熔火蓄势").withStyle(CustomStyle.styleOfVolcano));
             components.add(Component.literal(" 每第三次攻击必定暴击").withStyle(ChatFormatting.WHITE));
         }

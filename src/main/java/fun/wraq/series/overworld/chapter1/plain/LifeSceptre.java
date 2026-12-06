@@ -2,41 +2,41 @@ package fun.wraq.series.overworld.chapter1.plain;
 
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqSceptre;
-import fun.wraq.common.fast.Tick;
-import fun.wraq.common.impl.inslot.InCuriosOrEquipSlotAttributesModify;
-import fun.wraq.common.impl.onhit.OnHitEffectEquip;
+import fun.wraq.common.fast.Te;
+import fun.wraq.common.impl.oncostmana.OnCostManaEquip;
 import fun.wraq.common.registry.ModEntityType;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.func.StableAttributesModifier;
-import fun.wraq.process.system.buff.BuffSystem;
-import fun.wraq.process.system.element.Element;
 import fun.wraq.projectiles.mana.ManaArrow;
+import fun.wraq.render.hud.Mana;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
-public class LifeSceptre extends WraqSceptre implements OnHitEffectEquip, InCuriosOrEquipSlotAttributesModify {
+/**
+ * 生机权杖-X：固定法术穿透+8、技能急速+10。
+ * 被动「植物魔法」：消耗法力时回复等额生命值；受到伤害时回复等额法力值。
+ */
+public class LifeSceptre extends WraqSceptre implements OnCostManaEquip {
 
     private final int tier;
+    private static final Map<Player, Double> LAST_HEALTH = new WeakHashMap<>();
+
     public LifeSceptre(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.manaDamage.put(this, new double[]{12, 25, 40, 55, 60}[tier]);
-        Utils.manaRecover.put(this, 5d);
-        Utils.manaPenetration0.put(this, new double[]{0, 3, 5, 7, 3}[tier]);
-        Utils.coolDownDecrease.put(this, new double[]{0.05, 0.1, 0.12, 0.16, 0.2}[tier]);
-        Element.lifeElementValue.put(this, new double[]{0.2, 0.4, 0.6, 0.8, 1}[tier]);
+        Utils.manaPenetration0.put(this, 8d);
+        Utils.coolDownDecrease.put(this, 0.10);
     }
 
     @Override
@@ -47,19 +47,9 @@ public class LifeSceptre extends WraqSceptre implements OnHitEffectEquip, InCuri
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        Compute.DescriptionPassive(components, Component.literal("平原的加护").withStyle(ChatFormatting.GREEN));
-        components.add(Component.literal(" 当法球命中单位时，获得持续5s的:"));
-        ComponentUtils.emojiDescriptionDefence(components, 15);
-        ComponentUtils.emojiDescriptionManaDefence(components, 15);
-        components.add(Component.literal(" 并回复").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.maxHealth("1%")));
-        if (tier > 3) {
-            Compute.DescriptionPassive(components, Component.literal("生机涌动").withStyle(CustomStyle.styleOfHealth));
-            components.add(Component.literal(" 白天额外获得").withStyle(ChatFormatting.WHITE).
-                    append(ComponentUtils.AttributeDescription.manaDamage("45")).
-                    append(Component.literal("与")).
-                    append(ComponentUtils.AttributeDescription.manaRecover("15")));
-        }
+        ComponentUtils.descriptionPassive(components, Component.literal("植物魔法").withStyle(ChatFormatting.GREEN));
+        components.add(Te.s(" 消耗法力时，回复等额生命值", ChatFormatting.WHITE));
+        components.add(Te.s(" 受到伤害时，回复等额法力值", ChatFormatting.WHITE));
         return components;
     }
 
@@ -79,24 +69,19 @@ public class LifeSceptre extends WraqSceptre implements OnHitEffectEquip, InCuri
     }
 
     @Override
-    public List<Attribute> getAttributes(Player player, ItemStack stack) {
-        if (player.getMainHandItem().is(this) && tier == 4
-                && !Utils.overworldIsNight && player.level().dimension().equals(Level.OVERWORLD)) {
-            return List.of(
-                    new Attribute(Utils.manaDamage, 45),
-                    new Attribute(Utils.manaRecover, 15)
-            );
-        }
-        return List.of();
+    public void onCostMana(Player player, double costManaValue) {
+        Compute.playerHeal(player, Math.abs(costManaValue));
     }
 
     @Override
-    public void onHit(Player player, Mob mob) {
-        StableAttributesModifier.addM(player, StableAttributesModifier.playerDefenceModifier,
-                "PlainSceptrePassiveDefence", 15, Tick.get() + 100);
-        StableAttributesModifier.addM(player, StableAttributesModifier.playerManaDefenceModifier,
-                "PlainSceptrePassiveManaDefence", 15, Tick.get() + 100);
-        BuffSystem.sendEffectLastTime(player,this, 100);
-        Compute.playerHeal(player, player.getMaxHealth() * 0.01);
+    public void tick(Player player) {
+        if (!player.isAlive()) {
+            return;
+        }
+        double currentHealth = player.getHealth();
+        Double lastHealth = LAST_HEALTH.put(player, currentHealth);
+        if (lastHealth != null && lastHealth > currentHealth) {
+            Mana.addOrCostPlayerMana(player, lastHealth - currentHealth);
+        }
     }
 }

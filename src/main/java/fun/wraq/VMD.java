@@ -84,7 +84,6 @@ import fun.wraq.series.instance.series.mushroom.MushroomItems;
 import fun.wraq.series.instance.series.mushroom.gem.MushroomParasitismGem;
 import fun.wraq.series.instance.series.warden.WardenItems;
 import fun.wraq.series.moontain.MoontainItems;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.overworld.chapter7.C7Items;
 import fun.wraq.series.overworld.cold.SuperColdItems;
 import fun.wraq.series.overworld.divine.DivineIslandItems;
@@ -142,7 +141,6 @@ public class VMD {
         SpurItems.ITEMS.register(modEvenBus);
         C7Items.ITEMS.register(modEvenBus);
         ElementItems.ITEMS.register(modEvenBus);
-        NewRuneItems.ITEMS.register(modEvenBus);
         GemItems.ITEMS.register(modEvenBus);
         QuiverItems.ITEMS.register(modEvenBus);
         BladeItems.ITEMS.register(modEvenBus);
@@ -251,6 +249,7 @@ public class VMD {
         replaceAttributeValue((RangedAttribute) Attributes.ARMOR, Double.MAX_VALUE);
         replaceAttributeValue((RangedAttribute) Attributes.ARMOR_TOUGHNESS, Double.MAX_VALUE);
         Utils.Init();
+        Utils.reorderWeaponList();
         CsvAttributeLoader.processAll();
         MobAttrCsvLoader.load();
         fun.wraq.events.server.LevelEvents.register();

@@ -5,7 +5,6 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fun.wraq.blocks.blocks.forge.ForgeRecipe;
 import fun.wraq.common.Compute;
-import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.item.InventoryOperation;
 import net.minecraft.ChatFormatting;
@@ -26,10 +25,6 @@ public class RecycleCommand implements Command<CommandSourceStack> {
         Player player = context.getSource().getPlayer();
         ItemStack itemStack = player.getItemInHand(InteractionHand.MAIN_HAND);
         Item item = itemStack.getItem();
-        if (item.equals(ModItems.SEA_SWORD_1.get()) || item.equals(ModItems.SEA_SWORD_2.get())
-                || item.equals(ModItems.SEA_SWORD_3.get())) item = ModItems.SEA_SWORD_0.get();
-        if (item.equals(ModItems.HUSK_SWORD_1.get()) || item.equals(ModItems.HUSK_SWORD_2.get())
-                || item.equals(ModItems.HUSK_SWORD_3.get())) item = ModItems.HUSK_SWORD_0.get();
 
         if (ForgeRecipe.recipes.containsKey(item)) {
             if (!Utils.playerRecycleMap.containsKey(player)

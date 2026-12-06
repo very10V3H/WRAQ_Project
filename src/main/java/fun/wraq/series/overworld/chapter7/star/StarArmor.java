@@ -14,15 +14,12 @@ public class StarArmor extends WraqArmor {
     public StarArmor(ModArmorMaterials Material, Type Slots, Properties itemProperties) {
         super(Material, Slots, itemProperties);
         if (type.equals(Type.LEGGINGS)) {
-            Utils.maxHealth.put(this, 30000d);
-            Utils.defence.put(this, 40d);
-            Utils.manaDefence.put(this, 20d);
+            Utils.maxHealth.put(this, 1000d);
+            Utils.percentHealthRecover.put(this, 0.008);
         }
         if (type.equals(Type.HELMET)) {
-            Utils.percentHealthRecover.put(this, 0.01);
-            Utils.healthRecover.put(this, 120d);
-            Utils.defence.put(this, 40d);
-            Utils.manaDefence.put(this, 20d);
+            Utils.maxHealth.put(this, 1000d);
+            Utils.healthRecover.put(this, 80d);
         }
         Utils.levelRequire.put(this, 200);
     }

@@ -56,7 +56,7 @@ public abstract class WraqOffHandItem extends SwordItem {
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
         Style style = getMainStyle();
         Compute.forgingHoverName(stack);
-        components.add(Component.literal("副手                   ").withStyle(ChatFormatting.GOLD).append(type));
+        components.add(Component.literal("可作副手                   ").withStyle(ChatFormatting.GOLD).append(type));
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
         ComponentUtils.descriptionOfBasic(components);
         BasicAttributeDescription.BasicAttributeCommonDescription(components, stack);
@@ -76,10 +76,13 @@ public abstract class WraqOffHandItem extends SwordItem {
             }
         }
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
-        if (!getAdditionalComponents(stack).isEmpty()) {
+        List<Component> additionalComponents = getAdditionalComponents(stack);
+        if (!additionalComponents.isEmpty()) {
             ComponentUtils.descriptionOfAddition(components);
-            shieldDescription(stack.getItem(), components);
-            components.addAll(getAdditionalComponents(stack));
+        }
+        shieldDescription(stack.getItem(), components);
+        if (!additionalComponents.isEmpty()) {
+            components.addAll(additionalComponents);
             ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
         }
         components.add(getSuffix());
@@ -115,16 +118,8 @@ public abstract class WraqOffHandItem extends SwordItem {
     private void shieldDescription(Item item, List<Component> components) {
         if (Utils.shieldTag.containsKey(item)) {
             ComponentUtils.descriptionPassive(components, Te.s("坚盾", CustomStyle.styleOfStone));
-            components.add(Te.s(" 手持近战武器", CustomStyle.styleOfPower, "时:"));
-            components.add(Te.s(" · ", ComponentUtils.AttributeDescription.defence("+25%")));
-            components.add(Te.s(" · ", ComponentUtils.AttributeDescription.manaDefence("+25%")));
-            components.add(Te.s(" 基于", ComponentUtils.AttributeDescription.defence("100%"),
-                    "与", ComponentUtils.AttributeDescription.manaDefence("100%")));
-            components.add(Te.s(" +", ComponentUtils.AttributeDescription.maxHealth("1%"),
-                    "之和，提供等额", "直接伤害减免", CustomStyle.styleOfStone));
-            Compute.DescriptionPassive(components, Te.s("盾击", CustomStyle.styleOfStone));
-            components.add(Te.s(" 基于", ComponentUtils.AttributeDescription.defence(""), "提供至多",
-                    "75%近战攻击增幅", CustomStyle.styleOfPower));
+            components.add(Te.s(" 未处于攻击/施法状态时，",
+                    ComponentUtils.AttributeDescription.damageTaken("-20%")));
         }
     }
 }

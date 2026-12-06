@@ -20,7 +20,7 @@ public class VolcanoCrest extends WraqCurios implements RepeatableCurios {
 
     public VolcanoCrest(Properties properties, int tier) {
         super(properties, 16);
-        Utils.attackDamage.put(this, new double[]{25, 50, 75, 100, 250}[tier]);
+        Utils.attackDamage.put(this, new double[]{10, 15, 20, 25, 30}[tier]);
         Element.fireElementValue.put(this, new double[]{0.05, 0.12, 0.2, 0.32, 0.5}[tier]);
         crestList.add(this);
     }

@@ -104,7 +104,6 @@ public class NetherRecallEvent1 {
                             Utils.NetherRecallWither = new WitherSkeleton(EntityType.WITHER_SKELETON, level1);
                             MobSpawn.setMobCustomName(Utils.NetherRecallWither, ModItems.ARMOR_NETHER_RECALL.get(), Component.literal("模糊记忆中的下界凋零骷髅").withStyle(style));
                             Utils.NetherRecallWither.setItemSlot(EquipmentSlot.HEAD, ModItems.ARMOR_NETHER_RECALL.get().getDefaultInstance());
-                            Utils.NetherRecallWither.setItemSlot(EquipmentSlot.MAINHAND, ModItems.MANA_SWORD_1.get().getDefaultInstance());
                             Utils.NetherRecallWither.getAttribute(Attributes.MAX_HEALTH).setBaseValue(115200.0D);
                             Utils.NetherRecallWither.getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(200.0D);
                             Utils.NetherRecallWither.getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.5D);

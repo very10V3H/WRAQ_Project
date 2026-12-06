@@ -1,6 +1,5 @@
 package fun.wraq.series.overworld.sakura.EarthMana;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqOffHandItem;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
@@ -20,11 +19,6 @@ public class EarthBook extends WraqOffHandItem {
 
     public EarthBook(Properties properties) {
         super(properties, Component.literal("魔法书").withStyle(CustomStyle.styleOfJacaranda));
-        Utils.manaDamage.put(this, 200d);
-        Utils.manaPenetration0.put(this, 6d);
-        Utils.maxMana.put(this, 350d);
-        Utils.expUp.put(this, 0.65);
-        Utils.manaHealthSteal.put(this, 0.04);
         Utils.levelRequire.put(this, 125);
     }
 
@@ -37,7 +31,7 @@ public class EarthBook extends WraqOffHandItem {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Te.s("上古法师智识", style));
+        ComponentUtils.descriptionPassive(components, Te.s("上古法师智识", style));
         components.add(Te.s(" 减少", ChatFormatting.GREEN,
                 ComponentUtils.AttributeDescription.manaCost("20%")));
         return components;

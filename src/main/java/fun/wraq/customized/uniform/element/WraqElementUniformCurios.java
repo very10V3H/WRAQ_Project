@@ -15,10 +15,10 @@ public abstract class WraqElementUniformCurios extends WraqUniformCurios {
 
     public WraqElementUniformCurios(Properties properties) {
         super(properties);
-        Utils.xpLevelDefence.put(this, 0.2d);
-        Utils.xpLevelManaDefence.put(this, 0.2d);
-        Utils.xpLevelDefencePenetration0.put(this, 0.1d);
-        Utils.xpLevelManaPenetration0.put(this, 0.1d);
+        Utils.xpLevelDefence.put(this, 0.05d);
+        Utils.xpLevelManaDefence.put(this, 0.05d);
+        Utils.xpLevelDefencePenetration0.put(this, 0.05d);
+        Utils.xpLevelManaPenetration0.put(this, 0.05d);
         Utils.coolDownDecrease.put(this, 0.1);
         ELEMENT_CURIOS.add(this);
     }

@@ -155,9 +155,7 @@ public class DamageInfluence {
         return rate;
     }
     public static double getPlayerNormalSwordAttackDamageEnhance(Player player) {
-        double rate = 0;
-        rate += AttackEventModule.MineShield(player); // 盾击
-        return rate;
+        return 0;
     }
 
     public static double getPlayerNormalManaAttackDamageEnhance(Player player) {

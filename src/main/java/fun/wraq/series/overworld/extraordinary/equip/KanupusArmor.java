@@ -20,14 +20,14 @@ public class KanupusArmor extends WraqArmor implements ForgeItem {
 
     public KanupusArmor(ArmorMaterial armorMaterial, Type type, Properties properties, int tier) {
         super(armorMaterial, type, properties);
-        Utils.attackDamage.put(this, new double[]{1400d, 1600d, 1800d, 2000d, 2200d, 2400d, 2600d}[tier]);
-        Utils.manaDamage.put(this, new double[]{1400d, 1600d, 1800d, 2000d, 2200d, 2400d, 2600d}[tier] * 2);
+        Utils.percentAttackDamageEnhance.put(this, new double[]{0.14, 0.16, 0.18, 0.20, 0.22, 0.24, 0.26}[tier]);
+        Utils.percentManaDamageEnhance.put(this, new double[]{0.28, 0.32, 0.36, 0.40, 0.44, 0.48, 0.52}[tier]);
         Utils.coolDownDecrease.put(this, new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier]);
         Utils.attackDamageEnhance.put(this, new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier]);
         Utils.manaDamageEnhance.put(this, new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier]);
         Utils.movementSpeedCommon.put(this, new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier]);
         Utils.percentMaxHealthEnhance.put(this, -new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier]);
-        Utils.maxHealth.put(this, -new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier] * 100000);
+        Utils.maxHealth.put(this, -new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier] * 10000);
         Utils.percentDefenceEnhance.put(this, -new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier] * 1);
         Utils.defence.put(this, -new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier] * 1000);
         Utils.percentManaDefenceEnhance.put(this, -new double[]{0.14, 0.16, 0.18, 0.2, 0.22, 0.24, 0.26}[tier]);

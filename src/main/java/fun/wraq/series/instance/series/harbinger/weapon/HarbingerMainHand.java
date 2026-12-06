@@ -21,7 +21,6 @@ import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.instance.series.harbinger.HarbingerItems;
-import fun.wraq.series.overworld.sakura.bunker.BunkerItems;
 import fun.wraq.series.overworld.sakura.bunker.mob.BunkerAttackMobSpawnController;
 import fun.wraq.series.overworld.sakura.bunker.mob.BunkerBlazeSpawnController;
 import fun.wraq.series.overworld.sakura.bunker.mob.BunkerBowMobSpawnController;
@@ -103,35 +102,6 @@ public interface HarbingerMainHand extends BeforeRemoveMaterialOnForge, OnCauseF
         }
     }
 
-    static void active(Player player) {
-        if (Damage.playerIsInBattle(player)) {
-            ItemStack stack = player.getMainHandItem();
-            List<Item> list = List.of(
-                    HarbingerItems.HARBINGER_SWORD.get(),
-                    HarbingerItems.HARBINGER_BOW.get(),
-                    HarbingerItems.HARBINGER_SCEPTRE.get(),
-                    BunkerItems.BUNKER_SWORD.get(),
-                    BunkerItems.BUNKER_BOW.get(),
-                    BunkerItems.BUNKER_SCEPTRE.get()
-            );
-            if (player.isShiftKeyDown()) {
-                countMap.compute(player, (k, v) -> v == null ? 5 : Math.min(getMaxCount(stack), v * 2));
-                countExpiredTickMap.put(player, Tick.get() + Tick.s(30));
-                list.forEach(item -> {
-                    player.getCooldowns().addCooldown(item, Tick.s(30));
-                });
-                BuffSystem.sendEffectLastTime(player, HarbingerItems.HARBINGER_HEART.get(), Tick.s(30), countMap.get(player), true);
-            } else {
-                countMap.compute(player, (k, v) -> v == null ? 5 : Math.min(getMaxCount(stack), v + 5));
-                countExpiredTickMap.put(player, Tick.get() + Tick.s(10));
-                list.forEach(item -> {
-                    player.getCooldowns().addCooldown(item, Tick.s(10));
-                });
-                BuffSystem.sendEffectLastTime(player, HarbingerItems.HARBINGER_HEART.get(), Tick.s(30), countMap.get(player), true);
-            }
-        }
-    }
-
     static double getDamageRate(Player player) {
         if (countExpiredTickMap.getOrDefault(player, 0) > Tick.get()) {
             return countMap.getOrDefault(player, 0) * 0.01;
@@ -199,13 +169,10 @@ public interface HarbingerMainHand extends BeforeRemoveMaterialOnForge, OnCauseF
                         ComponentUtils.AttributeDescription.attackDamage("1%总")
                         : ComponentUtils.AttributeDescription.manaDamage("1%总")));
         ComponentUtils.descriptionPassive(components, Te.s("熔炼", style));
-        components.add(Te.s(" 造成伤害将使目标陷入", "熔融状态", style, "-25%双抗", CustomStyle.styleOfStone));
-        ComponentUtils.descriptionActive(components, Te.s("锤炼", style));
-        components.add(Te.s(" 获得5层", "「匠」", style, "冷却时间 10s", ChatFormatting.AQUA));
-        ComponentUtils.descriptionActive(components, Te.s("淬火", style));
-        components.add(Te.s(" 按下shift释放，翻倍", "「匠」", style, "的层数",
-                " 冷却时间 30s", ChatFormatting.AQUA));
-        components.add(Te.s(" 该主动效果的冷却时间不会被技能急速削减", ChatFormatting.GRAY, ChatFormatting.ITALIC));
+        components.add(Te.s(" 造成伤害将使目标陷入", "熔融状态", style, "，并使其",
+                ComponentUtils.AttributeDescription.defence(""), "与",
+                ComponentUtils.AttributeDescription.manaDefence(""), "降低",
+                "25%", CustomStyle.styleOfStone));
         components.add(Te.s(" 未手持该武器时，也能触发增益", ChatFormatting.GRAY, ChatFormatting.ITALIC));
         ComponentUtils.descriptionPassive(components, Te.s("铸造", style));
         components.add(Te.s(" 使用",

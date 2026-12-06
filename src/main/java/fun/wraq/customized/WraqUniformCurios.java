@@ -53,10 +53,12 @@ public abstract class WraqUniformCurios extends Item implements ICurioItem, Deco
             }
             if (type == null) {
                 components.add(Te.s(" 获得",
-                        String.format("%.0f%%", getFinalDamageEnhanceRate() * 100) + "最终伤害加成", ChatFormatting.RED));
+                        ComponentUtils.AttributeDescription.finalDamage(
+                                String.format("%.0f%%", getFinalDamageEnhanceRate() * 100))));
             } else {
                 components.add(Te.s(" 手持", type, "时，获得",
-                        String.format("%.0f%%", getFinalDamageEnhanceRate() * 100) + "最终伤害加成", ChatFormatting.RED));
+                        ComponentUtils.AttributeDescription.finalDamage(
+                                String.format("%.0f%%", getFinalDamageEnhanceRate() * 100))));
             }
             components.addAll(additionHoverText(stack));
         }

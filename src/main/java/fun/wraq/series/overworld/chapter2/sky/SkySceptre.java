@@ -74,6 +74,6 @@ public class SkySceptre extends WraqSceptre implements OnHitEffectEquip, IgnoreF
                 "SkySceptre passive critRate", 0.1, Tick.get() + 60);
         StableAttributesModifier.addM(player, StableAttributesModifier.playerCritDamageModifier,
                 "SkySceptre passive critDamage", 0.2, Tick.get() + 60);
-        BuffSystem.sendEffectLastTime(player, ModItems.SKY_SCEPTRE.get(), 60);
+        BuffSystem.sendEffectLastTime(player, this, 60);
     }
 }

@@ -48,13 +48,13 @@ public class ForestArmor extends WraqArmor implements IgnoreForgeQuality {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         if (type.equals(Type.CHESTPLATE)) {
-            Compute.DescriptionPassive(components,
+            ComponentUtils.descriptionPassive(components,
                     Component.literal("森之壁垒").withStyle(CustomStyle.styleOfForest));
             components.add(Component.literal(" 生命值低于50%时，获得").withStyle(ChatFormatting.WHITE).
                     append(ComponentUtils.AttributeDescription.defence("20")));
         }
         if (type.equals(Type.LEGGINGS)) {
-            Compute.DescriptionPassive(components,
+            ComponentUtils.descriptionPassive(components,
                     Component.literal("林间复苏").withStyle(CustomStyle.styleOfForest));
             components.add(Component.literal(" 每秒回复").withStyle(ChatFormatting.WHITE).
                     append(ComponentUtils.AttributeDescription.lossHealth("0.5%")));

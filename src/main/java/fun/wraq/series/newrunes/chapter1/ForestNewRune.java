@@ -8,7 +8,6 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.events.mob.chapter1.ForestZombieSpawnController;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -59,7 +58,7 @@ public class ForestNewRune extends WraqCurios implements RuneItem, UsageOrGetWay
     }
 
     public static boolean isOn(Player player) {
-        return WraqCurios.hasCurios(player, NewRuneItems.FOREST_NEW_RUNE.get());
+        return false;
     }
 
     public static Map<String, Integer> passiveNextActiveTime = new HashMap<>();
@@ -73,8 +72,6 @@ public class ForestNewRune extends WraqCurios implements RuneItem, UsageOrGetWay
             if ((player.getHealth() - damage) / (player.getMaxHealth() - damage) <= 0.2) {
                 passiveNextActiveTime.put(name, tick + 1200);
                 healthRecoverUpTime.put(name, tick + 100);
-                BuffSystem.sendEffectLastTime(player, NewRuneItems.FOREST_NEW_RUNE.get(), 100);
-                BuffSystem.sendCoolDownTime(player, NewRuneItems.FOREST_NEW_RUNE.get(), 1200);
                 return true;
             }
         }

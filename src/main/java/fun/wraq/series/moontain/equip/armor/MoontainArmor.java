@@ -26,24 +26,17 @@ public class MoontainArmor extends WraqArmor implements ExBaseAttributeValueEqui
     public MoontainArmor(ArmorMaterial armorMaterial, Type type, Properties properties) {
         super(armorMaterial, type, properties);
         if (type.equals(Type.HELMET)) {
-            Utils.percentHealthRecover.put(this, 0.011);
-            Utils.healthRecover.put(this, 130d);
-            Utils.defence.put(this, 40d);
-            Utils.manaDefence.put(this, 20d);
+            Utils.healthRecover.put(this, 50d);
         }
         if (type.equals(Type.CHESTPLATE)) {
-            Utils.defence.put(this, 85d);
-            Utils.manaDefence.put(this, 20d);
-            Utils.maxHealth.put(this, 18000d);
+            Utils.defence.put(this, 80d);
+            Utils.manaDefence.put(this, 80d);
         }
         if (type.equals(Type.LEGGINGS)) {
-            Utils.maxHealth.put(this, 36000d);
-            Utils.defence.put(this, 40d);
-            Utils.manaDefence.put(this, 20d);
+            Utils.maxHealth.put(this, 1000d);
         }
         if (type.equals(Type.BOOTS)) {
-            Utils.movementSpeedCommon.put(this, 0.14);
-            Utils.maxHealth.put(this, 18000d);
+            Utils.movementSpeedCommon.put(this, 0.18);
         }
         Utils.levelRequire.put(this, 210);
     }

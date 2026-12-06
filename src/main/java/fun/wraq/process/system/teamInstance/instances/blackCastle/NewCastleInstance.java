@@ -15,7 +15,6 @@ import fun.wraq.process.system.teamInstance.NewTeamInstance;
 import fun.wraq.process.system.xp.MyExpSystem;
 import fun.wraq.projectiles.mana.ManaArrow;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -221,8 +220,7 @@ public class NewCastleInstance extends NewTeamInstance {
         return List.of(new ItemAndRate(ModItems.CASTLE_LOOT.get(), 1),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
                 new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
-                new ItemAndRate(ModItems.CASTLE_NECKLACE.get(), 0.08),
-                new ItemAndRate(NewRuneItems.CASTLE_NEW_RUNE.get(), 0.015));
+                new ItemAndRate(ModItems.CASTLE_NECKLACE.get(), 0.08));
     }
 
     @Override

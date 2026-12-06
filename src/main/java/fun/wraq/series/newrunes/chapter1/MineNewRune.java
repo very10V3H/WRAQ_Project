@@ -7,7 +7,6 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.events.mob.chapter1.MineSkeletonSpawnController;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -58,19 +57,7 @@ public class MineNewRune extends WraqCurios implements RuneItem, UsageOrGetWayDe
     }
 
     public static boolean passiveTrig(Player player) {
-        return WraqCurios.hasCurios(player, NewRuneItems.MINE_NEW_RUNE.get())
-                && player.getHealth() / player.getMaxHealth() >= 0.6;
-    }
-
-    @Override
-    public void tick(Player player) {
-        if (player.tickCount % 20 == 8) {
-            if (passiveTrig(player)) {
-                BuffSystem.sendEffectLastTime(player, NewRuneItems.MINE_NEW_RUNE.get(), 0, true);
-            } else {
-                BuffSystem.removeEffectLastTime(player, NewRuneItems.MINE_NEW_RUNE.get());
-            }
-        }
+        return false;
     }
 
     public static double withstandDamageInfluence(Player player) {

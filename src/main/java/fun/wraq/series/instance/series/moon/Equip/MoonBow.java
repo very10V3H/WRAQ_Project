@@ -1,26 +1,17 @@
 package fun.wraq.series.instance.series.moon.Equip;
 
 import fun.wraq.common.Compute;
-import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqBow;
-import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.fast.Te;
-import fun.wraq.common.fast.Tick;
-import fun.wraq.common.impl.display.EnhancedForgedItem;
+import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.common.util.struct.Shield;
-import fun.wraq.events.mob.MobSpawn;
-import fun.wraq.process.func.EnhanceNormalAttack;
-import fun.wraq.process.func.EnhanceNormalAttackModifier;
-import fun.wraq.process.func.StableAttributesModifier;
-import fun.wraq.process.system.buff.BuffSystem;
+import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.system.ore.PickaxeItems;
 import fun.wraq.render.toolTip.CustomStyle;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Mob;
@@ -29,18 +20,17 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
-public class MoonBow extends WraqBow implements ActiveItem, OnHitEffectEquip, ForgeItem, EnhancedForgedItem {
+public class MoonBow extends WraqBow implements OnHitEffectEquip, ForgeItem {
 
-    private final double activeRate;
     private final int tier;
+
     public MoonBow(Properties properties, double activeRate, int tier) {
         super(properties);
-        Utils.attackDamage.put(this, 1200d);
-        Utils.defencePenetration0.put(this, 29d);
-        Utils.critRate.put(this, 0.25);
-        this.activeRate = activeRate;
+        Utils.attackSpeedEnhance.put(this, 0.15);
+        Utils.critRate.put(this, 0.15);
         Utils.levelRequire.put(this, 160);
         this.tier = tier;
     }
@@ -54,31 +44,11 @@ public class MoonBow extends WraqBow implements ActiveItem, OnHitEffectEquip, Fo
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Component.literal("行星之引").withStyle(style));
-        components.add(Component.literal(" 你的").withStyle(ChatFormatting.WHITE).
-                append(Component.literal("普通箭矢攻击").withStyle(CustomStyle.styleOfFlexible)).
-                append(Component.literal("会将目标周围半径6内的其他敌人").withStyle(ChatFormatting.WHITE)).
-                append(Component.literal("小幅牵引").withStyle(style)).
-                append(Component.literal("至目标位置").withStyle(ChatFormatting.WHITE)));
-        Compute.DescriptionActive(components, Component.literal("永升之星").withStyle(style));
-        components.add(Component.literal(" 你的下一次").withStyle(ChatFormatting.WHITE).
-                append(Component.literal("普通箭矢攻击").withStyle(CustomStyle.styleOfFlexible)).
-                append(Component.literal("将").withStyle(ChatFormatting.WHITE)).
-                append(Component.literal("吸收").withStyle(style)).
-                append(Component.literal("目标周围半径6内所有敌方单位的").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.attackDamage("")));
-        components.add(Component.literal("，提供在持续10s的等额").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.exAttackDamage(String.format("%.0f%%", activeRate * 100))));
-        components.add(Te.s(" 获得的攻击力不会超过基础攻击的50%.", ChatFormatting.ITALIC, ChatFormatting.GRAY));
-        components.add(Component.literal(" 并为你提供持续10s的").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.attackDamage("200%")).
-                append(Component.literal("的").withStyle(ChatFormatting.WHITE)).
-                append(Component.literal("护盾").withStyle(ChatFormatting.GRAY)));
-        if (tier == 0) {
-            components.add(Te.s(" 额外攻击", CustomStyle.styleOfAttack, "与", "护盾倍率", CustomStyle.styleOfStone,
-                    "在", "锐化后", CustomStyle.styleOfWorld, "翻倍"));
-        }
-        ComponentUtils.coolDownTimeDescription(components, 27);
+        ComponentUtils.descriptionPassive(components, Component.literal("飓风").withStyle(style));
+        components.add(Te.s(" 你的", "普通箭矢攻击", CustomStyle.styleOfFlexible, "命中目标时，会对目标半径",
+                "6格", style, "内至多", "2个", style, "其他目标造成", "25%倍率", style, "的普通攻击伤害"));
+        components.add(Te.s(" 该效果造成的伤害将对目标", ComponentUtils.getAttackEffectDescription(),
+                "（", "100%", CustomStyle.styleOfSea, "效能）"));
         return components;
     }
 
@@ -87,45 +57,25 @@ public class MoonBow extends WraqBow implements ActiveItem, OnHitEffectEquip, Fo
         return ComponentUtils.getSuffixOfMoon();
     }
 
+    /**
+     * AI-Generated, 2026-12-05
+     * 尘风被动「飓风」：普攻命中后对目标半径6格内至多2个其他目标造成25%倍率普攻，
+     * 并对溅射目标触发100%攻击特效（该调用位于OnHitEffectEquip中，不在AttackEffectHelper回调内，可安全触发）。
+     */
     @Override
     public void onHit(Player player, Mob mob) {
-        mob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 15, 15, 15))
-                .stream().filter(mob1 -> mob1.distanceTo(mob) <= 6 && !mob1.equals(mob))
-                .forEach(mob1 -> BuffSystem.causeGatherEffect(mob1, 2, mob.position()));
+        mob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 12, 12, 12))
+                .stream()
+                .filter(mob1 -> !mob1.equals(mob) && mob1.isAlive() && mob1.distanceTo(mob) <= 6
+                        && Compute.isWraqMob(mob1))
+                .sorted(Comparator.comparingDouble(mob1 -> mob1.distanceTo(mob)))
+                .limit(2)
+                .forEach(mob1 -> {
+                    Damage.causeAttackDamageToMonster_RateAdDamage(player, mob1, 0.25);
+                    AttackEffectHelper.triggerNormalAttack(player, mob1, 1.0);
+                });
     }
 
-    @Override
-    public void active(Player player) {
-        Compute.playerItemCoolDown(player, this, 27);
-        EnhanceNormalAttackModifier.addModifier(player, new EnhanceNormalAttackModifier("moonBowActive", 1, new EnhanceNormalAttack() {
-            @Override
-            public void hit(Player player, Mob mob) {
-                Shield.providePlayerShield(player, Tick.s(10), PlayerAttributes.attackDamage(player) * 2);
-                BuffSystem.sendEffectLastTime(player, ModItems.MOON_BOW.get().getDefaultInstance(), 200);
-                List<Mob> mobList = mob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 15, 15, 15));
-                mobList.removeIf(mob1 -> mob1.distanceTo(mob) > 6);
-                double attackDamage = 0;
-                for (Mob mob1 : mobList) {
-                    attackDamage += MobSpawn.MobBaseAttributes.getMobBaseAttribute(mob1, MobSpawn.MobBaseAttributes.attackDamage);
-                }
-                StableAttributesModifier.addM(player, StableAttributesModifier.playerAttackDamageModifier,
-                        "moonWeaponActive",
-                        Math.min(PlayerAttributes.getBaseAttackDamage(player) * 0.5, attackDamage * activeRate),
-                        Tick.get() + Tick.s(10), ModItems.MOON_BOW.get());
-            }
-        }));
-        BuffSystem.sendEffectLastTime(player, ModItems.MOON_BOW.get().getDefaultInstance(), 8888, 0, true);
-    }
-
-    @Override
-    public double manaCost(Player player) {
-        return 60;
-    }
-
-    @Override
-    public int getEnhanceTier() {
-        return tier;
-    }
 
     @Override
     public List<ItemStack> forgeRecipe() {

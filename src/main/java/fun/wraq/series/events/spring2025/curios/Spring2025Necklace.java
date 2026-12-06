@@ -14,9 +14,9 @@ public class Spring2025Necklace extends WraqCurios {
 
     public Spring2025Necklace(Properties p_41383_, int tier) {
         super(p_41383_);
-        Utils.manaDamage.put(this, new double[]{400, 800, 1200, 1600, 2000}[tier]);
+        Utils.manaDamage.put(this, new double[]{20, 25, 30, 35, 40}[tier]);
         Utils.percentManaDamageEnhance.put(this, new double[]{0.01, 0.02, 0.03, 0.04, 0.05}[tier]);
-        Utils.manaPenetration0.put(this, new double[]{15, 25, 35, 45, 55}[tier]);
+        Utils.manaPenetration0.put(this, new double[]{10, 15, 20, 25, 30}[tier]);
         Utils.manaHealthSteal.put(this, new double[]{0.01, 0.02, 0.03, 0.04, 0.05}[tier]);
         Utils.manaRecover.put(this, new double[]{2, 3, 4, 5, 6}[tier]);
         Utils.levelRequire.put(this, new int[]{50, 100, 150, 200, 250}[tier]);

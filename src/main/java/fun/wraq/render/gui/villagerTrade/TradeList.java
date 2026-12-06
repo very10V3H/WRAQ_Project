@@ -28,7 +28,6 @@ import fun.wraq.series.holy.ice.IceHolyItems;
 import fun.wraq.series.instance.series.harbinger.HarbingerItems;
 import fun.wraq.series.instance.series.mushroom.MushroomItems;
 import fun.wraq.series.instance.series.warden.WardenItems;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.overworld.divine.DivineIslandItems;
 import fun.wraq.series.overworld.extraordinary.ExtraordinaryItems;
 import fun.wraq.series.overworld.newarea.NewAreaItems;
@@ -138,7 +137,6 @@ public class TradeList {
         cropCharm();
         logCharm();
         elementMaster();
-        runeMaster();
         summerEvent();
         endlessCoreStore();
         forgeHammer();
@@ -207,7 +205,6 @@ public class TradeList {
                 ModItems.SNOW_LEGGINGS.get().getDefaultInstance(),
                 ModItems.SNOW_BOOTS.get().getDefaultInstance(),
                 GemItems.SNOW_GEM.get().getDefaultInstance(),
-                ModItems.SNOW_SHIELD.get().getDefaultInstance(),
         };
         List<ItemStack> contentList = new ArrayList<>();
         Collections.addAll(contentList, itemStacks);
@@ -895,7 +892,6 @@ public class TradeList {
                 case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.NETHER_BOW.get(), 1));
                     add(new ItemStack(ModItems.QUARTZ_RUNE.get(), 1));
-                    add(new ItemStack(ModItems.VOLCANO_BOW_0.get(), 1));
                 }});
             }
         }
@@ -1532,8 +1528,7 @@ public class TradeList {
                 new ItemStack(ModItems.TREE_SOUL.get(), 64)
         ));
         tradeRecipeMap.put(blazeSword, List.of(
-                new ItemStack(ModItems.BLAZE_RUNE.get(), 8),
-                new ItemStack(ModItems.VOLCANO_SWORD_4.get(), 1)
+                new ItemStack(ModItems.BLAZE_RUNE.get(), 8)
         ));
         tradeRecipeMap.put(beaconBow, List.of(
                 new ItemStack(ModItems.BEACON_RUNE.get(), 8),
@@ -2471,41 +2466,6 @@ public class TradeList {
         }
     }
 
-    public static void runeMaster() {
-        ItemStack[] itemStacks = {
-                new ItemStack(NewRuneItems.PLAIN_NEW_RUNE.get()),
-                new ItemStack(NewRuneItems.FOREST_NEW_RUNE.get()),
-                new ItemStack(NewRuneItems.LAKE_NEW_RUNE.get()),
-                new ItemStack(NewRuneItems.VOLCANO_NEW_RUNE.get()),
-                new ItemStack(NewRuneItems.EVOKER_NEW_RUNE.get()),
-
-                new ItemStack(NewRuneItems.MINE_NEW_RUNE.get()),
-                new ItemStack(NewRuneItems.HUSK_NEW_RUNE.get()),
-                new ItemStack(NewRuneItems.LIGHTNING_NEW_RUNE.get()),
-                new ItemStack(NewRuneItems.NETHER_NEW_RUNE.get())
-        };
-        ItemStack[] materials = {
-                new ItemStack(ModItems.PLAIN_RUNE.get(), 8),
-                new ItemStack(ModItems.FOREST_RUNE.get(), 8),
-                new ItemStack(ModItems.LAKE_RUNE.get(), 8),
-                new ItemStack(ModItems.VOLCANO_RUNE.get(), 8),
-                new ItemStack(ModItems.EVOKER_RUNE.get(), 2),
-
-                new ItemStack(ModItems.MINE_RUNE.get(), 8),
-                new ItemStack(ModItems.HUSK_RUNE.get(), 6),
-                new ItemStack(ModItems.LIGHTNING_RUNE.get(), 6),
-                new ItemStack(ModItems.NETHER_RUNE.get(), 2)
-        };
-        List<ItemStack> contentList = new ArrayList<>();
-        Collections.addAll(contentList, itemStacks);
-        MyVillagerData.setMyVillagerData("符石制作大师", "runeMaster", CustomStyle.styleOfMana, VillagerType.JUNGLE,
-                VillagerProfession.LIBRARIAN, contentList);
-        for (int i = 0; i < itemStacks.length; i++) {
-            tradeRecipeMap.put(itemStacks[i], List.of(new ItemStack(NewRuneItems.EMPTY_RUNE.get(), 2),
-                    materials[i]));
-        }
-    }
-
     public static void summerEvent() {
         ItemStack goldenCoin = new ItemStack(ModItems.GOLD_COIN.get());
         ItemStack goldenCoin_4 = new ItemStack(ModItems.GOLD_COIN.get(), 4);
@@ -2676,21 +2636,19 @@ public class TradeList {
 
         ItemStack bellMoonSword = new ItemStack(ModItems.MOON_SWORD_BELL.get());
         ItemStack bellMoonBow = new ItemStack(ModItems.MOON_BOW_BELL.get());
-        ItemStack bellMoonSceptre = new ItemStack(ModItems.MOON_SCEPTRE_BELL.get());
         ItemStack bellMoonHelmet = new ItemStack(ModItems.MOON_HELMET_BELL.get());
         ItemStack bellMoonLeggings = new ItemStack(ModItems.MOON_LEGGINGS_BELL.get());
 
         ItemStack bellMoonSwordRepaired = new ItemStack(ModItems.MOON_SWORD_BELL.get());
         ItemStack bellMoonBowRepaired = new ItemStack(ModItems.MOON_BOW_BELL.get());
-        ItemStack bellMoonSceptreRepaired = new ItemStack(ModItems.MOON_SCEPTRE_BELL.get());
         ItemStack bellMoonHelmetRepaired = new ItemStack(ModItems.MOON_HELMET_BELL.get());
         ItemStack bellMoonLeggingsRepaired = new ItemStack(ModItems.MOON_LEGGINGS_BELL.get());
 
         ItemStack[] itemStacks = {
                 allaySpawner, allayNugget, smithBook, smithStone,
                 revelationHeart, goldenCoinBag, gemPiece, speedComposites, holyChestKey,
-                bellMoonSword, bellMoonBow, bellMoonSceptre, bellMoonHelmet, bellMoonLeggings,
-                bellMoonSwordRepaired, bellMoonBowRepaired, bellMoonSceptreRepaired, bellMoonHelmetRepaired, bellMoonLeggingsRepaired
+                bellMoonSword, bellMoonBow, bellMoonHelmet, bellMoonLeggings,
+                bellMoonSwordRepaired, bellMoonBowRepaired, bellMoonHelmetRepaired, bellMoonLeggingsRepaired
         };
         List<ItemStack> contentList = new ArrayList<>();
         Collections.addAll(contentList, itemStacks);
@@ -2725,8 +2683,6 @@ public class TradeList {
                 List.of(new ItemStack(ModItems.GOLDEN_BEANS.get(), 5)));
         tradeRecipeMap.put(bellMoonBow,
                 List.of(new ItemStack(ModItems.GOLDEN_BEANS.get(), 5)));
-        tradeRecipeMap.put(bellMoonSceptre,
-                List.of(new ItemStack(ModItems.GOLDEN_BEANS.get(), 5)));
         tradeRecipeMap.put(bellMoonHelmet,
                 List.of(new ItemStack(ModItems.GOLDEN_BEANS.get(), 5)));
         tradeRecipeMap.put(bellMoonLeggings,
@@ -2738,9 +2694,6 @@ public class TradeList {
         tradeRecipeMap.put(bellMoonBowRepaired,
                 List.of(new ItemStack(ModItems.GOLDEN_BEANS.get(), 5),
                         new ItemStack(ModItems.MOON_BOW_BELL.get())));
-        tradeRecipeMap.put(bellMoonSceptreRepaired,
-                List.of(new ItemStack(ModItems.GOLDEN_BEANS.get(), 5),
-                        new ItemStack(ModItems.MOON_SCEPTRE_BELL.get())));
         tradeRecipeMap.put(bellMoonHelmetRepaired,
                 List.of(new ItemStack(ModItems.GOLDEN_BEANS.get(), 5),
                         new ItemStack(ModItems.MOON_HELMET_BELL.get())));

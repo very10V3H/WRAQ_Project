@@ -15,8 +15,8 @@ public abstract class WraqBowUniformCurios extends WraqUniformCurios {
 
     public WraqBowUniformCurios(Properties properties) {
         super(properties);
-        Utils.xpLevelAttackDamage.put(this, 2d);
-        Utils.xpLevelDefencePenetration0.put(this, 0.1d);
+        Utils.xpLevelAttackDamage.put(this, 0.1d);
+        Utils.xpLevelDefencePenetration0.put(this, 0.05d);
         Utils.critDamage.put(this, 0.08);
         BOW_CURIOS.add(this);
     }

@@ -37,8 +37,8 @@ public class BunkerCurio extends WraqCurios implements OnWithStandDamageCurios, 
     public BunkerCurio(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.defence.put(this, 40d);
-        Utils.manaDefence.put(this, 40d);
+        Utils.defence.put(this, 20d);
+        Utils.manaDefence.put(this, 20d);
         Element.fireElementValue.put(this, 0.6);
         if (tier > 0) {
             Utils.percentDefenceEnhance.put(this, 0.08);

@@ -13,12 +13,8 @@ import java.util.List;
 
 public class WardenBook extends WardenOffhandItem implements ForgeItem {
     public WardenBook(Properties properties, Component type) {
-        super(properties, type, false);
-        Utils.manaDamage.put(this, 577d);
-        Utils.manaPenetration0.put(this, 17d);
-        Utils.maxMana.put(this, 87d);
-        Utils.coolDownDecrease.put(this, 0.23);
-        Utils.expUp.put(this, 0.88);
+        super(properties, type);
+        Utils.coolDownDecrease.put(this, 0.2);
         Utils.levelRequire.put(this, 215);
     }
 

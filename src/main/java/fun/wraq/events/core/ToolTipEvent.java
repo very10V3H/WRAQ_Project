@@ -5,7 +5,6 @@ import fun.wraq.blocks.entity.Decomposable;
 import fun.wraq.blocks.entity.HBrewingEntity;
 import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
-import fun.wraq.common.impl.display.EnhancedForgedItem;
 import fun.wraq.common.impl.display.UsageOrGetWayDescriptionItem;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ClientUtils;
@@ -70,12 +69,6 @@ public class ToolTipEvent {
             event.getToolTip().add(
                     Component.literal(" - 你需要有一定的归一化元素强度，方可获得元素附加").
                             withStyle(ChatFormatting.ITALIC).withStyle(ChatFormatting.GRAY));
-        }
-        if (item instanceof EnhancedForgedItem enhancedForgedItem) {
-            if (enhancedForgedItem.getEnhanceTier() == 0 && !ExpiredInfo.getHasExpiredInfoItems().contains(item)) {
-                tooltip.add(Te.s("「", ChatFormatting.AQUA, "可在锻造台中", "锐化", CustomStyle.styleOfWorld,
-                        "」", ChatFormatting.AQUA));
-            }
         }
         if (stack.is(ModItems.WORLD_FORGE_STONE.get())) {
             event.getToolTip().add(Component.literal(" 用于装备的24+增幅").withStyle(CustomStyle.styleOfWorld));

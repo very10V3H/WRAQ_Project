@@ -16,7 +16,6 @@ import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.element.ElementValue;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -60,8 +59,7 @@ public class PiglinPower extends WraqPower {
                 append(Component.literal("周围玩家数量，提升每个玩家:").withStyle(ChatFormatting.WHITE)).
                 append(ComponentUtils.AttributeDescription.movementSpeed("4%*玩家数量")).
                 append(Component.literal("以及").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.manaDamage("3%")).
-                append(Component.literal("额外攻击力").withStyle(ChatFormatting.YELLOW)));
+                append(ComponentUtils.AttributeDescription.exAttackDamage("3%魔法攻击")));
         components.add(Component.literal(" - 这个效果持续5s，且仅能同时存在一个").withStyle(ChatFormatting.GRAY).withStyle(ChatFormatting.ITALIC));
         return components;
     }
@@ -105,8 +103,7 @@ public class PiglinPower extends WraqPower {
         List<Player> playerList = level.getEntitiesOfClass(Player.class, AABB.ofSize(player.position(), 20, 20, 20));
         double manaDamageUpValue = 0;
         if (StableAttributesModifier.getAttributeModifierList(player, StableAttributesModifier.playerAttackDamageModifier).
-                stream().anyMatch(attributesModifier -> attributesModifier.tag().equals("piglinPowerAttackDamageUp"))
-                && WraqCurios.hasCurios(player, NewRuneItems.CASTLE_NEW_RUNE.get())) {
+                stream().anyMatch(attributesModifier -> attributesModifier.tag().equals("piglinPowerAttackDamageUp"))) {
             manaDamageUpValue = (PlayerAttributes.manaDamage(player) - StableAttributesModifier.getAttributeModifierList(player, StableAttributesModifier.playerAttackDamageModifier).
                     stream().filter(attributesModifier -> attributesModifier.tag().equals("piglinPowerAttackDamageUp")).findFirst().get().value() * 0.4) * 0.03;
         } else manaDamageUpValue = 0.03 * PlayerAttributes.manaDamage(player);

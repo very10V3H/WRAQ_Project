@@ -14,8 +14,8 @@ public class FancySapphireNecklace extends WraqCurios {
 
     public FancySapphireNecklace(Properties p_41383_, int num) {
         super(p_41383_);
-        Utils.maxHealth.put(this, new double[]{12000, 16000, 20000, 24000}[num]);
-        Utils.coolDownDecrease.put(this, new double[]{0.12, 0.14, 0.16, 0.2}[num]);
+        Utils.maxHealth.put(this, new double[]{100, 150, 200, 250}[num]);
+        Utils.maxMana.put(this, new double[]{100, 150, 200, 250}[num]);
     }
 
     @Override

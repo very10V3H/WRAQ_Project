@@ -48,19 +48,21 @@ public class LifeManaArmor extends WraqArmor implements ForgeItem {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         if (type.equals(Type.CHESTPLATE)) {
-            Compute.DescriptionPassive(components,
+            ComponentUtils.descriptionPassive(components,
                     Component.literal("生机庇护").withStyle(CustomStyle.styleOfLife));
-            components.add(Component.literal(" 生命值低于50%时，获得20护甲和20魔抗")
-                    .withStyle(ChatFormatting.WHITE));
+            components.add(Component.literal(" 生命值低于50%时，获得").withStyle(ChatFormatting.WHITE)
+                    .append(ComponentUtils.AttributeDescription.defence("20"))
+                    .append(Component.literal("和").withStyle(ChatFormatting.WHITE))
+                    .append(ComponentUtils.AttributeDescription.manaDefence("20")));
         }
         if (type.equals(Type.LEGGINGS)) {
-            Compute.DescriptionPassive(components,
+            ComponentUtils.descriptionPassive(components,
                     Component.literal("生机复苏").withStyle(CustomStyle.styleOfLife));
             components.add(Component.literal(" 每秒回复").withStyle(ChatFormatting.WHITE)
                     .append(ComponentUtils.AttributeDescription.lossHealth("0.8%")));
         }
         if (type.equals(Type.BOOTS)) {
-            Compute.DescriptionPassive(components,
+            ComponentUtils.descriptionPassive(components,
                     Component.literal("生机疾行").withStyle(CustomStyle.styleOfLife));
             components.add(Component.literal(" 每损失1%生命值提供")
                     .withStyle(ChatFormatting.WHITE)

@@ -30,10 +30,10 @@ public class SuperColdDragonSceptre extends WraqSceptre implements SuperColdDrag
     public SuperColdDragonSceptre(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.manaDamage.put(this, new double[]{6000, 7000, 9000}[tier]);
-        Utils.manaPenetration0.put(this, new double[]{60, 75, 90}[tier]);
-        Utils.manaRecover.put(this, 50d);
-        Utils.coolDownDecrease.put(this, 0.3);
+        Utils.manaDamage.put(this, new double[]{140, 170, 200}[tier]);
+        Utils.manaPenetration0.put(this, new double[]{40, 55, 70}[tier]);
+        Utils.manaRecover.put(this, new double[]{20, 30, 40}[tier]);
+        Utils.coolDownDecrease.put(this, new double[]{0.4, 0.55, 0.7}[tier]);
         Element.iceElementValue.put(this, new double[]{2.5, 3.5, 5}[tier]);
         Utils.levelRequire.put(this, 225);
         items.add(this);

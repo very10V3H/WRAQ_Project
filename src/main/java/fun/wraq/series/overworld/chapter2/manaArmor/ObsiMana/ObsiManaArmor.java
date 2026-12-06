@@ -1,6 +1,5 @@
 package fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
@@ -41,7 +40,7 @@ public class ObsiManaArmor extends WraqArmor implements ForgeItem {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         if (type.equals(Type.HELMET)) {
-            Compute.DescriptionPassive(components,
+            ComponentUtils.descriptionPassive(components,
                     Component.literal("黑曜蓄势").withStyle(CustomStyle.styleOfMana));
             components.add(Component.literal(" 每第三次攻击必定暴击").withStyle(ChatFormatting.WHITE));
         }

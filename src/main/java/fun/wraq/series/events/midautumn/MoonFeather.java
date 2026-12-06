@@ -32,7 +32,7 @@ public class MoonFeather extends WraqCurios implements OnHitEffectEquip, OnKillE
         super(properties);
         this.tier = tier;
         Utils.levelRequire.put(this, new int[]{0, 80, 150, 200, 250}[tier]);
-        Utils.xpLevelDefence.put(this, new double[]{1, 1.5, 2, 2.5, 3}[tier]);
+        Utils.xpLevelDefence.put(this, new double[]{0.3, 0.35, 0.4, 0.45, 0.5}[tier]);
         Utils.xpLevelManaDefence.put(this, new double[]{1, 1.5, 2, 2.5, 3}[tier]);
     }
 

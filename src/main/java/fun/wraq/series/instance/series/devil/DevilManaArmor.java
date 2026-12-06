@@ -1,10 +1,10 @@
 package fun.wraq.series.instance.series.devil;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.system.ore.OreItems;
@@ -21,10 +21,7 @@ public class DevilManaArmor extends WraqArmor implements ForgeItem {
 
     public DevilManaArmor(ModArmorMaterials Material, Type Slots, Properties itemProperties) {
         super(Material, Slots, itemProperties);
-        Utils.defence.put(this, 15d);
-        Utils.percentHealthRecover.put(this, 0.005);
-        Utils.healthRecover.put(this, 45d);
-        Utils.manaRecover.put(this, 8d);
+        Utils.percentManaDamageEnhance.put(this, 0.25);
         Utils.levelRequire.put(this, 150);
     }
 
@@ -37,7 +34,7 @@ public class DevilManaArmor extends WraqArmor implements ForgeItem {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Component.literal("唤魔者之威").withStyle(style));
+        ComponentUtils.descriptionPassive(components, Te.s("唤魔者之威", style));
         components.add(Component.literal(" 提升").withStyle(ChatFormatting.WHITE).
                 append(ComponentUtils.AttributeDescription.manaDamage("25%")));
         return components;

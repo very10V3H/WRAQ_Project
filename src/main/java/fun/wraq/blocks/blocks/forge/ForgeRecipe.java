@@ -1,27 +1,10 @@
 package fun.wraq.blocks.blocks.forge;
 
-import fun.wraq.common.equip.WraqPickaxe;
-import fun.wraq.common.fast.Te;
-import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModItems;
-import fun.wraq.common.util.Utils;
-import fun.wraq.process.func.item.InventoryOperation;
-import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.process.system.ore.PickaxeItems;
-import fun.wraq.render.gui.illustrate.Illustrate;
-import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.overworld.c1.NewC1Items;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.api.distmarker.OnlyIn;
-import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -41,14 +24,6 @@ public class ForgeRecipe {
             add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
         }});
 
-        recipes.put(ModItems.PLAIN_BOW_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
-        }});
-
-        recipes.put(ModItems.LIFE_SCEPTRE_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
-        }});
-
         recipes.put(ModItems.FOREST_CHEST.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
             add(new ItemStack(Items.LEATHER, 16));
@@ -64,11 +39,6 @@ public class ForgeRecipe {
             add(new ItemStack(ModItems.PLAIN_SWORD_0.get()));
         }});
 
-        recipes.put(ModItems.FOREST_BOW_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
-            add(new ItemStack(ModItems.PLAIN_BOW_0.get()));
-        }});
-
         recipes.put(ModItems.LAKE_HELMET.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
             add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
@@ -76,16 +46,6 @@ public class ForgeRecipe {
         }});
 
         recipes.put(ModItems.LAKE_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
-        }});
-
-        recipes.put(ModItems.LAKE_BOW_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
-        }});
-
-        recipes.put(ModItems.LAKE_SCEPTRE_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
             add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
         }});
@@ -98,29 +58,6 @@ public class ForgeRecipe {
         recipes.put(ModItems.VOLCANO_SWORD_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 10));
             add(new ItemStack(ModItems.GOLD_COIN.get(), 3));
-        }});
-
-        recipes.put(ModItems.VOLCANO_BOW_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 10));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 3));
-        }});
-
-        recipes.put(NewC1Items.MINE_CHEST.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.MINE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.STONE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.IRON_INGOT, 4));
-        }});
-
-        recipes.put(NewC1Items.MINE_LEGGINGS.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.MINE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.STONE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.IRON_INGOT, 4));
-        }});
-
-        recipes.put(NewC1Items.MINE_BOOTS.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.MINE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.STONE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.IRON_INGOT, 4));
         }});
 
         recipes.put(ModItems.MINE_SWORD_0.get(), new ArrayList<>() {{
@@ -223,29 +160,7 @@ public class ForgeRecipe {
             add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 1));
         }});
 
-        recipes.put(ModItems.SHIP_SWORD.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SHIP_PIECE.get(), 576));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 256));
-            add(new ItemStack(PickaxeItems.TINKER_GOLD.get(), 8));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 2));
-        }});
-
-        recipes.put(ModItems.SHIP_BOW.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SHIP_PIECE.get(), 576));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 256));
-            add(new ItemStack(PickaxeItems.TINKER_GOLD.get(), 8));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 2));
-        }});
-
-        recipes.put(ModItems.SHIP_SCEPTRE.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SHIP_PIECE.get(), 576));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 256));
-            add(new ItemStack(PickaxeItems.TINKER_GOLD.get(), 8));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 2));
-        }});
-
         recipes.put(ModItems.MOON_SHIELD.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.MANA_SHIELD.get(), 1));
             add(new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 6));
             add(new ItemStack(ModItems.GOLD_COIN.get(), 288));
             add(new ItemStack(ModItems.COMPLETE_GEM.get(), 12));
@@ -294,13 +209,6 @@ public class ForgeRecipe {
             add(new ItemStack(ModItems.REPUTATION_MEDAL.get(), 64));
             add(new ItemStack(PickaxeItems.TINKER_GOLD.get(), 12));
             add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 3));
-        }});
-
-        // TODO: 测试配方 - 矿洞头盔
-        recipes.put(NewC1Items.MINE_HELMET.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.MINE_RUNE.get(), 2));
-            add(new ItemStack(ModItems.STONE_ELEMENT_PIECE_0.get(), 7));
-            add(new ItemStack(Items.LEATHER, 5));
         }});
     }
 }

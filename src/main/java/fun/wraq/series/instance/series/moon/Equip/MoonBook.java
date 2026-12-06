@@ -31,11 +31,9 @@ public class MoonBook extends WraqOffHandItem implements OnHitEffectEquip {
     public MoonBook() {
         super(new Properties().rarity(CustomStyle.MoonItalic).stacksTo(1),
                 Te.s("魔导书", CustomStyle.styleOfMana));
-        Utils.manaDamage.put(this, 277d);
-        Utils.manaPenetration0.put(this, 7.7d);
-        Utils.maxMana.put(this, 77d);
-        Utils.coolDownDecrease.put(this, 0.17);
-        Utils.expUp.put(this, 0.77);
+        Utils.maxMana.put(this, 350d);
+        Utils.manaPenetration.put(this, 0.15d);
+        Utils.expUp.put(this, 0.30);
         Utils.offHandTag.put(this, 1d);
         Utils.weaponList.add(this);
         Utils.levelRequire.put(this, 160);
@@ -51,7 +49,7 @@ public class MoonBook extends WraqOffHandItem implements OnHitEffectEquip {
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        Compute.DescriptionPassive(components, Component.literal("折镜").withStyle(style));
+        ComponentUtils.descriptionPassive(components, Component.literal("折镜").withStyle(style));
         components.add(Component.literal("法球攻击").withStyle(CustomStyle.styleOfMana).
                 append(Component.literal("将会标记一个敌人").withStyle(ChatFormatting.WHITE)).
                 append(Component.literal("当你对该敌人造成").withStyle(ChatFormatting.WHITE)).

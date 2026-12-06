@@ -55,7 +55,8 @@ public interface DivineWeaponCommon extends OnKillEffectEquip, InCuriosOrEquipSl
                 " 长度可及:", String.format("%.0f", maxActiveDistance), style));
         components.add(Te.s(" 对路径的敌人造成一次", isAd ? "普攻伤害" : "法球伤害",
                 isAd ? CustomStyle.styleOfPower : CustomStyle.styleOfMana));
-        components.add(Te.s(" 固定冷却:", "2s", ChatFormatting.AQUA, "，使用", "圣光", style, "击杀将刷新冷却."));
+        ComponentUtils.getStableCoolDownTimeDescription(components, 2);
+        components.add(Te.s(" 使用", "圣光", style, "击杀将刷新冷却."));
         ComponentUtils.descriptionPassive(components, Te.s("神圣之力", style));
         components.add(Te.s(" 将除", "当前共鸣", ChatFormatting.AQUA, "以外的元素", "以", "20%", style, "的效率"));
         components.add(Te.s(" 转化为", "当前元素", ChatFormatting.AQUA, "的", "归一化元素强度", style));

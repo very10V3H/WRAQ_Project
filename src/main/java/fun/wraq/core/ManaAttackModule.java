@@ -8,6 +8,7 @@ import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.attribute.SameTypeModule;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
+import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
 import fun.wraq.common.impl.onhit.OnHitEffectCurios;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
 import fun.wraq.common.impl.onhit.OnHitEffectPassiveEquip;
@@ -183,6 +184,8 @@ public class ManaAttackModule {
 
         if (mainShoot) {
             OnHitEffectEquip.hit(player, mob);
+            // AI-Generated, 2026-12-05: 攻击特效（额外伤害/非数值效果），内部独立结算，不会再次触发普通攻击或 OnHitEffectEquip
+            AttackEffectHelper.triggerNormalAttack(player, mob);
             OnHitEffectCurios.hit(player, mob);
             OnHitEffectPassiveEquip.hit(player, mob);
             EnhanceNormalAttackModifier.onHitEffect(player, mob, 2);

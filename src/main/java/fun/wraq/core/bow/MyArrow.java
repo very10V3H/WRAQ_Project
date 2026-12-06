@@ -8,6 +8,7 @@ import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.attribute.SameTypeModule;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
+import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
 import fun.wraq.common.impl.onhit.*;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
@@ -18,9 +19,9 @@ import fun.wraq.events.modules.AttackEventModule;
 import fun.wraq.process.func.EnhanceNormalAttackModifier;
 import fun.wraq.process.func.StableTierAttributeModifier;
 import fun.wraq.process.func.damage.Damage;
-import fun.wraq.process.system.mastery.MasteryCombat;
 import fun.wraq.process.func.effect.SpecialEffectOnPlayer;
 import fun.wraq.process.system.element.Element;
+import fun.wraq.process.system.mastery.MasteryCombat;
 import fun.wraq.process.system.skill.BowSkillTree;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_1;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase3_0;
@@ -32,8 +33,6 @@ import fun.wraq.series.instance.series.castle.CastleBow;
 import fun.wraq.series.instance.series.taboo.TabooSwiftArmor;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
 import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
-import fun.wraq.series.overworld.chapter2.blackForest.HuskSword;
-import fun.wraq.series.overworld.chapter2.sea.Sword.SeaSword;
 import fun.wraq.series.overworld.chapter7.BoneImpKnife;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -200,14 +199,11 @@ public class MyArrow extends AbstractArrow {
         AttackEventModule.BowSkill6Attack(data, player, true); // 连续命中目标的箭矢，将会提供至多30%攻击力加成
 
         exDamage += AttackEventModule.BowSkill12(data, player, baseDamage); // 热能注入（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以目标为中心范围内造成100%伤害）
-        exDamage += HuskSword.getHuskSwordExDamage(player, mob); // 灵魂收割者主动
         exDamage += TabooSwiftArmor.ExDamage(player);
 
         trueDamage += AttackEventModule.BowSkill0(data, baseDamage); // 弓术热诚（你的箭矢额外造成攻击力1%的真实伤害）
-        trueDamage += SeaSword.getSeaSwordExDamage(player, mob); //灵魂救赎者主动
 
         damageEnhance += BowSkillTree.getSkillIndex3DamageEnhanceRate(player, mob); // 习惯获取（对一名目标的持续攻击，可以使你对该目标的伤害至多提升至2%，在10次攻击后达到最大值）
-        damageEnhance += AttackEventModule.NetherBow(player, mob); // 夸塔兹长弓
         damageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
         damageEnhance += DamageInfluence.getPlayerAttackDamageEnhance(player, mob);
 
@@ -283,14 +279,13 @@ public class MyArrow extends AbstractArrow {
         Compute.healByHealthSteal(player, mob, damage);
         BowSkillTree.skillIndex3Hit(player, mob); // 习惯获取（对一名目标的持续攻击，可以使你对该目标的伤害至多提升至2% * c，在10次攻击后达到最大值）
         AttackEventModule.BowSkill12Attack(data, player); // 盈能攻击（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以目标为中心范围内造成100%伤害）
-        AttackEventModule.ManaKnifeHealthRecover(player); // 猎魔者小刀
         Compute.ChargingModule(data, player);
-        SeaSword.checkSeaSwordEffect(player, mob);
-        HuskSword.checkHuskSwordEffect(player, mob);
         if (shootByPlayer) {
             CastleBow.onNormalAttack(player, mob, damage);
             Compute.additionEffects(player, mob, damage + trueDamage, 0);
             OnHitEffectEquip.hit(player, mob);
+            // AI-Generated, 2026-12-05: 攻击特效（额外伤害/非数值效果），内部独立结算，不会再次触发普通攻击或 OnHitEffectEquip
+            AttackEffectHelper.triggerNormalAttack(player, mob);
             OnHitEffectCurios.hit(player, mob);
             OnArrowHitEffectCurios.hit(player, mob);
             SameTypeModule.onNormalAttackHitMob(player, mob, 0, damage + trueDamage);

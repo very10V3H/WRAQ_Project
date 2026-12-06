@@ -30,7 +30,6 @@ public class BlizzardBoots extends WraqArmor implements ForgeItem {
         this.tier = tier;
         if (type.equals(Type.BOOTS)) {
             Utils.movementSpeedCommon.put(this, new double[]{0.18, 0.24, 0.3}[tier]);
-            Utils.maxHealth.put(this, new double[]{25000, 27500, 30000}[tier]);
         }
         Element.iceElementValue.put(this, new double[]{0.35, 0.5, 0.8}[tier]);
         Utils.levelRequire.put(this, 225);

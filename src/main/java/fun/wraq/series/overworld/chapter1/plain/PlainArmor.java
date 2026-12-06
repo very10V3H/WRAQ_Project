@@ -1,6 +1,5 @@
 package fun.wraq.series.overworld.chapter1.plain;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
 import fun.wraq.common.util.ComponentUtils;
@@ -46,7 +45,7 @@ public class PlainArmor extends WraqArmor implements IgnoreForgeQuality {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         if (type.equals(Type.BOOTS)) {
-            Compute.DescriptionPassive(components,
+            ComponentUtils.descriptionPassive(components,
                     Component.literal("平原之风").withStyle(CustomStyle.styleOfPlain));
             components.add(Component.literal(" 每1%已损失生命值提供").withStyle(ChatFormatting.WHITE).
                     append(ComponentUtils.AttributeDescription.movementSpeed("1%")));

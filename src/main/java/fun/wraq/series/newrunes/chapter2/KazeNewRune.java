@@ -8,7 +8,6 @@ import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.series.overworld.wind.mob.WindSkeletonSpawnController;
 import fun.wraq.process.func.ChangedAttributesModifier;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -68,10 +67,5 @@ public class KazeNewRune extends WraqCurios implements RuneItem, UsageOrGetWayDe
     }
 
     public static void onHit(Player player) {
-        if (WraqCurios.hasCurios(player, NewRuneItems.KAZE_NEW_RUNE.get())) {
-            ChangedAttributesModifier.addAttributeModifier(player, ChangedAttributesModifier.movementSpeedUp,
-                    "kazeNewRuneMovementSpeed", 0.2, 40, true);
-            BuffSystem.sendEffectLastTime(player, NewRuneItems.KAZE_NEW_RUNE.get(), 40);
-        }
     }
 }

@@ -1,14 +1,14 @@
 package fun.wraq.series.instance.series.devil;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.display.ForgeItem;
+import fun.wraq.common.impl.inslot.InCuriosOrEquipSlotAttributesModify;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.ore.OreItems;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -22,15 +22,17 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.WeakHashMap;
 
-public class DevilAttackArmor extends WraqArmor implements ForgeItem {
+public class DevilAttackArmor extends WraqArmor implements ForgeItem, InCuriosOrEquipSlotAttributesModify {
+
+    private static final Map<Player, Integer> RAGE_END_TICK_MAP = new WeakHashMap<>();
+    private static final int RAGE_DURATION = 200;
+    private static final double ADAPTIVE_POWER_MAX = 50;
 
     public DevilAttackArmor(ModArmorMaterials Material, Type Slots, Properties itemProperties) {
         super(Material, Slots, itemProperties);
-        Utils.defence.put(this, 50d);
-        Utils.maxHealth.put(this, 8000d);
-        Utils.manaRecover.put(this, 8d);
         Utils.levelRequire.put(this, 150);
     }
 
@@ -43,12 +45,11 @@ public class DevilAttackArmor extends WraqArmor implements ForgeItem {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Component.literal("封魔者之怒").withStyle(style));
-        components.add(Component.literal(" 受到来自怪物的伤害时，为你提供等同于怪物").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.attackDamage("50%")).
-                append(Component.literal("的").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.attackDamage("")).
-                append(Component.literal("加成，持续2s").withStyle(ChatFormatting.WHITE)));
+        ComponentUtils.descriptionPassive(components, Te.s("封魔者之怒", style));
+        components.add(Component.literal(" 受到魔法伤害时，获得10s的").withStyle(ChatFormatting.WHITE).
+                append(Component.literal("封魔者之怒").withStyle(style)));
+        components.add(Component.literal(" 每2%已损失生命值提供").withStyle(ChatFormatting.WHITE).
+                append(ComponentUtils.AttributeDescription.adaptivePower("1%", false)));
         return components;
     }
 
@@ -62,24 +63,43 @@ public class DevilAttackArmor extends WraqArmor implements ForgeItem {
         return true;
     }
 
-    public static WeakHashMap<Player, Double> DevilAttackArmorPassiveNumMap = new WeakHashMap<>();
-    public static WeakHashMap<Player, Integer> DevilAttackArmorPassiveTickMap = new WeakHashMap<>();
-
-    public static void DevilAttackArmorPassive(Player player, Mob mob) {
-        if (player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.DEVIL_ATTACK_CHEST.get())) {
-            int TickCount = Tick.get();
-            DevilAttackArmorPassiveNumMap.put(player,
-                    MobSpawn.MobBaseAttributes.getMobBaseAttribute(mob, MobSpawn.MobBaseAttributes.attackDamage) * 0.5);
-            DevilAttackArmorPassiveTickMap.put(player, TickCount + 40);
-            BuffSystem.sendEffectLastTime(player, ModItems.DEVIL_BLOOD.get().getDefaultInstance(), 40);
+    @Override
+    public List<Attribute> getAttributes(Player player, ItemStack stack) {
+        if (stack.getItem() != this) {
+            return List.of();
         }
+        if (Tick.get() >= RAGE_END_TICK_MAP.getOrDefault(player, 0)) {
+            return List.of();
+        }
+        double missingHealthRate = 1 - player.getHealth() / player.getMaxHealth();
+        if (missingHealthRate <= 0) {
+            return List.of();
+        }
+        return List.of(new Attribute(Utils.adaptivePower, missingHealthRate * ADAPTIVE_POWER_MAX));
+    }
+
+    /**
+     * 受到魔法伤害时触发封魔者之怒（由魔法伤害结算路径调用）。
+     */
+    public static void onMagicDamageTaken(Player player) {
+        if (player.level().isClientSide) {
+            return;
+        }
+        if (!player.getItemBySlot(EquipmentSlot.CHEST).is(ModItems.DEVIL_ATTACK_CHEST.get())) {
+            return;
+        }
+        RAGE_END_TICK_MAP.put(player, Tick.get() + RAGE_DURATION);
+        BuffSystem.sendEffectLastTime(player,
+                ModItems.DEVIL_ATTACK_CHEST.get().getDefaultInstance(), RAGE_DURATION);
+    }
+
+    /**
+     * 兼容旧调用点：旧的“怪物攻击力50%转攻击力”被动已移除。
+     */
+    public static void DevilAttackArmorPassive(Player player, Mob mob) {
     }
 
     public static double DevilAttackArmorPassiveExDamage(Player player) {
-        int TickCount = Tick.get();
-        if (DevilAttackArmorPassiveTickMap.containsKey(player)
-                && DevilAttackArmorPassiveTickMap.get(player) > TickCount)
-            return DevilAttackArmorPassiveNumMap.get(player);
         return 0;
     }
 

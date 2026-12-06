@@ -286,9 +286,6 @@
   "vmd:bunker_attack_crest_3": [
     "挑战「熔蚀」获得"
   ],
-  "vmd:bunker_book": [
-    "在锻造台锻造获得"
-  ],
   "vmd:bunker_boots_0": [
     "击杀「熔魂、地堡骑士、熔心之火、地堡弓手」概率掉落",
     "在锻造台锻造获得"
@@ -336,9 +333,6 @@
   "vmd:bunker_helmet_2": [
     "在锻造台锻造获得"
   ],
-  "vmd:bunker_knife": [
-    "在锻造台锻造获得"
-  ],
   "vmd:bunker_leggings_0": [
     "击杀「熔魂、地堡骑士、熔心之火、地堡弓手」概率掉落",
     "在锻造台锻造获得"
@@ -363,9 +357,6 @@
     "挑战「熔蚀」获得"
   ],
   "vmd:bunker_sceptre": [
-    "在锻造台锻造获得"
-  ],
-  "vmd:bunker_shield": [
     "在锻造台锻造获得"
   ],
   "vmd:bunker_soul": [
@@ -538,15 +529,6 @@
   ],
   "vmd:copper_hammer": [
     "在「阶段3商人」处获取"
-  ],
-  "vmd:dark_moon_book": [
-    "在锻造台锻造获得"
-  ],
-  "vmd:dark_moon_knife": [
-    "在锻造台锻造获得"
-  ],
-  "vmd:dark_moon_shield": [
-    "在锻造台锻造获得"
   ],
   "vmd:dazzling_diamond": [
     "在每周商店兑换"

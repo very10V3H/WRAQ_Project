@@ -5,7 +5,6 @@ import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import fun.wraq.series.newrunes.chapter6.MoonNewRune;
 import net.minecraft.ChatFormatting;
@@ -62,8 +61,8 @@ public class DarkRune extends WraqCurios implements RuneItem {
     public void tick(Player player) {
         int count = MoonNewRune.getPassiveCount(player);
         if (count > 0) {
-            BuffSystem.sendEffectLastTime(player, NewRuneItems.MOON_NEW_RUNE.get(), count, true);
-        } else BuffSystem.removeEffectLastTime(player, NewRuneItems.MOON_NEW_RUNE.get());
+            BuffSystem.sendEffectLastTime(player, this, count, true);
+        } else BuffSystem.removeEffectLastTime(player, this);
     }
 
     @Override

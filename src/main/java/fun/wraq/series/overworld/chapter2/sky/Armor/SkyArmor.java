@@ -14,6 +14,11 @@ import net.minecraft.world.item.Items;
 
 import java.util.List;
 
+/**
+ * 天际套装（拆分后保留胸甲「天空之心」与靴子「天空之迹」）。
+ * 天空之心：适应之力+10、护甲+10、魔法抗性+10。
+ * 天空之迹：移动速度+15%（被动「登天」由 SkyStepHeightHandler 实现）。
+ */
 public class SkyArmor extends WraqArmor implements ForgeItem {
 
     public SkyArmor(ArmorMaterial armorMaterial, Type type, Properties properties) {
@@ -23,8 +28,9 @@ public class SkyArmor extends WraqArmor implements ForgeItem {
             Utils.defence.put(this, 10d);
         }
         if (type.equals(Type.CHESTPLATE)) {
-            Utils.defence.put(this, 20d);
-            Utils.maxHealth.put(this, 2000d);
+            Utils.adaptivePower.put(this, 10d);
+            Utils.defence.put(this, 10d);
+            Utils.manaDefence.put(this, 10d);
         }
         if (type.equals(Type.LEGGINGS)) {
             Utils.maxHealth.put(this, 4000d);
@@ -32,9 +38,10 @@ public class SkyArmor extends WraqArmor implements ForgeItem {
         }
         if (type.equals(Type.BOOTS)) {
             Utils.movementSpeedCommon.put(this, 0.15);
-            Utils.maxHealth.put(this, 2000d);
         }
-        Utils.attackDamage.put(this, 50d);
+        if (type.equals(Type.HELMET) || type.equals(Type.LEGGINGS)) {
+            Utils.attackDamage.put(this, 50d);
+        }
         Utils.levelRequire.put(this, 72);
     }
 

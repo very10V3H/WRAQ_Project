@@ -25,11 +25,9 @@ public class BoneImpKnife extends WraqOffHandItem implements ForgeItem {
 
     public BoneImpKnife(Properties properties, Component type) {
         super(properties, type);
-        Utils.attackDamage.put(this, 277d);
-        Utils.defencePenetration0.put(this, 6d);
-        Utils.critRate.put(this, 0.17);
         Utils.critDamage.put(this, 0.1);
-        Utils.expUp.put(this, 0.77);
+        Utils.defencePenetration0.put(this, 10d);
+        Utils.expUp.put(this, 0.25);
         Utils.levelRequire.put(this, 210);
     }
 

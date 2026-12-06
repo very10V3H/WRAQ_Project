@@ -26,14 +26,11 @@ public class SuperColdDragonSword extends WraqSword implements SuperColdDragonWe
     public SuperColdDragonSword(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.attackDamage.put(this, new double[]{3000, 3500, 4500}[tier]);
-        Utils.defencePenetration0.put(this, new double[]{60, 75, 90}[tier]);
-        Utils.healthSteal.put(this, 0.08);
-        Utils.critRate.put(this, 0.35);
-        Utils.critDamage.put(this, new double[]{0.1, 0.15, 0.25}[tier]);
+        Utils.attackDamage.put(this, new double[]{140, 170, 200}[tier]);
+        Utils.defencePenetration0.put(this, new double[]{40, 55, 70}[tier]);
+        Utils.critRate.put(this, new double[]{0.2, 0.25, 0.3}[tier]);
         Utils.levelRequire.put(this, 225);
-        Utils.maxHealth.put(this, new double[]{10000, 12000, 15000}[tier]);
-        Utils.coolDownDecrease.put(this, 0.28);
+        Utils.coolDownDecrease.put(this, new double[]{0.4, 0.55, 0.7}[tier]);
         Element.iceElementValue.put(this, new double[]{2.5, 3.5, 5}[tier]);
         items.add(this);
     }

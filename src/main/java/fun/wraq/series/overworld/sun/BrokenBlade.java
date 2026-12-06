@@ -18,7 +18,7 @@ public class BrokenBlade extends WraqCurios {
     private final int tier;
     public BrokenBlade(Properties properties, int tier) {
         super(properties);
-        Utils.attackDamage.put(this, 70d);
+        Utils.attackDamage.put(this, 25d);
         Utils.levelRequire.put(this, 150);
         this.tier = tier;
     }

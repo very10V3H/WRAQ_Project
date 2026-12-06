@@ -77,6 +77,6 @@ public class LakeSceptre extends WraqSceptre implements OnHitEffectEquip {
                 new StableAttributesModifier("lakeSceptrePassiveCooldown", (this.num + 1) * 0.1, Tick.get() + 80));
         StableAttributesModifier.addAttributeModifier(player, StableAttributesModifier.playerMovementSpeedModifier,
                 new StableAttributesModifier("lakeSceptrePassiveMovementSpeed", (this.num + 1) * 0.03, Tick.get() + 80));
-        BuffSystem.sendEffectLastTime(player, ModItems.LAKE_SCEPTRE_0.get(), 40);
+        BuffSystem.sendEffectLastTime(player, this, 40);
     }
 }

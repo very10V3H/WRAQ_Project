@@ -9,7 +9,6 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.particles.ParticleTypes;
@@ -70,22 +69,6 @@ public class NetherNewRune extends WraqCurios implements RuneItem, UsageOrGetWay
     public static WeakHashMap<Mob, Boolean> trigMob = new WeakHashMap<>();
 
     public static void onKill(Player player, Mob mob) {
-        if (!WraqCurios.hasCurios(player, NewRuneItems.NETHER_NEW_RUNE.get())) return;
-        if (trigMob.containsKey(mob)) return;
-        trigMob.put(mob, true);
-        List<Mob> mobList = mob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 6, 6, 6));
-        List<Player> players = mob.level().getEntitiesOfClass(Player.class, AABB.ofSize(mob.position(), 16, 16, 16));
-        ParticleProvider.createSpaceRangeParticle((ServerLevel) player.level(), mob.position(), 3, 10, ParticleTypes.FLAME);
-
-        players.forEach(player1 -> {
-            MySound.soundToPlayer(player1, SoundEvents.BLAZE_SHOOT, mob.getEyePosition());
-        });
-
-        mobList.removeIf(mob1 -> mob1.distanceTo(mob) > 3 || !mob1.isAlive());
-        mobList.forEach(mob1 -> {
-            Damage.causeAttackDamageToMonsterOnlyComputeDefence(player, mob1, mob.getMaxHealth() * 0.08);
-            Damage.causeTrueDamageToMonster(player, mob1, PlayerAttributes.attackDamage(player));
-        });
     }
 
     @Override

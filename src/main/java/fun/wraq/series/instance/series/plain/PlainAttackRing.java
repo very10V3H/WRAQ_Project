@@ -16,7 +16,7 @@ public class PlainAttackRing extends WraqCurios implements Decomposable {
 
     public PlainAttackRing(Properties p_41383_, int level) {
         super(p_41383_);
-        Utils.attackDamage.put(this, new double[]{30, 60, 90, 120}[level]);
+        Utils.attackDamage.put(this, new double[]{5, 10, 15, 20}[level]);
     }
 
     @Override

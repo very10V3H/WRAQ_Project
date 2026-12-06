@@ -6,7 +6,6 @@ import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.events.mob.chapter1.PlainZombieSpawnController;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -50,7 +49,7 @@ public class PlainNewRune extends WraqCurios implements RuneItem, UsageOrGetWayD
     }
 
     public static boolean isOn(Player player) {
-        return WraqCurios.hasCurios(player, NewRuneItems.PLAIN_NEW_RUNE.get());
+        return false;
     }
 
     public static double playerHealthRecover(Player player) {

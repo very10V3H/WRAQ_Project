@@ -1,5 +1,6 @@
 package fun.wraq.series.nether.equip.attack;
 
+import fun.wraq.common.attribute.BasicAttributeDescription;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -15,19 +16,13 @@ import java.util.List;
 
 public class NetherPower extends Item {
 
-    protected double ManaDamage = 20;
-    protected double ManaBreakDenfence = 0.2f;
-    protected double ManaReply = 5;
-    protected double CoolDown = 0.1f;
-
     public NetherPower(Properties p_41383_) {
         super(p_41383_);
-        Utils.attackDamage.put(this, 30d);
-        Utils.defencePenetration.put(this, 0.2);
-        Utils.manaDamage.put(this, ManaDamage);
-        Utils.manaPenetration.put(this, ManaBreakDenfence);
-        Utils.manaRecover.put(this, ManaReply);
-        Utils.coolDownDecrease.put(this, CoolDown);
+        Utils.adaptivePower.put(this, 4d);
+        Utils.defencePenetration.put(this, 0.04);
+        Utils.manaPenetration.put(this, 0.04);
+        Utils.manaRecover.put(this, 4d);
+        Utils.coolDownDecrease.put(this, 0.04);
         Utils.offHandTag.put(this, 1d);
         Utils.weaponList.add(this);
     }
@@ -38,6 +33,7 @@ public class NetherPower extends Item {
         components.add(Component.literal("副手                   ").withStyle(ChatFormatting.GOLD).append(Component.literal("能量矩阵").withStyle(ChatFormatting.LIGHT_PURPLE)));
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, CustomStyle.styleOfNether, ChatFormatting.WHITE);
         ComponentUtils.descriptionOfBasic(components);
+        BasicAttributeDescription.BasicAttributeCommonDescription(components, stack);
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, CustomStyle.styleOfNether, ChatFormatting.WHITE);
         ComponentUtils.suffixOfNether(components);
         super.appendHoverText(stack, level, components, flag);

@@ -29,7 +29,6 @@ public class EndPower extends Item implements ActiveItem {
         super(p_41383_);
         this.Level = level;
         Utils.powerTag.put(this, 1d);
-        Utils.weaponList.add(this);
     }
 
     public int getLevel() {

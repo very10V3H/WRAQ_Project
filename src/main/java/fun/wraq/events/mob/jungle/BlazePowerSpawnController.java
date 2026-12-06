@@ -12,7 +12,6 @@ import fun.wraq.process.func.damage.Dot;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import net.mcreator.borninchaosv.entity.SearedSpiritEntity;
 import net.mcreator.borninchaosv.init.BornInChaosV1ModEntities;
 import net.minecraft.ChatFormatting;
@@ -100,8 +99,7 @@ public class BlazePowerSpawnController extends JungleMobSpawnController {
                 new ItemAndRate(ModItems.VOLCANO_SOUL.get(), 3),
                 new ItemAndRate(ModItems.GOLD_COIN.get(), 1),
                 new ItemAndRate(ModItems.GEM_PIECE.get(), 3),
-                new ItemAndRate(ModItems.FIRE_ELEMENT_PIECE_0.get(), 4),
-                new ItemAndRate(NewRuneItems.VOLCANO_NEW_RUNE.get(), 0.02)
+                new ItemAndRate(ModItems.FIRE_ELEMENT_PIECE_0.get(), 4)
         );
     }
 

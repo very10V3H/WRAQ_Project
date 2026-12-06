@@ -10,7 +10,6 @@ import fun.wraq.events.mob.chapter2.LightningZombieController;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -74,21 +73,7 @@ public class LightningNewRune extends WraqCurios implements RuneItem, UsageOrGet
     public static Map<String, Integer> cooldownMap = new HashMap<>();
 
     public static boolean isOn(Player player) {
-        return WraqCurios.hasCurios(player, NewRuneItems.LIGHTNING_NEW_RUNE.get());
-    }
-
-    @Override
-    public void tick(Player player) {
-        if (!isOn(player)) {
-            BuffSystem.removeEffectLastTime(player, NewRuneItems.LIGHTNING_NEW_RUNE.get());
-            return;
-        }
-        int tick = Tick.get();
-        String name = player.getName().getString();
-        if (!cooldownMap.containsKey(name) || cooldownMap.get(name) == tick) {
-            cooldownMap.put(name, tick);
-            BuffSystem.sendEffectLastTime(player, NewRuneItems.LIGHTNING_NEW_RUNE.get(), 0, true);
-        }
+        return false;
     }
 
     public static void onHit(Player player, Mob mob) {
@@ -98,7 +83,6 @@ public class LightningNewRune extends WraqCurios implements RuneItem, UsageOrGet
         Random random = new Random();
         if (!cooldownMap.containsKey(name) || cooldownMap.get(name) < tick) {
             cooldownMap.put(name, tick + 160);
-            BuffSystem.sendCoolDownTime(player, NewRuneItems.LIGHTNING_NEW_RUNE.get(), 160);
             List<Mob> mobList = mob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 16, 16, 16));
             mobList.removeIf(mob1 -> mob1.distanceTo(mob) > 8);
             mobList.forEach(soleMob -> {

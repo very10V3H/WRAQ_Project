@@ -124,7 +124,6 @@
   "item.vmd.speiron": "匠人铁锭",
   "item.vmd.skybow": "天空之隼",
   "item.vmd.sky_sword": "天空之锋",
-  "item.vmd.sky_sceptre": "天空之杖",
   "item.vmd.skyline": "Sky-Line",
   "item.vmd.skysoul": "天空碎片",
   "item.vmd.skyrune": "天空宝石",
@@ -140,7 +139,6 @@
   "item.vmd.evokersword1": "魔源之杖¹",
   "item.vmd.evokersword2": "魔源之杖²",
   "item.vmd.evokersword3": "魔源之杖³",
-  "item.vmd.plainsceptre0": "生机法杖",
   "item.vmd.lifemanaarmorchest": "生机魔力胸甲",
   "item.vmd.lifemanaarmorleggings": "生机魔力护腿",
   "item.vmd.lifemanaarmorboots": "生机魔力靴子",
@@ -188,10 +186,6 @@
   "item.vmd.lake_gem": "澈源宝石",
   "item.vmd.volcano_gem": "火山宝石",
   "item.vmd.snow_gem": "冰川宝石",
-  "item.vmd.islandarmorhelmet": "唤雷之顶",
-  "item.vmd.islandarmorchest": "唤雷之心",
-  "item.vmd.islandarmorleggings": "唤雷之源",
-  "item.vmd.islandarmorboots": "唤雷之基",
   "item.vmd.seasword0": "灵魂救赎者",
   "item.vmd.seasword1": "灵魂救赎者¹",
   "item.vmd.seasword2": "灵魂救赎者²",
@@ -267,9 +261,7 @@
   "item.vmd.lightningchange": "唤雷符",
   "item.vmd.gembag": "四元饰品袋",
   "item.vmd.randomgempiece": "四元饰品碎片",
-  "item.vmd.skyarmorhelmet": "天空之眼",
   "item.vmd.skyarmorchest": "天空之心",
-  "item.vmd.skyarmorleggings": "天空之翼",
   "item.vmd.skyarmorboots": "天空之迹",
   "item.vmd.nethermagmapower": "下界熔岩能量",
   "item.vmd.netherhelmet_fg": "要塞之核锻造图",
@@ -413,10 +405,6 @@
   "item.vmd.mine_leggings_fd": "矿工裤锻造图",
   "item.vmd.wheat_armor_chest": "稻草甲",
   "item.vmd.sakura_demon_sword": "妖刀-樱",
-  "item.vmd.mine_helmet": "铁铁铁铁铁头",
-  "item.vmd.mine_chest": "矿洞胸甲",
-  "item.vmd.mine_leggings": "矿洞护腿",
-  "item.vmd.mine_boots": "矿洞靴子",
   "item.vmd.snowarmorhelmet": "冰川头盔",
   "item.vmd.snowarmorchest": "冰川胸甲",
   "item.vmd.snowarmorleggings": "冰川护腿",
@@ -505,9 +493,6 @@
   "item.vmd.magma_sceptre_1": "爆裂魔杖¹",
   "item.vmd.magma_sceptre_2": "爆裂魔杖²",
   "item.vmd.magma_sceptre_3": "爆裂魔杖³",
-  "item.vmd.plainbow0": "平原长弓",
-  "item.vmd.forestbow0": "森林长弓",
-  "item.vmd.volcanobow0": "熔岩长弓",
   "item.vmd.worldsoul1": "熵尘",
   "item.vmd.worldsoul2": "群屑",
   "item.vmd.worldsoul3": "隙石",
@@ -826,15 +811,7 @@
   "item.vmd.showdicker_bow_paper": "阿瓦罗萨的寒冰之弓获取券",
   "item.vmd.showdicker_bow": "阿瓦罗萨的寒冰之弓",
   "item.vmd.earth_mana_curios": "地蕴魔力吊坠",
-  "item.vmd.earth_mana_helmet": "地蕴魔力头盔",
-  "item.vmd.earth_mana_chest": "地蕴魔力胸甲",
-  "item.vmd.earth_mana_leggings": "地蕴魔力护腿",
-  "item.vmd.earth_mana_boots": "地蕴魔力靴子",
   "item.vmd.blood_mana_curios": "腥月魔力吊坠",
-  "item.vmd.blood_mana_helmet": "腥月魔力头盔",
-  "item.vmd.blood_mana_chest": "腥月魔力胸甲",
-  "item.vmd.blood_mana_leggings": "腥月魔力护腿",
-  "item.vmd.blood_mana_boots": "腥月魔力靴子",
   "item.vmd.earth_mana_soul": "地蕴魔力",
   "item.vmd.blood_mana_soul": "腥月魔力",
   "item.vmd.earth_mana_rune": "稳定地蕴魔力",
@@ -929,12 +906,8 @@
   "item.vmd.moon_bow": "尘风",
   "item.vmd.moon_bow_bell": "贝尔的尘风",
   "item.vmd.moon_bow_e": "锐化尘风",
-  "item.vmd.moon_sceptre": "穹玉",
-  "item.vmd.moon_sceptre_bell": "贝尔的穹玉",
-  "item.vmd.moon_sceptre_e": "锐化穹玉",
   "item.vmd.moon_sword_forge_draw": "星蚀锻造图",
   "item.vmd.moon_bow_forge_draw": "尘风锻造图",
-  "item.vmd.moon_sceptre_forge_draw": "穹玉锻造图",
   "item.vmd.moon_curios": "朔望馈赠",
   "item.vmd.moon_attack_gem": "尘月明镜宝石",
   "item.vmd.moon_mana_gem": "尘月天镜宝石",
@@ -1410,10 +1383,6 @@
 
   "item.vmd.to_nether": "下界珍珠",
 
-  "item.vmd.plain_curios": "平原符石",
-  "item.vmd.forest_curios": "森林符石",
-  "item.vmd.lake_curios": "澈源符石",
-  "item.vmd.volcano_curios": "火山符石",
 
   "item.vmd.equip_piece0": "粗糙锻造碎片",
   "item.vmd.equip_piece1": "优秀锻造碎片",
@@ -1442,9 +1411,7 @@
   "item.vmd.supply_box_tier_2": "丰饶补给包",
   "item.vmd.supply_box_tier_3": "富饶补给包",
 
-  "item.vmd.lake_sceptre0": "澈源之杖",
 
-  "item.vmd.lake_bow0": "澈源之弓",
 
   "item.vmd.lavender_bracelet": "薰衣草水晶手环",
 
@@ -1454,7 +1421,6 @@
   "item.vmd.revenant_golden_helmet": "焰烬头盔",
   "item.vmd.nether_hand": "燃魂拳套",
 
-  "item.vmd.end_rune": "末影符石",
 
   "item.vmd.ice_belt": "冰霜腰带",
 
@@ -1550,8 +1516,6 @@
   "item.vmd.weak_piece_2": "中型脆弱本源元素碎片",
 
   "item.vmd.uniform_piece": "未编辑的因子",
-  "item.vmd.empty_rune": "空白符石",
-  "item.vmd.evoker_new_rune": "魔源符石",
 
   "item.vmd.gold_coin_lottery": "金币礼包",
   "item.vmd.skin_template_paper": "时装模板兑换券",
@@ -1559,15 +1523,7 @@
   "item.vmd.pick_upgrade_paper": "拾取升级兑换券",
   "item.vmd.inception_upgrade_paper": "嵌套升级兑换券",
 
-  "item.vmd.mine_new_rune": "层岩符石",
-  "item.vmd.husk_new_rune": "岩灵符石",
-  "item.vmd.lightning_new_rune": "雷光符石",
-  "item.vmd.nether_new_rune": "下界符石",
-  "item.vmd.castle_new_rune": "暗黑城堡符石",
 
-  "item.vmd.sky_new_rune": "天空符石",
-  "item.vmd.kaze_new_rune": "疾风符石",
-  "item.vmd.moon_new_rune": "尘月符石",
 
   "item.vmd.vd_sword": "全熵利刃",
   "item.vmd.vd_bow": "全熵长弓",
@@ -1862,9 +1818,6 @@
   "item.vmd.warden_knife": "远古匕首",
   "item.vmd.warden_book": "远古魔导书",
 
-  "item.vmd.dark_moon_shield": "远古手盾 - 天明隐月",
-  "item.vmd.dark_moon_knife": "远古匕首 - 天明隐月",
-  "item.vmd.dark_moon_book": "远古魔导书 - 天明隐月",
 
   "item.vmd.harbinger_ingot": "鹰眼钢材",
   "item.vmd.harbinger_heart": "先驱者之心",
@@ -1903,9 +1856,6 @@
   "item.vmd.bunker_bow": "熔弦",
   "item.vmd.bunker_sceptre": "熔烛",
 
-  "item.vmd.bunker_shield": "鎏金手盾 - 隐月熔心",
-  "item.vmd.bunker_knife": "鎏金匕首 - 隐月熔心",
-  "item.vmd.bunker_book": "鎏金魔典 - 隐月熔心",
 
   "item.vmd.bunker_curio_0": "熔融之心 - 白灼",
   "item.vmd.bunker_curio_1": "熔融之心 - 炽热",
@@ -2077,7 +2027,6 @@
   "item.vmd.qing_ming_reborn_chest": "清明往生包",
   "item.vmd.qing_ming_qing_tuan_chest": "清明青团包",
 
-  "curios.identifier.rune": "符石",
   "curios.identifier.crest": "纹章",
   "curios.identifier.uniform_curio": "因子",
   "curios.identifier.holy": "圣器",

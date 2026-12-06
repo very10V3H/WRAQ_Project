@@ -16,10 +16,10 @@ public class EarthManaCurios extends WraqCurios {
 
     public EarthManaCurios(Properties p_41383_, int tier) {
         super(p_41383_);
-        Utils.manaDefence.put(this, tier == 0 ? 4d : 8d);
-        Utils.manaDamage.put(this, tier == 0 ? 200d : 400d);
+        Utils.manaDefence.put(this, tier == 0 ? 10d : 20d);
+        Utils.manaDamage.put(this, tier == 0 ? 20d : 30d);
         Utils.manaHealthSteal.put(this, tier == 0 ? 0.04 : 0.08);
-        Utils.manaRecover.put(this, tier == 0 ? 8d : 16d);
+        Utils.manaRecover.put(this, tier == 0 ? 4d : 8d);
         Utils.curiosList.add(this);
     }
 

@@ -23,7 +23,7 @@ public class SmithHammer extends WraqCurios {
         super(properties);
         this.tier = tier;
         Utils.critDamage.put(this, tier * 0.01);
-        Utils.manaPenetration0.put(this, tier * 10d);
+        Utils.manaPenetration0.put(this, new double[]{3, 5, 7, 9, 11, 13, 15, 17, 19}[tier]);
     }
 
     @Override

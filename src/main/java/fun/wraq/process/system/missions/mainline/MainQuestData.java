@@ -71,10 +71,8 @@ public final class MainQuestData {
             List.of(
                     new Reward(() -> new ItemStack(ModItems.SKY_SWORD.get())),
                     new Reward(() -> new ItemStack(ModItems.SKY_BOW.get())),
-                    new Reward(() -> new ItemStack(ModItems.SKY_SCEPTRE.get())),
                     new Reward(() -> new ItemStack(ModItems.GRAVITY_BYPASS_DEVICE.get())),
                     new Reward(() -> new ItemStack(ModItems.BACK_SPAWN_TICKET.get())),
-                    new Reward(() -> new ItemStack(ModItems.SKY_LINE.get())),
                     new Reward(() -> new ItemStack(Items.GOLDEN_CARROT, 32)),
                     new Reward(() -> new ItemStack(Items.BAKED_POTATO, 32)),
                     new Reward(() -> {
@@ -89,7 +87,7 @@ public final class MainQuestData {
                             Te.s("【剧情占位】维瑞阿契带着天空城，在诸大陆之间做没有尽头的巡游。"),
                             Te.s("【剧情占位】作为曾经的一员，你再次收到联合研院的委托，展开一场没有期限的考察。"),
                             Te.s("考察员唯一的任务：探索各地，协助居民处理本源灾害。"),
-                            Te.s("这些是给你的基础物资：天空之锋、天空之隼、天空之杖，还有一些食物和鞘翅。"),
+                            Te.s("这些是给你的基础物资：天空之锋、天空之隼，还有一些食物和鞘翅。"),
                             Te.s("可以先熟悉一下基础操作 Z 翻滚；N 打开技能界面"),
                             Te.s("打开物品栏可以领取每日补给。都收好之后，去和城主索尔谈谈。")),
                     List.of(),

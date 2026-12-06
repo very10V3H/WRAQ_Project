@@ -24,5 +24,9 @@ run
 # codegraph index (149 MB, machine-local)
 .codegraph
 
+# local temporary files
+/.tmp*
+/tmp/
+
 # Files from Forge MDK
 forge*changelog.txt

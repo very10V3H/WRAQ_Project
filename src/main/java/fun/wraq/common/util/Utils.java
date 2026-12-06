@@ -35,6 +35,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.*;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
@@ -285,26 +286,14 @@ public class Utils {
 
         CoolDownItem.add(ModItems.PLAIN_SWORD_0.get());
         CoolDownItem.add(ModItems.FOREST_SWORD_0.get());
-        CoolDownItem.add(ModItems.FOREST_SWORD_4.get());
         CoolDownItem.add(ModItems.LAKE_SWORD_0.get());
         CoolDownItem.add(ModItems.VOLCANO_SWORD_0.get());
-        CoolDownItem.add(ModItems.VOLCANO_SWORD_4.get());
         CoolDownItem.add(ModItems.SNOW_SWORD_0.get());
-        CoolDownItem.add(ModItems.SNOW_SWORD_4.get());
         CoolDownItem.add(ModItems.MANA_SWORD.get());
-        CoolDownItem.add(ModItems.MANA_SWORD_1.get());
         CoolDownItem.add(ModItems.QUARTZ_SABRE.get());
         CoolDownItem.add(ModItems.QUARTZ_SWORD.get());
         CoolDownItem.add(ModItems.SEA_SWORD_0.get());
-        CoolDownItem.add(ModItems.SEA_SWORD_1.get());
-        CoolDownItem.add(ModItems.SEA_SWORD_2.get());
-        CoolDownItem.add(ModItems.SEA_SWORD_3.get());
-        CoolDownItem.add(ModItems.SEA_SWORD_4.get());
         CoolDownItem.add(ModItems.HUSK_SWORD_0.get());
-        CoolDownItem.add(ModItems.HUSK_SWORD_1.get());
-        CoolDownItem.add(ModItems.HUSK_SWORD_2.get());
-        CoolDownItem.add(ModItems.HUSK_SWORD_3.get());
-        CoolDownItem.add(ModItems.HUSK_SWORD_4.get());
         CoolDownItem.add(WindItems.WIND_SWORD_0.get());
         CoolDownItem.add(WindItems.WIND_SWORD_1.get());
         CoolDownItem.add(WindItems.WIND_SWORD_2.get());
@@ -693,11 +682,98 @@ public class Utils {
 
     public static WeakHashMap<Player, Integer> MeteoritePenetrationTimeMap = new WeakHashMap<>();
 
-    public static WeakHashMap<Mob, Integer> SnowShieldMobEffectMap = new WeakHashMap<>();
-    public static WeakHashMap<Player, Double> SnowShieldPlayerEffectMap = new WeakHashMap<>();
-    public static WeakHashMap<Player, Integer> SnowShieldPlayerEffectTickMap = new WeakHashMap<>();
-
     public static List<Item> weaponList = new ArrayList<>();
+
+    /**
+     * 图鉴武器顺序由 weaponList 的插入顺序决定。
+     * 在全部物品注册完成后重排，避免移动大量 DeferredRegister 造成的注册风险。
+     */
+    public static void reorderWeaponList() {
+        List<Item> reordered = new ArrayList<>(weaponList);
+
+        List<Item> souls = extractWeapons(reordered, key ->
+                key.equals("soulbow") || key.equals("soulsword") || key.equals("soulsceptre"));
+        int firstPlain = indexOfFirst(reordered, key ->
+                key.startsWith("plainsword") || key.startsWith("plainbow") || key.startsWith("plainsceptre"));
+        if (!souls.isEmpty()) {
+            reordered.addAll(Math.max(0, firstPlain), souls);
+        }
+
+        List<Item> plainBoss = extractWeapons(reordered, key -> key.equals("plain_boss_sceptre"));
+        int lastPlain = indexOfLast(reordered, key ->
+                key.startsWith("plainsword") || key.startsWith("plainbow") || key.startsWith("plainsceptre"));
+        if (!plainBoss.isEmpty()) {
+            reordered.addAll(lastPlain + 1, plainBoss);
+        }
+
+        List<Item> sakura = extractWeapons(reordered, key ->
+                key.equals("sakura_demon_sword") || key.equals("sakura_bow"));
+        int lastCastle = indexOfLast(reordered, key -> key.startsWith("castle_"));
+        if (!sakura.isEmpty()) {
+            reordered.addAll(lastCastle + 1, sakura);
+        }
+
+        List<Item> wind = extractWeapons(reordered, key -> key.startsWith("wind_sword"));
+        int lastIce = indexOfLast(reordered, key ->
+                key.startsWith("ice_holy_sword") || key.startsWith("ice_holy_sceptre") || key.startsWith("ice_holy_bow")
+                        || key.startsWith("ice_sword") || key.startsWith("ice_bow") || key.startsWith("ice_sceptre")
+                        || key.startsWith("frost_"));
+        if (!wind.isEmpty()) {
+            reordered.addAll(lastIce + 1, wind);
+        }
+
+        List<Item> special = new ArrayList<>();
+        special.addAll(extractWeapons(reordered, key ->
+                key.startsWith("life_element_") || key.startsWith("water_element_") || key.startsWith("fire_element_")));
+        special.addAll(extractWeapons(reordered, key ->
+                key.equals("kanupus_sword") || key.equals("shiro_bow") || key.equals("nether_sceptre_ex")));
+        special.addAll(extractWeapons(reordered, key -> key.startsWith("silver_dragon_blood_")));
+        special.addAll(extractWeapons(reordered, key -> key.startsWith("silver_dragon_assassin_pickaxe")));
+        special.addAll(extractWeapons(reordered, key -> key.startsWith("inari_bow")));
+        special.addAll(extractWeapons(reordered, key -> key.startsWith("deep_sea_legendary")));
+        special.addAll(extractWeapons(reordered, key ->
+                key.equals("vd_sword") || key.equals("vd_bow") || key.equals("vd_sceptre")));
+        reordered.addAll(special);
+
+        weaponList.clear();
+        weaponList.addAll(reordered);
+    }
+
+    private static List<Item> extractWeapons(List<Item> list, java.util.function.Predicate<String> predicate) {
+        List<Item> extracted = new ArrayList<>();
+        java.util.Iterator<Item> iterator = list.iterator();
+        while (iterator.hasNext()) {
+            Item item = iterator.next();
+            if (predicate.test(itemKey(item))) {
+                extracted.add(item);
+                iterator.remove();
+            }
+        }
+        return extracted;
+    }
+
+    private static int indexOfFirst(List<Item> list, java.util.function.Predicate<String> predicate) {
+        for (int i = 0; i < list.size(); i++) {
+            if (predicate.test(itemKey(list.get(i)))) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private static int indexOfLast(List<Item> list, java.util.function.Predicate<String> predicate) {
+        for (int i = list.size() - 1; i >= 0; i--) {
+            if (predicate.test(itemKey(list.get(i)))) {
+                return i;
+            }
+        }
+        return list.size() - 1;
+    }
+
+    private static String itemKey(Item item) {
+        var resourceLocation = ForgeRegistries.ITEMS.getKey(item);
+        return resourceLocation == null ? "" : resourceLocation.getPath();
+    }
     public static List<Item> armorList = new ArrayList<>();
     public static List<Item> curiosList = new ArrayList<>();
     public static List<Item> customizedList = new ArrayList<>();

@@ -28,14 +28,14 @@ public class SummerCuriosOrEquip2024 extends WraqCurios implements InCuriosOrEqu
     public SummerCuriosOrEquip2024(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.maxHealth.put(this, new double[]{600, 800, 1000, 1200, 1400, 1600}[tier]);
+        Utils.maxHealth.put(this, new double[]{100, 150, 200, 250, 300, 350}[tier]);
         Utils.expUp.put(this, new double[]{0.2, 0.25, 0.3, 0.35, 0.4, 0.5}[tier]);
         Utils.levelRequire.put(this, new int[]{60, 90, 120, 150, 180, 210}[tier]);
     }
 
-    private final int[] exAttackDamage = new int[]{40, 80, 120, 160, 240, 320};
-    private final int[] exManaDamage = new int[]{80, 160, 240, 320, 480, 640};
-    private final double[] releaseSpeed = new double[]{0.05, 0.1, 0.15, 0.25, 0.35, 0.5};
+    private final int[] exAttackDamage = new int[]{10, 15, 20, 25, 30, 35};
+    private final int[] exManaDamage = new int[]{10, 15, 20, 25, 30, 35};
+    private final double[] releaseSpeed = new double[]{0.05, 0.08, 0.12, 0.16, 0.2, 0.25};
 
     @Override
     public Component getTypeDescription() {

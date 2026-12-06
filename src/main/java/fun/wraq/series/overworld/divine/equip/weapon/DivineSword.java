@@ -30,14 +30,12 @@ public class DivineSword extends WraqSword implements DivineWeaponCommon {
         this.upperLimitRate = new double[]{0.2, 0.5, 0.8}[tier];
         this.maxCount = new int[]{3000, 5000, 8000}[tier];
         this.maxActiveDistance = new double[]{20, 32, 48}[tier];
-        Utils.attackDamage.put(this, new double[]{3000, 3500, 4000}[tier]);
-        Utils.defencePenetration0.put(this, new double[]{60, 70, 80}[tier]);
-        Utils.healthSteal.put(this, 0.08);
-        Utils.critRate.put(this, 0.35);
+        Utils.attackDamage.put(this, new double[]{100, 140, 140}[tier]);
+        Utils.defencePenetration0.put(this, new double[]{30, 40, 40}[tier]);
+        Utils.critRate.put(this, new double[]{0.2, 0.2, 0.2}[tier]);
         Utils.levelRequire.put(this, new int[]{230, 240, 250}[tier]);
         DivineWeaponCommon.weaponList.add(this);
-        Utils.maxHealth.put(this, 14000d);
-        Utils.coolDownDecrease.put(this, 0.33);
+        Utils.coolDownDecrease.put(this, new double[]{0.3, 0.4, 0.4}[tier]);
     }
 
     @Override

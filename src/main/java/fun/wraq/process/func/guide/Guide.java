@@ -219,10 +219,7 @@ public class Guide {
                     Component.literal("引导 - 使用翻滚").withStyle(ChatFormatting.GOLD),
                     Te.s("按下", "Z", ChatFormatting.AQUA, "键使用翻滚"),
                     Te.s("翻滚可以躲避敌人的攻击")
-            ), null, (player -> {
-                InventoryOperation.giveItemStackWithMSG(player,
-                        new ItemStack(ModItems.PLAIN_BOW_0.get()));
-            }), StageV2.UNLOCK_TIDE_NORTHEAST));
+            ), null, null, StageV2.UNLOCK_TIDE_NORTHEAST));
 
             // 6. 解锁潮汐城东北门传送锚点
             guides.add(new Guide(List.of(

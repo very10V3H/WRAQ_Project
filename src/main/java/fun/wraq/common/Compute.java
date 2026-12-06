@@ -12,6 +12,7 @@ import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.fast.Name;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
+import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.*;
 import fun.wraq.common.util.struct.PlayerTeam;
@@ -843,6 +844,18 @@ public class Compute {
 
     public static void manaDamageExEffect(Player player, Mob mob, double damage) {
         CastleSceptre.exDamage(player, mob, damage);
+    }
+
+    /**
+     * AI-Generated, 2026-12-05
+     * 技能命中触发攻击特效的统一入口（待接入占位）。
+     * <p>说明：当前项目技能命中没有统一收敛点——{@link #manaDamageExEffect} 同时被法师普攻法球
+     * （ManaAttackModule）与 DoT 复用，伤害入口分散在 Damage 的多个方法中，直接在此挂触发会造成
+     * 重复触发。因此这里只提供显式调用入口，供具体技能在自身命中逻辑中按需调用；
+     * rate 为本次效能百分比（如 0.15），物品需覆盖 triggerableBySkillHit() 才会响应。
+     */
+    public static void triggerSkillAttackEffect(Player player, Mob mob, double rate) {
+        AttackEffectHelper.triggerSkillHit(player, mob, rate);
     }
 
     /*    public static String getItemStackString(ItemStack itemStack) {

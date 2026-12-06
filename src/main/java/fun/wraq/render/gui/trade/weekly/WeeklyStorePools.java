@@ -12,7 +12,6 @@ import fun.wraq.series.instance.series.harbinger.HarbingerItems;
 import fun.wraq.series.instance.series.mushroom.MushroomItems;
 import fun.wraq.series.instance.series.warden.WardenItems;
 import fun.wraq.series.moontain.MoontainItems;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.overworld.chapter7.C7Items;
 import fun.wraq.series.overworld.divine.DivineIslandItems;
 import fun.wraq.series.overworld.extraordinary.ExtraordinaryItems;
@@ -144,7 +143,6 @@ public class WeeklyStorePools {
         if (SPECIAL_MATERIAL_LIST.isEmpty()) {
             SPECIAL_MATERIAL_LIST.add(new ItemStack(GemItems.MOON_ATTACK_GEM.get(), 2));
             SPECIAL_MATERIAL_LIST.add(new ItemStack(GemItems.MOON_MANA_GEM.get(), 2));
-            SPECIAL_MATERIAL_LIST.add(new ItemStack(NewRuneItems.CASTLE_NEW_RUNE.get(), 2));
             SPECIAL_MATERIAL_LIST.add(new ItemStack(HarbingerItems.SAKURA_INDUSTRY_INGOT.get(), 2));
             SPECIAL_MATERIAL_LIST.add(new ItemStack(MushroomItems.NETHER_MUSHROOM.get(), 2));
         }

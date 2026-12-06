@@ -24,26 +24,9 @@ public class CitadelArmor extends WraqArmor implements InCuriosOrEquipSlotAttrib
 
     public CitadelArmor(ArmorMaterial armorMaterial, Type type, Properties properties) {
         super(armorMaterial, type, properties);
-        if (type.equals(Type.HELMET)) {
-            Utils.percentHealthRecover.put(this, 0.012);
-            Utils.healthRecover.put(this, 140d);
-            Utils.defence.put(this, 60d);
-            Utils.manaDefence.put(this, 30d);
-        }
-        if (type.equals(Type.CHESTPLATE)) {
-            Utils.defence.put(this, 100d);
-            Utils.manaDefence.put(this, 50d);
-            Utils.maxHealth.put(this, 21000d);
-        }
-        if (type.equals(Type.LEGGINGS)) {
-            Utils.maxHealth.put(this, 42000d);
-            Utils.defence.put(this, 60d);
-            Utils.manaDefence.put(this, 30d);
-        }
-        if (type.equals(Type.BOOTS)) {
-            Utils.movementSpeedCommon.put(this, 0.16);
-            Utils.maxHealth.put(this, 21000d);
-        }
+        Utils.maxHealth.put(this, 1000d);
+        Utils.defence.put(this, 75d);
+        Utils.manaDefence.put(this, 75d);
         Utils.levelRequire.put(this, 215);
     }
 

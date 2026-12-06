@@ -21,7 +21,7 @@ public class PlainCrest extends WraqCurios implements RepeatableCurios {
     public PlainCrest(Properties properties, int tier) {
         super(properties, 16);
         Utils.healthRecover.put(this, new double[]{1, 3, 5, 7, 14}[tier]);
-        Utils.maxHealth.put(this, new double[]{200, 800, 1200, 1600, 6400}[tier]);
+        Utils.maxHealth.put(this, new double[]{100, 200, 300, 400, 500}[tier]);
         Element.lifeElementValue.put(this, new double[]{0.05, 0.12, 0.2, 0.32, 0.5}[tier]);
         crestList.add(this);
     }

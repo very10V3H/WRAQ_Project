@@ -59,21 +59,21 @@ public class NewPotion extends Item implements ActiveItem {
         put(PotionName.CritDamageUp, ComponentUtils.AttributeDescription.critDamage("10%"));
 
         put(PotionName.CritRateUp, ComponentUtils.AttributeDescription.critRate("20%"));
-        put(PotionName.DefenceUp, ComponentUtils.AttributeDescription.defence("80 + 25%"));
+        put(PotionName.DefenceUp, ComponentUtils.AttributeDescription.defence("20 + 25%"));
         put(PotionName.HealthStealUp, ComponentUtils.AttributeDescription.healthSteal("12%"));
         put(PotionName.ManaDamageUp, ComponentUtils.AttributeDescription.manaDamage("25 + 25%"));
-        put(PotionName.ManaDefenceUp, ComponentUtils.AttributeDescription.manaDefence("75 + 25%"));
+        put(PotionName.ManaDefenceUp, ComponentUtils.AttributeDescription.manaDefence("20 + 25%"));
 
         put(PotionName.MovementSpeedUp, ComponentUtils.AttributeDescription.movementSpeed("10%"));
         put(PotionName.HealthRecoverUp, ComponentUtils.AttributeDescription.healthRecover("2.5%"));
         put(PotionName.ManaRecoverUp, ComponentUtils.AttributeDescription.manaRecover("10"));
 
         put(PotionName.damageEnhance, Component.literal("35%伤害提升").withStyle(CustomStyle.styleOfPower));
-        put(PotionName.attackDamageEnhance, Component.literal("35%物理伤害提升").withStyle(CustomStyle.styleOfPower));
-        put(PotionName.manaDamageEnhance, Component.literal("35%魔法伤害提升").withStyle(CustomStyle.styleOfMana));
-        put(PotionName.giant, Component.literal("15%最大生命值").withStyle(CustomStyle.styleOfLife));
-        put(PotionName.stone, Component.literal("15%伤害减免").withStyle(CustomStyle.styleOfMine));
-        put(PotionName.exHarvest, Component.literal("15%额外产出").withStyle(CustomStyle.styleOfGold));
+        put(PotionName.attackDamageEnhance, ComponentUtils.getAttackDamageEnhance("35%"));
+        put(PotionName.manaDamageEnhance, ComponentUtils.getManaDamageEnhance("35%"));
+        put(PotionName.giant, ComponentUtils.AttributeDescription.maxHealth("15%"));
+        put(PotionName.stone, ComponentUtils.AttributeDescription.damageDirectDecrease("15%"));
+        put(PotionName.exHarvest, ComponentUtils.AttributeDescription.extraProduce("15%"));
 
     }};
 
@@ -85,21 +85,21 @@ public class NewPotion extends Item implements ActiveItem {
         put(PotionName.CritDamageUp, ComponentUtils.AttributeDescription.critDamage("20%"));
 
         put(PotionName.CritRateUp, ComponentUtils.AttributeDescription.critRate("40%"));
-        put(PotionName.DefenceUp, ComponentUtils.AttributeDescription.defence("160 + 40%"));
+        put(PotionName.DefenceUp, ComponentUtils.AttributeDescription.defence("40 + 40%"));
         put(PotionName.HealthStealUp, ComponentUtils.AttributeDescription.healthSteal("25%"));
         put(PotionName.ManaDamageUp, ComponentUtils.AttributeDescription.manaDamage("40 + 40%"));
-        put(PotionName.ManaDefenceUp, ComponentUtils.AttributeDescription.manaDefence("125 + 40%"));
+        put(PotionName.ManaDefenceUp, ComponentUtils.AttributeDescription.manaDefence("40 + 40%"));
 
         put(PotionName.MovementSpeedUp, ComponentUtils.AttributeDescription.movementSpeed("20%"));
         put(PotionName.HealthRecoverUp, ComponentUtils.AttributeDescription.healthRecover("5%"));
         put(PotionName.ManaRecoverUp, ComponentUtils.AttributeDescription.manaRecover("25"));
 
         put(PotionName.damageEnhance, Component.literal("50%伤害提升").withStyle(CustomStyle.styleOfPower));
-        put(PotionName.attackDamageEnhance, Component.literal("50%物理伤害提升").withStyle(CustomStyle.styleOfPower));
-        put(PotionName.manaDamageEnhance, Component.literal("50%魔法伤害提升").withStyle(CustomStyle.styleOfMana));
-        put(PotionName.giant, Component.literal("25%最大生命值").withStyle(CustomStyle.styleOfLife));
-        put(PotionName.stone, Component.literal("25%伤害减免").withStyle(CustomStyle.styleOfMine));
-        put(PotionName.exHarvest, Component.literal("25%额外产出").withStyle(CustomStyle.styleOfGold));
+        put(PotionName.attackDamageEnhance, ComponentUtils.getAttackDamageEnhance("50%"));
+        put(PotionName.manaDamageEnhance, ComponentUtils.getManaDamageEnhance("50%"));
+        put(PotionName.giant, ComponentUtils.AttributeDescription.maxHealth("25%"));
+        put(PotionName.stone, ComponentUtils.AttributeDescription.damageDirectDecrease("25%"));
+        put(PotionName.exHarvest, ComponentUtils.AttributeDescription.extraProduce("25%"));
     }};
 
     public NewPotion(Properties p_41383_, String potionName, int type) {

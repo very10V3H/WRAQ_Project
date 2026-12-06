@@ -7,7 +7,6 @@ import fun.wraq.common.impl.display.UsageOrGetWayDescriptionItem;
 import fun.wraq.common.equip.WraqCurios;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -60,17 +59,7 @@ public class SkyNewRune extends WraqCurios implements RuneItem, UsageOrGetWayDes
         return ComponentUtils.getSuffixOfChapterII();
     }
 
-    @Override
-    public void tick(Player player) {
-        if (WraqCurios.hasCurios(player, NewRuneItems.SKY_NEW_RUNE.get())) {
-            BuffSystem.sendEffectLastTime(player, NewRuneItems.SKY_NEW_RUNE.get(), 0, true);
-        } else BuffSystem.removeEffectLastTime(player, NewRuneItems.SKY_NEW_RUNE.get());
-    }
-
     public static double critDamageInfluence(Player player) {
-        if (WraqCurios.hasCurios(player, NewRuneItems.SKY_NEW_RUNE.get())) {
-            return -0.1;
-        }
         return 0;
     }
 }

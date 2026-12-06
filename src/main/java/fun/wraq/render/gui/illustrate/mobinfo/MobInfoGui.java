@@ -131,6 +131,11 @@ public class MobInfoGui extends Screen {
                         List<Component> description = new ArrayList<>();
                         description.add(Te.s(mobInfo.name));
                         MobAttributes attributes = mobInfo.attributes;
+                        description.add(Te.s(" · 最大生命值 ", CustomStyle.styleOfLife,
+                                String.format("%.0f", attributes.maxHealth)));
+                        description.add(Te.s(" · 生命回复 ", CustomStyle.styleOfLife,
+                                String.format("%.1f%%", attributes.percentHealthRecover * 100),
+                                "/s 最大生命值"));
                         description.add(Te.s(" · 基础攻击 ", CustomStyle.styleOfVolcano,
                                 String.format("%.0f", attributes.attackDamage)));
                         description.add(Te.s(" · 基础护甲 ", CustomStyle.styleOfStone,
@@ -159,11 +164,6 @@ public class MobInfoGui extends Screen {
                                 CustomStyle.styleOfVolcano));
                         description.add(Te.s(" · 生命偷取 ", CustomStyle.styleOfRed,
                                 String.format("%.0f%%", attributes.healthSteal * 100)));
-                        description.add(Te.s(" · 最大生命值 ", CustomStyle.styleOfLife,
-                                String.format("%.0f", attributes.maxHealth)));
-                        description.add(Te.s(" · 生命回复 ", CustomStyle.styleOfLife,
-                                String.format("%.1f%%", attributes.percentHealthRecover * 100),
-                                "/s 最大生命值"));
                         if (attributes.healthRecover > 0) {
                             description.add(Te.s(" · 生命回复 ", CustomStyle.styleOfLife,
                                     String.format("%.1f", attributes.healthRecover), "/s"));

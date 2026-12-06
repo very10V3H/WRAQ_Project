@@ -1,13 +1,11 @@
 package fun.wraq.series.instance.series.harbinger.weapon;
 
 import fun.wraq.common.equip.WraqSceptre;
-import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.equip.impl.ExBaseAttributeValueEquip;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.ore.PickaxeItems;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.instance.series.harbinger.HarbingerItems;
@@ -21,16 +19,12 @@ import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Map;
 
-public class HarbingerSceptre extends WraqSceptre implements HarbingerMainHand, ActiveItem,
+public class HarbingerSceptre extends WraqSceptre implements HarbingerMainHand,
         ExBaseAttributeValueEquip, ForgeItem {
 
     public HarbingerSceptre(Properties properties) {
         super(properties);
-        Utils.manaDamage.put(this, 5000d);
-        Utils.manaRecover.put(this, 30d);
-        Utils.manaPenetration0.put(this, 50d);
-        Utils.coolDownDecrease.put(this, 0.25);
-        Element.fireElementValue.put(this, 1.6);
+        Utils.manaDamage.put(this, 100d);
         Utils.levelRequire.put(this, 225);
     }
 
@@ -47,16 +41,6 @@ public class HarbingerSceptre extends WraqSceptre implements HarbingerMainHand, 
     @Override
     public Component getSuffix() {
         return ComponentUtils.getSuffixOfHarbinger();
-    }
-
-    @Override
-    public void active(Player player) {
-        HarbingerMainHand.active(player);
-    }
-
-    @Override
-    public double manaCost(Player player) {
-        return 0;
     }
 
     @Override

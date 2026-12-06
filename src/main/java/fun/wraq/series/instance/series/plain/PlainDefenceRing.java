@@ -16,7 +16,8 @@ public class PlainDefenceRing extends WraqCurios implements Decomposable {
 
     public PlainDefenceRing(Properties p_41383_, int level) {
         super(p_41383_);
-        Utils.defence.put(this, new double[]{5, 7, 10, 15}[level]);
+        Utils.defence.put(this, new double[]{5, 10, 15, 20}[level]);
+        Utils.manaDefence.put(this, new double[]{5, 10, 15, 20}[level]);
     }
 
     @Override

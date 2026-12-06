@@ -62,7 +62,7 @@ public abstract class WraqMainHandEquip extends SwordItem {
      * 主手类型标签，默认渲染为“主手”，可由具体物品覆写。
      */
     public Component getMainHandTypeDescription() {
-        return Component.literal("主手                   ").withStyle(ChatFormatting.AQUA);
+        return Component.literal("可作主手                   ").withStyle(ChatFormatting.AQUA);
     }
 
     /**

@@ -35,26 +35,6 @@ public class BunkerArmor extends WraqArmor implements Decomposable, ForgeItem {
         super(armorMaterial, type, properties);
         this.tier = tier;
         this.heatTier = heatTier;
-        if (type.equals(Type.HELMET)) {
-            Utils.percentHealthRecover.put(this, new double[]{0.012, 0.018, 0.025}[tier]);
-            Utils.healthRecover.put(this, new double[]{140, 220, 300}[tier]);
-            Utils.defence.put(this, new double[]{60, 80, 100}[tier]);
-            Utils.manaDefence.put(this, new double[]{30, 40, 55}[tier]);
-        }
-        if (type.equals(Type.CHESTPLATE)) {
-            Utils.defence.put(this, new double[]{100, 150, 200}[tier]);
-            Utils.manaDefence.put(this, new double[]{50, 80, 110}[tier]);
-            Utils.maxHealth.put(this, new double[]{21000, 30000, 40000}[tier]);
-        }
-        if (type.equals(Type.LEGGINGS)) {
-            Utils.maxHealth.put(this, new double[]{42000, 65000, 80000}[tier]);
-            Utils.defence.put(this, new double[]{60, 80, 100}[tier]);
-            Utils.manaDefence.put(this, new double[]{30, 45, 60}[tier]);
-        }
-        if (type.equals(Type.BOOTS)) {
-            Utils.movementSpeedCommon.put(this, 0.16);
-            Utils.maxHealth.put(this, new double[]{21000, 30000, 40000}[tier]);
-        }
         Element.fireElementValue.put(this, new double[]{0.25, 0.35, 0.5}[tier]);
         Utils.levelRequire.put(this, 225);
     }

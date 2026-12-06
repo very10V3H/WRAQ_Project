@@ -29,24 +29,17 @@ public class DivineArmor extends WraqArmor implements DivineArmorCommon {
         this.maxRate = new double[]{0.3, 0.5, 0.8}[tier];
         this.maxCount = new int[]{3000, 5000, 8000}[tier];
         if (type.equals(Type.HELMET)) {
-            Utils.percentHealthRecover.put(this, new double[]{0.015, 0.02, 0.025}[tier]);
-            Utils.healthRecover.put(this, new double[]{200, 250, 300}[tier]);
-            Utils.defence.put(this, new double[]{75d, 85d, 100d}[tier]);
-            Utils.manaDefence.put(this, new double[]{40d, 45d, 50d}[tier]);
+            Utils.percentHealthRecover.put(this, new double[]{0.01, 0.015, 0.015}[tier]);
         }
         if (type.equals(Type.CHESTPLATE)) {
-            Utils.defence.put(this, new double[]{150d, 170d, 200d}[tier]);
-            Utils.manaDefence.put(this, new double[]{80d, 90d, 100d}[tier]);
-            Utils.maxHealth.put(this, new double[]{30000, 35000, 40000}[tier]);
+            Utils.percentDefenceEnhance.put(this, new double[]{0.15, 0.25, 0.25}[tier]);
+            Utils.percentManaDefenceEnhance.put(this, new double[]{0.15, 0.25, 0.25}[tier]);
         }
         if (type.equals(Type.LEGGINGS)) {
-            Utils.maxHealth.put(this, new double[]{60000, 70000, 80000}[tier]);
-            Utils.defence.put(this, new double[]{75d, 85d, 100d}[tier]);
-            Utils.manaDefence.put(this, new double[]{40d, 45d, 50d}[tier]);
+            Utils.percentMaxHealthEnhance.put(this, new double[]{0.15, 0.25, 0.25}[tier]);
         }
         if (type.equals(Type.BOOTS)) {
-            Utils.movementSpeedCommon.put(this, 0.16);
-            Utils.maxHealth.put(this, new double[]{30000, 35000, 40000}[tier]);
+            Utils.movementSpeedCommon.put(this, new double[]{0.2, 0.3, 0.3}[tier]);
         }
         Utils.levelRequire.put(this, 230);
     }

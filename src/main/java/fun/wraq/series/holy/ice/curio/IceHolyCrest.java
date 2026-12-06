@@ -21,7 +21,7 @@ public class IceHolyCrest extends IceHolyCurio {
     public IceHolyCrest(int tier) {
         super(tier);
         this.tier = tier;
-        Utils.defencePenetration0.put(this, new double[]{10, 20, 30, 60}[tier]);
+        Utils.defencePenetration0.put(this, new double[]{5, 10, 15, 20}[tier]);
     }
 
     @Override

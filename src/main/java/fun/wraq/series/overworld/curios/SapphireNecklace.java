@@ -14,7 +14,7 @@ public class SapphireNecklace extends WraqCurios {
 
     public SapphireNecklace(Properties p_41383_, int num) {
         super(p_41383_);
-        Utils.coolDownDecrease.put(this, new double[]{0.04, 0.06, 0.08, 0.1}[num]);
+        Utils.maxMana.put(this, new double[]{100, 200, 300, 400}[num]);
     }
 
     @Override

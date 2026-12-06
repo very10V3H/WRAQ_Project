@@ -8,6 +8,7 @@ import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.attribute.SameTypeModule;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
+import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
 import fun.wraq.common.impl.onhit.OnCritHitEffectMainHandWeapon;
 import fun.wraq.common.impl.onhit.OnHitEffectCurios;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
@@ -37,8 +38,8 @@ import fun.wraq.series.instance.blade.WraqBlade;
 import fun.wraq.series.instance.series.castle.CastleSword;
 import fun.wraq.series.nether.equip.attack.sword.ManaSword;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
-import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
 import fun.wraq.series.overworld.chapter2.blackForest.HuskSword;
+import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
 import fun.wraq.series.overworld.chapter2.sea.Sword.SeaSword;
 import fun.wraq.series.overworld.chapter7.BoneImpKnife;
 import fun.wraq.series.overworld.extraordinary.equip.KanupusSword;
@@ -207,13 +208,15 @@ public class AttackEvent {
 
         AttackEventModule.MineSwordAndSnowSwordSlowDownForce(equip, mob);
 
-        exDamage += HuskSword.getHuskSwordExDamage(player, mob); // 灵魂收割者主动
         exDamage += AttackEventModule.SwordSkill12(data, player, baseDamage); // 刀光剑影（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以自身为中心范围内造成100%伤害）
 
-        trueDamage += SeaSword.getSeaSwordExDamage(player, mob); //灵魂救赎者主动
         trueDamage += AttackEventModule.SwordSkill0(data, baseDamage); //剑术热诚（获得1%额外真实伤害）
         trueDamage += AttackEventModule.SwordSkill13(data, player, baseDamage); // 战争热诚（攻击将会提供1层充能，暴击提供2层充能，每层充能将会提升1%的额外真实伤害，并获得等量治疗效果 持续6秒）
         trueDamage += AttackEventModule.SwordSkill14(data, player, baseDamage, mob); // 恃强凌弱（对生命值百分比低于你的目标造成至多20%额外真实伤害 在百分比差值达66%时达到最大值 当受到生命值百分比高于你的目标的伤害使伤害额外提升同样的数值）
+        if (mainAttack) {
+            trueDamage += SeaSword.consumeNextAttackTrueDamage(player); // 灵魂救赎者被动：海葬（释放技能后的下一次普通攻击附带50%攻击力真实伤害）
+            trueDamage += HuskSword.consumeNextAttackTrueDamage(player); // 灵魂收割者被动：土葬（释放技能后的下一次普通攻击附带50%法术攻击真实伤害）
+        }
         damageEnhance += AttackEventModule.SwordSkill3(data, player, mob); // 破绽观察（对一名目标的持续攻击，可以使你对该目标的伤害至多提升至2%，在10次攻击后达到最大值）
         damageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
         damageEnhance += DamageInfluence.getPlayerAttackDamageEnhance(player, mob);
@@ -229,7 +232,6 @@ public class AttackEvent {
                 AttackEventModule.SwordSkill6Attack(data, player); // 完美（持续造成暴击，将提供至多3%攻击力，持续10s，在十次暴击后达最大值，在未造成暴击时重置层数）
                 AttackEventModule.SwordSkill13Attack(player.getPersistentData(), player); // 战争热诚（攻击将会提供1层充能，暴击提供2层充能，每层充能将会提升1%的额外真实伤害，并获得等量治疗效果 持续6秒）
                 HurtEventModule.SabreDamage(player, mob);
-                AttackEventModule.snowShieldEffect(player, mob);
                 AttackCurios1.playerCritEffect(player);
                 OnCritHitEffectMainHandWeapon.critHit(player, mob);
                 MySound.soundToPlayer(player, SoundEvents.PLAYER_ATTACK_CRIT);
@@ -313,6 +315,8 @@ public class AttackEvent {
             else fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, false, crit);
             SameTypeModule.onNormalAttackHitMob(player, mob, 0, damage + trueDamage);
             OnHitEffectEquip.hit(player, mob);
+            // AI-Generated, 2026-12-05: 攻击特效（额外伤害/非数值效果），内部独立结算，不会再次触发普通攻击或 OnHitEffectEquip
+            AttackEffectHelper.triggerNormalAttack(player, mob);
             OnHitEffectCurios.hit(player, mob);
             OnHitEffectPassiveEquip.hit(player, mob);
             EnhanceNormalAttackModifier.onHitEffect(player, mob, 0);
@@ -322,8 +326,6 @@ public class AttackEvent {
         Compute.ChargingModule(data, player);
         CastleSword.onNormalAttack(player, mob, damage);
         WraqBlade.onAttackHitEachTarget(player);
-        SeaSword.checkSeaSwordEffect(player, mob);
-        HuskSword.checkHuskSwordEffect(player, mob);
 
         if (DebugCommand.playerFlagMap.getOrDefault(player.getName().getString(), false)) {
             player.sendSystemMessage(Component.literal("NormalAttackDamageEnhance : " + NormalAttackDamageEnhance));

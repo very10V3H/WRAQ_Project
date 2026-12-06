@@ -1,17 +1,16 @@
 package fun.wraq.series.instance.series.taboo;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.inslot.InCuriosOrEquipSlotAttributesModify;
-import fun.wraq.common.impl.oncostmana.OnCostManaEquip;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.ore.OreItems;
+import fun.wraq.render.hud.Mana;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -23,13 +22,12 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 
-public class TabooManaArmor extends WraqArmor implements OnCostManaEquip, InCuriosOrEquipSlotAttributesModify, ForgeItem {
+public class TabooManaArmor extends WraqArmor implements InCuriosOrEquipSlotAttributesModify, ForgeItem {
 
     public TabooManaArmor(ModArmorMaterials Material, Type type, Properties itemProperties) {
         super(Material, type, itemProperties);
-        Utils.maxHealth.put(this, 10000d);
-        Utils.movementSpeedCommon.put(this, 0.15);
         Utils.levelRequire.put(this, 150);
     }
 
@@ -42,11 +40,11 @@ public class TabooManaArmor extends WraqArmor implements OnCostManaEquip, InCuri
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Component.literal("禁忌秘法-涌动").withStyle(style));
+        ComponentUtils.descriptionPassive(components, Te.s("禁忌秘法-涌动", style));
         components.add(Component.literal(" 根据你最近5s内消耗的").withStyle(ChatFormatting.WHITE).
                 append(ComponentUtils.AttributeDescription.manaValue("4%")).
                 append(Component.literal("来提供等量").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.manaPenetration("")));
+                append(ComponentUtils.AttributeDescription.adaptivePower("", true)));
         return components;
     }
 
@@ -73,22 +71,22 @@ public class TabooManaArmor extends WraqArmor implements OnCostManaEquip, InCuri
 
     public static Map<Player, List<NearCostMana>> nearCostListMap = new HashMap<>();
 
+    private static final Map<Player, Double> LAST_MANA_MAP = new WeakHashMap<>();
+
     @Override
-    public void onCostMana(Player player, double costManaValue) {
-        if (!nearCostListMap.containsKey(player)) {
-            nearCostListMap.put(player, new ArrayList<>());
-        }
-        List<NearCostMana> list = nearCostListMap.get(player);
-        list.add(new NearCostMana(Tick.get() + 100, costManaValue));
-        if (Math.abs(getStoredTotalValue(player) * 0.04) >= 1) {
-            BuffSystem.sendEffectLastTime(player, this, 100,
-                    (int) (-getStoredTotalValue(player) * 0.04), false);
+    public void tick(Player player) {
+        if (player.level().isClientSide) return;
+        double currentMana = Mana.getPlayerCurrentManaNum(player);
+        Double lastMana = LAST_MANA_MAP.put(player, currentMana);
+        if (lastMana != null && currentMana < lastMana) {
+            List<NearCostMana> list = nearCostListMap.computeIfAbsent(player, k -> new ArrayList<>());
+            list.add(new NearCostMana(Tick.get() + 100, lastMana - currentMana));
         }
     }
 
     @Override
     public List<Attribute> getAttributes(Player player, ItemStack stack) {
-        return List.of(new Attribute(Utils.manaPenetration0, -getStoredTotalValue(player) * 0.04));
+        return List.of(new Attribute(Utils.adaptivePower, getStoredTotalValue(player) * 0.04));
     }
 
     private double getStoredTotalValue(Player player) {

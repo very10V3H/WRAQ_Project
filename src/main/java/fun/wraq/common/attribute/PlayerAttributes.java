@@ -9,9 +9,6 @@ import fun.wraq.common.impl.inslot.InCuriosOrEquipSlotAttributesModify;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.system.mastery.MasteryBonusCache;
-import fun.wraq.process.system.mastery.MasteryCombat;
-import fun.wraq.process.system.mastery.MasteryStat;
 import fun.wraq.customized.uniform.attack.normal.AttackCurios0;
 import fun.wraq.customized.uniform.attack.normal.AttackCurios1;
 import fun.wraq.customized.uniform.attack.normal.AttackCurios2;
@@ -41,6 +38,9 @@ import fun.wraq.process.system.equipbag.EquipBagStorage;
 import fun.wraq.process.system.estate.EstateUtil;
 import fun.wraq.process.system.expired.ExpiredSystem;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
+import fun.wraq.process.system.mastery.MasteryBonusCache;
+import fun.wraq.process.system.mastery.MasteryCombat;
+import fun.wraq.process.system.mastery.MasteryStat;
 import fun.wraq.process.system.profession.alchemy.AlchemyPlayerData;
 import fun.wraq.process.system.spur.Items.crop.INaRiBow;
 import fun.wraq.process.system.spur.Items.mine.SilverDragonAssassinPickaxe;
@@ -54,7 +54,6 @@ import fun.wraq.series.comsumable.passive.quiver.QuiverPenetration;
 import fun.wraq.series.comsumable.passive.quiver.QuiverPenetration0;
 import fun.wraq.series.comsumable.passive.whetstone.WhetstonePenetration;
 import fun.wraq.series.comsumable.passive.whetstone.WhetstonePenetration0;
-import fun.wraq.series.overworld.chapter2.sky.SkyLineOffhand;
 import fun.wraq.series.events.SpecialEventCommon;
 import fun.wraq.series.events._7shade.SevenShadePiece;
 import fun.wraq.series.events.dragonboat.DragonDiamond;
@@ -73,13 +72,10 @@ import fun.wraq.series.instance.series.harbinger.weapon.HarbingerMainHand;
 import fun.wraq.series.instance.series.moon.Equip.MoonBook;
 import fun.wraq.series.instance.series.moon.Equip.MoonKnife;
 import fun.wraq.series.instance.series.moon.Equip.MoonShield;
-import fun.wraq.series.instance.series.moon.MoonCurios;
-import fun.wraq.series.newrunes.NewRuneItems;
 import fun.wraq.series.newrunes.chapter1.ForestNewRune;
 import fun.wraq.series.newrunes.chapter1.PlainNewRune;
 import fun.wraq.series.newrunes.chapter2.SkyNewRune;
 import fun.wraq.series.overworld.chapter1.forest.ForestArmor;
-import fun.wraq.series.overworld.chapter1.mine.MineShield;
 import fun.wraq.series.overworld.chapter1.plain.PlainArmor;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
 import fun.wraq.series.overworld.chapter2.manaArmor.LifeMana.LifeManaArmor;
@@ -97,10 +93,30 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
-import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class PlayerAttributes {
+
+    // ===== 玩家基础属性：基础值 + 每级成长（装备改造阶段1A） =====
+    private static final double BASE_MAX_HEALTH = 500;
+    private static final double PER_LEVEL_MAX_HEALTH = 10.0;
+    private static final double BASE_HEALTH_RECOVER = 1;
+    private static final double PER_LEVEL_HEALTH_RECOVER = 0.02;
+    private static final double BASE_ATTACK_DAMAGE = 50;
+    private static final double PER_LEVEL_ATTACK_DAMAGE = 0.5;
+    private static final double BASE_MANA_DAMAGE = 50;
+    private static final double PER_LEVEL_MANA_DAMAGE = 0.5;
+    private static final double BASE_MAX_MANA = 500;
+    private static final double PER_LEVEL_MAX_MANA = 5.0;
+    private static final double BASE_MANA_RECOVER = 4;
+    private static final double PER_LEVEL_MANA_RECOVER = 0.02;
+    private static final double BASE_DEFENCE = 25;
+    private static final double PER_LEVEL_DEFENCE = 0.3;
+    private static final double BASE_MANA_DEFENCE = 25;
+    private static final double PER_LEVEL_MANA_DEFENCE = 0.1;
 
     public static Map<String, Map<Map<Item, Double>, Double>> playerAttributeCache = new HashMap<>();
     public static Map<String, Map<Map<Item, Double>, Integer>> computeAttributeTick = new HashMap<>();
@@ -146,7 +162,7 @@ public class PlayerAttributes {
     }
 
     public static double getBaseAttackDamage(Player player) {
-        double baseAttackDamage = player.experienceLevel;
+        double baseAttackDamage = BASE_ATTACK_DAMAGE + PER_LEVEL_ATTACK_DAMAGE * player.experienceLevel;
         baseAttackDamage += computeAllEquipSlotBaseAttributeValue(player, Utils.attackDamage, true);
         if (SwordAttribute.isHandling(player) || BowAttribute.isHandling(player)) {
             baseAttackDamage += computeAllEquipSlotBaseAttributeValue(player, Utils.adaptivePower, true);
@@ -165,7 +181,7 @@ public class PlayerAttributes {
             return getFromCache(player, Utils.attackDamage);
         }
         int TickCount = Tick.get();
-        double baseAttackDamage = player.experienceLevel;
+        double baseAttackDamage = BASE_ATTACK_DAMAGE + PER_LEVEL_ATTACK_DAMAGE * player.experienceLevel;
         double exDamage = 0;
         Item leggings = player.getItemBySlot(EquipmentSlot.LEGS).getItem();
         Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
@@ -283,7 +299,6 @@ public class PlayerAttributes {
                 StringUtils.RandomAttributes.percentAttackDamage);
         exRate += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.percentAttackDamageEnhance);
         exRate += computeAllEquipSlotBaseAttributeValue(player, Utils.percentAttackDamageEnhance, false);
-        exRate += SkyLineOffhand.getDynamicBonus(player, Utils.percentAttackDamageEnhance);
         exRate += AlchemyPlayerData.getEnhanceRate(player, Utils.attackDamage);
         exRate += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerPercentAttackDamageModifier);
         exRate += StableTierAttributeModifier.getModifierValue(player, StableTierAttributeModifier.playerAttackDamageEnhance);
@@ -386,12 +401,6 @@ public class PlayerAttributes {
             critDamage += Compute.getBowSkillLevel(data, 7) * 0.04;
         } // 锻矢-锋利（手持弓时，获得2%暴击伤害）
 
-        if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_SHIELD.get())) {
-            if (player.getHealth() / player.getMaxHealth() > 0.5) {
-                critDamage += data.getDouble("HealthStealAfterCompute");
-            }
-        } // 封魔者法盾
-
         if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_KNIFE.get())) {
             critDamage += data.getDouble("HealthStealAfterCompute") * 1;
         } // 猎魔者小刀
@@ -416,13 +425,6 @@ public class PlayerAttributes {
         exRate += SilverDragonAssassinPickaxe.getCritDamageEnhanceRate(player);
         exRate += INaRiBow.getCritDamageEnhanceRate(player);
         critDamage *= (1 + exRate);
-
-        if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_SHIELD.get())) {
-            if (player.getHealth() / player.getMaxHealth() < 0.5) {
-                data.putDouble("CritDamageAfterCompute", critDamage);
-                critDamage = 0;
-            }
-        } // 封魔者法盾
         writeToCache(player, Utils.critDamage, critDamage);
         return critDamage;
     }
@@ -485,10 +487,6 @@ public class PlayerAttributes {
                 && mainHandTag.getString(StringUtils.ManaCore.ManaCore).
                 equals(StringUtils.ManaCore.KazeCore)) {
             movementSpeedUp += 0.08;
-        }
-
-        if (WraqCurios.hasCurios(player, NewRuneItems.SKY_NEW_RUNE.get())){
-            movementSpeedUp += 0.2;
         }
 
         movementSpeedUp += WraqCurios.CuriosAttribute.attributeValue(player, Utils.movementSpeedCommon,
@@ -590,7 +588,7 @@ public class PlayerAttributes {
         }
         int TickCount = Tick.get();
         CompoundTag data = player.getPersistentData();
-        double baseDefence = player.experienceLevel * 0.2;
+        double baseDefence = BASE_DEFENCE + PER_LEVEL_DEFENCE * player.experienceLevel;
         double exDefence = 0.0d;
         Item leggings = player.getItemBySlot(EquipmentSlot.LEGS).getItem();
 
@@ -631,9 +629,6 @@ public class PlayerAttributes {
             exDefence += Utils.MeteoriteDefenceMap.get(player) * 0.01;
         }
 
-        if (Utils.SnowShieldPlayerEffectTickMap.containsKey(player) && Utils.SnowShieldPlayerEffectTickMap.get(player) > TickCount) {
-            exDefence += Utils.SnowShieldPlayerEffectMap.get(player);
-        } // 玉山圆盾
 
         exDefence += WraqCurios.CuriosAttribute.attributeValue(player, Utils.defence, StringUtils.RandomAttributes.defence); // 新版饰品属性加成
 
@@ -648,14 +643,12 @@ public class PlayerAttributes {
         exDefence += SevenShadePiece.getEnhanceValue(player, Utils.defence);
         // 精通：固定护甲
         exDefence += MasteryBonusCache.stats(player).value(MasteryStat.ARMOR);
-        exDefence += SkyLineOffhand.getDynamicBonus(player, Utils.defence);
 
         // 请在上方添加
         double totalDefence = baseDefence + exDefence;
         double exRate = 0;
         exRate += EarthPower.PlayerDefenceEnhance(player);
         exRate += FantasyCurio.playerFantasyAttributeEnhance(player);
-        exRate += MineShield.defenceEnhance(player);
         exRate += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.percentDefenceEnhance) +
                 WraqCurios.CuriosAttribute.attributeValue(player, Utils.percentDefenceEnhance,
                         StringUtils.RandomAttributes.percentDefenceEnhance);
@@ -781,7 +774,6 @@ public class PlayerAttributes {
         Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         releaseSpeed += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.coolDownDecrease);
         releaseSpeed += computeAllEquipSlotBaseAttributeValue(player, Utils.coolDownDecrease, false);
-        releaseSpeed += SkyLineOffhand.getDynamicBonus(player, Utils.coolDownDecrease);
 
         releaseSpeed += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.coolDown);
 
@@ -887,14 +879,6 @@ public class PlayerAttributes {
 
         defencePenetration0 += computeAllEquipSlotBaseAttributeValue(player, Utils.defencePenetration0, false);
 
-        if (mainhand.equals(ModItems.SHIP_BOW.get())) {
-            Set<Player> serverPlayerList = Compute.getNearPlayer(player.level(), player.position(), 8);
-            AtomicInteger Count = new AtomicInteger();
-            serverPlayerList.forEach(player1 -> {
-                if (player1.distanceTo(player) <= 6) Count.getAndIncrement();
-            });
-            defencePenetration0 += 2.5 * Math.min(Count.get(), 4);
-        }
 
         defencePenetration0 += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.defencePenetration0);
         defencePenetration0 += WraqCurios.CuriosAttribute.attributeValue(player, Utils.defencePenetration0, StringUtils.RandomAttributes.defencePenetration0); // 新版饰品属性加成
@@ -920,7 +904,7 @@ public class PlayerAttributes {
         if (canGetFromCache(player, Utils.healthRecover)) {
             return getFromCache(player, Utils.healthRecover);
         }
-        double healthRecover = 5 + player.experienceLevel * 0.1;
+        double healthRecover = BASE_HEALTH_RECOVER + PER_LEVEL_HEALTH_RECOVER * player.experienceLevel;
         CompoundTag data = player.getPersistentData();
 
         // 处理随机属性装备
@@ -959,8 +943,6 @@ public class PlayerAttributes {
         // 最大生命值百分比生命回复
         healthRecover += computeAllEquipSlotBaseAttributeValue(player, Utils.percentHealthRecover, false)
                 * player.getMaxHealth();
-        healthRecover += SkyLineOffhand.getDynamicBonus(player, Utils.percentHealthRecover)
-                * player.getMaxHealth();
         healthRecover += StableAttributesModifier.getModifierValue(player,
                 StableAttributesModifier.playerPercentHealthRecoverModifier) * player.getMaxHealth();
         healthRecover += WraqCurios.CuriosAttribute
@@ -985,7 +967,7 @@ public class PlayerAttributes {
         if (canGetFromCache(player, Utils.maxHealth)) {
             return getFromCache(player, Utils.maxHealth);
         }
-        double maxHealth = 200 + player.experienceLevel * 40;
+        double maxHealth = BASE_MAX_HEALTH + PER_LEVEL_MAX_HEALTH * player.experienceLevel;
         CompoundTag data = player.getPersistentData();
         maxHealth += computeAllEquipSlotBaseAttributeValue(player, Utils.maxHealth, true);
         maxHealth += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.maxHealth);
@@ -1027,7 +1009,7 @@ public class PlayerAttributes {
     }
 
     public static double getBaseManaDamage(Player player) {
-        double baseDamage = 0;
+        double baseDamage = BASE_MANA_DAMAGE + PER_LEVEL_MANA_DAMAGE * player.experienceLevel;
         baseDamage += computeAllEquipSlotBaseAttributeValue(player, Utils.manaDamage, true);
         if (SceptreAttribute.isHandling(player)) {
             baseDamage += computeAllEquipSlotBaseAttributeValue(player, Utils.adaptivePower, true);
@@ -1048,7 +1030,7 @@ public class PlayerAttributes {
         }
 
         int tickCount = Tick.get();
-        double baseDamage = 0;
+        double baseDamage = BASE_MANA_DAMAGE + PER_LEVEL_MANA_DAMAGE * player.experienceLevel;
         double exDamage = 0;
         Item leggings = player.getItemBySlot(EquipmentSlot.LEGS).getItem();
         CompoundTag data = player.getPersistentData();
@@ -1122,7 +1104,6 @@ public class PlayerAttributes {
                         StringUtils.RandomAttributes.percentManaDamageEnhance);
         exRate += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.percentManaDamageEnhance);
         exRate += computeAllEquipSlotBaseAttributeValue(player, Utils.percentManaDamageEnhance, false);
-        exRate += SkyLineOffhand.getDynamicBonus(player, Utils.percentManaDamageEnhance);
         exRate += AlchemyPlayerData.getEnhanceRate(player, Utils.manaDamage);
         exRate += StableAttributesModifier
                 .getModifierValue(player, StableAttributesModifier.playerPercentManaDamageModifier);
@@ -1174,7 +1155,7 @@ public class PlayerAttributes {
         if (canGetFromCache(player, Utils.manaRecover)) {
             return getFromCache(player, Utils.manaRecover);
         }
-        double manaRecover = player.experienceLevel * 0.05;
+        double manaRecover = BASE_MANA_RECOVER + PER_LEVEL_MANA_RECOVER * player.experienceLevel;
         Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         CompoundTag data = player.getPersistentData();
         CompoundTag stackmainhandtag = new CompoundTag();
@@ -1182,7 +1163,6 @@ public class PlayerAttributes {
             stackmainhandtag = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
         }
         manaRecover += computeAllEquipSlotBaseAttributeValue(player, Utils.manaRecover, false);
-        manaRecover += SkyLineOffhand.getDynamicBonus(player, Utils.manaRecover);
         manaRecover += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.manaRecover);
         manaRecover += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.manaRecover);
 
@@ -1229,7 +1209,7 @@ public class PlayerAttributes {
         }
         int tickCount = Tick.get();
         CompoundTag data = player.getPersistentData();
-        double baseDefence = player.experienceLevel * 0.2;
+        double baseDefence = BASE_MANA_DEFENCE + PER_LEVEL_MANA_DEFENCE * player.experienceLevel;
         double exDefence = 0.0d;
 
         // 计算线性等级强度装备数值
@@ -1263,14 +1243,12 @@ public class PlayerAttributes {
         exDefence += SevenShadePiece.getEnhanceValue(player, Utils.manaDefence);
         // 精通：固定魔抗
         exDefence += MasteryBonusCache.stats(player).value(MasteryStat.MAGIC_RESIST);
-        exDefence += SkyLineOffhand.getDynamicBonus(player, Utils.manaDefence);
 
         // 请在上方添加
         double totalDefence = baseDefence + exDefence;
         double exRate = 0;
         exRate += EarthPower.PlayerDefenceEnhance(player);
         exRate += FantasyCurio.playerFantasyAttributeEnhance(player);
-        exRate += MineShield.defenceEnhance(player);
         exRate += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.percentManaDefenceEnhance) +
                 WraqCurios.CuriosAttribute.attributeValue(player, Utils.percentManaDefenceEnhance,
                         StringUtils.RandomAttributes.percentManaDefenceEnhance);
@@ -1314,12 +1292,6 @@ public class PlayerAttributes {
 
         if (Utils.BloodManaCurios.containsKey(player) && Utils.BloodManaCurios.get(player)) healthSteal += 0.05;
 
-        if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_SHIELD.get())) {
-            if (player.getHealth() / player.getMaxHealth() < 0.5) {
-                healthSteal += data.getDouble("CritDamageAfterCompute");
-            }
-        } // 封魔者法盾
-
         healthSteal += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.healthSteal);
 
         if (Utils.DevilBloodManaCurios.containsKey(player) && Utils.DevilBloodManaCurios.get(player)) healthSteal += 0.05;
@@ -1339,13 +1311,6 @@ public class PlayerAttributes {
             data.putDouble("HealthStealAfterCompute", healthSteal);
             healthSteal = 0;
         } // 猎魔者小刀
-
-        if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_SHIELD.get())) {
-            if (player.getHealth() / player.getMaxHealth() > 0.5) {
-                data.putDouble("HealthStealAfterCompute", healthSteal);
-                healthSteal = 0;
-            }
-        } // 封魔者法盾
 
         if (data.contains("NetherRecallBuff") && data.getInt("NetherRecallBuff") > 0) {
             healthSteal *= 0.25;
@@ -1445,7 +1410,7 @@ public class PlayerAttributes {
             return getFromCache(player, Utils.maxMana);
         }
         CompoundTag data = player.getPersistentData();
-        double maxMana = player.experienceLevel;
+        double maxMana = BASE_MAX_MANA + PER_LEVEL_MAX_MANA * player.experienceLevel;
         Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         CompoundTag stackmainhandtag = new CompoundTag();
         if (player.getItemInHand(InteractionHand.MAIN_HAND).getTagElement(Utils.MOD_ID) != null) {
@@ -1471,8 +1436,8 @@ public class PlayerAttributes {
 
         maxMana *= (1 + exRate);
 
-        writeToCache(player, Utils.maxMana, 250 + maxMana);
-        return 250 + maxMana;
+        writeToCache(player, Utils.maxMana, maxMana);
+        return maxMana;
     }
 
     public static double getMineSpeedEnhanceRate(Player player) {

@@ -18,9 +18,9 @@ public class ElementHolyStone extends WraqCurios {
     public ElementHolyStone(Properties properties, int type, Style style, Map<Item, Double> elementValueMap) {
         super(properties);
         switch (type) {
-            case 0 -> Utils.attackDamage.put(this, 200d);
+            case 0 -> Utils.attackDamage.put(this, 50d);
             case 1 -> Utils.swiftnessUp.put(this, 1.5);
-            case 2 -> Utils.manaDamage.put(this, 400d);
+            case 2 -> Utils.manaDamage.put(this, 50d);
         }
         elementValueMap.put(this, 0.7);
         Utils.levelRequire.put(this, 200);

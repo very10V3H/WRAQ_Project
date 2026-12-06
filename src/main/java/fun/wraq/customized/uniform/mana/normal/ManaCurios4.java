@@ -34,9 +34,9 @@ public class ManaCurios4 extends WraqManaUniformCurios {
         components.add(Te.s(" 对怪物造成", "任意伤害", CustomStyle.styleOfStone, "时获得一层", countName));
         components.add(Te.s(" ", countName, "持续5s，最多叠加至100层，至多提供:"));
         components.add(Te.s(" 1.", hoverMainStyle(),
-                ComponentUtils.AttributeDescription.exManaDamage("20% + 800")));
+                ComponentUtils.AttributeDescription.exManaDamage("20% + 60")));
         components.add(Te.s(" 2.", hoverMainStyle(),
-                ComponentUtils.AttributeDescription.manaPenetration("15% + 60")));
+                ComponentUtils.AttributeDescription.manaPenetration("15% + 30")));
         components.add(Te.s(" 满层时，普攻将额外释放一枚", "法球", style));
         components.add(Te.s(" 法术的研究者，也是亚瑟王的挚友和导师——梅林，给予新生法师的礼物。", style));
         return components;
@@ -80,7 +80,7 @@ public class ManaCurios4 extends WraqManaUniformCurios {
 
     public static double getExManaDamage(Player player) {
         if (isOn(player) && !isExpired(player)) {
-            return countMap.getOrDefault(Name.get(player), 0) * 8;
+            return countMap.getOrDefault(Name.get(player), 0) * 0.6;
         }
         return 0;
     }
@@ -94,7 +94,7 @@ public class ManaCurios4 extends WraqManaUniformCurios {
 
     public static double getExManaPenetration0(Player player) {
         if (isOn(player) && !isExpired(player)) {
-            return countMap.getOrDefault(Name.get(player), 0) * 0.6;
+            return countMap.getOrDefault(Name.get(player), 0) * 0.3;
         }
         return 0;
     }

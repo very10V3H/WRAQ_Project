@@ -21,7 +21,7 @@ public class SodaAttackCurio extends WraqCurios implements InCuriosOrEquipSlotAt
     public SodaAttackCurio(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.attackDamage.put(this, new double[]{200, 400, 800, 1600}[tier]);
+        Utils.attackDamage.put(this, new double[]{20, 25, 30, 35}[tier]);
         Utils.percentAttackDamageEnhance.put(this, new double[]{0, 0, 0.015, 0.03}[tier]);
         Utils.levelRequire.put(this, new int[]{80, 150, 200, 225}[tier]);
     }

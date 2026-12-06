@@ -6,9 +6,6 @@ import net.minecraft.world.item.Item;
 
 public class ModItemProperties {
     public static void addCustomBowProperties() {
-        MakeBow(fun.wraq.common.registry.ModItems.FOREST_BOW_0.get());
-        MakeBow(fun.wraq.common.registry.ModItems.PLAIN_BOW_0.get());
-        MakeBow(fun.wraq.common.registry.ModItems.VOLCANO_BOW_0.get());
         MakeBow(fun.wraq.common.registry.ModItems.SKY_BOW.get());
         MakeBow(fun.wraq.common.registry.ModItems.NETHER_BOW.get());
         MakeBow(fun.wraq.common.registry.ModItems.WITHER_BOW_0.get());

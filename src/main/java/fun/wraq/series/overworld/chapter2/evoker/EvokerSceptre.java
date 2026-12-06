@@ -3,7 +3,6 @@ package fun.wraq.series.overworld.chapter2.evoker;
 import fun.wraq.common.equip.WraqSceptre;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.system.element.Element;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -11,14 +10,16 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
+/**
+ * 魔源之杖：法术攻击+40、法术穿透+15%、固定法术穿透+15。
+ */
 public class EvokerSceptre extends WraqSceptre {
+
     public EvokerSceptre(Properties p_42964_, int tier) {
         super(p_42964_);
-        Utils.manaDamage.put(this, new double[]{60, 260, 300, 360}[tier]);
-        Utils.manaRecover.put(this, 10d);
-        Utils.manaPenetration0.put(this, new double[]{5, 5, 6, 7}[tier]);
-        Utils.coolDownDecrease.put(this, new double[]{0.1, 0.2, 0.2, 0.2}[tier]);
-        Element.lightningElementValue.put(this, new double[]{0.8, 0.9, 1, 1.2}[tier]);
+        Utils.manaDamage.put(this, 40d);
+        Utils.manaPenetration.put(this, 0.15);
+        Utils.manaPenetration0.put(this, 15d);
     }
 
     @Override

@@ -8,7 +8,6 @@ import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.MobSpawnController;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.render.toolTip.CustomStyle;
-import fun.wraq.series.newrunes.NewRuneItems;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
@@ -90,7 +89,6 @@ public class PiglinSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.04));
             add(new ItemAndRate(ModItems.FIRE_ELEMENT_PIECE_0.get(), 0.4));
             add(new ItemAndRate(ModItems.NETHER_PEARL.get(), 0.01));
-            add(new ItemAndRate(NewRuneItems.NETHER_NEW_RUNE.get(), 0.001));
         }};
     }
 

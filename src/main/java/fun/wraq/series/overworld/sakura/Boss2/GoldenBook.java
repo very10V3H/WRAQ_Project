@@ -32,10 +32,9 @@ public class GoldenBook extends WraqOffHandItem implements OnKillEffectEquip {
 
     public GoldenBook(Properties properties) {
         super(properties, Component.literal("圣经").withStyle(CustomStyle.styleOfGold));
-        Utils.manaDamage.put(this, 250d);
-        Utils.manaPenetration0.put(this, 6d);
-        Utils.maxMana.put(this, 50d);
-        Utils.expUp.put(this, 0.75);
+        Utils.maxMana.put(this, 350d);
+        Utils.manaDamage.put(this, 30d);
+        Utils.expUp.put(this, 0.30);
         Utils.levelRequire.put(this, 150);
     }
 
@@ -49,7 +48,7 @@ public class GoldenBook extends WraqOffHandItem implements OnKillEffectEquip {
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        Compute.DescriptionPassive(components, Component.literal("华贵金属").withStyle(style));
+        ComponentUtils.descriptionPassive(components, Component.literal("华贵金属").withStyle(style));
         components.add(Component.literal(" 副手").withStyle(ChatFormatting.GOLD).
                 append(Component.literal("持有该物品时，").withStyle(ChatFormatting.WHITE)).
                 append(Component.literal("主手").withStyle(ChatFormatting.AQUA)).

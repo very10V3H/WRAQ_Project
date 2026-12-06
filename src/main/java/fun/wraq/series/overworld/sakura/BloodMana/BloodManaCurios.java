@@ -8,6 +8,7 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
+import fun.wraq.series.instance.series.devil.DevilAttackArmor;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -21,10 +22,10 @@ public class BloodManaCurios extends WraqCurios {
 
     public BloodManaCurios(Properties p_41383_, int tier) {
         super(p_41383_);
-        Utils.manaDefence.put(this, tier == 0 ? 4d : 8d);
-        Utils.attackDamage.put(this, tier == 0 ? 100d : 200d);
+        Utils.manaDefence.put(this, tier == 0 ? 10d : 20d);
+        Utils.attackDamage.put(this, tier == 0 ? 20d : 30d);
         Utils.healthSteal.put(this, tier == 0 ? 0.04 : 0.08);
-        Utils.manaRecover.put(this, tier == 0 ? 8d : 16d);
+        Utils.manaRecover.put(this, tier == 0 ? 4d : 8d);
         Utils.curiosList.add(this);
     }
 
@@ -56,6 +57,7 @@ public class BloodManaCurios extends WraqCurios {
     }
 
     public static void passive(Player player) {
+        DevilAttackArmor.onMagicDamageTaken(player);
         if (WraqCurios.hasCurios(player, ModItems.BLOOD_MANA_CURIOS.get())
                 || WraqCurios.hasCurios(player, ModItems.EARTH_MANA_CURIOS.get())
                 || WraqCurios.hasCurios(player, ModItems.DEVIL_BLOOD_MANA_CURIOS.get())

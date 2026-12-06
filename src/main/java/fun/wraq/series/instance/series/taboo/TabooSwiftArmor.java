@@ -1,13 +1,14 @@
 package fun.wraq.series.instance.series.taboo;
 
-import fun.wraq.common.Compute;
-import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqArmor;
+import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
+import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.process.system.ore.OreItems;
 import fun.wraq.render.hud.Mana;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -25,9 +26,6 @@ public class TabooSwiftArmor extends WraqArmor implements ForgeItem {
 
     public TabooSwiftArmor(ModArmorMaterials Material, Type Slots, Properties itemProperties) {
         super(Material, Slots, itemProperties);
-        Utils.percentHealthRecover.put(this, 0.006);
-        Utils.defence.put(this, 18d);
-        Utils.healthRecover.put(this, 50d);
         Utils.levelRequire.put(this, 150);
     }
 
@@ -40,14 +38,16 @@ public class TabooSwiftArmor extends WraqArmor implements ForgeItem {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
-        Compute.DescriptionPassive(components, Component.literal("禁忌秘法-狩猎").withStyle(style));
-        components.add(Component.literal(" 当箭矢命中目标时，若拥有高于").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.manaValue("25%")));
+        ComponentUtils.descriptionPassive(components, Te.s("禁忌秘法-狩猎", style));
+        components.add(Component.literal(" 每次普攻回复").withStyle(ChatFormatting.WHITE).
+                append(ComponentUtils.AttributeDescription.manaValue("3")));
+        components.add(Component.literal(" 当普攻时，若拥有高于").withStyle(ChatFormatting.WHITE).
+                append(ComponentUtils.AttributeDescription.manaValue("40%")));
         components.add(Component.literal(" ").
                 append(Component.literal("则消耗").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.manaValue("3%")).
-                append(Component.literal("，来使你的箭矢附带").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.exAttackDamage("200%")));
+                append(ComponentUtils.AttributeDescription.manaValue("2%")).
+                append(Component.literal("，来使本次普攻伤害提升").withStyle(ChatFormatting.WHITE)).
+                append(ComponentUtils.AttributeDescription.commonDamage("25%")));
         return components;
     }
 
@@ -65,12 +65,19 @@ public class TabooSwiftArmor extends WraqArmor implements ForgeItem {
         return player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.TABOO_SWIFT_HELMET.get());
     }
 
-    public static double ExDamage(Player player) {
-        if (!IsOn(player)) return 0;
-        if (Mana.getPlayerCurrentManaNum(player) / Mana.getPlayerMaxManaNum(player) > 0.25) {
-            Mana.addOrCostPlayerMana(player, (-Mana.getPlayerMaxManaNum(player) * 0.03));
-            return PlayerAttributes.attackDamage(player) * 4;
+    public static void onNormalAttack(Player player) {
+        if (!IsOn(player)) return;
+        Mana.addOrCostPlayerMana(player, 3);
+        double maxMana = Mana.getPlayerMaxManaNum(player);
+        if (Mana.getPlayerCurrentManaNum(player) / maxMana > 0.4) {
+            Mana.addOrCostPlayerMana(player, -maxMana * 0.02);
+            StableAttributesModifier.addM(player, StableAttributesModifier.playerCommonDamageEnhance,
+                    "TabooSwiftArmor normal attack", 0.25, Tick.get() + 100);
         }
+    }
+
+    public static double ExDamage(Player player) {
+        onNormalAttack(player);
         return 0;
     }
 

@@ -1,6 +1,5 @@
 package fun.wraq.series.overworld.sakura.bunker;
 
-import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -11,10 +10,6 @@ import fun.wraq.series.overworld.sakura.bunker.crest.BunkerManaCrest;
 import fun.wraq.series.overworld.sakura.bunker.weapon.main.BunkerBow;
 import fun.wraq.series.overworld.sakura.bunker.weapon.main.BunkerSceptre;
 import fun.wraq.series.overworld.sakura.bunker.weapon.main.BunkerSword;
-import fun.wraq.series.overworld.sakura.bunker.weapon.off.BunkerBook;
-import fun.wraq.series.overworld.sakura.bunker.weapon.off.BunkerKnife;
-import fun.wraq.series.overworld.sakura.bunker.weapon.off.BunkerShield;
-import net.minecraft.ChatFormatting;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Rarity;
@@ -42,16 +37,6 @@ public class BunkerItems {
             () -> new BunkerBow(new Item.Properties().rarity(CustomStyle.BUNKER_ITALIC_RARITY)));
     public static final RegistryObject<Item> BUNKER_SCEPTRE = ITEMS.register("bunker_sceptre",
             () -> new BunkerSceptre(new Item.Properties().rarity(CustomStyle.BUNKER_ITALIC_RARITY)));
-
-    public static final RegistryObject<Item> BUNKER_SHIELD = ITEMS.register("bunker_shield",
-            () -> new BunkerShield(new Item.Properties().rarity(CustomStyle.BUNKER_ITALIC_RARITY),
-                    Te.s("盾牌", CustomStyle.styleOfMine)));
-    public static final RegistryObject<Item> BUNKER_KNIFE = ITEMS.register("bunker_knife",
-            () -> new BunkerKnife(new Item.Properties().rarity(CustomStyle.BUNKER_ITALIC_RARITY),
-                    Te.s("匕首", ChatFormatting.AQUA)));
-    public static final RegistryObject<Item> BUNKER_BOOK = ITEMS.register("bunker_book",
-            () -> new BunkerBook(new Item.Properties().rarity(CustomStyle.BUNKER_ITALIC_RARITY),
-                    Te.s("魔导书", CustomStyle.styleOfMana)));
 
     public static final RegistryObject<Item> BUNKER_CURIO_0 = ITEMS.register("bunker_curio_0",
             () -> new BunkerCurio(new Item.Properties().rarity(CustomStyle.BUNKER_ITALIC_RARITY), 0));

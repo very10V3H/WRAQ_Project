@@ -3,71 +3,89 @@ package fun.wraq.series.instance.series.ice.weapon;
 import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
-import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.ComponentUtils;
+import fun.wraq.process.func.EffectOnMob;
 import fun.wraq.process.func.StableAttributesModifier;
-import fun.wraq.process.func.StableTierAttributeModifier;
-import fun.wraq.process.func.damage.Damage;
 import fun.wraq.render.toolTip.CustomStyle;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
+/**
+ * 北洋冰系装备共用的「迸晶裂玉 - 寒冰」层数系统。
+ */
 public class IceWeaponHelper {
-    public static void onHit(Player player, Mob mob) {
-        Compute.addSlowDownEffect(mob, 20, 1);
+
+    public static final int MAX_LAYERS = 10;
+    public static final int DURATION = 200;
+    private static final String COLD_TAG = "Ice equip cold";
+    private static final Map<Mob, int[]> COLD_LAYERS = new WeakHashMap<>();
+
+    private static int[] getData(Mob mob) {
+        int[] data = COLD_LAYERS.get(mob);
+        if (data != null && data[1] <= Tick.get()) {
+            COLD_LAYERS.remove(mob);
+            return null;
+        }
+        return data;
+    }
+
+    public static int getLayers(Mob mob) {
+        int[] data = getData(mob);
+        return data == null ? 0 : data[0];
+    }
+
+    /**
+     * 施加一层寒冰：每层降低2%移动速度、1%造成伤害，至多10层。
+     */
+    public static void addColdLayer(Player player, Mob mob) {
+        if (player.level().isClientSide || !mob.isAlive()) return;
+        int stacks = Math.min(MAX_LAYERS, getLayers(mob) + 1);
+        int stopTick = Tick.get() + DURATION;
+        COLD_LAYERS.put(mob, new int[]{stacks, stopTick});
+        EffectOnMob.addSlowDownEffect(mob, DURATION, 0.02 * stacks);
+        StableAttributesModifier.addM(mob, StableAttributesModifier.mobCauseDamageRateModifier,
+                COLD_TAG + " damage reduce", -0.01 * stacks, stopTick);
+        Compute.createIceParticle(mob);
         MySound.soundToNearPlayer(player, SoundEvents.SNOW_BREAK);
     }
 
-    public static void onCritHit(Player player, Mob mob, Item icon, int maxTier, int tier) {
-        String tag = "Ice equip passive" + icon;
-        if (StableTierAttributeModifier.getAttributeModifierTier(mob, StableTierAttributeModifier.onlyDisplay, tag) == maxTier) {
-            Damage.causeAutoAdaptionRateDamageToMob(player, mob, 2, false);
-            StableTierAttributeModifier.removeAttributeModifier(mob, StableTierAttributeModifier.onlyDisplay, tag, icon);
-            Compute.createIceParticle(mob);
-            if (tier > 0) {
-                StableAttributesModifier.addM(mob,
-                        maxTier == 5 ? StableAttributesModifier.mobPercentDefenceModifier : StableAttributesModifier.mobPercentManaDefenceModifier,
-                        tag + "Defence decrease", -0.3, Tick.get() + 100, ModItems.ICE_HEART.get());
-                StableAttributesModifier.addM(player, StableAttributesModifier.playerCritRateModifier,
-                        "Ice equip passive crit rate up", 0.3, Tick.get() + 100);
-            }
+    /**
+     * 对10层寒冰的目标造成伤害时获得增益，持续10s。
+     */
+    public static void checkTenLayersBuff(Player player, Mob mob, boolean spell) {
+        if (player.level().isClientSide) return;
+        if (getLayers(mob) < MAX_LAYERS) return;
+        int stopTick = Tick.get() + DURATION;
+        if (spell) {
+            StableAttributesModifier.addM(player, StableAttributesModifier.playerManaPenetrationModifier,
+                    COLD_TAG + " mana penetration", 0.25, stopTick);
+            StableAttributesModifier.addM(player, StableAttributesModifier.playerPercentManaDamageModifier,
+                    COLD_TAG + " mana damage enhance", 0.15, stopTick);
+        } else {
+            StableAttributesModifier.addM(player, StableAttributesModifier.playerDefencePenetrationModifier,
+                    COLD_TAG + " defence penetration", 0.25, stopTick);
+            StableAttributesModifier.addM(player, StableAttributesModifier.playerCritDamageModifier,
+                    COLD_TAG + " crit damage", 0.25, stopTick);
         }
-        StableTierAttributeModifier.addM(mob, StableTierAttributeModifier.onlyDisplay, tag, 0, Tick.get() + 100, maxTier, icon);
     }
 
-    public static void description(List<Component> components, int tier) {
-        ComponentUtils.descriptionPassive(components, Component.literal("迸晶裂玉").withStyle(CustomStyle.styleOfIce));
-        components.add(Component.literal(" 攻击").withStyle(CustomStyle.styleOfPower).
-                append(Component.literal("将对目标造成持续1s的").withStyle(ChatFormatting.WHITE)).
-                append(Component.literal("减速").withStyle(CustomStyle.styleOfIce)));
-        Compute.DescriptionPassive(components, Component.literal("凝结爆裂").withStyle(CustomStyle.styleOfIce));
-        components.add(Te.m(" 对处于").
-                append(Te.m("减速", CustomStyle.styleOfIce)).
-                append(Te.m("状态的目标造成")).
-                append(Te.m("暴击", ChatFormatting.BLUE)).
-                append(Te.m("后，施加一层")).
-                append(Te.m("寒冰", CustomStyle.styleOfIce)));
-        components.add(Te.m(" 当目标的").
-                append(Te.m("寒冰", CustomStyle.styleOfIce)).
-                append(Te.m("达到5层后，下次暴击会引爆所有层数")));
-        components.add(Te.m(" 对目标造成").
-                append(ComponentUtils.getAutoAdaptDamageDescription("200%")));
-        if (tier == 0) {
-            components.add(Te.s(" 锐化后", CustomStyle.styleOfWorld, "可激活",
-                    "穿甲", CustomStyle.styleOfStone, "/", "暴击", CustomStyle.styleOfLucky, "效果"));
-        } else {
-            components.add(Te.m(" 并击碎目标").
-                    append(ComponentUtils.AttributeDescription.defence("25%")).
-                    append(Te.m("，持续5s")));
-            components.add(Te.s(" 自身获得", ComponentUtils.AttributeDescription.critRate("30%")
-                    , "，持续5s"));
-        }
+    public static void description(List<Component> components, boolean spell) {
+        ComponentUtils.descriptionPassive(components, Te.s("迸晶裂玉", CustomStyle.styleOfIce));
+        components.add(Te.s(" 造成", spell ? "技能伤害" : "暴击", CustomStyle.styleOfIce,
+                "时，对目标施加1层", "寒冰", CustomStyle.styleOfIce, "，持续10s，至多10层"));
+        components.add(Te.s(" 每层使目标", ComponentUtils.AttributeDescription.movementSpeedDecrease("-2%"),
+                "、造成伤害 -1%", CustomStyle.styleOfIce));
+        components.add(Te.s(" 对10层", "寒冰", CustomStyle.styleOfIce, "的目标造成伤害时，获得10s ",
+                spell ? ComponentUtils.AttributeDescription.manaPenetration("25%")
+                        : ComponentUtils.AttributeDescription.defencePenetration("25%"),
+                "、", spell ? ComponentUtils.getManaDamageEnhance("15%")
+                        : ComponentUtils.AttributeDescription.critDamage("25%")));
     }
 }

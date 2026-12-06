@@ -4,7 +4,6 @@ import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.DamageInfluence;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
-import fun.wraq.common.equip.SwordAttribute;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.damage.OnWithStandDamageCurios;
 import fun.wraq.common.registry.ModItems;
@@ -17,6 +16,7 @@ import fun.wraq.events.mob.chapter2.SkySkeletonSpawnController;
 import fun.wraq.events.mob.instance.instances.dimension.CitadelGuardianInstance;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.SoundsPackets.SoundsS2CPacket;
+import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.teamInstance.instances.spring.SpringSnakeInstance;
@@ -85,15 +85,11 @@ public class MonsterAttackEvent {
             ((ServerPlayer) player).connection.send(clientboundSoundPacket);
         }
 
-        // 副手盾受到伤害削减
+        // 手盾坚盾：未处于攻击动画引导状态时，减少 20% 受到的伤害
         if (Utils.shieldTag.containsKey(player.getOffhandItem().getItem())
-                && player.getMainHandItem().getItem() instanceof SwordAttribute) {
-            double damageDecreaseValue = PlayerAttributes.defence(player)
-                    + PlayerAttributes.manaDefence(player) + PlayerAttributes.maxHealth(player) * 0.01;
-            if (damageDecreaseValue > damage * 0.75) {
-                MySound.soundToPlayer(player, SoundEvents.SHIELD_BLOCK);
-            }
-            damage -= damageDecreaseValue;
+                && !DelayOperationWithAnimation.playerCurrentOperationMap.containsKey(player.getName().getString())) {
+            damage *= 0.8;
+            MySound.soundToPlayer(player, SoundEvents.SHIELD_BLOCK);
         }
 
         if (damage > 0) {

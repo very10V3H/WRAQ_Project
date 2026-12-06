@@ -21,7 +21,7 @@ public class ShakeHealthCurio extends WraqCurios implements InCuriosOrEquipSlotA
     public ShakeHealthCurio(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.maxHealth.put(this, new double[]{1000, 2000, 4000, 8000}[tier]);
+        Utils.maxHealth.put(this, new double[]{200, 300, 400, 500}[tier]);
         Utils.percentMaxHealthEnhance.put(this, new double[]{0, 0, 0.025, 0.05}[tier]);
         Utils.levelRequire.put(this, new int[]{80, 150, 200, 225}[tier]);
     }

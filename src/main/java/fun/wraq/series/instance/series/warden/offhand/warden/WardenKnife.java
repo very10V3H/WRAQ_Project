@@ -13,12 +13,8 @@ import java.util.List;
 
 public class WardenKnife extends WardenOffhandItem implements ForgeItem {
     public WardenKnife(Properties properties, Component type) {
-        super(properties, type, false);
-        Utils.attackDamage.put(this, 377d);
-        Utils.defencePenetration0.put(this, 17d);
-        Utils.critRate.put(this, 0.17);
-        Utils.critDamage.put(this, 0.08);
-        Utils.expUp.put(this, 0.88);
+        super(properties, type);
+        Utils.attackSpeedEnhance.put(this, 0.2);
         Utils.levelRequire.put(this, 215);
     }
 

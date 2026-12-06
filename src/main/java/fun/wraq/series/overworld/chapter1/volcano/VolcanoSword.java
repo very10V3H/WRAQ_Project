@@ -1,45 +1,39 @@
 package fun.wraq.series.overworld.chapter1.volcano;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqSword;
-import fun.wraq.common.equip.impl.ActiveItem;
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
-import fun.wraq.common.registry.ModItems;
-import fun.wraq.common.registry.ModSounds;
-import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.StableAttributesModifier;
-import fun.wraq.process.func.particle.ParticleProvider;
-import fun.wraq.process.system.buff.BuffSystem;
-import fun.wraq.process.system.element.Element;
+import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
 
-public class VolcanoSword extends WraqSword implements ActiveItem {
+/**
+ * 火山之心：适应之力+20。
+ * 被动「喷发」：释放终极技能后获得持续10秒的10%额外攻击力与10%额外法术攻击。
+ */
+public class VolcanoSword extends WraqSword {
+
+    private static final Map<Player, Integer> LAST_ULTIMATE_ALLOW_TICK = new WeakHashMap<>();
 
     private final int tier;
 
     public VolcanoSword(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.attackDamage.put(this, new double[]{60, 85, 90, 100, 120}[tier]);
-        Utils.defencePenetration0.put(this, new double[]{5, 2, 3, 3, 6}[tier]);
-        Utils.critRate.put(this, new double[]{0.2, 0.2, 0.2, 0.2, 0.2}[tier]);
-        Element.fireElementValue.put(this, new double[]{0.2, 0.4, 0.6, 0.8, 1}[tier]);
+        Utils.adaptivePower.put(this, 20d);
     }
-
-    private final double[] exCritDamage = new double[]{0.04, 0.06, 0.08, 0.1, 0.15};
-    private final double[] exAttackDamage = new double[]{30, 45, 60, 90, 300};
 
     @Override
     public Style getMainStyle() {
@@ -49,14 +43,10 @@ public class VolcanoSword extends WraqSword implements ActiveItem {
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        Compute.DescriptionActive(components, Component.literal("喷发").withStyle(ChatFormatting.YELLOW));
-        ComponentUtils.descriptionNum(components, "1.获得",
-                ComponentUtils.AttributeDescription.critDamage((int) (exCritDamage[tier] * 100) + "%"), "");
-        ComponentUtils.descriptionNum(components, "2.获得",
-                ComponentUtils.AttributeDescription.exAttackDamage((int) exAttackDamage[tier] + " "), "");
-        components.add(Component.literal("持续10s").withStyle(ChatFormatting.WHITE));
-        ComponentUtils.coolDownTimeDescription(components, 18);
-        ComponentUtils.manaCostDescription(components, 30);
+        ComponentUtils.descriptionPassive(components, Component.literal("喷发").withStyle(ChatFormatting.YELLOW));
+        components.add(Te.s(" 释放终极技能后获得持续10秒的",
+                ComponentUtils.AttributeDescription.exAttackDamage("10%"), "与",
+                ComponentUtils.AttributeDescription.exManaDamage("10%")));
         return components;
     }
 
@@ -66,23 +56,23 @@ public class VolcanoSword extends WraqSword implements ActiveItem {
     }
 
     @Override
-    public void active(Player player) {
-        ParticleProvider.VerticleCircleParticle((ServerPlayer) player, 0.25, 1, 16, ParticleTypes.ANGRY_VILLAGER);
-        ParticleProvider.createRandomMoveParticle((ServerPlayer) player, 0, 0.25, 32, ParticleTypes.ASH);
-        BuffSystem.sendEffectLastTime(player, ModItems.VOLCANO_SWORD_0.get().getDefaultInstance(), 200);
-        StableAttributesModifier.addM(player, StableAttributesModifier.playerAttackDamageModifier,
-                "Volcano Sword Active", exAttackDamage[tier], Tick.get() + 200);
-        StableAttributesModifier.addM(player, StableAttributesModifier.playerCritDamageModifier,
-                "Volcano Sword Active", exCritDamage[tier], Tick.get() + 200);
-        List.of(ModItems.VOLCANO_SWORD_0.get(), ModItems.VOLCANO_SWORD_4.get())
-                .forEach(item -> {
-                    Compute.playerItemCoolDown(player, item, 18);
-                });
-        MySound.soundToNearPlayer(player, ModSounds.Lava.get());
-    }
-
-    @Override
-    public double manaCost(Player player) {
-        return 30;
+    public void tick(Player player) {
+        SkillV2 ultimateSkill = SkillV2.getPlayerCurrentSkillByType(player, 4);
+        if (ultimateSkill == null) {
+            return;
+        }
+        Map<SkillV2, Integer> allowReleaseTickMap =
+                SkillV2.playerSkillV2AllowReleaseTickMap.get(player.getName().getString());
+        if (allowReleaseTickMap == null) {
+            return;
+        }
+        int allowReleaseTick = allowReleaseTickMap.getOrDefault(ultimateSkill, 0);
+        Integer lastAllowReleaseTick = LAST_ULTIMATE_ALLOW_TICK.put(player, allowReleaseTick);
+        if (lastAllowReleaseTick != null && allowReleaseTick > lastAllowReleaseTick) {
+            StableAttributesModifier.addM(player, StableAttributesModifier.playerPercentAttackDamageModifier,
+                    "volcanoSwordEruptionAttack", 0.10, Tick.get() + 200);
+            StableAttributesModifier.addM(player, StableAttributesModifier.playerPercentManaDamageModifier,
+                    "volcanoSwordEruptionMana", 0.10, Tick.get() + 200);
+        }
     }
 }

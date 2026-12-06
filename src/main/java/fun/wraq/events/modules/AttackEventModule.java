@@ -391,36 +391,6 @@ public class AttackEventModule {
         }
     }
 
-    public static double NetherBow(Player player, Mob monster) {
-        if (player.getItemInHand(InteractionHand.MAIN_HAND).is(ModItems.NETHER_BOW.get()))
-            return Math.min(1, monster.distanceTo(player) / 100);
-        return 0;
-    }
-
-    public static double MineShield(Player player) {
-        if (Utils.shieldTag.containsKey(player.getItemInHand(InteractionHand.OFF_HAND).getItem()))
-            return 0.75 * (1 - (100 / (100 + PlayerAttributes.defence(player))));
-        else return 0;
-    }
-
-    public static void snowShieldEffect(Player player, Mob mob) {
-        if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.SNOW_SHIELD.get())) {
-            int TickCount = Tick.get();
-            Utils.SnowShieldPlayerEffectTickMap.put(player, TickCount + 40);
-            Utils.SnowShieldPlayerEffectMap.put(player, (MobSpawn.MobBaseAttributes.getMobBaseAttribute(mob, MobSpawn.MobBaseAttributes.defence) / 4));
-            Utils.SnowShieldMobEffectMap.put(mob, TickCount + 40);
-            Compute.addDefenceDecreaseEffectParticle(mob, 40);
-            BuffSystem.sendEffectLastTime(player, ModItems.SNOW_SOUL.get().getDefaultInstance(), 40);
-             BuffSystem.sendMobEffectHudToNearPlayer(mob, ModItems.SNOW_SHIELD.get(), "SnowShieldDefenceDecrease", 40, 0, false);
-        }
-    }
-
-    public static void ManaKnifeHealthRecover(Player player) {
-        if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_KNIFE.get())) {
-            Compute.playerHeal(player, PlayerAttributes.attackDamage(player) * 0.05);
-        }
-    }
-
     public static double SwordSkill5DamageEnhance(Player player) {
         CompoundTag data = player.getPersistentData();
         if (Compute.getSwordSkillLevel(data, 4) > 0

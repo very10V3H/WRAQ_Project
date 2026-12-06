@@ -17,7 +17,7 @@ public class BunkerSceptre extends HarbingerSceptre implements BunkerMainHand {
 
     public BunkerSceptre(Properties properties) {
         super(properties);
-        Utils.manaDamage.put(this, 5600d);
+        Utils.manaDamage.put(this, 120d);
         Utils.manaPenetration0.put(this, 60d);
         Element.fireElementValue.put(this, 2d);
     }

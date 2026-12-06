@@ -84,9 +84,6 @@ public final class AchievementManager {
         if (player.experienceLevel >= 135) {
             unlock(player, "level_135");
         }
-        if (InventoryOperation.checkPlayerHasItem(player, ModItems.SKY_LINE.get(), 1)) {
-            unlock(player, "collect_sky_line");
-        }
         if (InventoryOperation.checkPlayerHasItem(player, ModItems.REASON.get(), 10)) {
             unlock(player, "collect_reason");
         }
