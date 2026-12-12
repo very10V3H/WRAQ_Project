@@ -21,3 +21,11 @@ mandatory = false
 versionRange = "[1.20.1-5.2.0,)"
 ordering= "NONE"
 side= "BOTH"
+
+# MCEF 仅客户端使用（HTML GUI 原型 / HtmlPrototypeScreen），未安装时模组仍可正常运行。
+[[dependencies.vmd]]
+modId = "mcef"
+mandatory = false
+versionRange = "[2.1.6,)"
+ordering = "NONE"
+side = "CLIENT"

@@ -282,6 +282,12 @@ dependencies {
     // implementation fg.deobf("curse.maven:first-person-model-333287:6356575")
     // implementation fg.deobf("curse.maven:first-person-model-333287:8990468")
     implementation fg.deobf("curse.maven:first-person-model-333287:6356575")
+    // MCEF (Minecraft Chromium Embedded Framework) —— HTML GUI 原型使用。
+    // 官方 maven（maven.cinemamod.com 已迁移到 mcef-download.cinemamod.com）的
+    // com.cinemamod:mcef 2.1.6-1.20.1 是 Fabric 构建；Forge 构件 com.cinemamod:mcef-forge
+    // 只发布到 2.1.4-1.20.1（Modrinth 上同名版本号也指向 Fabric 文件）。
+    // 因此取 CurseForge 上 [FORGE][1.20.1] MCEF 2.1.6 的文件 5828187。
+    implementation fg.deobf("curse.maven:mcef-636236:5828187")
 }
 
 dependencies {

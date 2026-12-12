@@ -54,5 +54,8 @@ public class KeyBoradInput {
     public static final KeyMapping SPACE = new KeyMapping("key.vmd.space", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_SPACE, KEY_CATEGORY);
 
+    public static final KeyMapping HTML_PROTOTYPE = new KeyMapping("key.vmd.html_prototype", KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_F10, KEY_CATEGORY);
+
 }
 

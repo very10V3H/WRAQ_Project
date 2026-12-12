@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>VMD HTML Prototype</title>
+<style>
+    /* 面板坐标与 Java 端 HtmlPrototypeScreen 中的网格常量一一对应：
+       GRID_X=24, GRID_Y=72, SLOT=20, GAP=2, COLS=9, ROWS=5。 */
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: "Microsoft YaHei", "Noto Sans SC", "PingFang SC", sans-serif;
+        user-select: none;
+        cursor: default;
+    }
+
+    #vmd-root {
+        position: fixed;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        transform-origin: 0 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .panel {
+        position: relative;
+        box-sizing: border-box;
+        width: 244px;
+        height: 204px;
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 10px;
+        background: rgba(10, 12, 18, 0.92);
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        overflow: hidden;
+    }
+
+    .panel::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 3px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8 55%, #c084fc);
+        opacity: 0.9;
+    }
+
+    .title {
+        position: absolute;
+        left: 24px;
+        top: 22px;
+        color: #e2e8f0;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        line-height: 18px;
+    }
+
+    .subtitle {
+        position: absolute;
+        left: 24px;
+        top: 46px;
+        color: #7d8ba1;
+        font-size: 10px;
+        letter-spacing: 0.2px;
+        line-height: 12px;
+    }
+
+    #grid {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+    }
+
+    .slot {
+        position: absolute;
+        box-sizing: border-box;
+        pointer-events: auto;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+        border-radius: 3px;
+        background: rgba(255, 255, 255, 0.025);
+        transition: background-color 90ms linear, border-color 90ms linear;
+    }
+
+    .slot img {
+        position: absolute;
+        left: 1px;
+        top: 1px;
+        width: 16px;
+        height: 16px;
+        display: block;
+    }
+
+    .slot:hover {
+        background: rgba(56, 189, 248, 0.22);
+        border-color: rgba(125, 211, 252, 0.85);
+    }
+
+    .slot:hover img {
+        filter: brightness(1.12);
+    }
+
+    .footer {
+        position: absolute;
+        left: 24px;
+        bottom: 8px;
+        color: #55637a;
+        font-size: 9px;
+        letter-spacing: 0.2px;
+    }
+</style>
+</head>
+<body>
+<div id="vmd-root">
+    <div class="panel">
+        <div class="title">VMD · HTML 原型</div>
+        <div class="subtitle">9 × 5 物品网格 · 悬停查看原生 Tooltip</div>
+        <div id="grid"></div>
+        <div class="footer">F10 关闭 · 物品图标由 Java 渲染并注入</div>
+    </div>
+</div>
+<script>
+    (function () {
+        var GRID_X = 24;
+        var GRID_Y = 72;
+        var SLOT = 20;
+        var GAP = 2;
+        var COLS = 9;
+        var ROWS = 5;
+
+        var root = document.getElementById('vmd-root');
+        var grid = document.getElementById('grid');
+        var slots = [];
+
+        for (var row = 0; row < ROWS; row++) {
+            for (var col = 0; col < COLS; col++) {
+                var slot = document.createElement('div');
+                slot.className = 'slot';
+                slot.style.left = (GRID_X + col * (SLOT + GAP)) + 'px';
+                slot.style.top = (GRID_Y + row * (SLOT + GAP)) + 'px';
+                slot.style.width = SLOT + 'px';
+                slot.style.height = SLOT + 'px';
+                grid.appendChild(slot);
+                slots.push(slot);
+            }
+        }
+
+        var lastSignature = null;
+
+        window.vmd = {
+            /**
+             * Java 端把浏览器纹理按物理像素渲染到全屏，这里把逻辑坐标（与 Java 的
+             * GUI 坐标一致）缩放到浏览器物理像素，网格数值因此两边完全相同。
+             */
+            setViewport: function (width, height, scale) {
+                root.style.width = width + 'px';
+                root.style.height = height + 'px';
+                root.style.transform = 'scale(' + scale + ')';
+            },
+            /**
+             * items: 数组，元素为 data:image/png;base64,... 的 64x64 物品图标。
+             * 页面只负责展示，tooltip 由 Java 用原生 Minecraft tooltip 绘制。
+             */
+            setItems: function (items) {
+                items = Array.isArray(items) ? items : [];
+                var signature = items.join('|');
+                if (signature === lastSignature) {
+                    return;
+                }
+                lastSignature = signature;
+                for (var i = 0; i < slots.length; i++) {
+                    var icon = items[i];
+                    var old = slots[i].firstChild;
+                    if (old) {
+                        slots[i].removeChild(old);
+                    }
+                    if (typeof icon === 'string' && icon.length > 0) {
+                        var img = document.createElement('img');
+                        img.src = icon;
+                        img.alt = '';
+                        img.draggable = false;
+                        slots[i].appendChild(img);
+                    }
+                }
+            }
+        };
+    })();
+</script>
+</body>
+</html>

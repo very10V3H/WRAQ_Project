@@ -3,5 +3,6 @@
   "item.vmd.funcarrom": "HHead",
   "item.vmd.sword1": "HSword1",
   "item.vmd.armor_piece": "Armor Piece",
-  "entity.vmd.sapling_sprite": "Sapling Sprite"
+  "entity.vmd.sapling_sprite": "Sapling Sprite",
+  "key.vmd.html_prototype": "Open HTML UI Prototype"
 }

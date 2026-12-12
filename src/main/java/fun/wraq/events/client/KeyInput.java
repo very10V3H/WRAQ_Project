@@ -28,6 +28,7 @@ import fun.wraq.process.system.tower.TowerScreen;
 import fun.wraq.process.system.vp.VpStoreScreen;
 import fun.wraq.render.gui.equipbag.OpenEquipBagC2SPacket;
 import fun.wraq.render.gui.illustrate.Illustrate;
+import fun.wraq.render.gui.html.HtmlPrototypeScreen;
 import fun.wraq.render.gui.market.MarketScreen;
 import fun.wraq.render.gui.market.SmartPhone;
 import fun.wraq.render.gui.mission.OldMissionScreen;
@@ -51,6 +52,7 @@ import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 
 public class KeyInput {
@@ -201,6 +203,18 @@ public class KeyInput {
             if (KeyBoradInput.TEAM.consumeClick()) {
                 ModNetworking.sendToServer(new TeamScreenOpenRequestC2SPacket());
             }
+
+            if (KeyBoradInput.HTML_PROTOTYPE.consumeClick()) {
+                if (mc.screen == null) {
+                    if (ModList.get().isLoaded("mcef")) {
+                        HtmlPrototypeScreen.open(mc);
+                    } else {
+                        player.sendSystemMessage(Component.literal("[系统]").withStyle(ChatFormatting.GRAY)
+                                .append(Component.literal("需要安装 MCEF 2.1.6-1.20.1 才能打开 HTML 界面")
+                                        .withStyle(ChatFormatting.WHITE)));
+                    }
+                }
+            }
         }
     }
 
@@ -240,6 +254,7 @@ public class KeyInput {
             event.register(KeyBoradInput.NavigateSet);
             event.register(KeyBoradInput.ElementRoulette);
             event.register(KeyBoradInput.TEAM);
+            event.register(KeyBoradInput.HTML_PROTOTYPE);
         }
     }
 }
