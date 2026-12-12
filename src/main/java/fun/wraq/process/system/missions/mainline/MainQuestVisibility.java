@@ -16,7 +16,7 @@ import java.util.Map;
  * <p>
  * 规则表按 dialogId 配置 {@code [fromStage, toStage]}（闭区间，to 为空表示之后一直可见）：
  * <ul>
- *     <li>客户端：{@code VmdNpcRenderer.render} 与 {@code VmdNpc.isPickable} 调用
+ *     <li>客户端：{@code VmdStandingNpcRenderer.render} 与 {@code VmdStandingNpc.isPickable} 调用
  *         {@link #isVisibleToLocalPlayer(String)}；</li>
  *     <li>服务端：{@code NpcInteractionRegistry.handle} 调用 {@link #isVisibleFor(Player, String)}，
  *         即使客户端被改包也无法与隐藏 NPC 交互。</li>

@@ -2,7 +2,7 @@
 package fun.wraq.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import fun.wraq.process.system.missions.mainline.MainQuestVisibility;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
@@ -20,31 +20,31 @@ import net.minecraft.resources.ResourceLocation;
  * 宽版与细版模型各烘一份，在 {@link #render} 里按 NPC 的 slim 标记切换
  * （{@code LivingEntityRenderer.model} 是 protected 非 final 字段，可以安全替换）。
  * <p>
- * 装备层使用 {@link VmdNpcArmorLayer}（按 slim 委派到对应盔甲模型），
+ * 装备层使用 {@link VmdStandingNpcArmorLayer}（按 slim 委派到对应盔甲模型），
  * 手持物品层使用原版 {@link ItemInHandLayer}（{@code PlayerItemInHandLayer} 是
  * {@code AbstractClientPlayer} 专用，不能用于自研实体）。
  */
-public class VmdNpcRenderer extends LivingEntityRenderer<VmdNpc, PlayerModel<VmdNpc>> {
+public class VmdStandingNpcRenderer extends LivingEntityRenderer<VmdStandingNpc, PlayerModel<VmdStandingNpc>> {
 
-    private final VmdNpcPlayerModel wideModel;
-    private final VmdNpcPlayerModel slimModel;
+    private final VmdStandingNpcPlayerModel wideModel;
+    private final VmdStandingNpcPlayerModel slimModel;
 
-    public VmdNpcRenderer(EntityRendererProvider.Context context) {
-        super(context, new VmdNpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
-        this.wideModel = (VmdNpcPlayerModel) this.model;
-        this.slimModel = new VmdNpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
-        this.addLayer(new VmdNpcArmorLayer(this, context));
+    public VmdStandingNpcRenderer(EntityRendererProvider.Context context) {
+        super(context, new VmdStandingNpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER), false), 0.5F);
+        this.wideModel = (VmdStandingNpcPlayerModel) this.model;
+        this.slimModel = new VmdStandingNpcPlayerModel(context.bakeLayer(ModelLayers.PLAYER_SLIM), true);
+        this.addLayer(new VmdStandingNpcArmorLayer(this, context));
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
     }
 
     @Override
-    public void render(VmdNpc npc, float entityYaw, float partialTick, PoseStack poseStack,
+    public void render(VmdStandingNpc npc, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight) {
         // 主线阶段未到的 NPC：模型 / 装备层 / 名字板整体不渲染
         if (!MainQuestVisibility.isVisibleToLocalPlayer(npc.getDialogId())) {
             return;
         }
-        VmdNpcPlayerModel activeModel = npc.isSlim() ? this.slimModel : this.wideModel;
+        VmdStandingNpcPlayerModel activeModel = npc.isSlim() ? this.slimModel : this.wideModel;
         this.model = activeModel;
         activeModel.sitting = npc.isSitting();
         activeModel.setAllVisible(true);
@@ -59,7 +59,7 @@ public class VmdNpcRenderer extends LivingEntityRenderer<VmdNpc, PlayerModel<Vmd
     }
 
     @Override
-    protected void scale(VmdNpc npc, PoseStack poseStack, float partialTick) {
+    protected void scale(VmdStandingNpc npc, PoseStack poseStack, float partialTick) {
         float scale = npc.getScale();
         if (scale != 1.0F) {
             poseStack.scale(scale, scale, scale);
@@ -74,7 +74,7 @@ public class VmdNpcRenderer extends LivingEntityRenderer<VmdNpc, PlayerModel<Vmd
     }
 
     @Override
-    public ResourceLocation getTextureLocation(VmdNpc npc) {
+    public ResourceLocation getTextureLocation(VmdStandingNpc npc) {
         return NpcSkinCache.resolve(npc);
     }
 }

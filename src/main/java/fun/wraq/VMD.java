@@ -24,7 +24,7 @@ import fun.wraq.entities.entities.MainBoss.MainBoss;
 import fun.wraq.entities.entities.SakuraMob.SakuraMob;
 import fun.wraq.entities.entities.SaplingSprite.SaplingSprite;
 import fun.wraq.entities.entities.Scarecrow.Scarecrow;
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import fun.wraq.events.core.BlockEvent;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.instance.NoTeamInstanceModule;
@@ -297,7 +297,7 @@ public class VMD {
         event.put(ModEntityType.CIVIL.get(), Civil.setAttributes());
         event.put(ModEntityType.GRAY_SLIME.get(), GraySlime.setAttributes());
         event.put(ModEntityType.SAPLING_SPRITE.get(), SaplingSprite.setAttributes());
-        event.put(ModEntityType.VMD_NPC.get(), VmdNpc.createAttributes().build());
+        event.put(ModEntityType.VMD_STANDING_NPC.get(), VmdStandingNpc.createAttributes().build());
     }
 
     @SubscribeEvent

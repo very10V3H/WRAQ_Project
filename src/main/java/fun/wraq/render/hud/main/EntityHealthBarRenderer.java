@@ -11,7 +11,7 @@ import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import fun.wraq.common.util.NumberUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import fun.wraq.render.hud.ClientShieldData;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -135,7 +135,7 @@ public class EntityHealthBarRenderer {
             // 第一人称下能看到自己头顶的血条，这里直接跳过本地玩家
             if (living == mc.player) continue;
             // 盔甲架是 VMD 常用的特效载体，NPC 没有战斗意义，都不显示血条
-            if (living instanceof ArmorStand || living instanceof VmdNpc) continue;
+            if (living instanceof ArmorStand || living instanceof VmdStandingNpc) continue;
             if (!living.isAlive() || living.isInvisible() || living.isSpectator()) continue;
             // 只显示玩家与 VMD 生成的怪物
             if (!shouldShowFor(living)) continue;

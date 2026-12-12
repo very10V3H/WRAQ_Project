@@ -16,7 +16,7 @@ import fun.wraq.process.system.skill.skillv2.SkillV2Hud;
 import fun.wraq.process.system.teamInstance.NewTeamInstanceHud;
 import fun.wraq.render.hud.main.*;
 import fun.wraq.render.hud.ManaHud;
-import fun.wraq.render.entity.VmdNpcRenderer;
+import fun.wraq.render.entity.VmdStandingNpcRenderer;
 import fun.wraq.render.particles.*;
 import fun.wraq.render.toolTip.NewTooltip;
 import fun.wraq.render.toolTip.TraditionalTooltip;
@@ -53,7 +53,7 @@ public class ClientModEventSubscriber {
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.CIVIL.get(), CivilRender::new);
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.GRAY_SLIME.get(), GraySlimeRenderer::new);
         // AI-Generated, 2026-10-17 玩家模型 NPC（替代 CustomNPCs）
-        EntityRenderers.register(fun.wraq.common.registry.ModEntityType.VMD_NPC.get(), VmdNpcRenderer::new);
+        EntityRenderers.register(fun.wraq.common.registry.ModEntityType.VMD_STANDING_NPC.get(), VmdStandingNpcRenderer::new);
 
 
         ClientUtils.SwordSkillsResource.init();

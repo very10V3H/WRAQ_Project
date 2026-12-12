@@ -33,7 +33,7 @@ public class NpcVillagerFilter {
         if (!(event.getEntity() instanceof Villager villager)) {
             // NPC 自身加载时也做一次主动去重（同一位置同名只保留一只）。
             // 如果本次加入的正是被判定为重复的那只，连同事件一起取消，避免它短暂进入世界。
-            if (event.getEntity() instanceof fun.wraq.entities.entities.npc.VmdNpc npc) {
+            if (event.getEntity() instanceof fun.wraq.entities.entities.npc.VmdStandingNpc npc) {
                 NpcRegistry.dedupAround(serverLevel, npc);
                 if (npc.isRemoved()) {
                     event.setCanceled(true);

@@ -2,7 +2,7 @@
 package fun.wraq.render.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import net.minecraft.client.model.HumanoidArmorModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
@@ -17,15 +17,15 @@ import net.minecraft.client.renderer.entity.layers.RenderLayer;
  * <p>
  * 为什么需要这层包装：{@code HumanoidArmorLayer} 的内外两层盔甲模型在构造时就固定了，
  * 而 {@code LivingEntityRenderer#addLayer} 是 {@code final}，无法按实体动态增删。
- * 因此这里同时持有宽版/细版两套盔甲层，渲染时按 {@link VmdNpc#isSlim()} 选择一个——
+ * 因此这里同时持有宽版/细版两套盔甲层，渲染时按 {@link VmdStandingNpc#isSlim()} 选择一个——
  * 否则细版 NPC 穿盔甲会出现肩膀错位。
  */
-public class VmdNpcArmorLayer extends RenderLayer<VmdNpc, PlayerModel<VmdNpc>> {
+public class VmdStandingNpcArmorLayer extends RenderLayer<VmdStandingNpc, PlayerModel<VmdStandingNpc>> {
 
-    private final HumanoidArmorLayer<VmdNpc, PlayerModel<VmdNpc>, HumanoidArmorModel<VmdNpc>> wideArmor;
-    private final HumanoidArmorLayer<VmdNpc, PlayerModel<VmdNpc>, HumanoidArmorModel<VmdNpc>> slimArmor;
+    private final HumanoidArmorLayer<VmdStandingNpc, PlayerModel<VmdStandingNpc>, HumanoidArmorModel<VmdStandingNpc>> wideArmor;
+    private final HumanoidArmorLayer<VmdStandingNpc, PlayerModel<VmdStandingNpc>, HumanoidArmorModel<VmdStandingNpc>> slimArmor;
 
-    public VmdNpcArmorLayer(RenderLayerParent<VmdNpc, PlayerModel<VmdNpc>> parent,
+    public VmdStandingNpcArmorLayer(RenderLayerParent<VmdStandingNpc, PlayerModel<VmdStandingNpc>> parent,
                             EntityRendererProvider.Context context) {
         super(parent);
         this.wideArmor = new HumanoidArmorLayer<>(parent,
@@ -39,10 +39,10 @@ public class VmdNpcArmorLayer extends RenderLayer<VmdNpc, PlayerModel<VmdNpc>> {
     }
 
     @Override
-    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, VmdNpc npc,
+    public void render(PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, VmdStandingNpc npc,
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
                        float netHeadYaw, float headPitch) {
-        HumanoidArmorLayer<VmdNpc, PlayerModel<VmdNpc>, HumanoidArmorModel<VmdNpc>> armor =
+        HumanoidArmorLayer<VmdStandingNpc, PlayerModel<VmdStandingNpc>, HumanoidArmorModel<VmdStandingNpc>> armor =
                 npc.isSlim() ? this.slimArmor : this.wideArmor;
         armor.render(poseStack, bufferSource, packedLight, npc, limbSwing, limbSwingAmount,
                 partialTick, ageInTicks, netHeadYaw, headPitch);

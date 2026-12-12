@@ -1,7 +1,7 @@
 /** AI-Generated, 2026-10-17 */
 package fun.wraq.render.entity;
 
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 
@@ -16,7 +16,7 @@ import net.minecraft.client.model.geom.ModelPart;
  * 这里采用最小侵入做法：{@code setupAnim} 先跑原版逻辑，再按 {@link #sitting} 覆盖双腿角度，
  * 角度常量与原版骑乘分支完全一致，视觉上就是标准的坐姿。
  */
-public class VmdNpcPlayerModel extends PlayerModel<VmdNpc> {
+public class VmdStandingNpcPlayerModel extends PlayerModel<VmdStandingNpc> {
 
     /** 原版 HumanoidModel 骑乘姿态的双腿角度。 */
     private static final float LEG_X = -1.4137167F;
@@ -26,12 +26,12 @@ public class VmdNpcPlayerModel extends PlayerModel<VmdNpc> {
     /** 由渲染器在每帧渲染前写入。 */
     public boolean sitting;
 
-    public VmdNpcPlayerModel(ModelPart root, boolean slim) {
+    public VmdStandingNpcPlayerModel(ModelPart root, boolean slim) {
         super(root, slim);
     }
 
     @Override
-    public void setupAnim(VmdNpc entity, float limbSwing, float limbSwingAmount, float ageInTicks,
+    public void setupAnim(VmdStandingNpc entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                           float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
         if (sitting) {

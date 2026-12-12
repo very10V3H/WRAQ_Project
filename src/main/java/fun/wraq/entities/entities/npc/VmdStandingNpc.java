@@ -1,7 +1,7 @@
 /** AI-Generated, 2026-10-17 */
 package fun.wraq.entities.entities.npc;
 
-import fun.wraq.common.impl.npc.VmdNpcLike;
+import fun.wraq.common.impl.npc.VmdStandingNpcLike;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -27,41 +27,52 @@ import net.minecraft.world.phys.Vec3;
  * 只实现服务器实际需要的四项能力：玩家模型、玩家皮肤、禁止移动、注视附近玩家；
  * 外加「可穿戴装备与手持物品」（与原版玩家行为一致）。
  * <p>
+ * <b>职责边界</b>：本类是「固定站立」的展示 / 交互用 NPC —— 无 AI（构造里 {@code setNoAi(true)}）、
+ * 不可伤害（{@link #hurt} 恒返回 false、{@link #isInvulnerableTo} 恒返回 true）、
+ * 不参与死亡与掉落（{@code setDropChance} 全为 0，且永远不会走到死亡流程）。
+ * 它只负责「站在固定位置、被玩家右键对话」，不承担战斗、寻路、刷怪等职责。
+ * <p>
+ * <b>敌对生物不要继承本类</b>：人形皮肤怪物走独立实体（方案见
+ * {@code F:\Wraq\本地开发\sanka\方案B-玩家皮肤怪物.md} 中的 {@code VmdSkinMonster}，该类目前尚未实现），
+ * 二者只在表现层共享皮肤解析 / 玩家模型这类能力（方案中的 {@code SkinMob} 接口与
+ * {@link fun.wraq.render.entity.NpcSkinCache}），不存在「站立 NPC → 敌对怪物」的继承关系，
+ * 以免把「无敌 / 无 AI」语义带进怪物。
+ * <p>
  * 交互：右键不会打开任何界面（{@link #mobInteract} 直接返回 SUCCESS），
- * 真正的对话逻辑由 {@code VillagerEvents} 通过 {@link VmdNpcLike#getDialogId()} 路由，
+ * 真正的对话逻辑由 {@code VillagerEvents} 通过 {@link VmdStandingNpcLike#getDialogId()} 路由，
  * 因此服务端与客户端都不需要为 NPC 单独写一套交互协议。
  * <p>
- * 渲染见 {@code fun.wraq.render.entity.VmdNpcRenderer}，皮肤解析见
+ * 渲染见 {@code fun.wraq.render.entity.VmdStandingNpcRenderer}，皮肤解析见
  * {@code fun.wraq.render.entity.NpcSkinCache}。
  */
-public class VmdNpc extends PathfinderMob implements VmdNpcLike {
+public class VmdStandingNpc extends PathfinderMob implements VmdStandingNpcLike {
 
     // ---- 同步字段：客户端渲染与交互路由都需要 ----
     private static final EntityDataAccessor<String> DATA_DIALOG_ID =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.STRING);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_SKIN_NAME =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.STRING);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_SKIN_PROPERTY =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.STRING);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_SKIN_SIGNATURE =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.STRING);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<String> DATA_SKIN_FILE =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.STRING);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Boolean> DATA_SLIM =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.BOOLEAN);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_LOOK_RADIUS =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.FLOAT);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_SCALE =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.FLOAT);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> DATA_SITTING =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.BOOLEAN);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SIT_OFFSET =
-            SynchedEntityData.defineId(VmdNpc.class, EntityDataSerializers.FLOAT);
+            SynchedEntityData.defineId(VmdStandingNpc.class, EntityDataSerializers.FLOAT);
 
     /** 生成时的朝向，没有玩家可注视时回到这个角度。 */
     private float homeYaw;
 
-    public VmdNpc(EntityType<? extends VmdNpc> entityType, Level level) {
+    public VmdStandingNpc(EntityType<? extends VmdStandingNpc> entityType, Level level) {
         super(entityType, level);
         this.setNoAi(true);
         this.setInvulnerable(true);

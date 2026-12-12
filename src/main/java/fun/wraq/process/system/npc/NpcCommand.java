@@ -11,7 +11,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModEntityType;
 import fun.wraq.common.util.Utils;
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.SharedSuggestionProvider;
@@ -139,7 +139,7 @@ public final class NpcCommand {
         Vec3 pos = player.pick(4.0D, 0.0F, false).getLocation();
         float yaw = player.getYRot() + 180.0F;
 
-        VmdNpc npc = new VmdNpc(ModEntityType.VMD_NPC.get(), level);
+        VmdStandingNpc npc = new VmdStandingNpc(ModEntityType.VMD_STANDING_NPC.get(), level);
         npc.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
         npc.setHomeYaw(yaw);
         npc.setDialogId(dialogId);
@@ -156,7 +156,7 @@ public final class NpcCommand {
     }
 
     /** 从在线玩家抄取 textures 属性（离线也能还原皮肤的关键）。 */
-    private static void copySkinProperty(VmdNpc npc, CommandSourceStack source, String skinName) {
+    private static void copySkinProperty(VmdStandingNpc npc, CommandSourceStack source, String skinName) {
         ServerPlayer owner = source.getServer().getPlayerList().getPlayerByName(skinName);
         if (owner == null) {
             return;
@@ -181,7 +181,7 @@ public final class NpcCommand {
     private static int remove(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        VmdNpc npc = findTargetNpc(player);
+        VmdStandingNpc npc = findTargetNpc(player);
         if (npc == null) {
             return fail(source, Te.s("准星没有指向任何 NPC。"));
         }
@@ -194,7 +194,7 @@ public final class NpcCommand {
     private static int setName(CommandContext<CommandSourceStack> context, String value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -208,7 +208,7 @@ public final class NpcCommand {
     private static int setNameJson(CommandContext<CommandSourceStack> context, String value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -231,7 +231,7 @@ public final class NpcCommand {
     private static int setSkin(CommandContext<CommandSourceStack> context, String value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -245,7 +245,7 @@ public final class NpcCommand {
     private static int setSkinFile(CommandContext<CommandSourceStack> context, String value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -258,7 +258,7 @@ public final class NpcCommand {
     private static int setSlim(CommandContext<CommandSourceStack> context, boolean value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -270,7 +270,7 @@ public final class NpcCommand {
     private static int setScale(CommandContext<CommandSourceStack> context, float value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -282,7 +282,7 @@ public final class NpcCommand {
     private static int setLookRadius(CommandContext<CommandSourceStack> context, float value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -294,7 +294,7 @@ public final class NpcCommand {
     private static int setSitting(CommandContext<CommandSourceStack> context, boolean value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -306,7 +306,7 @@ public final class NpcCommand {
     private static int setSitOffset(CommandContext<CommandSourceStack> context, float value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -319,7 +319,7 @@ public final class NpcCommand {
     private static int setDialogId(CommandContext<CommandSourceStack> context, String value)
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -336,7 +336,7 @@ public final class NpcCommand {
             throws CommandSyntaxException {
         CommandSourceStack source = context.getSource();
         ServerPlayer player = source.getPlayerOrException();
-        VmdNpc npc = requireTarget(source);
+        VmdStandingNpc npc = requireTarget(source);
         if (npc == null) {
             return 0;
         }
@@ -376,7 +376,7 @@ public final class NpcCommand {
         int count = 0;
         for (ServerLevel level : source.getServer().getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
-                if (!(entity instanceof VmdNpc npc)) {
+                if (!(entity instanceof VmdStandingNpc npc)) {
                     continue;
                 }
                 count++;
@@ -392,7 +392,7 @@ public final class NpcCommand {
         return count;
     }
 
-    private static String skinSourceOf(VmdNpc npc) {
+    private static String skinSourceOf(VmdStandingNpc npc) {
         if (!npc.getSkinFile().isEmpty()) {
             return "file:" + npc.getSkinFile();
         }
@@ -415,7 +415,7 @@ public final class NpcCommand {
         int stamped = 0;
         for (ServerLevel level : source.getServer().getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
-                if (entity instanceof VmdNpc || !(entity instanceof LivingEntity)) {
+                if (entity instanceof VmdStandingNpc || !(entity instanceof LivingEntity)) {
                     continue;
                 }
                 String dialogId = NpcIds.byDisplayName(NpcIdResolver.displayNameOf(entity));
@@ -486,9 +486,9 @@ public final class NpcCommand {
     // 工具
     // ------------------------------------------------------------------
 
-    private static VmdNpc requireTarget(CommandSourceStack source) throws CommandSyntaxException {
+    private static VmdStandingNpc requireTarget(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
-        VmdNpc npc = findTargetNpc(player);
+        VmdStandingNpc npc = findTargetNpc(player);
         if (npc == null) {
             fail(source, Te.s("准星没有指向任何 NPC。"));
             return null;
@@ -497,11 +497,11 @@ public final class NpcCommand {
     }
 
     /** 准星射线命中的最近 NPC。 */
-    private static VmdNpc findTargetNpc(ServerPlayer player) {
+    private static VmdStandingNpc findTargetNpc(ServerPlayer player) {
         Vec3 eye = player.getEyePosition();
         Vec3 end = eye.add(player.getLookAngle().scale(PICK_DISTANCE));
         AABB searchBox = new AABB(eye, end).inflate(1.0D);
-        List<VmdNpc> candidates = player.level().getEntitiesOfClass(VmdNpc.class, searchBox,
+        List<VmdStandingNpc> candidates = player.level().getEntitiesOfClass(VmdStandingNpc.class, searchBox,
                 npc -> npc.getBoundingBox().inflate(0.3D).clip(eye, end).isPresent());
         return candidates.stream()
                 .min(Comparator.comparingDouble(npc -> npc.distanceToSqr(player)))

@@ -1,7 +1,7 @@
 /** AI-Generated, 2026-10-17 */
 package fun.wraq.process.system.npc;
 
-import fun.wraq.common.impl.npc.VmdNpcLike;
+import fun.wraq.common.impl.npc.VmdStandingNpcLike;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 
@@ -10,7 +10,7 @@ import net.minecraft.world.entity.Entity;
  * <p>
  * 解析顺序（前面的优先）：
  * <ol>
- *     <li>实体自身声明了 dialogId（{@link VmdNpcLike#getDialogId()} 非空）；</li>
+ *     <li>实体自身声明了 dialogId（{@link VmdStandingNpcLike#getDialogId()} 非空）；</li>
  *     <li>实体 persistentData 中写过 {@value #PERSISTENT_ID_KEY}（原版村民补写 id 后走这里）；</li>
  *     <li>按显示名反查 {@link NpcIds#byDisplayName(String)}（未迁移实体的兼容回退）。</li>
  * </ol>
@@ -34,7 +34,7 @@ public final class NpcIdResolver {
         if (entity == null) {
             return null;
         }
-        if (entity instanceof VmdNpcLike like) {
+        if (entity instanceof VmdStandingNpcLike like) {
             String declared = like.getDialogId();
             if (declared != null && !declared.isEmpty()) {
                 return declared;

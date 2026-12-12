@@ -5,7 +5,7 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.reflect.TypeToken;
 import fun.wraq.common.registry.ModEntityType;
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -89,7 +89,7 @@ public final class NpcRegistry {
         /** 坐姿下模型下移格数（贴合椅子/地面，正值向下）。 */
         public float sitOffset = 0.0F;
 
-        public static NpcDef of(VmdNpc npc, ResourceKey<Level> dimension) {
+        public static NpcDef of(VmdStandingNpc npc, ResourceKey<Level> dimension) {
             NpcDef def = new NpcDef();
             def.dialogId = npc.getDialogId();
             def.name = NpcIdResolver.displayNameOf(npc);
@@ -147,7 +147,7 @@ public final class NpcRegistry {
      * <p>
      * 判定与动作：
      * <ul>
-     *     <li>该位置已有 {@link VmdNpc} → 按配置刷新（名字/皮肤/模型/朝向）；</li>
+     *     <li>该位置已有 {@link VmdStandingNpc} → 按配置刷新（名字/皮肤/模型/朝向）；</li>
      *     <li>该位置是原版村民 → <b>就地转换</b>（继承其自定义名与位置，删掉村民再生成 NPC）；</li>
      *     <li>什么也没有 → 生成一只（默认 civil 皮肤）。</li>
      * </ul>
@@ -193,7 +193,7 @@ public final class NpcRegistry {
             }
             // 目标区块可能还没加载：不加载就查不到该位置的实体，会误判为「没有 NPC」而重复生成
             level.getChunk(((int) Math.floor(def.x)) >> 4, ((int) Math.floor(def.z)) >> 4);
-            VmdNpc existing = findExisting(level, def);
+            VmdStandingNpc existing = findExisting(level, def);
             // 该位置附近的所有原版村民：转换时取最近的一只当锚点，其余一律删除
             List<Villager> nearby = convertVillagers ? villagersNear(level, def) : List.of();
 
@@ -241,7 +241,7 @@ public final class NpcRegistry {
                 updated, spawned, converted, purged, deduped, orphanInfo);
     }
 
-    private static void applyTo(VmdNpc npc, NpcDef def, ServerLevel level) {
+    private static void applyTo(VmdStandingNpc npc, NpcDef def, ServerLevel level) {
         npc.moveTo(def.x, def.y, def.z, def.yaw, 0.0F);
         npc.setHomeYaw(def.yaw);
         npc.setDialogId(def.dialogId);
@@ -257,7 +257,7 @@ public final class NpcRegistry {
         applySkin(npc, def, level);
     }
 
-    private static void applySkin(VmdNpc npc, NpcDef def, ServerLevel level) {
+    private static void applySkin(VmdStandingNpc npc, NpcDef def, ServerLevel level) {
         String type = def.skinType == null ? "default" : def.skinType;
         switch (type) {
             case "file" -> {
@@ -286,7 +286,7 @@ public final class NpcRegistry {
     }
 
     /** 指定玩家刚好在线时，顺手抄一份 textures 属性，等价于用命令创建 NPC 的效果。 */
-    private static void captureSkinProperty(VmdNpc npc, ServerLevel level, String skinName) {
+    private static void captureSkinProperty(VmdStandingNpc npc, ServerLevel level, String skinName) {
         ServerPlayer owner = level.getServer().getPlayerList().getPlayerByName(skinName);
         if (owner == null) {
             return;
@@ -337,7 +337,7 @@ public final class NpcRegistry {
      * 已有 NPC → 按配置刷新；没有 → 以 {@code anchor}（被拦下的村民）的名字与朝向生成。
      */
     public static void ensureNpc(ServerLevel level, NpcDef def, Villager anchor) {
-        VmdNpc existing = findExisting(level, def);
+        VmdStandingNpc existing = findExisting(level, def);
         if (existing != null) {
             applyTo(existing, def, level);
             dedupAround(level, existing);
@@ -352,7 +352,7 @@ public final class NpcRegistry {
             def.z = position.z;
             def.yaw = anchor.getYHeadRot();
         }
-        VmdNpc created = spawn(level, def, name);
+        VmdStandingNpc created = spawn(level, def, name);
         dedupAround(level, created);
     }
 
@@ -369,9 +369,9 @@ public final class NpcRegistry {
      * @return 被删除的数量
      */
     public static int dedupLevel(ServerLevel level) {
-        List<VmdNpc> npcs = new ArrayList<>();
+        List<VmdStandingNpc> npcs = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
-            if (entity instanceof VmdNpc npc) {
+            if (entity instanceof VmdStandingNpc npc) {
                 npcs.add(npc);
             }
         }
@@ -381,12 +381,12 @@ public final class NpcRegistry {
         npcs.sort(preferenceOrder(level));
         int removed = 0;
         for (int i = 0; i < npcs.size(); i++) {
-            VmdNpc kept = npcs.get(i);
+            VmdStandingNpc kept = npcs.get(i);
             if (kept.isRemoved()) {
                 continue;
             }
             for (int j = i + 1; j < npcs.size(); j++) {
-                VmdNpc other = npcs.get(j);
+                VmdStandingNpc other = npcs.get(j);
                 if (other.isRemoved() || !isSameNpc(kept, other)) {
                     continue;
                 }
@@ -398,14 +398,14 @@ public final class NpcRegistry {
     }
 
     /** 以某只 NPC 为中心去重（实体加载时调用，避免等下次启动）。 */
-    public static int dedupAround(ServerLevel level, VmdNpc self) {
+    public static int dedupAround(ServerLevel level, VmdStandingNpc self) {
         if (self.isRemoved()) {
             return 0;
         }
-        List<VmdNpc> group = new ArrayList<>();
+        List<VmdStandingNpc> group = new ArrayList<>();
         group.add(self);
         for (Entity entity : level.getAllEntities()) {
-            if (entity instanceof VmdNpc npc && npc != self && isSameNpc(self, npc)) {
+            if (entity instanceof VmdStandingNpc npc && npc != self && isSameNpc(self, npc)) {
                 group.add(npc);
             }
         }
@@ -413,7 +413,7 @@ public final class NpcRegistry {
             return 0;
         }
         group.sort(preferenceOrder(level));
-        VmdNpc kept = group.get(0);
+        VmdStandingNpc kept = group.get(0);
         int removed = 0;
         for (int i = 1; i < group.size(); i++) {
             if (!group.get(i).isRemoved()) {
@@ -432,7 +432,7 @@ public final class NpcRegistry {
     }
 
     /** 两只 NPC 是否算「同一只」：4 格内且 dialogId 或显示名相同。 */
-    private static boolean isSameNpc(VmdNpc a, VmdNpc b) {
+    private static boolean isSameNpc(VmdStandingNpc a, VmdStandingNpc b) {
         if (a.distanceToSqr(b) > MATCH_DISTANCE_SQR) {
             return false;
         }
@@ -445,14 +445,14 @@ public final class NpcRegistry {
     }
 
     /** 去重时的保留优先级：命中配置且更近优先 → 实体 id 更小（更早存在）优先。 */
-    private static Comparator<VmdNpc> preferenceOrder(ServerLevel level) {
+    private static Comparator<VmdStandingNpc> preferenceOrder(ServerLevel level) {
         return Comparator
-                .comparingInt((VmdNpc npc) -> findDefAt(level, npc.position()) == null ? 1 : 0)
+                .comparingInt((VmdStandingNpc npc) -> findDefAt(level, npc.position()) == null ? 1 : 0)
                 .thenComparingDouble(npc -> {
                     NpcDef def = findDefAt(level, npc.position());
                     return def == null ? 0.0D : npc.position().distanceToSqr(def.x, def.y, def.z);
                 })
-                .thenComparingInt(VmdNpc::getId);
+                .thenComparingInt(VmdStandingNpc::getId);
     }
 
     /** 配置层面的去重：同维度 + 同 dialogId + 4 格内只保留第一条。 */
@@ -479,11 +479,11 @@ public final class NpcRegistry {
         return unique;
     }
 
-    private static VmdNpc findExisting(ServerLevel level, NpcDef def) {
-        VmdNpc best = null;
+    private static VmdStandingNpc findExisting(ServerLevel level, NpcDef def) {
+        VmdStandingNpc best = null;
         double bestDistance = MATCH_DISTANCE_SQR;
         for (Entity entity : level.getAllEntities()) {
-            if (!(entity instanceof VmdNpc npc)) {
+            if (!(entity instanceof VmdStandingNpc npc)) {
                 continue;
             }
             if (!def.dialogId.equals(npc.getDialogId())) {
@@ -531,7 +531,7 @@ public final class NpcRegistry {
     private static int countOrphans(ServerLevel level, List<NpcDef> defs) {
         int orphans = 0;
         for (Entity entity : level.getAllEntities()) {
-            if (!(entity instanceof VmdNpc npc)) {
+            if (!(entity instanceof VmdStandingNpc npc)) {
                 continue;
             }
             boolean matched = false;
@@ -549,8 +549,8 @@ public final class NpcRegistry {
         return orphans;
     }
 
-    private static VmdNpc spawn(ServerLevel level, NpcDef def, Component forcedName) {
-        VmdNpc npc = new VmdNpc(ModEntityType.VMD_NPC.get(), level);
+    private static VmdStandingNpc spawn(ServerLevel level, NpcDef def, Component forcedName) {
+        VmdStandingNpc npc = new VmdStandingNpc(ModEntityType.VMD_STANDING_NPC.get(), level);
         npc.moveTo(def.x, def.y, def.z, def.yaw, 0.0F);
         npc.setHomeYaw(def.yaw);
         npc.setDialogId(def.dialogId);
@@ -651,7 +651,7 @@ public final class NpcRegistry {
         List<NpcDef> defs = new ArrayList<>();
         for (ServerLevel level : server.getAllLevels()) {
             for (Entity entity : level.getAllEntities()) {
-                if (entity instanceof VmdNpc npc) {
+                if (entity instanceof VmdStandingNpc npc) {
                     defs.add(NpcDef.of(npc, level.dimension()));
                 } else if (entity instanceof Villager villager && villager.getCustomName() != null) {
                     // 还没转换的旧村民也要固化，否则先 save 再 reload 会丢条目

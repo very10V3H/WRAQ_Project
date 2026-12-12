@@ -1,6 +1,6 @@
 package fun.wraq.events.core;
 
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.unSorted.VillagerTradeScreenS2CPacket;
 import fun.wraq.process.system.npc.NpcIdResolver;
@@ -24,7 +24,7 @@ import net.minecraftforge.fml.common.Mod;
  * 也不再按「显示名 switch」路由。现在统一走
  * {@link NpcIdResolver#resolve(Entity)} → {@link NpcInteractionRegistry#handle}：
  * <ul>
- *     <li>新实体 {@link VmdNpc} 自带 dialogId；</li>
+ *     <li>新实体 {@link VmdStandingNpc} 自带 dialogId；</li>
  *     <li>原版村民由 persistentData 里的 {@code vmd.npcId} 提供，
  *         没有补写时退回「显示名 → id」映射，因此旧世界的村民无需迁移。</li>
  * </ul>
@@ -42,7 +42,7 @@ public class VillagerEvents {
         Player player = event.getEntity();
         Entity target = event.getTarget();
 
-        // 1. 先按 dialogId 路由（VmdNpc 与原版村民共用同一条路径）
+        // 1. 先按 dialogId 路由（VmdStandingNpc 与原版村民共用同一条路径）
         String dialogId = NpcIdResolver.resolve(target);
         if (dialogId != null && NpcInteractionRegistry.handle(dialogId, player, target)) {
             event.setCanceled(true);
@@ -50,7 +50,7 @@ public class VillagerEvents {
         }
 
         // 2. NPC 类实体：一律拦截原生交互（村民交易界面 / 手持物品被顺带使用）
-        if (target instanceof Villager || target instanceof VmdNpc) {
+        if (target instanceof Villager || target instanceof VmdStandingNpc) {
             event.setCanceled(true);
             // 交易商人回退：仍按显示名匹配（范围边界，见类注释）
             String displayName = NpcIdResolver.displayNameOf(target);

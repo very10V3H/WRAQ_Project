@@ -4,7 +4,7 @@ package fun.wraq.render.entity;
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
 import fun.wraq.common.util.Utils;
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -42,7 +42,7 @@ public final class NpcSkinCache {
     private NpcSkinCache() {
     }
 
-    public static ResourceLocation resolve(VmdNpc npc) {
+    public static ResourceLocation resolve(VmdStandingNpc npc) {
         String skinFile = npc.getSkinFile();
         if (!skinFile.isEmpty()) {
             ResourceLocation builtin = builtin(skinFile);

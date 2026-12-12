@@ -1,7 +1,7 @@
 package fun.wraq.process.system.respawn;
 
 import fun.wraq.common.Compute;
-import fun.wraq.entities.entities.npc.VmdNpc;
+import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import fun.wraq.items.m.NearestSpawnPointS2CPacket;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.system.dialog.DialogManager;
@@ -47,7 +47,7 @@ public class MyRespawnRule {
             return;
         }
         AABB searchArea = new AABB(FIRST_RESPAWN_POS, FIRST_RESPAWN_POS).inflate(16);
-        List<VmdNpc> stationNpcs = overWorld.getEntitiesOfClass(VmdNpc.class, searchArea,
+        List<VmdStandingNpc> stationNpcs = overWorld.getEntitiesOfClass(VmdStandingNpc.class, searchArea,
                 npc -> NpcIds.MAIN_BEIBEI_STATION.equals(npc.getDialogId()));
         if (stationNpcs.isEmpty()) {
             return;
