@@ -169,7 +169,7 @@ public final class DialogTrees {
         } else {
             // 空闲：旧实现在这个状态塞了 5 条命令消息
             lines.add(Te.s("近期如何，", name, "？"));
-            lines.add(Te.s("我这边有一份狩猎委托，需要达到 ", "75 级", ChatFormatting.YELLOW, " 才能接取。"));
+            lines.add(Te.s("我这边有一份狩猎委托，需要达到 ", "要试试吗？", ChatFormatting.YELLOW));
             options.add(option(ACTION_ACCEPT, Te.s("「接取委托」", ChatFormatting.GREEN),
                     Te.s("随机分配一个当前可接取的击杀委托")));
             options.add(option(ACTION_STORE, Te.s("「打开委托商店」", CustomStyle.styleOfWorld),
