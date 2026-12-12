@@ -29,6 +29,7 @@ import fun.wraq.networking.unSorted.TimeS2CPacket;
 import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.func.guide.Guide;
+import fun.wraq.process.func.hunger.HungerSlowHandler;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.func.plan.PlanPlayer;
@@ -141,6 +142,7 @@ public class ServerPlayerTickEvent {
             RoadCommand.tick(player);
             MyRespawnRule.setPlayerSpawnPoint(player);
             PlanPlayer.setFoodData(serverPlayer);
+            HungerSlowHandler.tick(serverPlayer);
             WorldBorder.playerTick(event);
             /*SummerEvent.tick(player);*/
             MoontainFloorTitle.tick(player);
