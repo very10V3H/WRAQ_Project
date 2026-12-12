@@ -38,6 +38,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -61,9 +62,31 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
     public static int doubleClick = 0;
     public static int lossRecipe = 0;
 
+    /**
+     * 一次性静态标记：锻造装备界面(ForgeScreen)点击「强化/宝石镶嵌」打开锻造台前置位，
+     * 由随后创建的锻造台界面 init() 消费。
+     */
+    private static boolean nextOpenedFromForge;
+    private static long nextOpenedFromForgeExpireAt;
+
+    /** 本次打开的锻造台界面是否由锻造装备界面进入；是则按 E 返回锻造装备界面。 */
+    private boolean returnToForge;
+
+    /** 锻造装备界面点击「强化/宝石镶嵌」时调用，标记随后打开的锻造台界面来自锻造装备界面。 */
+    public static void markNextOpenedFromForge() {
+        nextOpenedFromForge = true;
+        nextOpenedFromForgeExpireAt = System.currentTimeMillis() + 5000;
+    }
+
     @Override
     protected void init() {
         super.init();
+        // 消费一次性标记：仅在 5 秒内生效，避免附近没有锻造台导致界面未打开时留下陈旧标记。
+        if (nextOpenedFromForge && System.currentTimeMillis() <= nextOpenedFromForgeExpireAt) {
+            returnToForge = true;
+        }
+        nextOpenedFromForge = false;
+        nextOpenedFromForgeExpireAt = 0;
         this.addRenderableWidget(Button.builder(Component.translatable("分解"), (p_280814_) -> {
             ModNetworking.sendToServer(new DecomposeC2SPacket(menu.blockEntity.getBlockPos()));
         }).pos(this.width / 2 - 13, this.height / 2 - 16).size(32, 16).build());
@@ -75,6 +98,20 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
         this.addRenderableWidget(Button.builder(Component.literal("锻造装备"), (p_280814_) -> {
             ModNetworking.sendToServer(new OpenForgeScreenC2SPacket());
         }).pos(this.width / 2 + 88, this.height / 2 - 92).size(64, 16).build());
+    }
+
+    /**
+     * 从锻造装备界面进入的锻造台：按 E 通过服务端回到锻造装备界面，而不是关闭到游戏。
+     * 正常右键打开的锻造台不会置位 returnToForge，仍走原版逻辑。
+     */
+    @Override
+    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+        if (keyCode == GLFW.GLFW_KEY_E && returnToForge) {
+            returnToForge = false;
+            ModNetworking.sendToServer(new OpenForgeScreenC2SPacket());
+            return true;
+        }
+        return super.keyPressed(keyCode, scanCode, modifiers);
     }
 
     @Override

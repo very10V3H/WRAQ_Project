@@ -17,6 +17,7 @@ import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.system.forge.networking.ForgeC2SPacket;
 import fun.wraq.process.system.forge.networking.OpenForgingStationC2SPacket;
 import fun.wraq.render.gui.WraqScreen;
+import fun.wraq.render.gui.blocks.ForgingBlockScreen;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
@@ -119,7 +120,9 @@ public class ForgeScreen extends WraqScreen {
             reforgeButtons.add(reforgeButton);
         }
         // 左下角固定入口：打开附近锻造台，用于强化与宝石镶嵌。
+        // 先标记来源，使锻造台界面按 E 时返回本界面而不是关闭到游戏。
         this.addRenderableWidget(Button.builder(Component.literal("强化/宝石镶嵌"), (p_280814_) -> {
+            ForgingBlockScreen.markNextOpenedFromForge();
             ModNetworking.sendToServer(new OpenForgingStationC2SPacket());
         }).pos(X - 144, Y + 76).size(90, 18).build());
         updateReforgeButtons();
