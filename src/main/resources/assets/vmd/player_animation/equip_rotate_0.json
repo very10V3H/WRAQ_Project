@@ -1,0 +1,19 @@
+{
+    "name": "equip_rotate_0",
+    "author": "very_H",
+    "description": "Switch flourish: spin the held item once in the hand",
+    "emote": {
+        "isLoop": "false",
+        "returnTick": 2,
+        "beginTick": 0,
+        "endTick": 13,
+        "stopTick": 15,
+        "degrees": false,
+        "moves": [
+            {"tick": 0, "easing": "EASEINOUTQUAD", "turn": 0, "rightItem": {"pitch": 0.0, "yaw": -6.2831853, "roll": 0.0}},
+            {"tick": 4, "easing": "EASEINOUTQUAD", "turn": 0, "rightItem": {"pitch": 0.12, "yaw": -4.0831853, "roll": 0.0}},
+            {"tick": 8, "easing": "EASEINOUTQUAD", "turn": 0, "rightItem": {"pitch": 0.06, "yaw": -1.9831853, "roll": 0.0}},
+            {"tick": 13, "easing": "EASEINOUTQUAD", "turn": 0, "rightItem": {"pitch": 0.0, "yaw": 0.0, "roll": 0.0}}
+        ]
+    }
+}

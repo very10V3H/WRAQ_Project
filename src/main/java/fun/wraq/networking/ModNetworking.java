@@ -1680,6 +1680,13 @@ public class ModNetworking {
                 .consumerMainThread(SyncEquipBagHeadS2CPacket::handle)
                 .add();
         V2_PACKAGE_CLASS.add(SyncEquipBagHeadS2CPacket.class);
+        // AI-Generated, 2026-12-12 切换到 WraqMainHandEquip 手持物品时的转动物品动画
+        netV2.messageBuilder(EquipRotateC2SPacket.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(EquipRotateC2SPacket::new)
+                .encoder(EquipRotateC2SPacket::toBytes)
+                .consumerMainThread(EquipRotateC2SPacket::handle)
+                .add();
+        V2_PACKAGE_CLASS.add(EquipRotateC2SPacket.class);
     }
 
     @SuppressWarnings("unchecked")

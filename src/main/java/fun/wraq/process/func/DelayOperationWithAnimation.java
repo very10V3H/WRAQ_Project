@@ -29,6 +29,7 @@ public abstract class DelayOperationWithAnimation {
         public static String manaAttack = "mana_attack";
         public static String skill = "skill";
         public static String rolling = "rolling";
+        public static String equipRotate = "equip_rotate_0";
     }
 
     private final String animationId;
