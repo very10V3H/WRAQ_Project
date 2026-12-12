@@ -52,7 +52,7 @@ public class PlainZombieSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(20, 0, 0, 0, 0, 0, 0, 0, 20, 0.2);
+        return new MobAttributes(30, 0, 0, 0, 0, 0, 0, 0, 100, 0.2);
     }
 
     @Override
