@@ -1484,11 +1484,14 @@ public class PlayerAttributes {
     }
 
     /**
-     * 每秒攻击次数。普通攻击基础冷却为 15 tick，攻速加成按比例缩短冷却。
+     * 基础攻击速度为每秒 1.5 次。
+     * 实际每秒攻击次数 = 基础攻击速度 × (1 + 攻速加成)。
      */
+    public static final double BASE_ATTACKS_PER_SECOND = 1.5;
+
     public static double getAttacksPerSecond(Player player) {
         double speedRate = Math.max(0.05, 1 + getAttackSpeedEnhanceRate(player));
-        return 20.0 / (15.0 / speedRate);
+        return BASE_ATTACKS_PER_SECOND * speedRate;
     }
 
     public static double getElementStrength(Player player) {

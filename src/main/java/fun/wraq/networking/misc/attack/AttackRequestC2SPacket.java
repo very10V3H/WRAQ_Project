@@ -67,8 +67,10 @@ public class AttackRequestC2SPacket {
             });
             if (success) {
                 if (rate == 0.8) {
-                    countExpiredTickMap.put(name,
-                            (int) (Tick.get() + 15 / (1 + PlayerAttributes.getAttackSpeedEnhanceRate(player))));
+                    // 由实际每秒攻击次数换算下一次允许攻击的 tick：20 tick / (1.5 × (1 + 攻速加成))
+                    double attacksPerSecond = PlayerAttributes.getAttacksPerSecond(player);
+                    int attackCooldownTick = Math.max(1, (int) (20.0 / attacksPerSecond));
+                    countExpiredTickMap.put(name, Tick.get() + attackCooldownTick);
                 } else {
                     countExpiredTickMap.put(name, 0);
                 }

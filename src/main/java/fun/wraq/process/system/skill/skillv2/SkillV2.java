@@ -700,12 +700,15 @@ public abstract class SkillV2 {
 
     public static double getReleaseDecreaseRate(Player player, double attackSpeedInfluenceRate, double cooldownInfluenceRate) {
         double decreaseRate = 1;
-        decreaseRate *= (1 - attackSpeedInfluenceRate * PlayerAttributes.getAttackSpeedEnhanceRate(player));
+        // 实际每秒攻击次数相对基础 1.5 次/秒的倍率；引导动画时长按该倍率反比缩短。
+        double attackSpeedMultiplier = PlayerAttributes.getAttacksPerSecond(player)
+                / PlayerAttributes.BASE_ATTACKS_PER_SECOND;
+        double attackSpeedDecrease = 1.0 / (1.0 + attackSpeedInfluenceRate * (attackSpeedMultiplier - 1.0));
+        decreaseRate *= Math.max(0.05, attackSpeedDecrease);
 
         double cooldownRate = 0;
         cooldownRate = 0.5 * Math.min(3, PlayerAttributes.powerReleaseSpeed(player)) / 3;
         decreaseRate *= (1 - cooldownRate * cooldownInfluenceRate);
-
         return decreaseRate;
     }
 }
