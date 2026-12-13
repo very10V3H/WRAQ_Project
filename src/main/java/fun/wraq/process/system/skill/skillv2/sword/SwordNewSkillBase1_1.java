@@ -47,7 +47,7 @@ public class SwordNewSkillBase1_1 extends SkillV2BaseSkill implements SkillV2All
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
         components.add(Te.s("对前方所有敌人造成",
-                getRateDescription(1.5, 0.1, level), CustomStyle.styleOfPower, "伤害。"));
+                getRateDescription(1.5, 0.1, level, CustomStyle.styleOfPower), "伤害。"));
         components.add(Te.s(ComponentUtils.getCritDamageInfluenceDescription(),
                 "并", ComponentUtils.getAttackEffectDescription()));
         return components;

@@ -45,8 +45,13 @@ public class BowNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2Allow
     @Override
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
-        String lastSeconds = String.format("%.1f", 5 + level * 0.5);
-        components.add(Te.s("向前突进，并获得持续", lastSeconds + "s", CustomStyle.styleOfFlexible, "的:"));
+        // 持续时间是 5 + 0.5 * 等级 的线性成长，改用统一的等级公式 helper：
+        // 前半段是结果秒数（整数等级不显示 .0），括号内补上成长公式，避免 tooltip 只给一个孤立的秒数。
+        // 单位 "s" 留在括号外，与破绽（BowNewSkillPassive0）的 "…层" 写法一致。
+        // 样式（styleOfFlexible）必须由 helper 施加：Te.s 对 Component 参数是原样 append，
+        // 写在 helper 调用后面的 Style 不会被任何人消费、会被静默丢弃。
+        components.add(Te.s("向前突进，并获得持续",
+                SkillV2.getLevelDescription(5, 0.5, level, CustomStyle.styleOfFlexible), "s", "的:"));
         components.add(Te.s(ComponentUtils.AttributeDescription.getAttackSpeed("30%"),
                 "与", "箭矢穿透效果", CustomStyle.styleOfEnd));
         components.add(Te.s("箭矢", CustomStyle.styleOfFlexible,

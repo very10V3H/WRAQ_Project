@@ -10,6 +10,7 @@ import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.skill.skillv2.SkillV2AllowReleaseAnyTime;
+import fun.wraq.process.system.skill.skillv2.SkillV2InstantCast;
 import fun.wraq.process.system.skill.skillv2.SkillV2BaseSkill;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_1;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -22,7 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ManaNewSkillBase2_1 extends SkillV2BaseSkill implements SkillV2AllowReleaseAnyTime {
+public class ManaNewSkillBase2_1 extends SkillV2BaseSkill implements SkillV2AllowReleaseAnyTime, SkillV2InstantCast {
     public ManaNewSkillBase2_1(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
         super(name, cooldownTick, manaCost, professionType, skillType, serial);
     }
@@ -53,7 +54,7 @@ public class ManaNewSkillBase2_1 extends SkillV2BaseSkill implements SkillV2Allo
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
         components.add(Te.s("发射一支", "魔法箭矢", CustomStyle.styleOfMana, "造成",
-                getRateDescription(5, 0.5, level), CustomStyle.styleOfMana, "伤害"));
+                getRateDescription(5, 0.5, level, CustomStyle.styleOfMana), "伤害"));
         components.add(Te.s("造成", "减速", CustomStyle.styleOfStone, "并降低敌人",
                 ComponentUtils.AttributeDescription.manaDefence("20%"), " 持续5s."));
         return components;

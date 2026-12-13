@@ -30,7 +30,6 @@ import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.func.guide.Guide;
 import fun.wraq.process.func.hunger.HungerSlowHandler;
-import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.func.plan.PlanPlayer;
 import fun.wraq.process.func.security.Security;
@@ -53,6 +52,7 @@ import fun.wraq.process.system.profession.pet.allay.AllayPet;
 import fun.wraq.process.system.randomevent.impl.special.SpringMobEvent;
 import fun.wraq.process.system.reason.Reason;
 import fun.wraq.process.system.respawn.MyRespawnRule;
+import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.skill.skillv2.mana.ManaNewSkillFinal0;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0;
 import fun.wraq.process.system.smelt.Smelt;
@@ -163,6 +163,8 @@ public class ServerPlayerTickEvent {
             MobKillEntrustment.handleTick(player);
             AllayPet.handleServerPlayerTick(serverPlayer);
             DelayOperationWithAnimation.playerTick(player);
+            // AI-Generated, 2026-12-13: 动画槽空闲后补发玩家最后一次技能预输入
+            SkillV2.tryReleasePending(player);
             WraqQuiver.handleServerPlayerTick(player);
             WraqMixture.handleServerPlayerTick(player);
             ManaNewSkillFinal0.handleServerPlayerTickEvent(serverPlayer);
@@ -346,7 +348,7 @@ public class ServerPlayerTickEvent {
                         data.putDouble("Xp", xpValue - needXpForLevelUp);
                         player.experienceProgress = (float) rate;
 
-                        // AI-Generated, 2026-10-18 精通系统：初始 45 点，45 级后每级 +1 点
+                        // AI-Generated, 2026-10-18 精通系统：初始 70 点，70 级后每级 +1 点
                         int masteryGained = MasteryData.onLevelUp(player, oldLevel, oldLevel + 1);
                         MasteryData.sync(serverPlayer);
                         if (masteryGained > 0) {
@@ -359,9 +361,6 @@ public class ServerPlayerTickEvent {
                             ModNetworking.sendToClient(new SoundsS2CPacket(3), (ServerPlayer) player);
                             Compute.formatBroad(player.level(), Te.m("经验", ChatFormatting.LIGHT_PURPLE),
                                     Te.s(player.getName(), " 通过探索，达到了", String.valueOf(player.experienceLevel), ChatFormatting.LIGHT_PURPLE, "级"));
-                        }
-                        if (oldLevel == 99) {
-                            InventoryOperation.giveItemStack(player, ModItems.SKILL_RESET.get().getDefaultInstance());
                         }
                         ModNetworking.sendToClient(new SoundsS2CPacket(3), serverPlayer);
                     } else {

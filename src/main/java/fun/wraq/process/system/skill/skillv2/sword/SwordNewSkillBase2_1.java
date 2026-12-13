@@ -12,6 +12,7 @@ import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.skill.skillv2.SkillV2AllowReleaseAnyTime;
+import fun.wraq.process.system.skill.skillv2.SkillV2InstantCast;
 import fun.wraq.process.system.skill.skillv2.SkillV2BaseSkill;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_1;
 import fun.wraq.render.hud.Mana;
@@ -32,7 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public class SwordNewSkillBase2_1 extends SkillV2BaseSkill implements SkillV2AllowReleaseAnyTime {
+public class SwordNewSkillBase2_1 extends SkillV2BaseSkill implements SkillV2AllowReleaseAnyTime, SkillV2InstantCast {
 
     public SwordNewSkillBase2_1(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
         super(name, cooldownTick, manaCost, professionType, skillType, serial);
@@ -103,7 +104,8 @@ public class SwordNewSkillBase2_1 extends SkillV2BaseSkill implements SkillV2All
         targetMap.put(player, mob);
         int skillLevel = getPlayerSkillLevel(player);
         targetMobDefenceReductionTier.compute(mob, (k, v) -> v == null ? skillLevel : Math.max(skillLevel,  v));
-        double rate = 2.5 + skillLevel * 0.25;
+        // 命中伤害不乘 enhanceRate 是本技能的既有行为，此处只调整基础倍率与等级成长。
+        double rate = 1.5 + skillLevel * 0.10;
         Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob, rate);
         ParticleProvider.createVerticalCircleParticle(player.level().dimension(), mob.getEyePosition(),
                 0, 0.5, 8, ParticleTypes.CRIT);
@@ -117,7 +119,7 @@ public class SwordNewSkillBase2_1 extends SkillV2BaseSkill implements SkillV2All
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
         components.add(Te.s("对准星选中目标造成",
-                getRateDescription(2.5, 0.25, level), CustomStyle.styleOfPower, "伤害，",
+                getRateDescription(1.5, 0.10, level, CustomStyle.styleOfPower), "伤害，",
                 "并削减",
                 ComponentUtils.AttributeDescription.defence(Compute.getPercent(getDefenceReductionRate(level))),
                 ComponentUtils.AttributeDescription.manaDefence(Compute.getPercent(getDefenceReductionRate(level)))));

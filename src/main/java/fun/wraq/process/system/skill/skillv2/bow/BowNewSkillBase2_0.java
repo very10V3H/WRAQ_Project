@@ -12,6 +12,7 @@ import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.skill.skillv2.SkillV2AllowReleaseAnyTime;
+import fun.wraq.process.system.skill.skillv2.SkillV2InstantCast;
 import fun.wraq.process.system.skill.skillv2.SkillV2BaseSkill;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.overworld.cold.sc5.dragon.weapon.SuperColdDragonWeaponCommon;
@@ -26,7 +27,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class BowNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2AllowReleaseAnyTime {
+public class BowNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2AllowReleaseAnyTime, SkillV2InstantCast {
 
     public BowNewSkillBase2_0(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
         super(name, cooldownTick, manaCost, professionType, skillType, serial);
@@ -50,7 +51,7 @@ public class BowNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2Allow
                 double exRange = 0;
                 exRange += SuperColdDragonWeaponCommon.getSkillExRange(player);
                 Compute.getNearMob(myArrow, range + exRange).forEach(eachMob -> {
-                    Damage.causeRateAdDamageToMonsterWithCritJudge(player, eachMob, (3 + skillLevel * 0.15
+                    Damage.causeRateAdDamageToMonsterWithCritJudge(player, eachMob, (1.0 + skillLevel * 0.10
                             + (FrameArrow.enhanceBowSkillV2_2(player) ? 1 : 0)) * (1 + getEnhanceRate(player)));
                     SuperColdDragonWeaponCommon.addImprisonEffectToMob(player, eachMob);
                 });
@@ -64,7 +65,7 @@ public class BowNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2Allow
         List<Component> components = new ArrayList<>();
         components.add(Te.s("使下一支箭矢命中目标/方块时产生", "爆炸", CustomStyle.styleOfPower));
         components.add(Te.s("造成",
-                getRateDescription(3, 0.15, level), CustomStyle.styleOfFlexible, "伤害"));
+                getRateDescription(1.0, 0.10, level, CustomStyle.styleOfFlexible), "伤害"));
         components.add(ComponentUtils.getCritDamageInfluenceDescription());
         return components;
     }

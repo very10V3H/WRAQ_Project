@@ -62,7 +62,7 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
             mobList.stream().filter(mob -> !set.contains(mob))
                     .forEach(mob -> {
                         Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob,
-                                (2 + skillLevel * 0.15) * (1 + skillV2.getEnhanceRate(player)));
+                                (1.0 + skillLevel * 0.10) * (1 + skillV2.getEnhanceRate(player)));
                     });
             set.addAll(mobList);
         }
@@ -94,7 +94,7 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
                         .stream().map(entity -> (Mob) entity)
                         .forEach(mob -> {
                             Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob,
-                                    (2 + skillLevel * 0.15) * (1 + getEnhanceRate(player)));
+                                    (1.0 + skillLevel * 0.10) * (1 + getEnhanceRate(player)));
                         });
             }
         });
@@ -111,7 +111,7 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
         components.add(Te.s("向前突进，对沿途及终点附近敌人造成",
-                getRateDescription(2, 0.15, level), CustomStyle.styleOfPower, "伤害。"));
+                getRateDescription(1.0, 0.10, level, CustomStyle.styleOfPower), "伤害。"));
         components.add(ComponentUtils.getCritDamageInfluenceDescription());
         components.add(Te.s("击杀", CustomStyle.styleOfRed, "任意敌人后，会",
                 "刷新", ChatFormatting.AQUA, "这个技能。"));

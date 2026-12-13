@@ -33,7 +33,7 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
     protected void releaseOperation(Player player) {
         int skillLevel = getPlayerSkillLevelBySkillV2(player, this);
         double damage = ManaNewSkill.modifyDamage(player,
-                2.5 + skillLevel * 0.25) * (1 + getEnhanceRate(player));
+                1.5 + skillLevel * 0.10) * (1 + getEnhanceRate(player));
         DelayOperationWithAnimation.addToQueue(new DelayOperationWithAnimation(
                 DelayOperationWithAnimation.Animation.manaNewSkillBase1_0, 8, 8, player, 0, 1
         ) {
@@ -75,10 +75,10 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
         components.add(Te.s("对前方矩形范围的敌人造成",
-                getRateDescription(2.5, 0.25, level), CustomStyle.styleOfMana, "伤害"));
+                getRateDescription(1.5, 0.10, level, CustomStyle.styleOfMana), "伤害"));
         components.add(Te.s("并额外施加2层", " 渗", CustomStyle.styleOfMana));
         components.add(Te.s("若范围内仅有一名敌人，则造成",
-                getRateDescription(5, 0.5, level), CustomStyle.styleOfMana, "伤害"));
+                getRateDescription(3.0, 0.20, level, CustomStyle.styleOfMana), "伤害"));
         return components;
     }
 

@@ -73,6 +73,8 @@ public abstract class SkillV2FinalSkill extends SkillV2 {
                     case 0 -> items.add(new ItemStack(ModItems.CASTLE_SWORD_PIECE.get(), 3));
                     case 1 -> items.add(new ItemStack(ModItems.CASTLE_BOW_PIECE.get(), 3));
                     case 2 -> items.add(new ItemStack(ModItems.CASTLE_SCEPTRE_PIECE.get(), 3));
+                    // TODO 待定：拳术专属升级材料尚未加入，先复用近战材料占位
+                    case 3 -> items.add(new ItemStack(ModItems.CASTLE_SWORD_PIECE.get(), 3));
                 }
                 return items;
             }

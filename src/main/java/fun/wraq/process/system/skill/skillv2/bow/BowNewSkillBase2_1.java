@@ -37,7 +37,7 @@ public class BowNewSkillBase2_1 extends SkillV2PassiveSkill {
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
         components.add(Te.s("箭矢命中敌人会形成小范围爆炸，造成",
-                getRateDescription(0.2, 0.02, level) + "物理伤害", ChatFormatting.YELLOW));
+                getRateDescription(0.2, 0.01, level), "物理伤害", ChatFormatting.YELLOW));
         components.add(Te.s(ComponentUtils.getCritDamageInfluenceDescription()));
         components.add(Te.s("受到范围爆炸影响的敌人，会削减",
                 ComponentUtils.AttributeDescription.defence("1"),
@@ -53,7 +53,7 @@ public class BowNewSkillBase2_1 extends SkillV2PassiveSkill {
         }
 
         int level = skillV2.getPlayerSkillLevel(player);
-        double rate = 0.2 + 0.02 * level;
+        double rate = 0.2 + 0.01 * level;
 
         Compute.getNearMob(mob, 2).forEach(eachMob -> {
             Damage.causeRateAdDamageToMonsterWithCritJudge(player, eachMob, rate);

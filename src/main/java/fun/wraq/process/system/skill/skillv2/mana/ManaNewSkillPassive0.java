@@ -81,8 +81,7 @@ public class ManaNewSkillPassive0 extends SkillV2PassiveSkill {
         components.add(Te.s("普攻命中目标时，将施加一层 ", "渗", CustomStyle.styleOfMana));
         components.add(Te.s("至多叠加至", maxCount, CustomStyle.styleOfMana, "层，法术技能命中时"));
         components.add(Te.s("将引爆一层 ", "渗", CustomStyle.styleOfMana, "，对目标周围小范围敌人"));
-        components.add(Te.s("造成", getRateDescription(0.5, 0.05, level),
-                CustomStyle.styleOfMana, "伤害"));
+        components.add(Te.s("造成", getRateDescription(0.5, 0.05, level, CustomStyle.styleOfMana), "伤害"));
         return components;
     }
 }

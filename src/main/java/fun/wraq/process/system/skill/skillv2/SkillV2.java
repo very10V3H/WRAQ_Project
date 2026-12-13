@@ -20,8 +20,8 @@ import fun.wraq.process.func.power.PowerLogic;
 import fun.wraq.process.system.data.PersistentDataUtil;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.mastery.MasteryCombat;
-import fun.wraq.process.system.skill.ManaSkillTree;
 import fun.wraq.process.system.skill.skillv2.bow.*;
+import fun.wraq.process.system.skill.skillv2.fist.*;
 import fun.wraq.process.system.skill.skillv2.mana.*;
 import fun.wraq.process.system.skill.skillv2.network.SkillV2CooldownS2CPacket;
 import fun.wraq.process.system.skill.skillv2.network.SkillV2InfoS2CPacket;
@@ -35,6 +35,7 @@ import fun.wraq.series.holy.ice.curio.IceHolySceptre;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
@@ -101,7 +102,6 @@ public abstract class SkillV2 {
         double enhanceRate = 0;
         enhanceRate += EnhanceSkillRateEquip.getEnhanceRate(player, skillType);
         enhanceRate += GemEnhanceSkillRate.getEnhanceRate(player, skillType);
-        enhanceRate += ManaSkillTree.getManaSkill13ExSkillRate(player, professionType);
         enhanceRate += IceHolySceptre.getExSkillDamageRate(player);
         enhanceRate += ModifySkillDamageRateCurios.getModifiedSkillDamageRate(player);
         // 精通：巫术技能伤害/暴击转化/冥火/盈能/暗影突袭
@@ -113,6 +113,7 @@ public abstract class SkillV2 {
     public static List<Integer> clientSwordSkillLevel = new ArrayList<>();
     public static List<Integer> clientBowSkillLevel = new ArrayList<>();
     public static List<Integer> clientManaSkillLevel = new ArrayList<>();
+    public static List<Integer> clientFistSkillLevel = new ArrayList<>();
     public static List<Integer> clientCurrentSkillSerial = new ArrayList<>();
     public static Map<Integer, Integer> clientLeftCooldownTick = new HashMap<>();
     public static Map<Integer, Integer> clientOriginCooldownTick = new HashMap<>();
@@ -122,6 +123,7 @@ public abstract class SkillV2 {
     public static List<SkillV2> swordSkillV2 = new ArrayList<>();
     public static List<SkillV2> bowSkillV2 = new ArrayList<>();
     public static List<SkillV2> manaSkillV2 = new ArrayList<>();
+    public static List<SkillV2> fistSkillV2 = new ArrayList<>();
 
     public static List<SkillV2> getSwordSkillV2() {
         if (swordSkillV2.isEmpty()) {
@@ -137,7 +139,7 @@ public abstract class SkillV2 {
             swordSkillV2.add(new SwordNewSkillBase3_0(Te.s("踏前斩", style),
                     Tick.s(8), 20, 0, 3, 0));
             swordSkillV2.add(new SwordNewSkillFinal0(Te.s("注魔之刃", style),
-                    Tick.s(24), 100, 0, 4, 0));
+                    Tick.s(30), 100, 0, 4, 0));
         }
         return swordSkillV2;
     }
@@ -180,6 +182,27 @@ public abstract class SkillV2 {
         return manaSkillV2;
     }
 
+    /**
+     * AI-Generated, 2026-12-12
+     * 第 4 套技能组「拳术」：被动「缠斗」、1「重击」、2「灵弹」、3「腾空」、终极「灵环」。
+     */
+    public static List<SkillV2> getFistSkillV2() {
+        if (fistSkillV2.isEmpty()) {
+            Style style = CustomStyle.styleOfFist;
+            fistSkillV2.add(new FistNewSkillPassive0(Te.s("缠斗", style),
+                    0, 0, 3, 0, 0));
+            fistSkillV2.add(new FistNewSkillBase1_0(Te.s("重击", style),
+                    0, 0, 3, 1, 0));
+            fistSkillV2.add(new FistNewSkillBase2_0(Te.s("灵弹", style),
+                    Tick.s(3), 30, 3, 2, 0));
+            fistSkillV2.add(new FistNewSkillBase3_0(Te.s("腾空", style),
+                    Tick.s(12), 40, 3, 3, 0));
+            fistSkillV2.add(new FistNewSkillFinal0(Te.s("灵环", style),
+                    Tick.s(30), 100, 3, 4, 0));
+        }
+        return fistSkillV2;
+    }
+
     public static List<SkillV2> getSkillV2ListByProfession(int profession) {
         switch (profession) {
             case 1 -> {
@@ -187,6 +210,9 @@ public abstract class SkillV2 {
             }
             case 2 -> {
                 return getManaSkillV2();
+            }
+            case 3 -> {
+                return getFistSkillV2();
             }
             default -> {
                 return getSwordSkillV2();
@@ -256,8 +282,9 @@ public abstract class SkillV2 {
     private static final String SWORD_SKILL_DATA_KEY = "SwordSkillData";
     private static final String BOW_SKILL_DATA_KEY = "BowSkillData";
     private static final String MANA_SKILL_DATA_KEY = "ManaSkillData";
+    private static final String FIST_SKILL_DATA_KEY = "FistSkillData";
     private static final List<String> PROFESSION_DATA_KEYS = List.of(
-            SWORD_SKILL_DATA_KEY, BOW_SKILL_DATA_KEY, MANA_SKILL_DATA_KEY
+            SWORD_SKILL_DATA_KEY, BOW_SKILL_DATA_KEY, MANA_SKILL_DATA_KEY, FIST_SKILL_DATA_KEY
     );
 
     public static CompoundTag getProfessionSkillData(Player player, int type) {
@@ -541,6 +568,17 @@ public abstract class SkillV2 {
         if (this instanceof SkillV2AllowInterruptNormalAttack) {
             DelayOperationWithAnimation.beforeReleaseSkill(player);
         }
+        // AI-Generated, 2026-12-13: 即时技能（SkillV2InstantCast）不占动画槽，可在任何动画期间直接施放；
+        // 其余技能在动画槽被占用时不施放（不扣蓝/不写冷却/不发冷却包/不提示），只登记一次预输入。
+        boolean instant = this instanceof SkillV2InstantCast;
+        boolean animationSlotFree = instant || !DelayOperationWithAnimation.hasActiveOperation(player);
+        if (!animationSlotFree) {
+            // 预输入：只差动画槽（冷却已过、蓝够）时登记最后一次按键，槽空闲后由 tryReleasePending 自动补发
+            if (Mana.getPlayerCurrentManaNum(player) > manaCostValue) {
+                setPendingCast(player, skillType);
+            }
+            return;
+        }
         if ((this instanceof SkillV2AllowReleaseAnyTime || canRelease(player))
                 && Mana.getPlayerCurrentManaNum(player) > manaCostValue) {
             Mana.addOrCostPlayerMana(player, -manaCostValue);
@@ -576,6 +614,51 @@ public abstract class SkillV2 {
         }
     }
 
+    // ---------------- 服务端技能预输入（只保留最后一次按键） ----------------
+
+    /** 预输入有效期（2s = 40 tick） */
+    public static final int PENDING_CAST_TTL_TICK = 40;
+
+    private static final Map<String, PendingCast> pendingCastMap = new HashMap<>();
+
+    private record PendingCast(int skillType, int expireTick) {
+    }
+
+    /**
+     * 登记一次预输入。同一玩家重复登记会覆盖，因此只保留最后一次按键。
+     */
+    public static void setPendingCast(Player player, int skillType) {
+        pendingCastMap.put(player.getName().getString(),
+                new PendingCast(skillType, Tick.get() + PENDING_CAST_TTL_TICK));
+    }
+
+    public static void clearPendingCast(Player player) {
+        pendingCastMap.remove(player.getName().getString());
+    }
+
+    /**
+     * 每 tick 由 ServerPlayerTickEvent 驱动：动画槽空闲时自动施放待发技能。
+     * 超时（2s）或玩家死亡则直接丢弃。
+     */
+    public static void tryReleasePending(Player player) {
+        String name = player.getName().getString();
+        PendingCast pending = pendingCastMap.get(name);
+        if (pending == null) {
+            return;
+        }
+        boolean expired = Tick.get() > pending.expireTick() || !player.isAlive();
+        if (expired) {
+            pendingCastMap.remove(name);
+            return;
+        }
+        if (DelayOperationWithAnimation.hasActiveOperation(player)) {
+            return;
+        }
+        // 先移除，防止 onPlayerTryToRelease 内部重入
+        pendingCastMap.remove(name);
+        onPlayerTryToReleaseSkillBySkillType(player, pending.skillType());
+    }
+
     public static void decreaseSkillCooldownTick(Player player, SkillV2 skillV2, int decreaseTick) {
         String name = player.getName().getString();
         Map<SkillV2, Integer> map = SkillV2.playerSkillV2AllowReleaseTickMap.getOrDefault(name, null);
@@ -589,12 +672,12 @@ public abstract class SkillV2 {
     }
 
     public String getTexture0Url() {
-        String professionWord = List.of("sword", "bow", "mana").get(professionType);
+        String professionWord = List.of("sword", "bow", "mana", "fist").get(professionType);
         return "skills/v2/" + professionWord + "/" + professionWord + skillType + "_" + serial + "_0";
     }
 
     public String getTexture1Url() {
-        String professionWord = List.of("sword", "bow", "mana").get(professionType);
+        String professionWord = List.of("sword", "bow", "mana", "fist").get(professionType);
         return "skills/v2/" + professionWord + "/" + professionWord + skillType + "_" + serial;
     }
 
@@ -669,14 +752,209 @@ public abstract class SkillV2 {
             case 2 -> {
                 return Te.s("法术", CustomStyle.styleOfMana);
             }
+            case 3 -> {
+                return Te.s("拳术", CustomStyle.styleOfFist);
+            }
             default -> {
                 return Te.s("剑术", CustomStyle.styleOfPower);
             }
         }
     }
 
-    public static String getRateDescription(double baseRate, double eachLevelRate, int skillLevel) {
-        return String.format("%.0f%%", (baseRate + eachLevelRate * skillLevel) * 100);
+    /**
+     * 技能倍率描述。
+     * <p>
+     * 前半段沿用原来的换算方式（{@code %.0f%%}，如 0.25 -> 25%），后半段是该倍率的等级成长公式，
+     * 例如：{@code 250%(250% + 25% * 技能等级)}。
+     * <p>
+     * 为什么只有 eachLevelRate != 0 时才追加括号：拳术等技能的倍率与等级完全无关，
+     * 若照常输出会得到 “180%(180% + 0% * 技能等级)” 这种误导玩家的文本。
+     * <p>
+     * 返回值从 String 改为 Component：括号整段需要用 {@link ChatFormatting#AQUA} 单独着色，
+     * 而 String 无法承载样式。返回的 Component 可以被 {@code Te.s(...)} 直接当作参数拼接
+     * （Te.s 对 Component 参数是原样 append，不再套用相邻的 Style/ChatFormatting）。
+     * 倍率数字本身不主动着色，留给外层组件继承颜色，括号内的 AQUA 为显式样式。
+     * <p>
+     * 需要固定倍率数字的颜色时，必须用下面带 {@link Style} / {@link ChatFormatting} 的重载把样式传进来，
+     * 不能像以前（本方法还返回 String 时那样）写在 {@code Te.s(...)} 的参数里：
+     * {@code Te.s} 只会把紧跟在 String / Integer 段后面的 Style / ChatFormatting 套到那一段上，
+     * Component 段是原样 append、不会消费后面的样式，留在外面的样式会被直接丢弃，
+     * 结果就是倍率数字掉回默认白色。
+     */
+    public static Component getRateDescription(double baseRate, double eachLevelRate, int skillLevel) {
+        return getRateDescription(baseRate, eachLevelRate, skillLevel, Style.EMPTY);
+    }
+
+    /**
+     * 倍率描述，并把 {@code style} 只套在前半段的倍率数字上，括号仍保持自己的 {@link ChatFormatting#AQUA}。
+     * <p>
+     * 为什么样式必须搬进 helper 而不是留在 {@code Te.s(...)} 里：{@code Te.s} 对 Component 参数是原样 append，
+     * 写在这个调用后面的 Style / ChatFormatting 不会被任何人消费、会被静默丢弃。
+     * <p>
+     * 实现上先给第一段（倍率数字）{@code withStyle}，再 append 括号：
+     * {@code Component#append} 返回的是父组件，若反过来对父组件 {@code withStyle}，样式会沿父子关系向下继承，
+     * 括号的 AQUA 就有被外层颜色覆盖的风险；先上色再 append 则括号保留自己显式的 AQUA。
+     */
+    public static Component getRateDescription(double baseRate, double eachLevelRate, int skillLevel, Style style) {
+        MutableComponent rateComponent = Component.literal(getRateText(baseRate + eachLevelRate * skillLevel))
+                .withStyle(style);
+        if (eachLevelRate == 0) {
+            return rateComponent;
+        }
+        // 括号内用的是基础倍率与每级成长，而不是已经乘过等级的最终值。
+        return rateComponent.append(Component.literal("(" + getRateText(baseRate)
+                + " + " + getRateText(eachLevelRate) + " * 技能等级)")
+                .withStyle(ChatFormatting.AQUA));
+    }
+
+    /**
+     * 同上，{@link ChatFormatting} 版本（如 {@link ChatFormatting#YELLOW}）。
+     * 统一转换成 {@link Style} 后走同一个实现，避免两处着色逻辑各自漂移。
+     */
+    public static Component getRateDescription(double baseRate, double eachLevelRate, int skillLevel,
+                                               ChatFormatting formatting) {
+        return getRateDescription(baseRate, eachLevelRate, skillLevel, Style.EMPTY.applyFormat(formatting));
+    }
+
+    /**
+     * 等级公式描述（非百分比），用于「层数 / 数量 / 秒数」这类随等级线性成长、但不是倍率的数值：
+     * <pre>
+     * 15(10 + 1 * 技能等级)
+     * </pre>
+     * 前半段是 {@code baseValue + eachLevelValue * skillLevel} 的结果值，括号内是成长公式。
+     * <p>
+     * 为什么不能直接复用 {@link #getRateDescription}：那套 helper 的参数与输出语义都是「倍率」，
+     * 内部会乘 100 并追加 {@code %}（0.25 -> 25%）。层数这类数值一旦乘 100 就变成 "1500%" 这种
+     * 没有意义的文本；即使反过来先把层数除 100 再传进去，也只能得到 "15%"（凭空多出一个百分号）。
+     * 所以这里单独做一份：数值原样输出、不乘 100、不加 {@code %}，格式化规则见 {@link #getLevelValueText}。
+     * <p>
+     * 与 {@link #getRateDescription} 保持一致的规则：{@code eachLevelValue == 0} 时只输出结果值、不追加括号，
+     * 避免出现 "10(10 + 0 * 技能等级)" 这种误导玩家的文本。
+     */
+    public static Component getLevelDescription(double baseValue, double eachLevelValue, int skillLevel) {
+        return getLevelDescription(baseValue, eachLevelValue, skillLevel, Style.EMPTY);
+    }
+
+    /**
+     * 等级公式描述，并把 {@code style} 只套在前半段的结果值上，括号仍保持自己的 {@link ChatFormatting#AQUA}。
+     * <p>
+     * 样式必须由 helper 自己施加、不能留给外层 {@code Te.s(...)}：{@code Te.s} 对 Component 参数是原样 append，
+     * 写在这个调用后面的 Style / ChatFormatting 不会被任何人消费、会被静默丢弃。
+     * <p>
+     * 实现照抄 {@link #getRateDescription}：先给第一段 withStyle，再 append 括号。
+     * {@code Component#append} 返回的是父组件，若反过来对父组件 {@code withStyle}，
+     * 样式会沿父子关系向下继承、覆盖括号的 AQUA；先上色再 append 则括号保留自己显式的 AQUA。
+     */
+    public static Component getLevelDescription(double baseValue, double eachLevelValue, int skillLevel, Style style) {
+        MutableComponent valueComponent = Component.literal(
+                getLevelValueText(baseValue + eachLevelValue * skillLevel)).withStyle(style);
+        if (eachLevelValue == 0) {
+            return valueComponent;
+        }
+        // 括号内用的是基础值与每级成长，而不是已经乘过等级的最终值。
+        return valueComponent.append(Component.literal("(" + getLevelValueText(baseValue)
+                + " + " + getLevelValueText(eachLevelValue) + " * 技能等级)")
+                .withStyle(ChatFormatting.AQUA));
+    }
+
+    /**
+     * 等级公式描述（自定义公式文本），用于成长曲线不是 {@code baseValue + eachLevelValue * 等级}
+     * 这种线性形式的技能：
+     * <pre>
+     * 7(5 + 技能等级 / 2，向下取整)
+     * </pre>
+     * 前半段是调用方算好的真实结果值，括号内是调用方给出的真实公式文本。
+     * <p>
+     * 为什么需要这个重载：有的成长公式不是 {@code base + each * 等级} 的线性形式（例如整数除法向下取整），
+     * 必须让调用方提供真实公式文本，否则 tooltip 会算错。以速射的箭数 {@code 5 + level / 2}
+     * （整数除法）为例：等级 5 的真实箭数是 7（5 + 5 / 2），而套线性 helper
+     * {@code getLevelDescription(5, 0.5, level)} 会显示成 "7.5(5 + 0.5 * 技能等级)"，
+     * 玩家按半个箭矢去理解就与实际效果对不上。
+     * <p>
+     * 结果值仍由调用方按真实逻辑算好后传入（{@code displayValue}），helper 只负责格式化与括号着色，
+     * 因此不会与技能的实际数值脱节；{@code skillLevel} 保留在签名里是为了与另外几个等级描述的
+     * 重载保持调用形式一致（等级对结果的影响已经体现在 displayValue 与 expression 里）。
+     *
+     * @param displayValue 真实结果值（如 {@code getArrowCount(level)}），格式化规则见 {@link #getLevelValueText}
+     * @param expression   括号内展示的完整公式文本，须与 displayValue 同源
+     */
+    public static Component getLevelDescription(double displayValue, String expression, int skillLevel, Style style) {
+        MutableComponent valueComponent = Component.literal(getLevelValueText(displayValue)).withStyle(style);
+        // 与 eachLevelValue == 0 时省略括号的规则保持一致：没有公式就只输出结果值。
+        if (expression == null || expression.isEmpty()) {
+            return valueComponent;
+        }
+        return valueComponent.append(Component.literal("(" + expression + ")").withStyle(ChatFormatting.AQUA));
+    }
+
+    /**
+     * 倍率数值转百分比文本：前半段的数值与括号内的数值共用同一处格式化，
+     * 保证两边格式一致（25% 而不是 25.0%，2.5 -> 250%）。
+     * <p>
+     * 精度规则：整数百分比仍按 {@code %.0f} 输出（{@code 250%}），
+     * 含小数时保留一位小数（{@code 2.5%} / {@code 0.5%}）。
+     * 旧实现固定用 {@code %.0f}，会把 0.025（2.5%）四舍五入成 3%、0.005（0.5%）成 1%，
+     * 与技能实际数值不符。这里只改显示，不改任何数值。
+     */
+    private static String getRateText(double rate) {
+        double percent = rate * 100;
+        // 浮点误差用 1e-9 的容差判断，避免 0.1 + 0.2 这类累加结果被判成非整数。
+        String text = Math.abs(percent - Math.round(percent)) < 1e-9
+                ? String.format("%.0f%%", percent)
+                : String.format("%.1f%%", percent);
+        // String.format 会把 -0.0 输出成 "-0"，统一回 "0%"
+        return text.equals("-0%") ? "0%" : text;
+    }
+
+    /**
+     * 等级公式的数值文本，规则：整数不显示小数（{@code 10} 而不是 {@code 10.0}），
+     * 非整数保留一位小数（{@code 1.5} / {@code 0.5}）；不乘 100、不加 {@code %}。
+     * <p>
+     * 与 {@link #getRateText} 分开是因为两者语义不同：倍率按百分比输出（带 {@code %}），
+     * 而层数/数量/秒数既不能乘 100，也不能强行取整（{@code 5 + 0.5 * 等级} 有半个的成长）。
+     * 浮点误差用 1e-9 的容差判断，避免 0.1 + 0.2 这类累加结果被判成非整数。
+     */
+    private static String getLevelValueText(double value) {
+        String text = Math.abs(value - Math.round(value)) < 1e-9
+                ? String.format("%.0f", value)
+                : String.format("%.1f", value);
+        // String.format 会把 -0.0 输出成 "-0"，统一回 "0"
+        return text.equals("-0") ? "0" : text;
+    }
+
+    /**
+     * 生成「等级区间 -> 数值」的多行说明，每个区间占一行，用于倍率/时长随等级分段变化的技能：
+     * <pre>
+     * 等级 0-2：持续时间 5s
+     * 等级 3-4：持续时间 6s
+     * 等级 5-7：持续时间 7s
+     * 等级 8+：持续时间 8s
+     * </pre>
+     * 只有数值部分（{@code 5s} / {@code 70%}）使用 {@link ChatFormatting#AQUA}，其余文字保持默认样式；
+     * 最后一个区间渲染为 {@code N+}，其余区间渲染为 {@code 起点-终点}。
+     * <p>
+     * 之所以由调用方把区间起点与数值一起传进来：这些分段逻辑写在技能自己的
+     * {@code getLastSeconds} / {@code getRate} 里，区间表必须与其同源，
+     * 否则改了数值忘了改表，tooltip 就会和实际效果对不上。
+     *
+     * @param valueLabel    数值前的固定说明（如 "持续时间 "），没有则传 ""
+     * @param bracketStarts 每个区间的起始等级（含），长度即区间数
+     * @param bracketValues 与 bracketStarts 一一对应的数值文本（如 "5s" / "70%"）
+     */
+    public static List<Component> levelBracketLines(String valueLabel, int[] bracketStarts,
+                                                    String[] bracketValues) {
+        List<Component> lines = new ArrayList<>();
+        if (bracketStarts.length != bracketValues.length) {
+            return lines;
+        }
+        for (int i = 0; i < bracketStarts.length; i++) {
+            String bracket = i == bracketStarts.length - 1
+                    ? bracketStarts[i] + "+"
+                    : bracketStarts[i] + "-" + (bracketStarts[i + 1] - 1);
+            lines.add(Te.s("等级 ", bracket, "：", valueLabel,
+                    Te.s(bracketValues[i], ChatFormatting.AQUA)));
+        }
+        return lines;
     }
 
     public static void sendMSG(Player player, Component content) {
@@ -688,6 +966,7 @@ public abstract class SkillV2 {
                         getSwordSkillV2().stream().map(skillV2 -> getPlayerSkillLevelBySkillV2(player, skillV2)).toList(),
                         getBowSkillV2().stream().map(skillV2 -> getPlayerSkillLevelBySkillV2(player, skillV2)).toList(),
                         getManaSkillV2().stream().map(skillV2 -> getPlayerSkillLevelBySkillV2(player, skillV2)).toList(),
+                        getFistSkillV2().stream().map(skillV2 -> getPlayerSkillLevelBySkillV2(player, skillV2)).toList(),
                         getProfessionSkillSerial(player, getProfessionType(player))),
                 player);
     }

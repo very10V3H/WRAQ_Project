@@ -10,6 +10,7 @@ import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.skill.skillv2.SkillV2AllowReleaseAnyTime;
+import fun.wraq.process.system.skill.skillv2.SkillV2InstantCast;
 import fun.wraq.process.system.skill.skillv2.SkillV2FinalSkill;
 import fun.wraq.projectiles.mana.swordair.SwordAir;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -31,7 +32,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2AllowReleaseAnyTime {
+public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2AllowReleaseAnyTime, SkillV2InstantCast {
 
     public SwordNewSkillFinal0(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
         super(name, cooldownTick, manaCost, professionType, skillType, serial);
@@ -55,13 +56,13 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
     private int getLastSeconds(int skillLevel) {
         int lastSeconds;
         if (skillLevel < 3) {
-            lastSeconds = 5;
+            lastSeconds = 10;
         } else if (skillLevel < 5) {
-            lastSeconds = 6;
+            lastSeconds = 11;
         } else if (skillLevel < 8) {
-            lastSeconds = 7;
+            lastSeconds = 12;
         } else {
-            lastSeconds = 8;
+            lastSeconds = 13;
         }
         return lastSeconds;
     }
@@ -72,11 +73,22 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
         components.add(Te.s("获得持续", getLastSeconds(level) + "秒", ChatFormatting.AQUA,
                 "的", "注魔之刃", ChatFormatting.LIGHT_PURPLE));
         components.add(Te.s("在持续时间内，普通攻击将释放", "剑气", CustomStyle.styleOfPower));
+        // 实际逻辑是固定 +0.3 攻速（见 releaseOperation 里 StableAttributesModifier 传入的 0.3），
+        // 与技能等级无关；旧描述按 0.2 + 0.01 * 等级 显示，与真实效果不符，这里改为固定 30%。
         components.add(Te.s("并获得", ComponentUtils.AttributeDescription
-                .getAttackSpeed(getRateDescription(0.2, 0.01, level))));
+                .getAttackSpeed(getRateDescription(0.3, 0, level))));
         components.add(Te.s("剑气", CustomStyle.styleOfPower, "会对沿途的目标造成",
-                getRateDescription(3, 0.3, level), CustomStyle.styleOfPower, "伤害。"));
+                getRateDescription(1.0, 0.10, level, CustomStyle.styleOfPower), "伤害。"));
         components.add(ComponentUtils.getCritDamageInfluenceDescription());
+        // 分段区间表必须与 getLastSeconds 的分段同源：起点 [0, 3, 5, 8] 分别对应
+        // getLastSeconds 里的 <3 / <5 / <8 / 其余 四段；数值直接由 getLastSeconds(区间起点) 取得，
+        // 以后调整 getLastSeconds 时只需同步这里的起点数组，避免 tooltip 与实际持续时间对不上。
+        int[] bracketStarts = {0, 3, 5, 8};
+        String[] bracketValues = new String[bracketStarts.length];
+        for (int i = 0; i < bracketStarts.length; i++) {
+            bracketValues[i] = getLastSeconds(bracketStarts[i]) + "s";
+        }
+        components.addAll(SkillV2.levelBracketLines("持续时间 ", bracketStarts, bracketValues));
         return components;
     }
 
@@ -93,7 +105,7 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
                 public void onHitEntity(Mob mob) {
                     if (player != null && !level().isClientSide) {
                         Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob,
-                                ((3 + effectTierMap.get(player) * 0.3
+                                ((1.0 + effectTierMap.get(player) * 0.10
                                         + (BrokenBlade.enhanceSwordSkillV2_4(player) ? 1 : 0)))
                                         * (1 + skillV2.getEnhanceRate(player)));
                     }

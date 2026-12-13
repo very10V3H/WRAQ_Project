@@ -32,6 +32,11 @@ public class CustomStyle {
     public static Style styleOfEnd = Style.EMPTY.withColor(TextColor.parseColor("#9b4ecf"));
     public static Style styleOfForest = Style.EMPTY.withColor(TextColor.parseColor("#00620b"));
     public static Style styleOfPower = Style.EMPTY.withColor(TextColor.parseColor("#ff7600"));
+    /**
+     * AI-Generated, 2026-12-12
+     * 第 4 套技能组「拳术」的主题色（琥珀金）。
+     */
+    public static Style styleOfFist = Style.EMPTY.withColor(TextColor.parseColor("#ffb04a"));
     public static Style styleOfMagma = Style.EMPTY.withColor(TextColor.parseColor("#ff7600"));
     public static Style styleOfFire = Style.EMPTY.withColor(TextColor.parseColor("#ff7600"));
     public static Style styleOfIntelligent = Style.EMPTY.withColor(TextColor.parseColor("#c600df"));

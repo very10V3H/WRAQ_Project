@@ -36,7 +36,7 @@ public class ManaNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2Elem
         int skillLevel = getPlayerSkillLevelBySkillV2(player, this);
         boolean enhanced = TabooPaper.enhanceManaSkillV2_2(player);
         double damage = ManaNewSkill.modifyDamage(player,
-                (0.5 + 0.05 * skillLevel + (enhanced ? 0.2 : 0)) * (1 + getEnhanceRate(player)));
+                (0.25 + 0.025 * skillLevel + (enhanced ? 0.2 : 0)) * (1 + getEnhanceRate(player)));
         DelayOperationWithAnimation.addToQueue(new DelayOperationWithAnimation(
                 DelayOperationWithAnimation.Animation.manaNewSkillBase2_0, 8, 8, player, 0, 1
         ) {
@@ -80,7 +80,7 @@ public class ManaNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2Elem
         List<Component> components = new ArrayList<>();
         components.add(Te.s("撕裂", CustomStyle.styleOfMana, "准星附近的空间", "3s", CustomStyle.styleOfMana));
         components.add(Te.s("在空间内的敌人", "每0.5s", CustomStyle.styleOfMana, "受到",
-                getRateDescription(0.5, 0.05,level), CustomStyle.styleOfMana, "伤害"));
+                getRateDescription(0.25, 0.025, level, CustomStyle.styleOfMana), "伤害"));
         components.add(Te.s("并对空间内的敌人施加", "减速效果", CustomStyle.styleOfStone));
         return components;
     }

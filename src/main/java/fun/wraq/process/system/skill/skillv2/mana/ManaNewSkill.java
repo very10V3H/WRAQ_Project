@@ -1,7 +1,6 @@
 package fun.wraq.process.system.skill.skillv2.mana;
 
 import fun.wraq.customized.uniform.mana.normal.ManaCurioTaboo;
-import fun.wraq.process.system.skill.ManaSkillTree;
 import net.minecraft.world.entity.player.Player;
 
 public class ManaNewSkill {
@@ -16,9 +15,7 @@ public class ManaNewSkill {
         if (ManaCurioTaboo.isActive(player)) {
             return 0;
         }
-        double exManaCostRate = 0;
-        exManaCostRate += ManaSkillTree.getManaSkill13ExManaCostRate(player, 2);
-        return originManaCost * (1 + exManaCostRate);
+        return originManaCost;
     }
 
     public static double modifyDamage(Player player, double originDamage) {

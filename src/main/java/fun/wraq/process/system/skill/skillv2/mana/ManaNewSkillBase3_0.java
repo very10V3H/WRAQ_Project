@@ -80,7 +80,7 @@ public class ManaNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2Allo
         List<Component> components = new ArrayList<>();
         components.add(Te.s("向前快速释放", "3枚法球", CustomStyle.styleOfMana));
         components.add(Te.s("每枚法球拥有",
-                getRateDescription(1, 0.05, level), CustomStyle.styleOfMana, "伤害"));
+                getRateDescription(1, 0.05, level, CustomStyle.styleOfMana), "伤害"));
         components.add(Te.s("法球将", "减速", CustomStyle.styleOfStone, "命中的敌人"));
         components.add(Te.s("并获得持续3s的", "激化", CustomStyle.styleOfMana));
         components.add(Te.s("在持续时间内，普通攻击将会额外释放"));

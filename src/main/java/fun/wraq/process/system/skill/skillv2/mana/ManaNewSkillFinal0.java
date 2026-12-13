@@ -10,6 +10,7 @@ import fun.wraq.process.func.power.WraqPower;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.skill.skillv2.SkillV2AllowReleaseAnyTime;
+import fun.wraq.process.system.skill.skillv2.SkillV2InstantCast;
 import fun.wraq.process.system.skill.skillv2.SkillV2FinalSkill;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
@@ -27,7 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
-public class ManaNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2AllowReleaseAnyTime {
+public class ManaNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2AllowReleaseAnyTime, SkillV2InstantCast {
 
     public ManaNewSkillFinal0(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
         super(name, cooldownTick, manaCost, professionType, skillType, serial);
@@ -43,7 +44,7 @@ public class ManaNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2Allo
         countMap.put(player, 3);
         nextReleaseTickMap.put(player, Tick.get() + 1);
         rateMap.put(player, ManaNewSkill.modifyDamage(player,
-                5 + getPlayerSkillLevel(player) * 0.5) * (1 + getEnhanceRate(player)));
+                2.0 + getPlayerSkillLevel(player) * 0.10) * (1 + getEnhanceRate(player)));
         Vec3 targetPos = WraqPower.getDefaultTargetPos(player);
         targetPosMap.put(player, targetPos);
         ParticleProvider.createLineDustParticleFromRightHand(player, targetPos,
@@ -81,7 +82,7 @@ public class ManaNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2Allo
         List<Component> components = new ArrayList<>();
         components.add(Te.s("连续轰炸准星区域", "3次", CustomStyle.styleOfMana));
         components.add(Te.s("爆炸会对其范围内的所有目标造成",
-                getRateDescription(5, 0.5, level), CustomStyle.styleOfMana, "伤害"));
+                getRateDescription(2.0, 0.10, level, CustomStyle.styleOfMana), "伤害"));
         components.add(Te.s("并额外引爆一层", " 渗", CustomStyle.styleOfMana));
         components.add(Te.s("每触发一次", " 渗", CustomStyle.styleOfMana,
                 "，将减少该技能", "0.5s冷却时间", ChatFormatting.AQUA));

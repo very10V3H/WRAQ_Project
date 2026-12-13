@@ -96,6 +96,17 @@ public class SkillV2Screen extends Screen {
                         "战斗状态", ChatFormatting.RED, "5s后重试"));
             }
         }).pos(X + xOffset + xDifference * 2, Y + yOffset - 16).size(24, 12).build());
+
+        // AI-Generated, 2026-12-12 第 4 套技能组「拳术」
+        this.addRenderableWidget(Button.builder(Te.s("拳术", CustomStyle.styleOfFist), (p_280814_) -> {
+            if (ClientUtils.clientPlayer.isCreative() || !ClientUtils.isInBattle) {
+                ModNetworking.sendToServer(
+                        new SkillV2PlayerTryToChooseProfessionTypeC2SPacket(3));
+            } else {
+                SkillV2.sendMSG(getMinecraft().player, Te.s("请脱离",
+                        "战斗状态", ChatFormatting.RED, "5s后重试"));
+            }
+        }).pos(X + xOffset + xDifference * 3, Y + yOffset - 16).size(24, 12).build());
     }
 
     public void tick() {
@@ -136,6 +147,7 @@ public class SkillV2Screen extends Screen {
                     default -> skillLevelList = SkillV2.clientSwordSkillLevel;
                     case 1 -> skillLevelList = SkillV2.clientBowSkillLevel;
                     case 2 -> skillLevelList = SkillV2.clientManaSkillLevel;
+                    case 3 -> skillLevelList = SkillV2.clientFistSkillLevel;
                 }
 
                 int skillIndex = skillV2List.indexOf(skillV2);
