@@ -2,7 +2,7 @@ package fun.wraq.series.instance.series.devil;
 
 import fun.wraq.common.equip.WraqSword;
 import fun.wraq.common.impl.display.ForgeItem;
-import fun.wraq.common.impl.onhit.OnCritHitEffectMainHandWeapon;
+import fun.wraq.common.impl.onhit.OnCritHitEffectEquip;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class DevilSword extends WraqSword implements OnCritHitEffectMainHandWeapon, OnHitEffectEquip,
+public class DevilSword extends WraqSword implements OnCritHitEffectEquip, OnHitEffectEquip,
         ForgeItem {
 
     private final int tier;

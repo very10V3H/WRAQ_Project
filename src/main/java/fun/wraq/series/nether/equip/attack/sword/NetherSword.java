@@ -36,7 +36,7 @@ public class NetherSword extends WraqSword implements AttackEffectEquip, ForgeIt
         super(properties);
         Utils.attackDamage.put(this, 20d);
         Utils.defencePenetration.put(this, 0.12);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
         this.tier = tier;
     }
 

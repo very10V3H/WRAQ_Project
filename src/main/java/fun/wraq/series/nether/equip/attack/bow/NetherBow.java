@@ -32,7 +32,7 @@ public class NetherBow extends WraqBow {
         super(p_40524_);
         Utils.attackDamage.put(this, 20d);
         Utils.critRate.put(this, 0.10);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

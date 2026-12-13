@@ -33,7 +33,7 @@ public class HuskSword extends WraqSword implements OnReleaseSkillEquip {
         super(properties);
         Utils.manaDamage.put(this, 10d);
         Utils.coolDownDecrease.put(this, 0.05);
-        Utils.levelRequire.put(this, 84);
+        Utils.levelRequire.put(this, 30);
     }
 
     @Override

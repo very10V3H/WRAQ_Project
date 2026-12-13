@@ -23,7 +23,7 @@ public class ManaSword extends WraqSword implements AttackEffectEquip {
         super(properties);
         Utils.attackDamage.put(this, 30d);
         Utils.coolDownDecrease.put(this, 0.1);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

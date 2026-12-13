@@ -33,7 +33,7 @@ public class SeaSword extends WraqSword implements OnReleaseSkillEquip {
         super(properties);
         Utils.attackDamage.put(this, 10d);
         Utils.coolDownDecrease.put(this, 0.05);
-        Utils.levelRequire.put(this, 100);
+        Utils.levelRequire.put(this, 30);
     }
 
     @Override

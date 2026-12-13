@@ -16,53 +16,45 @@ public class ForgeRecipe {
 
     public static void forgeDrawRecipeInit() {
         recipes.put(ModItems.PLAIN_BOOTS.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
-            add(new ItemStack(Items.LEATHER, 4));
+            add(new ItemStack(ModItems.PLAIN_SOUL.get(), 20));
         }});
 
         recipes.put(ModItems.PLAIN_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.PLAIN_RUNE.get(), 2));
+            add(new ItemStack(ModItems.PLAIN_SOUL.get(), 20));
         }});
 
         recipes.put(ModItems.FOREST_CHEST.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
-            add(new ItemStack(Items.LEATHER, 16));
+            add(new ItemStack(ModItems.FOREST_SOUL.get(), 20));
         }});
 
         recipes.put(ModItems.FOREST_LEGGINGS.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
-            add(new ItemStack(Items.LEATHER, 14));
+            add(new ItemStack(ModItems.FOREST_SOUL.get(), 20));
         }});
 
         recipes.put(ModItems.FOREST_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.FOREST_RUNE.get(), 3));
-            add(new ItemStack(ModItems.PLAIN_SWORD_0.get()));
+            add(new ItemStack(ModItems.FOREST_SOUL.get(), 20));
         }});
 
         recipes.put(ModItems.LAKE_HELMET.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.LEATHER, 10));
+            add(new ItemStack(ModItems.LAKE_SOUL.get(), 20));
         }});
 
         recipes.put(ModItems.LAKE_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.LAKE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.WATER_ELEMENT_PIECE_0.get(), 14));
+            add(new ItemStack(ModItems.LAKE_SOUL.get(), 20));
         }});
 
         recipes.put(ModItems.VOLCANO_HELMET.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 10));
+            add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 20));
             add(new ItemStack(ModItems.GOLD_COIN.get(), 3));
         }});
 
         recipes.put(ModItems.VOLCANO_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 10));
+            add(new ItemStack(ModItems.VOLCANO_SOUL.get(), 20));
             add(new ItemStack(ModItems.GOLD_COIN.get(), 3));
         }});
 
         recipes.put(ModItems.MINE_SWORD_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.MINE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.STONE_ELEMENT_PIECE_0.get(), 14));
             add(new ItemStack(Items.IRON_INGOT, 16));
         }});
 

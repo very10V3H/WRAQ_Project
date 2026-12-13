@@ -24,6 +24,7 @@ public class QuartzSabre extends WraqSword implements OnHitEffectEquip {
         super(properties);
         Utils.manaPenetration.put(this, 0.08);
         Utils.movementSpeedCommon.put(this, 0.08);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

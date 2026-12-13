@@ -5,6 +5,7 @@ import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import fun.wraq.events.mob.loot.RandomLootEquip;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -104,7 +105,9 @@ public class ForgeEquipUtils {
                 ModItems.FOREST_CHEST.get(),
                 ModItems.FOREST_LEGGINGS.get(),
                 ModItems.MINE_SWORD_0.get(),
-                ModItems.MINE_BOW_0.get()
+                ModItems.MINE_BOW_0.get(),
+                ModItems.VOLCANO_SWORD_0.get(),
+                ModItems.VOLCANO_HELMET.get()
         );
         zoneForgeItemListMap.put(FOREST_VILLAGE, new ArrayList<>() {{
             forest.forEach(item -> add(item.getDefaultInstance()));
@@ -519,7 +522,8 @@ public class ForgeEquipUtils {
     }
 
     public static double getRandomEquipBaseValue(ItemStack equip, String type) {
-        double attribute = equip.getOrCreateTagElement(Utils.MOD_ID).getDouble(type);
+        CompoundTag data = ItemNbt.vmd(equip);
+        double attribute = data == null ? 0 : data.getDouble(type);
         return attribute * getTierValueEffect(equip);
     }
 

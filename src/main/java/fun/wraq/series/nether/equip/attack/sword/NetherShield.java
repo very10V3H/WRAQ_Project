@@ -23,7 +23,7 @@ public class NetherShield extends WraqOffHandItem implements ForgeItem {
         Utils.expUp.put(this, 0.2);
         Utils.critDamage.put(this, 0.1);
         Utils.shieldTag.put(this, 1d);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

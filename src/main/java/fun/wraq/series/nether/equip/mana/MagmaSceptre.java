@@ -19,7 +19,7 @@ public class MagmaSceptre extends WraqSceptre implements ForgeItem {
     public MagmaSceptre(Properties p_42964_, int tier) {
         super(p_42964_.rarity(CustomStyle.MagmaItalic));
         Utils.manaPenetration.put(this, 0.20d);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

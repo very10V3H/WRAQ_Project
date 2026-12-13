@@ -19,7 +19,7 @@ public class NetherArmor extends WraqArmor implements ForgeItem {
         super(material, type, properties);
         Utils.defence.put(this, 25d);
         Utils.maxHealth.put(this, 300d);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

@@ -23,7 +23,7 @@ public class WitherSword extends WraqSword implements ForgeItem {
         this.tier = tier;
         Utils.defencePenetration.put(this, 0.2);
         Utils.percentMaxHealthEnhance.put(this, -0.2);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

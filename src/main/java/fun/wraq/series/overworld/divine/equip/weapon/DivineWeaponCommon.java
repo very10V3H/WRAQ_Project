@@ -87,7 +87,7 @@ public interface DivineWeaponCommon extends OnKillEffectEquip, InCuriosOrEquipSl
         mobs.forEach(mob -> {
             if (SwordAttribute.isHandling(player)) {
                 AttackEvent.attackToMonster(mob, player, 1, true,
-                        AttackEvent.crit(player, mob, false));
+                        AttackEvent.judgeCrit(player, mob, false));
             } else if (BowAttribute.isHandling(player)) {
                 MyArrow.causeDamage(player, mob, 1);
             } else if (SceptreAttribute.isHandling(player)) {

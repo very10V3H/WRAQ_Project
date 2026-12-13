@@ -19,7 +19,7 @@ public class NetherManaArmor extends WraqArmor implements ForgeItem {
         super(Material, Slots, itemProperties);
         Utils.manaDefence.put(this, 25d);
         Utils.maxHealth.put(this, 300d);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

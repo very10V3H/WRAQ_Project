@@ -37,7 +37,7 @@ public class QuartzSword extends WraqSword implements AttackEffectEquip {
         super(properties);
         Utils.attackSpeedEnhance.put(this, 0.12);
         Utils.movementSpeedCommon.put(this, 0.04);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

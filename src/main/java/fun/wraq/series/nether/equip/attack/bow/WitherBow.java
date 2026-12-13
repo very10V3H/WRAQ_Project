@@ -22,7 +22,7 @@ public class WitherBow extends WraqBow {
         this.tier = tier;
         Utils.attackSpeedEnhance.put(this, 0.15);
         Utils.percentMaxHealthEnhance.put(this, -0.15);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
 
         ForgeRecipe.recipes.put(this, new ArrayList<>() {{
             add(new ItemStack(ModItems.NETHER_RUNE.get(), 4));

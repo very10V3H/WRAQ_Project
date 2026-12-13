@@ -2,7 +2,7 @@ package fun.wraq.series.instance.series.ice.weapon;
 
 import fun.wraq.common.equip.WraqBow;
 import fun.wraq.common.impl.display.ForgeItem;
-import fun.wraq.common.impl.onhit.OnCritHitEffectMainHandWeapon;
+import fun.wraq.common.impl.onhit.OnCritHitEffectEquip;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffectMainHandWeapon, ForgeItem {
+public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffectEquip, ForgeItem {
 
     private final int tier;
     public IceBow(Properties properties, int tier) {

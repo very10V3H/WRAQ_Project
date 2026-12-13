@@ -37,7 +37,7 @@ public class NetherKnife extends WraqOffHandItem implements OnShootArrowEquip, A
         Utils.attackDamage.put(this, 80d);
         Utils.critDamage.put(this, 0.05);
         Utils.expUp.put(this, 0.8);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
         this.tier = tier;
     }
 

@@ -44,7 +44,7 @@ public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem,
     public NetherSceptre(Properties properties, int tier) {
         super(properties.rarity(CustomStyle.NetherItalic));
         Utils.manaPenetration.put(this, 0.1);
-        Utils.levelRequire.put(this, tier >= 2 ? 225 : 80);
+        Utils.levelRequire.put(this, tier >= 2 ? 225 : 40);
         this.tier = tier;
     }
 

@@ -25,7 +25,7 @@ public class WitherBook extends WraqOffHandItem implements OnCauseFinalDamageEqu
     public WitherBook(Properties properties) {
         super(properties, Te.m("魔导书", CustomStyle.styleOfMana));
         Utils.percentMaxHealthEnhance.put(this, -0.2);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

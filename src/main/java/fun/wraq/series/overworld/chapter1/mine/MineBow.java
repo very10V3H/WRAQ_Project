@@ -58,11 +58,14 @@ public class MineBow extends WraqBow implements OnHitEffectEquip {
     @Override
     public void onHit(Player player, Mob mob) {
         Level level = player.level();
+        // 按玩家区分的固定 tag：同一玩家对同一目标只保留 1 层钢屑 DoT，连续命中仅刷新持续时间，
+        // 避免 tag 为 null 时 Dot.addDotOnMob 无法移除旧实例导致的无限叠加。
+        String tag = "vmd_minebow_" + player.getName().getString();
         List<Mob> mobList = level.getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 13, 13, 13));
         mobList.forEach(mob1 -> {
             if (mob1.distanceTo(mob) <= 4) {
                 Dot.addDotOnMob(mob1, new Dot(1, PlayerAttributes.attackDamage(player) * 0.1,
-                        2, Tick.get() + 40, player.getName().getString(), true, null));
+                        2, Tick.get() + 40, player.getName().getString(), true, tag));
             }
         });
     }

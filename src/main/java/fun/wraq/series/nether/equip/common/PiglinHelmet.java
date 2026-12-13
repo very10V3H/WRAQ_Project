@@ -28,7 +28,7 @@ public class PiglinHelmet extends WraqArmor implements ForgeItem, InCuriosOrEqui
         super(Material, Slots, new Properties().rarity(CustomStyle.PiglinItalic));
         this.tier = tier;
         Utils.healthRecover.put(this, 5d);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override

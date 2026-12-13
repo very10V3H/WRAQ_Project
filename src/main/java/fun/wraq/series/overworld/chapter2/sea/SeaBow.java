@@ -32,7 +32,7 @@ public class SeaBow extends WraqBow implements OnHitEffectEquip, OnReleaseSkillE
         super(properties);
         Utils.attackSpeedEnhance.put(this, 0.12);
         Utils.critRate.put(this, 0.05);
-        Utils.levelRequire.put(this, 100);
+        Utils.levelRequire.put(this, 30);
     }
 
     @Override
