@@ -1,0 +1,238 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/attack0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/defence0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/breakdefence0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/manadefencebreak0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/critrate0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/critdamage0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/manadamage0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/manadefence0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/manareply0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/speed0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/healsteal0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/mana_health_steal.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/maxhealth.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/healthrecover.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/maxmana.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/expup.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/cooldown0.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/attack_speed.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/attackrangeup.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/lucky_up.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/health_strength.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/forge.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/swift.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/element.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/manacost.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/dodge.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    }
+  ]
+}
