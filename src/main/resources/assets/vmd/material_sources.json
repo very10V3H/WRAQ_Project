@@ -791,15 +791,6 @@
   "vmd:fir_soul": [
     "击杀「冷杉精灵」概率掉落"
   ],
-  "vmd:fire_crystal1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:fire_crystal2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:fire_crystal3": [
-    "通过灌注台灌注获得"
-  ],
   "vmd:fire_element_piece0": [
     "击杀「焰芒虫、炽魂、熔岩聚合物、下界骷髅、猪灵、凋零骷髅 等」概率掉落"
   ],
@@ -1079,15 +1070,6 @@
   "vmd:ice_bow_e": [
     "在锻造台锻造获得"
   ],
-  "vmd:ice_crystal1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:ice_crystal2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:ice_crystal3": [
-    "通过灌注台灌注获得"
-  ],
   "vmd:ice_element_piece0": [
     "击杀「冰川流浪者、极寒遗忘者、极光绵羊、冷杉精灵、枫林猎手、寒铁傀儡 等」概率掉落"
   ],
@@ -1260,15 +1242,6 @@
   "vmd:lavender_bracelet": [
     "挑战「紫水晶巨蟹」获得"
   ],
-  "vmd:life_crystal1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:life_crystal2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:life_crystal3": [
-    "通过灌注台灌注获得"
-  ],
   "vmd:life_element_piece0": [
     "击杀「森林僵尸、平原僵尸、森林狼、唤魔者、伐木工、史莱姆 等」概率掉落",
     "从奖励箱中获得"
@@ -1287,15 +1260,6 @@
   ],
   "vmd:lifemanaarmorleggings": [
     "在炼金术士锻造台锻造获得"
-  ],
-  "vmd:lightning_crystal1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:lightning_crystal2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:lightning_crystal3": [
-    "通过灌注台灌注获得"
   ],
   "vmd:lightning_element_piece0": [
     "击杀「雷光灯塔驻卫、唤魔大师」概率掉落"
@@ -2290,9 +2254,6 @@
   "vmd:simple_tier_3_paper": [
     "在 VP 商店兑换"
   ],
-  "vmd:skill_reset": [
-    "在「本源学者」处获取"
-  ],
   "vmd:sky_crest_1": [
     "在「纹章制作师」处获取"
   ],
@@ -2521,15 +2482,6 @@
   "vmd:star_star": [
     "在每周商店兑换"
   ],
-  "vmd:stone_crystal1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:stone_crystal2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:stone_crystal3": [
-    "通过灌注台灌注获得"
-  ],
   "vmd:stone_element_piece0": [
     "击杀「被遗忘的矿工、脆弱的岩灵、被遗忘的晶钻矿工、被遗忘的粉钻矿工、石岸蜘蛛」概率掉落"
   ],
@@ -2748,15 +2700,6 @@
   "vmd:water_bottle": [
     "在「炼金术士」处获取"
   ],
-  "vmd:water_crystal1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:water_crystal2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:water_crystal3": [
-    "通过灌注台灌注获得"
-  ],
   "vmd:water_element_piece0": [
     "击杀「河流故灵、神殿守卫、海盗、被遗忘的晶钻矿工」概率掉落"
   ],
@@ -2784,15 +2727,6 @@
   ],
   "vmd:wind_crystal_1": [
     "挑战「唤风者」获得"
-  ],
-  "vmd:wind_crystal1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:wind_crystal2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:wind_crystal3": [
-    "通过灌注台灌注获得"
   ],
   "vmd:wind_element_piece0": [
     "击杀「外来飞艇卫兵、天空城的不速之客、怀德风骨」概率掉落"

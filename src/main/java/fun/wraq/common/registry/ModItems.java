@@ -44,7 +44,6 @@ import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.element.RainbowCrystal;
 import fun.wraq.process.system.element.RainbowPowder;
 import fun.wraq.process.system.element.equipAndCurios.ElementHolyStone;
-import fun.wraq.process.system.element.equipAndCurios.crystal.*;
 import fun.wraq.process.system.element.equipAndCurios.fireElement.FireElementBow;
 import fun.wraq.process.system.element.equipAndCurios.fireElement.FireElementSceptre;
 import fun.wraq.process.system.element.equipAndCurios.fireElement.FireElementSword;
@@ -1047,9 +1046,6 @@ public class ModItems {
     public static final RegistryObject<Item> WORLD_SOUL_NOTE = ITEMS.register("world_soul_note",
             () -> new WorldSoulNote(new Item.Properties().rarity(CustomStyle.WorldItalic)));
 
-    public static final RegistryObject<Item> SKILL_RESET = ITEMS.register("skill_reset",
-            () -> new SkillReset(new Item.Properties().rarity(CustomStyle.WorldItalic)));
-
     public static final RegistryObject<Item> PLAIN_BOSS_SCEPTRE = ITEMS.register("plain_boss_sceptre",
             () -> new PlainBossSceptre(new Item.Properties().rarity(CustomStyle.PlainItalic)));
 
@@ -1539,69 +1535,6 @@ public class ModItems {
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.WindBold)));
     public static final RegistryObject<Item> WIND_ELEMENT_PIECE_2 = ITEMS.register("wind_element_piece2",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.WindItalic)));
-
-    public static final RegistryObject<Item> LIFE_CRYSTAL_0 = ITEMS.register("life_crystal0",
-            () -> new LifeCrystal(new Item.Properties().rarity(CustomStyle.LifeBold), 0));
-    public static final RegistryObject<Item> LIFE_CRYSTAL_1 = ITEMS.register("life_crystal1",
-            () -> new LifeCrystal(new Item.Properties().rarity(CustomStyle.LifeBold), 1));
-    public static final RegistryObject<Item> LIFE_CRYSTAL_2 = ITEMS.register("life_crystal2",
-            () -> new LifeCrystal(new Item.Properties().rarity(CustomStyle.LifeBold), 2));
-    public static final RegistryObject<Item> LIFE_CRYSTAL_3 = ITEMS.register("life_crystal3",
-            () -> new LifeCrystal(new Item.Properties().rarity(CustomStyle.LifeBold), 3));
-
-    public static final RegistryObject<Item> WATER_CRYSTAL_0 = ITEMS.register("water_crystal0",
-            () -> new WaterCrystal(new Item.Properties().rarity(CustomStyle.WaterBold), 0));
-    public static final RegistryObject<Item> WATER_CRYSTAL_1 = ITEMS.register("water_crystal1",
-            () -> new WaterCrystal(new Item.Properties().rarity(CustomStyle.WaterBold), 1));
-    public static final RegistryObject<Item> WATER_CRYSTAL_2 = ITEMS.register("water_crystal2",
-            () -> new WaterCrystal(new Item.Properties().rarity(CustomStyle.WaterBold), 2));
-    public static final RegistryObject<Item> WATER_CRYSTAL_3 = ITEMS.register("water_crystal3",
-            () -> new WaterCrystal(new Item.Properties().rarity(CustomStyle.WaterBold), 3));
-
-    public static final RegistryObject<Item> FIRE_CRYSTAL_0 = ITEMS.register("fire_crystal0",
-            () -> new FireCrystal(new Item.Properties().rarity(CustomStyle.FireBold), 0));
-    public static final RegistryObject<Item> FIRE_CRYSTAL_1 = ITEMS.register("fire_crystal1",
-            () -> new FireCrystal(new Item.Properties().rarity(CustomStyle.FireBold), 1));
-    public static final RegistryObject<Item> FIRE_CRYSTAL_2 = ITEMS.register("fire_crystal2",
-            () -> new FireCrystal(new Item.Properties().rarity(CustomStyle.FireBold), 2));
-    public static final RegistryObject<Item> FIRE_CRYSTAL_3 = ITEMS.register("fire_crystal3",
-            () -> new FireCrystal(new Item.Properties().rarity(CustomStyle.FireBold), 3));
-
-    public static final RegistryObject<Item> STONE_CRYSTAL_0 = ITEMS.register("stone_crystal0",
-            () -> new StoneCrystal(new Item.Properties().rarity(CustomStyle.StoneBold), 0));
-    public static final RegistryObject<Item> STONE_CRYSTAL_1 = ITEMS.register("stone_crystal1",
-            () -> new StoneCrystal(new Item.Properties().rarity(CustomStyle.StoneBold), 1));
-    public static final RegistryObject<Item> STONE_CRYSTAL_2 = ITEMS.register("stone_crystal2",
-            () -> new StoneCrystal(new Item.Properties().rarity(CustomStyle.StoneBold), 2));
-    public static final RegistryObject<Item> STONE_CRYSTAL_3 = ITEMS.register("stone_crystal3",
-            () -> new StoneCrystal(new Item.Properties().rarity(CustomStyle.StoneBold), 3));
-
-    public static final RegistryObject<Item> ICE_CRYSTAL_0 = ITEMS.register("ice_crystal0",
-            () -> new IceCrystal(new Item.Properties().rarity(CustomStyle.IceBold), 0));
-    public static final RegistryObject<Item> ICE_CRYSTAL_1 = ITEMS.register("ice_crystal1",
-            () -> new IceCrystal(new Item.Properties().rarity(CustomStyle.IceBold), 1));
-    public static final RegistryObject<Item> ICE_CRYSTAL_2 = ITEMS.register("ice_crystal2",
-            () -> new IceCrystal(new Item.Properties().rarity(CustomStyle.IceBold), 2));
-    public static final RegistryObject<Item> ICE_CRYSTAL_3 = ITEMS.register("ice_crystal3",
-            () -> new IceCrystal(new Item.Properties().rarity(CustomStyle.IceBold), 3));
-
-    public static final RegistryObject<Item> WIND_CRYSTAL_0 = ITEMS.register("wind_crystal0",
-            () -> new WindCrystal(new Item.Properties().rarity(CustomStyle.WindBold), 0));
-    public static final RegistryObject<Item> WIND_CRYSTAL_1 = ITEMS.register("wind_crystal1",
-            () -> new WindCrystal(new Item.Properties().rarity(CustomStyle.WindBold), 1));
-    public static final RegistryObject<Item> WIND_CRYSTAL_2 = ITEMS.register("wind_crystal2",
-            () -> new WindCrystal(new Item.Properties().rarity(CustomStyle.WindBold), 2));
-    public static final RegistryObject<Item> WIND_CRYSTAL_3 = ITEMS.register("wind_crystal3",
-            () -> new WindCrystal(new Item.Properties().rarity(CustomStyle.WindBold), 3));
-
-    public static final RegistryObject<Item> LIGHTNING_CRYSTAL_0 = ITEMS.register("lightning_crystal0",
-            () -> new LightningCrystal(new Item.Properties().rarity(CustomStyle.LightningBold), 0));
-    public static final RegistryObject<Item> LIGHTNING_CRYSTAL_1 = ITEMS.register("lightning_crystal1",
-            () -> new LightningCrystal(new Item.Properties().rarity(CustomStyle.LightningBold), 1));
-    public static final RegistryObject<Item> LIGHTNING_CRYSTAL_2 = ITEMS.register("lightning_crystal2",
-            () -> new LightningCrystal(new Item.Properties().rarity(CustomStyle.LightningBold), 2));
-    public static final RegistryObject<Item> LIGHTNING_CRYSTAL_3 = ITEMS.register("lightning_crystal3",
-            () -> new LightningCrystal(new Item.Properties().rarity(CustomStyle.LightningBold), 3));
 
     public static final RegistryObject<Item> LIFE_ELEMENT = ITEMS.register("life_element",
             () -> new Item(new Item.Properties().rarity(CustomStyle.LifeBold)));

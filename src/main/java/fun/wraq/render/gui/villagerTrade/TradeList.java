@@ -601,7 +601,6 @@ public class TradeList {
                 ModItems.SOUL_SWORD.get().getDefaultInstance(),
                 ModItems.SOUL_BOW.get().getDefaultInstance(),
                 ModItems.SOUL_SCEPTRE.get().getDefaultInstance(),
-                ModItems.SKILL_RESET.get().getDefaultInstance(),
                 GemItems.DISMANTLE.get().getDefaultInstance(),
                 ModItems.SWORD_LOTTERY.get().getDefaultInstance(),
                 ModItems.SWORD_LOTTERY_1.get().getDefaultInstance(),
@@ -752,31 +751,31 @@ public class TradeList {
                 case 1, 2, 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 16));
                 }});
-                case 4, 5 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.WORLD_SOUL_2.get(), 16));
                 }});
-                case 6, 7, 8, 9, 10, 11 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 5, 6, 7, 8, 9, 10 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.WORLD_SOUL_5.get(), 40));
                 }});
-                case 12 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 11 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 4));
                 }});
-                case 13 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 12 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.WORLD_SOUL_5.get(), 100));
                     add(new ItemStack(ExtraordinaryItems.PIECE.get()));
                 }});
-                case 14 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 13 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(UniformItems.UNIFORM_PIECE.get(), 1));
                     add(new ItemStack(ExtraordinaryItems.PIECE.get(), 20));
                 }});
-                case 15, 16 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 14, 15 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ExtraordinaryItems.RUNE.get(), 14));
                     add(new ItemStack(ModItems.WORLD_FORGE_STONE.get(), 28));
                     add(new ItemStack(ModItems.SEA_RUNE.get(), 16));
                     add(new ItemStack(ModItems.SHIP_PIECE.get(), 512));
                     add(new ItemStack(ModItems.LIGHTNING_RUNE.get(), 16));
                 }});
-                case 17 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 16 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ExtraordinaryItems.RUNE.get(), 14));
                     add(new ItemStack(ModItems.WORLD_FORGE_STONE.get(), 28));
                     add(new ItemStack(ModItems.SKY_RUNE.get(), 16));
@@ -2393,14 +2392,6 @@ public class TradeList {
     public static void elementMaster() {
         ItemStack UDisk = new ItemStack(ModItems.U_DISK.get());
 
-        List<ItemStack> piece1 = List.of(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_1.get()),
-                new ItemStack(ModItems.WATER_ELEMENT_PIECE_1.get()),
-                new ItemStack(ModItems.STONE_ELEMENT_PIECE_1.get()),
-                new ItemStack(ModItems.FIRE_ELEMENT_PIECE_1.get()),
-                new ItemStack(ModItems.ICE_ELEMENT_PIECE_1.get()),
-                new ItemStack(ModItems.WIND_ELEMENT_PIECE_1.get()),
-                new ItemStack(ModItems.LIGHTNING_ELEMENT_PIECE_1.get()));
-
         List<ItemStack> piece2 = List.of(new ItemStack(ModItems.LIFE_ELEMENT_PIECE_2.get()),
                 new ItemStack(ModItems.WATER_ELEMENT_PIECE_2.get()),
                 new ItemStack(ModItems.STONE_ELEMENT_PIECE_2.get()),
@@ -2408,14 +2399,6 @@ public class TradeList {
                 new ItemStack(ModItems.ICE_ELEMENT_PIECE_2.get()),
                 new ItemStack(ModItems.WIND_ELEMENT_PIECE_2.get()),
                 new ItemStack(ModItems.LIGHTNING_ELEMENT_PIECE_2.get()));
-
-        List<ItemStack> crystal = List.of(new ItemStack(ModItems.LIFE_CRYSTAL_0.get()),
-                new ItemStack(ModItems.WATER_CRYSTAL_0.get()),
-                new ItemStack(ModItems.STONE_CRYSTAL_0.get()),
-                new ItemStack(ModItems.FIRE_CRYSTAL_0.get()),
-                new ItemStack(ModItems.ICE_CRYSTAL_0.get()),
-                new ItemStack(ModItems.WIND_CRYSTAL_0.get()),
-                new ItemStack(ModItems.LIGHTNING_CRYSTAL_0.get()));
 
         List<ItemStack> holyStone = List.of(
                 new ItemStack(ModItems.LIFE_HOLY_STONE_0.get()),
@@ -2443,7 +2426,6 @@ public class TradeList {
                 new ItemStack(ModItems.LIGHTNING_HOLY_STONE_2.get()));
         List<ItemStack> contentList = new ArrayList<>() {{
             add(UDisk);
-            addAll(crystal);
             addAll(holyStone);
         }};
         MyVillagerData.setMyVillagerData("元素大师", "elementMaster", CustomStyle.styleOfWorld, VillagerType.SNOW,
@@ -2451,13 +2433,6 @@ public class TradeList {
         tradeRecipeMap.put(UDisk, List.of(
                 new ItemStack(ModItems.GOLD_COIN.get(), 64)
         ));
-        for (int i = 0; i < crystal.size(); i++) {
-            ItemStack itemCrystal = crystal.get(i);
-            ItemStack itemPiece1 = piece1.get(i);
-            ItemStack completeGem = ModItems.COMPLETE_GEM.get().getDefaultInstance();
-            tradeRecipeMap.put(itemCrystal, List.of(new ItemStack(itemPiece1.getItem(), 32),
-                    completeGem));
-        }
 
         for (int i = 0; i < holyStone.size(); i++) {
             ItemStack itemHolyStone = holyStone.get(i);

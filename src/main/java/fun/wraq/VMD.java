@@ -25,6 +25,9 @@ import fun.wraq.entities.entities.SakuraMob.SakuraMob;
 import fun.wraq.entities.entities.SaplingSprite.SaplingSprite;
 import fun.wraq.entities.entities.Scarecrow.Scarecrow;
 import fun.wraq.entities.entities.npc.VmdStandingNpc;
+import fun.wraq.entities.entities.skinmob.PlainieFollower;
+import fun.wraq.entities.entities.skinmob.PlainieMob;
+import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import fun.wraq.events.core.BlockEvent;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.instance.NoTeamInstanceModule;
@@ -94,6 +97,7 @@ import fun.wraq.series.overworld.sun.SunIslandItems;
 import fun.wraq.series.overworld.wind.WindItems;
 import fun.wraq.series.secret.SecretChest;
 import fun.wraq.series.secret.SecretChestContent;
+import fun.wraq.series.fist.FistItems;
 import fun.wraq.series.overworld.c1.NewC1Items;
 import fun.wraq.series.secret.SecretItems;
 import net.minecraft.client.gui.screens.MenuScreens;
@@ -170,6 +174,7 @@ public class VMD {
         SpecialEventItems.ITEMS.register(modEvenBus);
         WindItems.ITEMS.register(modEvenBus);
         SecretItems.ITEMS.register(modEvenBus);
+        FistItems.ITEMS.register(modEvenBus);
 
         ModBlocks.BLOCKS.register(modEvenBus);
         ModEntityType.ENTITY_TYPES.register(modEvenBus);
@@ -298,6 +303,12 @@ public class VMD {
         event.put(ModEntityType.GRAY_SLIME.get(), GraySlime.setAttributes());
         event.put(ModEntityType.SAPLING_SPRITE.get(), SaplingSprite.setAttributes());
         event.put(ModEntityType.VMD_STANDING_NPC.get(), VmdStandingNpc.createAttributes().build());
+        // AI-Generated, 2026-12-12 玩家皮肤怪物（战斗数值在 VmdSkinMonster#ensureMobAttributes 里另登记一份）
+        event.put(ModEntityType.SKIN_MONSTER.get(), VmdSkinMonster.createAttributes().build());
+        // AI-Generated, 2026-12-12 Boss「普莱尼」（战斗数值在 PlainieMob#defaultMobAttributes 里另登记一份）
+        event.put(ModEntityType.PLAINIE.get(), PlainieMob.createAttributes().build());
+        // AI-Generated, 2026-12-12 「普莱尼信徒」（0.3 倍缩小版；战斗数值由副本按显示名登记）
+        event.put(ModEntityType.PLAINIE_FOLLOWER.get(), PlainieFollower.createAttributes().build());
     }
 
     @SubscribeEvent
@@ -320,13 +331,6 @@ public class VMD {
                     ModItems.ICE_ELEMENT_PIECE_0.get(), ModItems.ICE_ELEMENT_PIECE_1.get(), ModItems.ICE_ELEMENT_PIECE_2.get(),
                     ModItems.LIGHTNING_ELEMENT_PIECE_0.get(), ModItems.LIGHTNING_ELEMENT_PIECE_1.get(), ModItems.LIGHTNING_ELEMENT_PIECE_2.get(),
                     ModItems.WIND_ELEMENT_PIECE_0.get(), ModItems.WIND_ELEMENT_PIECE_1.get(), ModItems.WIND_ELEMENT_PIECE_2.get(),
-                    ModItems.LIFE_CRYSTAL_0.get(), ModItems.LIFE_CRYSTAL_1.get(), ModItems.LIFE_CRYSTAL_2.get(), ModItems.LIFE_CRYSTAL_3.get(),
-                    ModItems.WATER_CRYSTAL_0.get(), ModItems.WATER_CRYSTAL_1.get(), ModItems.WATER_CRYSTAL_2.get(), ModItems.WATER_CRYSTAL_3.get(),
-                    ModItems.FIRE_CRYSTAL_0.get(), ModItems.FIRE_CRYSTAL_1.get(), ModItems.FIRE_CRYSTAL_2.get(), ModItems.FIRE_CRYSTAL_3.get(),
-                    ModItems.STONE_CRYSTAL_0.get(), ModItems.STONE_CRYSTAL_1.get(), ModItems.STONE_CRYSTAL_2.get(), ModItems.STONE_CRYSTAL_3.get(),
-                    ModItems.ICE_CRYSTAL_0.get(), ModItems.ICE_CRYSTAL_1.get(), ModItems.ICE_CRYSTAL_2.get(), ModItems.ICE_CRYSTAL_3.get(),
-                    ModItems.WIND_CRYSTAL_0.get(), ModItems.WIND_CRYSTAL_1.get(), ModItems.WIND_CRYSTAL_2.get(), ModItems.WIND_CRYSTAL_3.get(),
-                    ModItems.LIGHTNING_CRYSTAL_0.get(), ModItems.LIGHTNING_CRYSTAL_1.get(), ModItems.LIGHTNING_CRYSTAL_2.get(), ModItems.LIGHTNING_CRYSTAL_3.get(),
                     ModItems.RAINBOW_POWDER.get(), ModItems.RAINBOW_CRYSTAL.get(),
                     ModItems.LIFE_HOLY_STONE_0.get(), ModItems.LIFE_HOLY_STONE_1.get(), ModItems.LIFE_HOLY_STONE_2.get(),
                     ModItems.WATER_HOLY_STONE_0.get(), ModItems.WATER_HOLY_STONE_1.get(), ModItems.WATER_HOLY_STONE_2.get(),
@@ -558,7 +562,6 @@ public class VMD {
             event.accept(ModItems.SOUL_SWORD.get().getDefaultInstance());
             event.accept(ModItems.SOUL_BOW.get().getDefaultInstance());
             event.accept(ModItems.SOUL_SCEPTRE.get().getDefaultInstance());
-            event.accept(ModItems.SKILL_RESET.get().getDefaultInstance());
         }
         if (event.getTabKey().equals(ModCreativeModeTab.KILL_PAPER.getKey())) {
             Item[] items = {
