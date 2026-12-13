@@ -1,6 +1,5 @@
 package fun.wraq.common.equip;
 
-import fun.wraq.items.dev.equip.ManageEquip;
 import fun.wraq.blocks.blocks.forge.ForgeRecipe;
 import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.BasicAttributeDescription;
@@ -12,6 +11,8 @@ import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.CsvAttributeLoader;
 import fun.wraq.common.util.Utils;
 import fun.wraq.events.mob.loot.RandomLootEquip;
+import fun.wraq.items.dev.equip.ManageEquip;
+import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -166,8 +167,12 @@ public abstract class WraqMainHandEquip extends SwordItem {
     public void tick(Player player) {}
 
     public static void serverTick(Player player) {
-        if (player.getMainHandItem().getItem() instanceof WraqMainHandEquip wraqMainHandEquip) {
-            wraqMainHandEquip.tick(player);
-        }
+        InventoryOperation.getAllEquipSlotItems(player)
+                .stream()
+                .filter(stack -> stack.getItem() instanceof WraqMainHandEquip)
+                .map(stack -> (WraqMainHandEquip) stack.getItem())
+                .forEach(equip -> {
+                    equip.tick(player);
+                });
     }
 }

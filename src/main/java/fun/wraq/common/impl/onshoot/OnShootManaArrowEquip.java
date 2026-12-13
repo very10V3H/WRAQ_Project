@@ -7,7 +7,7 @@ public interface OnShootManaArrowEquip {
     void onShoot(Player player);
 
     static void shoot(Player player) {
-        InventoryOperation.getPrimaryEquipSlotItems(player).stream()
+        InventoryOperation.getAllEquipSlotItems(player).stream()
                 .filter(stack -> stack.getItem() instanceof OnShootManaArrowEquip)
                 .map(stack -> (OnShootManaArrowEquip) stack.getItem())
                 .forEach(equip -> {

@@ -8,7 +8,7 @@ public interface OnHitEffectEquip {
     void onHit(Player player, Mob mob);
 
     static void hit(Player player, Mob mob) {
-        InventoryOperation.getPrimaryEquipSlotItems(player)
+        InventoryOperation.getAllEquipSlotItems(player)
                 .stream()
                 .filter(stack -> stack.getItem() instanceof OnHitEffectEquip)
                 .map(stack -> (OnHitEffectEquip) stack.getItem())

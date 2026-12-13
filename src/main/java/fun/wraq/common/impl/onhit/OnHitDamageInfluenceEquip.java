@@ -11,7 +11,7 @@ public interface OnHitDamageInfluenceEquip {
 
     static double damageInfluence(Player player, Mob mob) {
         AtomicReference<Double> influence = new AtomicReference<>((double) 0);
-        InventoryOperation.getPrimaryEquipSlotItems(player).stream()
+        InventoryOperation.getAllEquipSlotItems(player).stream()
                 .filter(stack -> stack.getItem() instanceof OnHitDamageInfluenceEquip)
                 .map(stack -> (OnHitDamageInfluenceEquip) stack.getItem())
                 .forEach(curios -> {

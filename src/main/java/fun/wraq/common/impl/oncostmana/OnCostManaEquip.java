@@ -7,7 +7,7 @@ public interface OnCostManaEquip {
     void onCostMana(Player player, double costManaValue);
 
     static void costMana(Player player, double costManaValue) {
-        InventoryOperation.getPrimaryEquipSlotItems(player)
+        InventoryOperation.getAllEquipSlotItems(player)
                 .stream().filter(stack -> stack.getItem() instanceof OnCostManaEquip)
                 .map(stack -> (OnCostManaEquip) stack.getItem())
                 .forEach(onCostManaEquip -> onCostManaEquip.onCostMana(player, costManaValue));

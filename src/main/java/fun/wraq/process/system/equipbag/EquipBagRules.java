@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraftforge.registries.ForgeRegistries;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
@@ -21,6 +22,7 @@ import java.util.Set;
  * AI-Generated, 2026-11-29
  * 八槽装备（四甲 + 副手 + 新增 3 槽）的通用规则：
  * 1. 只允许 VMD 产出的 Wraq 装备，排除 Curios 饰品与宝石，原版物品不可放入；
+ *    唯一例外：原版鞘翅允许放入胸甲槽（底层即原版胸甲槽，滑翔可正常生效）；
  * 2. 同类装备至多一件（盔甲按注册物品判定，其他装备按实现类判定，含共用实现类的不同注册物品），
  *    主手优先保留；
  * 3. 打开装备界面时校验八槽 + 主手，非法/重复物品退回背包，背包满则掉落至玩家脚下。
@@ -66,6 +68,13 @@ public final class EquipBagRules {
     }
 
     /**
+     * 原版鞘翅：仅允许放入胸甲槽（底层即原版胸甲槽，滑翔可生效）
+     */
+    public static boolean isElytra(ItemStack stack) {
+        return stack != null && !stack.isEmpty() && stack.is(Items.ELYTRA);
+    }
+
+    /**
      * 同类判定键。
      * 盔甲按注册物品判定：同一实现类注册的头盔/胸甲/护腿/靴子视为不同装备，保证整套可穿；
      * 其他装备按实现类判定：共用同一实现类的不同注册物品视为同类。
@@ -93,6 +102,9 @@ public final class EquipBagRules {
      * @param slotIndex 八槽下标，0-3 四甲，4 副手，5-7 新增三槽
      */
     public static boolean canPlaceInSlot(Player player, ItemStack stack, int slotIndex) {
+        if (slotIndex == SLOT_CHEST && isElytra(stack)) {
+            return true;
+        }
         if (!isWraqEquipment(stack)) {
             return false;
         }
@@ -128,6 +140,7 @@ public final class EquipBagRules {
      * 打开装备界面时调用：校验八槽 + 主手。
      * 主手优先：主手 Wraq 装备先占用其实现类，八槽中同类物品视为重复；
      * 八槽中的非 Wraq 物品、同类重复物品会被移出并退回背包。
+     * 例外：胸甲槽中的原版鞘翅视为合法并保留（仅胸甲槽，其它槽位仍退回）。
      * 主手物品本身不做移出处理（主手是玩家当前手持物品，不属于八槽管理范围）。
      *
      * @return 被退回的物品列表（副本）
@@ -146,6 +159,10 @@ public final class EquipBagRules {
         for (int i = 0; i < bagItems.size(); i++) {
             ItemStack stack = bagItems.get(i);
             if (stack.isEmpty()) {
+                continue;
+            }
+            if (i == SLOT_CHEST && isElytra(stack)) {
+                claimed.add(uniquenessKey(stack));
                 continue;
             }
             if (isWraqEquipment(stack) && claimed.add(uniquenessKey(stack))) {
