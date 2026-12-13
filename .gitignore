@@ -30,3 +30,6 @@ run
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# tools/ime/ 本地 Python 虚拟环境（pypinyin）
+tools/ime/.venv/

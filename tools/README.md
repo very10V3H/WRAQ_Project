@@ -103,3 +103,15 @@ pwsh tools/generate_material_sources.ps1
 ```
 
 > 只有材料来源发生变化时才需要重新生成；生成结果是纯数据文件，构建/运行时不依赖脚本。
+
+---
+
+# tools/ime/ — 输入法词库生成
+
+把 `src/main/resources/assets/vmd/lang/zh_cn.json` 里的中文名词导出成搜狗 / Rime / 微软拼音等可直接导入的词库（纯词表、搜狗严格版 GBK 词表、拼音 TSV、Rime 词典、zip）。
+
+```powershell
+tools\ime\.venv\Scripts\python.exe -X utf8 tools\ime\vmd_ime_dict.py
+```
+
+产物在 `build/ime/`，用法、产物说明和各输入法导入步骤见 `tools/ime/README.md`。

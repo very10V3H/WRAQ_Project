@@ -1,0 +1,3 @@
+# 可选依赖：只有需要生成拼音 TSV / Rime 词典时才安装（纯词表生成不需要）。
+# 安装：tools\ime\.venv\Scripts\python.exe -m pip install -r tools\ime\requirements.txt
+pypinyin>=0.50
