@@ -15,6 +15,7 @@ import fun.wraq.process.system.mastery.MasteryData;
 import fun.wraq.process.system.mastery.MasteryEffectId;
 import fun.wraq.process.system.mastery.MasteryKeystones;
 import fun.wraq.process.system.mastery.MasteryTree;
+import fun.wraq.render.gui.html.MasteryHtmlScreen;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -23,6 +24,7 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.fml.ModList;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayList;
@@ -133,6 +135,19 @@ public class MasteryScreen extends Screen {
                         Component.literal("战斗中无法打开精通界面").withStyle(ChatFormatting.RED), true);
             }
             return false;
+        }
+        // AI-Generated, 2026-12-13：优先使用 MCEF HTML 界面；MCEF 未安装/未初始化时回退到旧界面。
+        // MasteryHtmlScreen 引用了 MCEF 的类，这里必须用 try/catch 兜住类缺失时的
+        // NoClassDefFoundError，避免把「可选依赖缺失」变成崩溃。
+        if (ModList.get().isLoaded("mcef")) {
+            try {
+                if (MasteryHtmlScreen.isReady()) {
+                    minecraft.setScreen(new MasteryHtmlScreen(parent));
+                    return true;
+                }
+            } catch (Throwable ignored) {
+                // MCEF 类不可用：保持旧界面
+            }
         }
         minecraft.setScreen(new MasteryScreen(parent));
         return true;

@@ -15,8 +15,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.common.Mod;
 
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -24,7 +22,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@Mod.EventBusSubscriber
 public class GateWay {
 
     public record Des(Vec3 pos, float rotX, float rotY, Component name) {
@@ -123,7 +120,6 @@ public class GateWay {
     public static Map<String, Integer> playerTPDelayCount = new HashMap<>();
     public static Map<String, Integer> playerTPCooldownMap = new HashMap<>();
 
-    @SubscribeEvent
     public static void tick(TickEvent.PlayerTickEvent event) throws ParseException {
         if (event.side.isServer() && event.phase.equals(TickEvent.Phase.START)
                 && event.player.level().dimension().equals(Level.OVERWORLD)) {

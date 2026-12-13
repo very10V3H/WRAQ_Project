@@ -10,6 +10,7 @@ import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.ClientUtils;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.items.ItemAndRate;
 import fun.wraq.core.bow.MyArrow;
@@ -47,6 +48,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.npc.Villager;
@@ -119,18 +122,14 @@ public class VariousEvents {
             if (itemStack.getTagElement(Utils.MOD_ID) != null
                     && InventoryOperation.hasRemainSpaceToPick(player, itemStack)) {
                 CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
-                if (!Utils.mainHandTag.containsKey(item) && !Utils.offHandTag.containsKey(item)
-                        && !Utils.armorTag.containsKey(item) && !InventoryCheck.getBoundingList().contains(item)) {
-                    if (data.isEmpty()) {
-                        itemStack.removeTagKey(Utils.MOD_ID);
-                    }
-                }
                 if (data.contains("TossFrom")) {
                     Security.recordItemStream(data.getString("TossFrom"), player.getName().getString(),
                             itemStack, Security.RecordType.TOSS_PICK);
                     data.remove("TossFrom");
-                    if (data.isEmpty()) itemStack.removeTagKey(Utils.MOD_ID);
                 }
+                // 拾取收尾统一由 ItemNbt.normalize 处理：vmd 为空则删除 vmd，根 tag 为空则 setTag(null)，
+                // 避免 removeTagKey 后残留空 {} 导致同物品 NBT 不一致而无法堆叠。
+                ItemNbt.normalize(itemStack);
                 if (InventoryCheck.containOwnerTag(itemStack)) {
                     Security.recordItemStream(player.getName().getString(),
                             itemStack, Security.RecordType.PICK_BOUNDING_ITEM);
@@ -197,6 +196,30 @@ public class VariousEvents {
         } else {
             ClientUtils.debuffTimes.clear();
         }
+    }
+
+    /**
+     * AI-Generated, 2026-12-13: 阵亡重生后生命值设为最大生命值的 50%，而非满血。
+     * 从末地征服返回（isEndConquered）不属于阵亡重生，不处理。
+     */
+    @SubscribeEvent
+    public static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
+        if (event.isEndConquered()) {
+            return;
+        }
+        if (!(event.getEntity() instanceof ServerPlayer player)) {
+            return;
+        }
+        // 重生后的玩家实体是新建的，原版最大生命值属性此时仍是默认值(20)，
+        // 自定义最大生命值要到下一次 PlayerTick（AttributeSet）才同步，
+        // 若不在此处先写入，setHealth 会被原版上限截断，导致重生后仅剩极低血量。
+        double customMaxHealth = PlayerAttributes.maxHealth(player);
+        AttributeInstance maxHealthAttribute = player.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHealthAttribute != null) {
+            maxHealthAttribute.setBaseValue(Math.max(1, customMaxHealth));
+        }
+        float halfHealth = (float) (customMaxHealth * 0.5);
+        player.setHealth(Math.max(1.0F, Math.min(player.getMaxHealth(), halfHealth)));
     }
 
     @SubscribeEvent

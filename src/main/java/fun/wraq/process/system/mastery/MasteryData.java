@@ -12,8 +12,8 @@ import net.minecraft.world.entity.player.Player;
  * 精通系统的服务端数据入口。
  *
  * <p>点数池：旧「能力点」与旧「专精点」合并为 {@link StringUtils#MasteryPoint_Total}。
- * 初始精通点为 45 点；45 级后每升 1 级再获得 1 点。旧池只作为历史来源，
- * 不再分别计数。</p>
+ * 初始精通点为 70 点；总点数取 {@code max(70, 等级)}，70 级后随等级增长。
+ * 旧池只作为历史来源，不再分别计数。</p>
  *
  * <p>所有配置均以每棵树一个 int[36] 存于玩家 PersistentData，服务端保存前统一走
  * {@link MasteryAllocation#sanitize} 校验，客户端无法写入非法配置。</p>
@@ -23,7 +23,7 @@ import net.minecraft.world.entity.player.Player;
 public final class MasteryData {
 
     public static final int PRESET_COUNT = 5;
-    public static final int INITIAL_POINTS = 45;
+    public static final int INITIAL_POINTS = 70;
     private static final String PRESET_NAME_PREFIX = "MasteryPresetName_";
     private static final String PRESET_DATA_PREFIX = "MasteryPresetData_";
     private static final String PRESET_ACTIVE = "MasteryPreset_Active";
@@ -72,7 +72,7 @@ public final class MasteryData {
     private static void ensureInitialized(Player player, int fallbackLevel) {
         CompoundTag data = player.getPersistentData();
         if (!data.contains(StringUtils.MasteryPoint_Total)) {
-            // 初始 45 点；45 级后总点数继续随等级增长。
+            // 初始 70 点；70 级后总点数继续随等级增长。
             data.putInt(StringUtils.MasteryPoint_Total, expectedTotal(fallbackLevel));
             // 旧能力五维按同一对应关系迁移到五条路径，尽量保留玩家原有加点
             int[][] migrated = MasteryAllocation.empty();
@@ -118,24 +118,17 @@ public final class MasteryData {
     }
 
     /**
-     * AI-Generated, 2026-10-18
-     * 旧「能力」五维已与精通路径合并：路径总点数直接写入旧属性键，
-     * 这样 PlayerAttributes / 主动技能等现有逻辑无需改动即可生效。
+     * AI-Generated, 2026-10-18 · 修改 2026-12-13
+     * 把精通树点数同步到旧「能力」点数总量键（AbilityPoint_Used / AbilityPoint_Total）。
      *
-     * <p>映射：主宰→力量、巫术→智力、精密→精巧、启迪→启迪、坚决→活力。</p>
+     * <p>旧「能力」五维（力量/智力/精巧/幸运/活力）的属性映射已移除：
+     * 这里不再回填 {@code StringUtils.Ability.Power/Intelligent/Flexibility/Lucky/Vitality}，
+     * 旧五维也不会再影响 PlayerAttributes 的任何属性。</p>
+     *
+     * <p>老存档的一次性迁移读取仍在 {@code ensureInitialized} 中保留，不受本次改动影响。</p>
      */
     public static void applyLegacyAbilityMapping(Player player, int[][] allocation) {
         CompoundTag data = player.getPersistentData();
-        data.putInt(StringUtils.Ability.Power,
-                MasteryAllocation.treeTotal(allocation[MasteryTree.DOMINATION.ordinal()]));
-        data.putInt(StringUtils.Ability.Intelligent,
-                MasteryAllocation.treeTotal(allocation[MasteryTree.SORCERY.ordinal()]));
-        data.putInt(StringUtils.Ability.Flexibility,
-                MasteryAllocation.treeTotal(allocation[MasteryTree.PRECISION.ordinal()]));
-        data.putInt(StringUtils.Ability.Lucky,
-                MasteryAllocation.treeTotal(allocation[MasteryTree.INSPIRATION.ordinal()]));
-        data.putInt(StringUtils.Ability.Vitality,
-                MasteryAllocation.treeTotal(allocation[MasteryTree.RESOLVE.ordinal()]));
         data.putInt(StringUtils.AbilityPoint_Used, MasteryAllocation.used(allocation));
         data.putInt(StringUtils.AbilityPoint_Total,
                 data.getInt(StringUtils.MasteryPoint_Total));
@@ -172,7 +165,7 @@ public final class MasteryData {
         return gained;
     }
 
-    /** 45 级前固定 45 点；45 级后每升 1 级增加 1 点。 */
+    /** 70 级前固定 70 点；70 级后每升 1 级增加 1 点。 */
     public static int expectedTotal(int level) {
         return Math.max(INITIAL_POINTS, level);
     }

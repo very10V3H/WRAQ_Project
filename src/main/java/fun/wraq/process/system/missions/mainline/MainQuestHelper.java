@@ -157,7 +157,7 @@ public final class MainQuestHelper {
     }
 
     private static boolean hasAnyPassiveSkillLevel(Player player, int level) {
-        for (int profession = 0; profession < 3; profession++) {
+        for (int profession = 0; profession < 4; profession++) {
             for (SkillV2 skill : SkillV2.getSkillV2ListByProfession(profession)) {
                 if (skill.getSkillType() == 0
                         && SkillV2.getPlayerSkillLevelBySkillV2(player, skill) >= level) {

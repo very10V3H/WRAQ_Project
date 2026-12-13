@@ -314,7 +314,7 @@ public final class MainQuestData {
             List.of(new Objective.Instance("普莱尼", "普莱尼", 1)),
             List.of(
                     new Reward(() -> new ItemStack(ModItems.PLAIN_BOSS_SOUL.get(), 4)),
-                    new Reward(() -> new ItemStack(ModItems.PLAIN_RING.get(), 4)),
+                    new Reward(() -> new ItemStack(ModItems.PLAIN_RING.get(), 1)),
                     new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 80)),
                     new Reward(() -> new ItemStack(ModItems.FORGING_STONE_1.get(), 3))),
             wp("主线 · 雨林村", 1102, 80, 43),
@@ -364,7 +364,7 @@ public final class MainQuestData {
             Te.s("天空城 · 索尔"),
             Te.s("需完成 聚星补给"),
             List.of(
-                    new Objective.Kill("焰芒虫", 10),
+                    new Objective.Kill("炽魂", 10),
                     new Objective.Kill("唤魔者", 10)),
             List.of(
                     new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20)),
@@ -374,7 +374,7 @@ public final class MainQuestData {
             new Dialogue(
                     List.of(
                             Te.s("【剧情占位】炼金术士们正在准备一批试剂，缺两种关键素材。"),
-                            Te.s("一种是熔岩地带的产物：去熔岩区域清理焰芒虫，带回它们的掉落。"),
+                            Te.s("一种是熔岩地带的产物：去熔岩区域清理炽魂，带回它们的掉落。"),
                             Te.s("另一种与唤魔有关：唤魔湖一带的唤魔者身上有我们需要的东西。"),
                             Te.s("两种素材各 10 份（建议值），收集齐了回来找我。")),
                     List.of(
