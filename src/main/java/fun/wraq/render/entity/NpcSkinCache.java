@@ -3,8 +3,8 @@ package fun.wraq.render.entity;
 
 import com.mojang.authlib.GameProfile;
 import com.mojang.authlib.properties.Property;
+import fun.wraq.common.impl.entity.SkinSource;
 import fun.wraq.common.util.Utils;
-import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -18,7 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * NPC 皮肤解析（仅客户端）。
+ * 玩家皮肤解析（仅客户端），NPC 与玩家皮肤怪物共用同一条解析链。
  * <p>
  * 服务端从不下载皮肤，只把「皮肤来源」通过实体同步字段下发，客户端按以下顺序回退：
  * <ol>
@@ -42,8 +42,15 @@ public final class NpcSkinCache {
     private NpcSkinCache() {
     }
 
-    public static ResourceLocation resolve(VmdStandingNpc npc) {
-        String skinFile = npc.getSkinFile();
+    /**
+     * 解析皮肤贴图位置。
+     * <p>
+     * 入参是 {@link SkinSource} 而不是具体实体类：NPC（{@code VmdStandingNpc}）与
+     * 玩家皮肤怪物（{@code VmdSkinMonster}）互不继承，但皮肤来源的语义完全一致，
+     * 所以这里只依赖接口。解析逻辑与回退顺序与改造前完全一致。
+     */
+    public static ResourceLocation resolve(SkinSource source) {
+        String skinFile = source.getSkinFile();
         if (!skinFile.isEmpty()) {
             ResourceLocation builtin = builtin(skinFile);
             if (builtin != null) {
@@ -51,15 +58,15 @@ public final class NpcSkinCache {
             }
         }
 
-        String property = npc.getSkinProperty();
+        String property = source.getSkinProperty();
         if (!property.isEmpty()) {
-            ResourceLocation fromProperty = fromProperty(property, npc.getSkinSignature());
+            ResourceLocation fromProperty = fromProperty(property, source.getSkinSignature());
             if (fromProperty != null) {
                 return fromProperty;
             }
         }
 
-        String skinName = npc.getSkinName();
+        String skinName = source.getSkinName();
         if (!skinName.isEmpty()) {
             ResourceLocation fromOnline = fromOnlinePlayer(skinName);
             if (fromOnline != null) {
@@ -72,7 +79,7 @@ public final class NpcSkinCache {
         if (defaultBuiltin != null) {
             return defaultBuiltin;
         }
-        return DefaultPlayerSkin.getDefaultSkin(npc.getUUID());
+        return DefaultPlayerSkin.getDefaultSkin(source.getUUID());
     }
 
     // ------------------------------------------------------------------

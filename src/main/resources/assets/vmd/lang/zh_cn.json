@@ -98,7 +98,7 @@
   "item.vmd.copper_coin": "铜币",
   "item.vmd.silver_coin": "银币",
   "item.vmd.gold_coin": "金币",
-  "item.vmd.golden_vb": "金色VB",
+  "item.vmd.golden_vb": "VB",
   "item.vmd.breathe": "鱼人项链",
   "item.vmd.fireresistent": "烈焰护符",
   "item.vmd.climb": "攀登护符",
@@ -505,7 +505,6 @@
   "item.vmd.world_soul_note": "关于世界本源",
   "item.vmd.mine_pants": "矿工裤",
   "item.vmd.inject_note": "关于武器增幅",
-  "item.vmd.skill_reset": "技艺遗忘书",
   "item.vmd.tp_to_sakura": "解析位移算符-樱岛",
   "item.vmd.tp_to_sky": "解析位移算符-天空城",
   "item.vmd.mana_crest_0": "怒雷纹章(粗糙)",
@@ -2957,7 +2956,11 @@
   "entity.vmd.gray_slime": "苍峡软玉",
   "entity.vmd.npc": "NPC",
   "entity.vmd.sapling_sprite": "树苗精灵",
+  "entity.vmd.skin_monster": "皮肤弓手",
+  "entity.vmd.plainie": "普莱尼",
+  "entity.vmd.plainie_follower": "普莱尼信徒",
 
   "item.vmd.gray_slime_ball": "苍岩玉膏",
-  "item.vmd.armor_piece": "盔甲碎片"
+  "item.vmd.armor_piece": "盔甲碎片",
+  "item.vmd.fist": "拳套"
 }

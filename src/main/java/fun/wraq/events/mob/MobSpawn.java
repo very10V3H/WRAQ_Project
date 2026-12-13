@@ -495,43 +495,26 @@ public class MobSpawn {
         return 0;
     }
 
+    /** 塔内生成怪物的持久化标记：只用于拦截掉落 / 经验，不参与属性、元素与击杀统计。 */
+    public static final String TOWER_MOB_TAG = "VmdTowerMob";
+
+    /** 是否为本源回廊内生成的怪物（由 {@code TowerMob} 在怪物入场前打标）。 */
+    public static boolean isTowerMob(Mob mob) {
+        return mob != null && mob.getPersistentData().getBoolean(TOWER_MOB_TAG);
+    }
+
     public static void drop(Mob mob, Player player) {
+        // 塔内怪物：只跳过物品与经验发放，击杀统计（主线 / 成就 / 引导 / 任务 / 击杀数）照常执行。
+        boolean towerMob = isTowerMob(mob);
         int xpLevel = getMobXpLevel(mob);
         String mobOriginName = MobSpawn.getMobOriginName(mob);
         String mobName = mob.getName().getString();
+
+        // ===== 击杀统计（塔内怪也执行）=====
         // 主线击杀目标：放在掉落表早退之前，保证无掉落怪也能计数
         MainQuestHelper.recordKill(player, mobOriginName);
         AchievementManager.onMobKill(player, mobOriginName);
-        if (RandomUtils.nextInt(0, 10000) < 100) {
-            ItemAndRate.send(player, ModItems.REFINED_PIECE.get().getDefaultInstance());
-        }
-        if (RandomUtils.nextDouble(0, 1) < AllaySkills.getExGemPieceRate((ServerPlayer) player)) {
-            ItemAndRate.send(player, ModItems.GEM_PIECE.get().getDefaultInstance());
-            AllayPet.sendMSG(player,
-                    Te.s(AllayPetPlayerData.getAllayName(player), "给你带来了一个", ModItems.GEM_PIECE));
-        }
-        if (QingTuan.isInActivityDate() && RandomUtils.nextInt(0, 10000) < 25) {
-            ItemAndRate.send(player, SpecialEventItems.QING_TUAN.get().getDefaultInstance());
-        }
-        LabourDayOldCoin.onPlayerKillMob(player);
-        DragonBoatFes.onKillMob(mob, player);
-        recall(mob, player);
-        EquipPiece.onKillMob(player, mob);
-        if (!MobSpawn.dropList.containsKey(mobOriginName)) {
-            return;
-        }
-
-        // 如果掉落物表里，含怪物的全名（带等级），那么以带等级的掉落表为准
-        List<ItemAndRate> list = new ArrayList<>(MobSpawn.dropList.get(mobOriginName));
-        if (MobSpawn.dropList.containsKey(mobName)) {
-            list = new ArrayList<>(MobSpawn.dropList.get(mobName));
-        }
-
-        // 合并多个 ofExp 创建的经验给予项
-        ItemAndRate.mergeExpEntries(list);
-
-        AuroraSheepSpawnController.handleColorItemDrop(mob, list);
-        // 引导系统：击杀计数
+        // 引导系统：击杀计数（统计，不依赖掉落表，塔内也执行）
         if (mobOriginName.equals(PlainZombieSpawnController.mobName)) {
             Guide.incrementMobKill(player, "plainZombie");
             if (Guide.getMobKillCount(player, "plainZombie") >= 10) {
@@ -550,25 +533,78 @@ public class MobSpawn {
                 Guide.trigV2(player, Guide.StageV2.KILL_20_GRAY_SLIME);
             }
         }
+        // 回忆进度：只累计击杀数与判定，不发放物品（塔内也执行）
+        recall(mob, player);
+
+        // ===== 物品 / 经验（塔内怪跳过）=====
+        if (!towerMob) {
+            if (RandomUtils.nextInt(0, 10000) < 100) {
+                ItemAndRate.send(player, ModItems.REFINED_PIECE.get().getDefaultInstance());
+            }
+            if (RandomUtils.nextDouble(0, 1) < AllaySkills.getExGemPieceRate((ServerPlayer) player)) {
+                ItemAndRate.send(player, ModItems.GEM_PIECE.get().getDefaultInstance());
+                AllayPet.sendMSG(player,
+                        Te.s(AllayPetPlayerData.getAllayName(player), "给你带来了一个", ModItems.GEM_PIECE));
+            }
+            if (QingTuan.isInActivityDate() && RandomUtils.nextInt(0, 10000) < 25) {
+                ItemAndRate.send(player, SpecialEventItems.QING_TUAN.get().getDefaultInstance());
+            }
+            // 劳动节硬币 / 端午粽叶：都会实际发放物品
+            LabourDayOldCoin.onPlayerKillMob(player);
+            DragonBoatFes.onKillMob(mob, player);
+            // 锻造碎片：击杀直接掉落物品
+            EquipPiece.onKillMob(player, mob);
+        }
+
+        if (!MobSpawn.dropList.containsKey(mobOriginName)) {
+            // 没有掉落表：非塔怪保持原有的「直接早退」；塔内怪仍要执行尾部击杀统计。
+            if (towerMob) {
+                computeKillCount(player);
+                incrementPlayerKillCount(player, MobSpawn.getMobOriginName(mob));
+                MissionV2Helper.onKillMob(player, mob);
+            }
+            return;
+        }
+
+        // 如果掉落物表里，含怪物的全名（带等级），那么以带等级的掉落表为准
+        List<ItemAndRate> list = new ArrayList<>(MobSpawn.dropList.get(mobOriginName));
+        if (MobSpawn.dropList.containsKey(mobName)) {
+            list = new ArrayList<>(MobSpawn.dropList.get(mobName));
+        }
+
+        // 合并多个 ofExp 创建的经验给予项
+        ItemAndRate.mergeExpEntries(list);
+
+        if (!towerMob) {
+            // 极光羊颜色羊毛：向掉落清单追加物品
+            AuroraSheepSpawnController.handleColorItemDrop(mob, list);
+        }
 
         // 根据怪物等级的掉落概率调整
         double num = getNum(player) * MobBaseAttributes.mobXpDropRateMap
                 .getOrDefault(mobOriginName, Collections.emptyMap())
                 .getOrDefault(xpLevel, 1d);
 
-        // 直接送至背包
-        list.forEach(itemAndRate -> {
-            itemAndRate.send(player, num);
-        });
+        // 直接送至背包（塔内怪跳过：清单里同时包含物品与 ofExp 经验）
+        if (!towerMob) {
+            list.forEach(itemAndRate -> {
+                itemAndRate.send(player, num);
+            });
+        }
 
+        // ===== 击杀统计（塔内怪也执行）=====
         computeKillCount(player);
         incrementPlayerKillCount(player, MobSpawn.getMobOriginName(mob));
         MissionV2Helper.onKillMob(player, mob);
-        oldVersionMaterial(mob, player);
-        Random rand = new Random();
-        if (rand.nextDouble() < 0.1 * num) {
-            ItemAndRate itemAndRate = new ItemAndRate(ModItems.WORLD_SOUL_1.get(), 1);
-            itemAndRate.send(player, 1);
+
+        if (!towerMob) {
+            // 旧版本元素材料（实际发放物品）与世界之魂随机掉落
+            oldVersionMaterial(mob, player);
+            Random rand = new Random();
+            if (rand.nextDouble() < 0.1 * num) {
+                ItemAndRate itemAndRate = new ItemAndRate(ModItems.WORLD_SOUL_1.get(), 1);
+                itemAndRate.send(player, 1);
+            }
         }
     }
 

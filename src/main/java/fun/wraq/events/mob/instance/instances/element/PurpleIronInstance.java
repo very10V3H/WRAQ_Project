@@ -22,6 +22,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Endermite;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
@@ -58,18 +59,22 @@ public class PurpleIronInstance extends NoTeamInstance {
 
     @Override
     public MobAttributes getMainMobAttributes() {
-        double maxHealth = 20000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
-        return new MobAttributes(400, 50, 50, 0, 0, 0.2, 25, 0, maxHealth, 0.3);
+        return getMainMobAttributes(Math.max(1, players.size()));
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 按指定玩家数计算基础属性：生命值 6000 × (1 + 0.75 × (人数 - 1))。
+     * 副本按实际人数调用；本源回廊固定传 1，即固定 6000 血。
+     */
+    public MobAttributes getMainMobAttributes(int playerCount) {
+        double maxHealth = 6000 * (1 + 0.75 * (Math.max(1, playerCount) - 1));
+        return new MobAttributes(300, 50, 50, 0, 0, 0.2, 25, 0, maxHealth, 0.3);
     }
 
     @Override
     public void summonModule(Level level) {
-        Amethyst_Crab_Entity amethystCrabEntity = new Amethyst_Crab_Entity(ModEntities.AMETHYST_CRAB.get(), level);
-        MobSpawn.setMobCustomName(amethystCrabEntity, Component.literal("紫水晶巨蟹").withStyle(CustomStyle.styleOfPurpleIron), XP_LEVEL);
-        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(amethystCrabEntity), XP_LEVEL);
-        applyBossAttributes(amethystCrabEntity, "main", getMainMobAttributes());
-        amethystCrabEntity.setHealth(amethystCrabEntity.getMaxHealth());
-        amethystCrabEntity.moveTo(pos);
+        Mob amethystCrabEntity = spawnBossAt(level, pos);
         level.addFreshEntity(amethystCrabEntity);
         mobList.add(amethystCrabEntity);
         ServerBossEvent serverBossEvent
@@ -78,11 +83,49 @@ public class PurpleIronInstance extends NoTeamInstance {
             serverBossEvent.addPlayer((ServerPlayer) player);
         });
         bossInfoList.add(serverBossEvent);
-        double maxHealth = 8000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
+        double maxHealth = 2000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
         Utils.fourPosOffset.forEach(offset -> {
             spawnEndermite(level, maxHealth * 0.25, pos.add(offset));
         });
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 创建一只「紫水晶巨蟹」，完成「创建 + 设名 + 设属性」，供副本与本源回廊等外部系统共用，
+     * 避免在别处复制一份 Boss 数值。
+     * <p>
+     * <b>属性档案与副本完全一致</b>：走 {@link #applyBossAttributes(Mob, String, MobAttributes)}
+     * （角色 {@code "main"}），最终 profile 为 {@code PurpleIronInstance.main}，
+     * 因此 {@code /vmd bossattr} 对它的调整同样生效。
+     * <p>
+     * <b>只构建怪物，不负责入场</b>：调用方负责 {@code level.addFreshEntity(mob)} 与收集。
+     * <b>血量按副本当前人数</b>；本源回廊走 {@link #spawnBossAt(Level, Vec3, int)} 固定传 1。
+     * <b>不</b>负责 BossBar、{@link #mobList}、紫晶螨与奖励：这些属于副本流程，由
+     * {@link #summonModule(Level)} 自行处理。
+     *
+     * @param level    生成维度
+     * @param spawnPos 生成位置；副本传固定 {@link #POS}，本源回廊传对应波次的刷新点
+     * @return 已设置好名称 / 属性，尚未加入世界、也未加入 {@link #mobList} 的紫水晶巨蟹
+     */
+    public Mob spawnBossAt(Level level, Vec3 spawnPos) {
+        return spawnBossAt(level, spawnPos, Math.max(1, players.size()));
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 按指定玩家数构建紫水晶巨蟹：副本按实际人数，本源回廊固定传 1（固定 6000 血，不读 {@code players}）。
+     *
+     * @param playerCount 参与人数，内部按 {@code Math.max(1, playerCount)} 处理
+     */
+    public Mob spawnBossAt(Level level, Vec3 spawnPos, int playerCount) {
+        Amethyst_Crab_Entity amethystCrabEntity = new Amethyst_Crab_Entity(ModEntities.AMETHYST_CRAB.get(), level);
+        MobSpawn.setMobCustomName(amethystCrabEntity, Component.literal("紫水晶巨蟹").withStyle(CustomStyle.styleOfPurpleIron), XP_LEVEL);
+        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(amethystCrabEntity), XP_LEVEL);
+        applyBossAttributes(amethystCrabEntity, "main", getMainMobAttributes(playerCount));
+        amethystCrabEntity.setHealth(amethystCrabEntity.getMaxHealth());
+        amethystCrabEntity.moveTo(spawnPos);
         MobSpawn.setCanNotAddSlowDownOrImprison(amethystCrabEntity);
+        return amethystCrabEntity;
     }
 
     private void spawnEndermite(Level level, double maxHealth, Vec3 pos) {
@@ -131,5 +174,15 @@ public class PurpleIronInstance extends NoTeamInstance {
     @Override
     public java.util.List<fun.wraq.common.util.items.ItemAndRate> getFirstClearRewards() {
         return java.util.List.of();
+    }
+
+    @Override
+    public Item getRewardNeedItem() {
+        return ModItems.REASON.get();
+    }
+
+    @Override
+    public int getRewardNeedItemCount() {
+        return 2;
     }
 }

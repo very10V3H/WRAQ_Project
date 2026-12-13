@@ -73,10 +73,6 @@ public class ForestZombieSpawnController extends MobSpawnController {
         drops.add(new ItemAndRate(ModItems.COPPER_COIN.get(), 1.5));
         drops.add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.01));
         drops.add(ItemAndRate.ofExp(2, averageLevel));
-        if (xpLevel >= 20) {
-            drops.add(ItemAndRate.ofExp(2));
-            drops.add(new ItemAndRate(ModItems.LIFE_ELEMENT_PIECE_0.get(), 0.1));
-        }
         return drops;
     }
 

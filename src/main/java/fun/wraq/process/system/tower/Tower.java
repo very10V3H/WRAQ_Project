@@ -57,6 +57,8 @@ public class Tower {
     public static final String[] numToRoma = {"I", "II", "III", "IV", "V", "VI"};
     /*, "VII", "VIII", "IX", "X"*/
     public static final int[] levelRequire = {20, 50, 80, 120, 160, 200};
+    /** 每次挑战召唤的波数（第 0 层按波次区分内容，其它层两波内容相同）。 */
+    public static final int MOB_SUMMON_TIMES = 2;
 
     public static String rewardGetRecordKey = "towerRewardGetRecord";
     public static String rewardGetRecordValue = "0".repeat(80);
@@ -165,16 +167,21 @@ public class Tower {
                             }
                         }
                     }
-                    String[] elementType = {Element.life, Element.water, Element.fire,
-                            Element.stone, Element.ice, Element.lightning};
-                    tower.mobList.forEach(mob -> {
-                        Element.provideElement(mob, elementType[instanceList.indexOf(tower)], 5);
-                    });
+                    // 第 0 层不使用塔的统一元素覆盖，保留怪物自身（控制器 / Boss）提供的元素；其它层不变。
+                    if (serialNum != 0) {
+                        String[] elementType = {Element.life, Element.water, Element.fire,
+                                Element.stone, Element.ice, Element.lightning};
+                        tower.mobList.forEach(mob -> {
+                            Element.provideElement(mob, elementType[serialNum], 5);
+                        });
+                    }
                 }
 
                 // 生成多波怪物
                 if (tower.summonDelay == tickCount && tower.mobSummonTimes > 0) {
-                    TowerMob.summonMob(serialNum, level, tower.mobList, tower.mobSummonPos);
+                    // mobSummonTimes 是「剩余待召唤波数」：首次召唤时为 2，此时传第 1 波；第二次为 1，传第 2 波。
+                    int wave = MOB_SUMMON_TIMES - tower.mobSummonTimes + 1;
+                    TowerMob.summonMob(serialNum, level, tower.mobList, tower.mobSummonPos, wave);
                     --tower.mobSummonTimes;
                 }
 
@@ -273,7 +280,7 @@ public class Tower {
         serverPlayer.teleportTo(serverPlayer.getServer().getLevel(Level.OVERWORLD),
                 tower.playerTpPos.x, tower.playerTpPos.y, tower.playerTpPos.z, 0, 0);
         tower.isChallenging = true;
-        tower.mobSummonTimes = 2;
+        tower.mobSummonTimes = MOB_SUMMON_TIMES;
         tower.currentPlayer = serverPlayer;
         tower.summonDelay = Tick.get() + 100;
         tower.startTime = Tick.get();

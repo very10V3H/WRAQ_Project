@@ -1,6 +1,7 @@
 /** AI-Generated, 2026-10-17 */
 package fun.wraq.entities.entities.npc;
 
+import fun.wraq.common.impl.entity.SkinSource;
 import fun.wraq.common.impl.npc.VmdStandingNpcLike;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -32,10 +33,12 @@ import net.minecraft.world.phys.Vec3;
  * 不参与死亡与掉落（{@code setDropChance} 全为 0，且永远不会走到死亡流程）。
  * 它只负责「站在固定位置、被玩家右键对话」，不承担战斗、寻路、刷怪等职责。
  * <p>
- * <b>敌对生物不要继承本类</b>：人形皮肤怪物走独立实体（方案见
- * {@code F:\Wraq\本地开发\sanka\方案B-玩家皮肤怪物.md} 中的 {@code VmdSkinMonster}，该类目前尚未实现），
- * 二者只在表现层共享皮肤解析 / 玩家模型这类能力（方案中的 {@code SkinMob} 接口与
- * {@link fun.wraq.render.entity.NpcSkinCache}），不存在「站立 NPC → 敌对怪物」的继承关系，
+ * <b>敌对生物不要继承本类</b>：人形皮肤怪物走独立实体
+ * {@link fun.wraq.entities.entities.skinmob.VmdSkinMonster}（方案见
+ * {@code F:\Wraq\本地开发\sanka\方案B-玩家皮肤怪物.md}），
+ * 二者只在表现层共享皮肤解析（{@link SkinSource} 与 {@link fun.wraq.render.entity.NpcSkinCache}）
+ * 和动作同步（{@link fun.wraq.common.impl.entity.ActionSource}），
+ * 不存在「站立 NPC → 敌对怪物」的继承关系，
  * 以免把「无敌 / 无 AI」语义带进怪物。
  * <p>
  * 交互：右键不会打开任何界面（{@link #mobInteract} 直接返回 SUCCESS），
@@ -45,7 +48,7 @@ import net.minecraft.world.phys.Vec3;
  * 渲染见 {@code fun.wraq.render.entity.VmdStandingNpcRenderer}，皮肤解析见
  * {@code fun.wraq.render.entity.NpcSkinCache}。
  */
-public class VmdStandingNpc extends PathfinderMob implements VmdStandingNpcLike {
+public class VmdStandingNpc extends PathfinderMob implements VmdStandingNpcLike, SkinSource {
 
     // ---- 同步字段：客户端渲染与交互路由都需要 ----
     private static final EntityDataAccessor<String> DATA_DIALOG_ID =

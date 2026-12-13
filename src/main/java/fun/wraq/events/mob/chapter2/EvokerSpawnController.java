@@ -53,7 +53,7 @@ public class EvokerSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(200, 40, 40, 0, 0, 0.1, 3, 10, 3000, 0.3);
+        return new MobAttributes(200, 40, 40, 0, 0, 0.1, 3, 10, 700, 0.3);
     }
 
     @Override

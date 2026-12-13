@@ -9,6 +9,9 @@ import fun.wraq.entities.entities.SoraSword.SoraRedSwordAirRender;
 import fun.wraq.entities.entities.SoraSword.SoraSwordAirRender;
 import fun.wraq.entities.entities.GraySlime.GraySlimeRenderer;
 import fun.wraq.entities.entities.SaplingSprite.SaplingSpriteRenderer;
+import fun.wraq.entities.entities.skinmob.PlainieFollower;
+import fun.wraq.entities.entities.skinmob.PlainieMob;
+import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import fun.wraq.entities.render.*;
 import fun.wraq.process.func.guide.waypoint.WaypointHud;
 import fun.wraq.process.system.entrustment.mob.MobKillEntrustmentHud;
@@ -16,6 +19,7 @@ import fun.wraq.process.system.skill.skillv2.SkillV2Hud;
 import fun.wraq.process.system.teamInstance.NewTeamInstanceHud;
 import fun.wraq.render.hud.main.*;
 import fun.wraq.render.hud.ManaHud;
+import fun.wraq.render.entity.SkinMobRenderer;
 import fun.wraq.render.entity.VmdStandingNpcRenderer;
 import fun.wraq.render.particles.*;
 import fun.wraq.render.toolTip.NewTooltip;
@@ -47,6 +51,9 @@ public class ClientModEventSubscriber {
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.NEW_ARROW_SNOW.get(), ManaArrowSphereRenderer::new);
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.METEORITE.get(), MeteoriteRender::new);
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.SWORD_AIR.get(), SwordAirRender::new);
+        // AI-Generated, 2026-12-12 拳术「灵弹」临时球体渲染
+        EntityRenderers.register(fun.wraq.common.registry.ModEntityType.SPIRIT_BULLET.get(),
+                SpiritBulletRenderer::new);
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.SORA_SWORD_AIR.get(), SoraSwordAirRender::new);
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.SORA_RED_SWORD_AIR.get(), SoraRedSwordAirRender::new);
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.BLAZE_SWORD.get(), BlazeSwordRender::new);
@@ -56,9 +63,6 @@ public class ClientModEventSubscriber {
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.VMD_STANDING_NPC.get(), VmdStandingNpcRenderer::new);
 
 
-        ClientUtils.SwordSkillsResource.init();
-        ClientUtils.BowSkillsResource.init();
-        ClientUtils.ManaSkillsResource.init();
         ClientUtils.Demon_Image[1] = new SkillImage(0, 0, 0);
         ClientUtils.Demon_Image[2] = new SkillImage(0, 0, 0);
     }
@@ -67,6 +71,15 @@ public class ClientModEventSubscriber {
     public static void onRegisterRender(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(fun.wraq.common.registry.ModEntityType.HETITY.get(), MainBossRender::new);
         event.registerEntityRenderer(ModEntityType.Boss2.get(), Boss2Render::new);
+        // AI-Generated, 2026-12-12 玩家皮肤怪物：SkinMobRenderer 是泛型类，用显式 lambda 满足类型推断
+        event.registerEntityRenderer(ModEntityType.SKIN_MONSTER.get(),
+                context -> new SkinMobRenderer<VmdSkinMonster>(context));
+        // AI-Generated, 2026-12-12 Boss「普莱尼」：沿用同一套玩家模型渲染器，动作层（含移动循环）自动生效
+        event.registerEntityRenderer(ModEntityType.PLAINIE.get(),
+                context -> new SkinMobRenderer<PlainieMob>(context));
+        // AI-Generated, 2026-12-12 「普莱尼信徒」：同一渲染器，0.3 倍缩放由 SkinMobRenderer#scale 读 SkinSource 完成
+        event.registerEntityRenderer(ModEntityType.PLAINIE_FOLLOWER.get(),
+                context -> new SkinMobRenderer<PlainieFollower>(context));
     }
     @SubscribeEvent
     public static void registerParticleFactories(final RegisterParticleProvidersEvent event) {

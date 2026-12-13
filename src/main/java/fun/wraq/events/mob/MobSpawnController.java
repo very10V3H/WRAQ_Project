@@ -11,11 +11,13 @@ import fun.wraq.series.events.dragonboat.DragonBoatFes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.animal.Animal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -328,6 +330,8 @@ public abstract class MobSpawnController {
         Random r = new Random();
         for (int i = 0; i < summonTimes; i++) {
             Mob mob = this.setMobItem();
+            // AI-Generated, 2026-12-13: 生成怪物的全套装备打上「不可破坏」，防止耐久被打掉
+            makeEquipmentUnbreakable(mob);
 
             int xpLevel = Math.max(1, averageLevel + 5 - r.nextInt(11));
             // 设置等级
@@ -377,6 +381,68 @@ public abstract class MobSpawnController {
                 level.addFreshEntity(mounts);
                 mob.startRiding(mounts);
                 MobSpawn.mountsMap.put(mounts, mob);
+            }
+        }
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 在指定位置生成一只本控制器的怪物，供副本 / 本源回廊等外部系统复用。
+     * <p>
+     * <b>属性解析链路与 {@link #spawnMob(Set, Vec3)} 完全一致</b>：先 {@link #setMobItem()} 造怪，
+     * 写显示名（属性表的 key）后经
+     * {@link MobSpawnControllerAttributeOverrides#resolve(String, MobAttributes, double)} 解析属性，
+     * 再交给 {@link MobSpawn.MobBaseAttributes#setMobBaseAttributes(Mob, MobAttributes)} 登记。
+     * 因此 {@code /vmd mobattr} 对该控制器的调整会同样作用到这些怪身上。
+     * <p>
+     * <b>只构建怪物，不负责入场</b>：方法返回后由调用方按需打标并 {@code level.addFreshEntity(mob)}。
+     * 这样既能让外部系统的怪物在入场前完成打标（例如本源回廊的塔内怪物标记），
+     * 也避免把怪物加入 {@link #mobList} —— 该列表由刷怪控制器自己的 tick 管理（越界传送、无玩家清理），
+     * 外部系统的怪物一旦加进去就会被拉回控制器的刷新点 / 被清掉。
+     *
+     * @param pos           生成位置（直接使用，不额外加偏移）
+     * @param xpLevel       显示等级（同时写入属性表的等级）
+     * @param attributeRate 属性倍率；外部系统通常传 1.0（不额外缩放）
+     * @return 已设置好名称 / 属性 / 元素，尚未加入世界、也未加入 {@link #mobList} 的怪物
+     */
+    public Mob spawnMobAt(Vec3 pos, int xpLevel, double attributeRate) {
+        Mob mob = this.setMobItem();
+        makeEquipmentUnbreakable(mob);
+        MobSpawn.setMobCustomName(mob, mobName, xpLevel);
+        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(mob), xpLevel);
+        MobAttributes effectiveAttributes = MobSpawnControllerAttributeOverrides.resolve(
+                getAttributeId(), getMobAttributes(), attributeRate);
+        MobSpawn.MobBaseAttributes.setMobBaseAttributes(mob, effectiveAttributes);
+        mob.getAttribute(Attributes.KNOCKBACK_RESISTANCE).setBaseValue(attributeRate);
+        Element.Unit element = getElement();
+        if (element != null) {
+            Element.provideElement(mob, element.type(), element.value());
+        }
+        mob.setHealth(mob.getMaxHealth());
+        mob.moveTo(pos);
+        return mob;
+    }
+
+    /** 使用控制器自身的平均等级、1.0 倍属性倍率生成怪物。 */
+    public Mob spawnMobAt(Vec3 pos) {
+        return spawnMobAt(pos, averageLevel, 1.0);
+    }
+
+    /** 使用 1.0 倍属性倍率生成怪物。 */
+    public Mob spawnMobAt(Vec3 pos, int xpLevel) {
+        return spawnMobAt(pos, xpLevel, 1.0);
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 给生成怪物的全部装备（主手 / 副手 / 四件护甲）打上原版「不可破坏」标签，
+     * 防止怪物装备的耐久被消耗掉。空槽跳过。
+     */
+    private static void makeEquipmentUnbreakable(Mob mob) {
+        for (EquipmentSlot slot : EquipmentSlot.values()) {
+            ItemStack stack = mob.getItemBySlot(slot);
+            if (!stack.isEmpty()) {
+                stack.getOrCreateTag().putBoolean("Unbreakable", true);
             }
         }
     }

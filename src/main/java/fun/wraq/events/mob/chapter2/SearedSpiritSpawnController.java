@@ -37,7 +37,7 @@ public class SearedSpiritSpawnController extends MobSpawnController {
                     new Vec3(1276, 75, 42),
                     new Vec3(1284, 76, 25)
             );
-            instance = new SearedSpiritSpawnController(spawnPos, 1313, 126, 1243, -8, world, 20);
+            instance = new SearedSpiritSpawnController(spawnPos, 1350, 150, 1200, -30, world, 20);
         }
         return instance;
     }
@@ -49,7 +49,7 @@ public class SearedSpiritSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(150, 30, 30, 0, 0, 0.1, 3, 10, 1500, 0.3);
+        return new MobAttributes(150, 30, 30, 0, 0, 0.1, 3, 10, 600, 0.3);
     }
 
     @Override
@@ -74,7 +74,6 @@ public class SearedSpiritSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.VOLCANO_SOUL.get(), 0.15));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.375));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
-            add(new ItemAndRate(ModItems.FIRE_ELEMENT_PIECE_0.get(), 0.2));
             add(ItemAndRate.ofExp(3));
         }};
     }

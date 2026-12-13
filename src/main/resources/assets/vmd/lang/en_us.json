@@ -4,5 +4,9 @@
   "item.vmd.sword1": "HSword1",
   "item.vmd.armor_piece": "Armor Piece",
   "entity.vmd.sapling_sprite": "Sapling Sprite",
-  "key.vmd.html_prototype": "Open HTML UI Prototype"
+  "entity.vmd.skin_monster": "Skin Archer",
+  "entity.vmd.plainie": "Plainie",
+  "entity.vmd.plainie_follower": "Plainie Follower",
+  "key.vmd.html_prototype": "Open HTML UI Prototype",
+  "item.vmd.fist": "Fist Wrap"
 }

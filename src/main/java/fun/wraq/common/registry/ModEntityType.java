@@ -10,7 +10,11 @@ import fun.wraq.entities.entities.SaplingSprite.SaplingSprite;
 import fun.wraq.entities.entities.Scarecrow.Scarecrow;
 import fun.wraq.entities.entities.SoraSword.SoraSwordAir;
 import fun.wraq.entities.entities.npc.VmdStandingNpc;
+import fun.wraq.entities.entities.skinmob.PlainieFollower;
+import fun.wraq.entities.entities.skinmob.PlainieMob;
+import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import fun.wraq.projectiles.firework.Firework;
+import fun.wraq.projectiles.fist.SpiritBullet;
 import fun.wraq.projectiles.mana.*;
 import fun.wraq.projectiles.mana.swordair.SwordAir;
 import net.minecraft.resources.ResourceLocation;
@@ -60,6 +64,17 @@ public class ModEntityType {
                     () -> EntityType.Builder.<ManaArrow>of(ManaArrow::new, MobCategory.MISC)
                             .sized(0.5f, 0.5f)
                             .build(new ResourceLocation(Utils.MOD_ID, "new_arrow").toString()));
+
+    /**
+     * AI-Generated, 2026-12-12
+     * 拳术「灵弹」投射物：走物理管道的青白色小球。
+     */
+    public static final RegistryObject<EntityType<SpiritBullet>> SPIRIT_BULLET =
+            ENTITY_TYPES.register("spirit_bullet",
+                    () -> EntityType.Builder.<SpiritBullet>of(SpiritBullet::new, MobCategory.MISC)
+                            .sized(0.4f, 0.4f)
+                            .clientTrackingRange(10)
+                            .build(new ResourceLocation(Utils.MOD_ID, "spirit_bullet").toString()));
     public static final RegistryObject<EntityType<ManaArrow>> NEW_ARROW_MAGMA =
             ENTITY_TYPES.register("new_arrow_magma",
                     () -> EntityType.Builder.<ManaArrow>of(ManaArrow::new, MobCategory.MISC)
@@ -158,4 +173,51 @@ public class ModEntityType {
                             .sized(0.6F, 1.8F)
                             .clientTrackingRange(10)
                             .build(new ResourceLocation(Utils.MOD_ID, "npc").toString()));
+
+    /**
+     * AI-Generated, 2026-12-12
+     * 玩家皮肤怪物（示例）：原版 PlayerModel + 玩家皮肤 + 原版弓。
+     * <p>
+     * 用 {@link MobCategory#MONSTER} 而不是 MISC：它是真正的敌对怪，应参与怪物类别交互；
+     * 但不注册自然生成表，只由命令 / 后续的 MobSpawnController 手动生成。
+     * 尺寸取 0.6 × 1.8：玩家模型身高正好 1.8，取 1.9 会让头顶悬空。
+     */
+    public static final RegistryObject<EntityType<VmdSkinMonster>> SKIN_MONSTER =
+            ENTITY_TYPES.register("skin_monster",
+                    () -> EntityType.Builder.<VmdSkinMonster>of(VmdSkinMonster::new, MobCategory.MONSTER)
+                            .sized(0.6F, 1.8F)
+                            .clientTrackingRange(10)
+                            .build(new ResourceLocation(Utils.MOD_ID, "skin_monster").toString()));
+
+    /**
+     * AI-Generated, 2026-12-12
+     * Boss「普莱尼」：玩家皮肤人形怪（{@link VmdSkinMonster}）的 Boss 版本，手持生机权杖-X。
+     * <p>
+     * 尺寸与皮肤弓手一致（0.6 × 1.8）：两者共用同一套玩家模型（64x64 皮肤 UV），
+     * 改尺寸会让模型与碰撞箱对不上。MobCategory 用 MONSTER、且不注册自然生成表，
+     * 只由命令 / 后续的 MobSpawnController / 实例手动生成。
+     */
+    public static final RegistryObject<EntityType<PlainieMob>> PLAINIE =
+            ENTITY_TYPES.register("plainie",
+                    () -> EntityType.Builder.<PlainieMob>of(PlainieMob::new, MobCategory.MONSTER)
+                            .sized(0.6F, 1.8F)
+                            .clientTrackingRange(10)
+                            .build(new ResourceLocation(Utils.MOD_ID, "plainie").toString()));
+
+    /**
+     * AI-Generated, 2026-12-12
+     * Boss「普莱尼」的信徒：同一套玩家模型 / 皮肤的 0.3 倍缩小版，手持平原短匕。
+     * <p>
+     * <b>尺寸仍写 0.6 × 1.8（玩家基准），不要在这里写 0.18</b>：
+     * 0.3 倍来自 {@code PlainieFollower} 构造器的 {@code setSkinScale(0.3F)}，
+     * 它同时驱动渲染缩放与 {@code VmdSkinMonster#getDimensions} 的碰撞箱缩放。
+     * 若把注册尺寸也改成 0.18，实际会变成 0.18 × 0.3 = 0.054——缩放被乘了两次。
+     * MobCategory 用 MONSTER、且不注册自然生成表，只由副本手动生成。
+     */
+    public static final RegistryObject<EntityType<PlainieFollower>> PLAINIE_FOLLOWER =
+            ENTITY_TYPES.register("plainie_follower",
+                    () -> EntityType.Builder.<PlainieFollower>of(PlainieFollower::new, MobCategory.MONSTER)
+                            .sized(0.6F, 1.8F)
+                            .clientTrackingRange(10)
+                            .build(new ResourceLocation(Utils.MOD_ID, "plainie_follower").toString()));
 }

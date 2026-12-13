@@ -50,7 +50,7 @@ public class LakeDrownSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(400, 50, 50, 0.2, 1, 0, 0, 15, 4000, 0.3);
+        return new MobAttributes(250, 50, 50, 0.2, 1, 0, 0, 1, 1000, 0.3);
     }
 
     @Override
