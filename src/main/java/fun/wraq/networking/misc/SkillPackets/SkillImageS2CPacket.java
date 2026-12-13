@@ -42,9 +42,6 @@ public class SkillImageS2CPacket {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             switch (this.type) {
-                case 0 -> ClientUtils.Sword_Image[index] = new SkillImage(maxTime * 20, tickTime * 20, num);
-                case 1 -> ClientUtils.Bow_Image[index] = new SkillImage(maxTime * 20, tickTime * 20, num);
-                case 2 -> ClientUtils.Mana_Image[index] = new SkillImage(maxTime * 20, tickTime * 20, num);
                 case 3 -> ClientUtils.Demon_Image[index] = new SkillImage(maxTime * 20, tickTime * 20, num);
                 case 4 -> ClientUtils.Rune_Image[index] = new SkillImage(maxTime, tickTime, num);
             }

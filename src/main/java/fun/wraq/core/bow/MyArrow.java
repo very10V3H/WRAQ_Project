@@ -15,14 +15,12 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.customized.uniform.bow.normal.BowCurios0;
 import fun.wraq.customized.uniform.bow.normal.BowCurios5;
 import fun.wraq.customized.uniform.bow.normal.BowCurios6;
-import fun.wraq.events.modules.AttackEventModule;
 import fun.wraq.process.func.EnhanceNormalAttackModifier;
 import fun.wraq.process.func.StableTierAttributeModifier;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.func.effect.SpecialEffectOnPlayer;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.mastery.MasteryCombat;
-import fun.wraq.process.system.skill.BowSkillTree;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_1;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase3_0;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillPassive0;
@@ -106,10 +104,6 @@ public class MyArrow extends AbstractArrow {
     @Override
     protected void onHitBlock(BlockHitResult p_36755_) {
         if (!this.level().isClientSide && player != null) {
-            CompoundTag data = player.getPersistentData();
-            if (whetherShootByPlayer) {
-                AttackEventModule.BowSkill6Attack(data, player, false);
-            }
             if (myArrowHitBlock != null) {
                 myArrowHitBlock.onHit(this);
             }
@@ -122,10 +116,6 @@ public class MyArrow extends AbstractArrow {
     public void tick() {
         if (this.tickCount >= 100 || this.getDeltaMovement().length() <= 0.05) {
             this.remove(RemovalReason.KILLED);
-            if (!this.level().isClientSide && player != null) {
-                CompoundTag data = player.getPersistentData();
-                if (whetherShootByPlayer) AttackEventModule.BowSkill6Attack(data, player, false);
-            }
         }
         if (!this.level().isClientSide && player != null && this.distanceTo(player) > 60) {
             this.remove(RemovalReason.KILLED);
@@ -196,14 +186,8 @@ public class MyArrow extends AbstractArrow {
         double trueDamage = 0;
         double damageEnhance = 0;
 
-        AttackEventModule.BowSkill6Attack(data, player, true); // 连续命中目标的箭矢，将会提供至多30%攻击力加成
-
-        exDamage += AttackEventModule.BowSkill12(data, player, baseDamage); // 热能注入（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以目标为中心范围内造成100%伤害）
         exDamage += TabooSwiftArmor.ExDamage(player);
 
-        trueDamage += AttackEventModule.BowSkill0(data, baseDamage); // 弓术热诚（你的箭矢额外造成攻击力1%的真实伤害）
-
-        damageEnhance += BowSkillTree.getSkillIndex3DamageEnhanceRate(player, mob); // 习惯获取（对一名目标的持续攻击，可以使你对该目标的伤害至多提升至2%，在10次攻击后达到最大值）
         damageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
         damageEnhance += DamageInfluence.getPlayerAttackDamageEnhance(player, mob);
 
@@ -216,10 +200,9 @@ public class MyArrow extends AbstractArrow {
         boolean critFlag = false;
         if (RandomUtils.nextDouble(0, 1) < critRate) {
             critFlag = true;
-            AttackEventModule.BowSkill5(data, player); // 狂暴（造成暴击后，提升1%攻击力，持续5s）
             damage = baseDamage * (1 + critDamage);
             data.putBoolean(StringUtils.DamageTypes.Crit, true);
-            OnCritHitEffectMainHandWeapon.critHit(player, mob);
+            OnCritHitEffectEquip.critHit(player, mob);
             BowNewSkillBase3_0.onCritHit(player);
         } else damage = baseDamage;
 
@@ -277,9 +260,6 @@ public class MyArrow extends AbstractArrow {
         else fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, false, critFlag);
         // Health steal
         Compute.healByHealthSteal(player, mob, damage);
-        BowSkillTree.skillIndex3Hit(player, mob); // 习惯获取（对一名目标的持续攻击，可以使你对该目标的伤害至多提升至2% * c，在10次攻击后达到最大值）
-        AttackEventModule.BowSkill12Attack(data, player); // 盈能攻击（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以目标为中心范围内造成100%伤害）
-        Compute.ChargingModule(data, player);
         if (shootByPlayer) {
             CastleBow.onNormalAttack(player, mob, damage);
             Compute.additionEffects(player, mob, damage + trueDamage, 0);
@@ -289,7 +269,6 @@ public class MyArrow extends AbstractArrow {
             OnHitEffectCurios.hit(player, mob);
             OnArrowHitEffectCurios.hit(player, mob);
             SameTypeModule.onNormalAttackHitMob(player, mob, 0, damage + trueDamage);
-            BowSkillTree.skillIndex13(player);
             BowNewSkillPassive0.onArrowHit(player, mob);
             Quiver.onArrowHit(player);
             BowNewSkillBase2_1.onArrowHit(player, mob);
@@ -310,4 +289,3 @@ public class MyArrow extends AbstractArrow {
         }
     }
 }
-

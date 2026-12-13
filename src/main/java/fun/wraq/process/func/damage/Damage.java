@@ -38,7 +38,6 @@ import fun.wraq.events.mob.instance.instances.element.WardenInstance;
 import fun.wraq.events.mob.instance.instances.moontain.MoontainBoss3Instance;
 import fun.wraq.events.mob.instance.instances.tower.ManaTowerEachFloorMob;
 import fun.wraq.events.mob.jungle.JungleMobSpawn;
-import fun.wraq.events.modules.HurtEventModule;
 import fun.wraq.process.func.PersistentRangeEffect;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.element.Element;
@@ -51,7 +50,6 @@ import fun.wraq.process.system.profession.pet.allay.AllayPet;
 import fun.wraq.process.system.randomevent.RandomEventsHandler;
 import fun.wraq.process.system.randomevent.impl.killmob.SlimeKingEvent;
 import fun.wraq.process.system.randomevent.impl.special.SpringMobEvent;
-import fun.wraq.process.system.skill.ManaSkillTree;
 import fun.wraq.process.system.skill.skillv2.mana.ManaNewSkillPassive0;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_1;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0;
@@ -84,7 +82,6 @@ import fun.wraq.series.overworld.sakura.bunker.armor.BunkerArmor;
 import fun.wraq.series.overworld.wind.mob.WindBossInstance;
 import fun.wraq.series.overworld.wind.mob.WindJungleMob0SpawnController;
 import net.minecraft.ChatFormatting;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
@@ -383,7 +380,6 @@ public class Damage {
             Compute.additionEffects(player, mob, totalDamage, 1);
             OnPowerCauseDamageEquip.causeDamage(player, mob);
             ManaNewSkillPassive0.onManaPowerHit(player, mob);
-            ManaSkillTree.handleManaDamageExTrueDamage(player, mob, totalDamage);
         }
         if (DebugCommand.playerFlagMap.getOrDefault(player.getName().getString(), false) && isPower) {
             player.sendSystemMessage(Component.literal("DamageEnhance : " + damageEnhance));
@@ -624,11 +620,8 @@ public class Damage {
                     MobDeadModule.deadModule(mob);
                     mob.kill();
                     mob.setHealth((float) (mob.getHealth() - finalDamage));
-                    CompoundTag data = player.getPersistentData();
                     MobSpawn.drop(mob, player);
                     MasteryCombat.onKill(player);
-                    HurtEventModule.SwordSkill2(data, player); // 战斗渴望（击杀一个单位时，提升2%攻击力，持续10s）
-                    HurtEventModule.BowSkill2(data, player); // 狩猎渴望（击杀一个单位时，提升2%攻击力，持续10s）
                     NetherNewRune.onKill(player, mob);
                     HuskNewRune.onKill(player, mob);
                     DailyEndlessInstance.onKillMob(player, mob);
@@ -643,7 +636,6 @@ public class Damage {
                     Summer2025.onKill(player, mob);
                     MidAutumnUtil.onKillMob(player);
                     Compute.incrementPlayerDailyKillCount(player);
-                    ManaSkillTree.skill2OnKillMob(player); // 魔力汲取（击杀一个单位回复4 * c法力值）
                     SwordNewSkillBase2_1.onMobDead(mob);
                 } else {
                     mob.setHealth((float) (mob.getHealth() - finalDamage));

@@ -339,61 +339,6 @@ public class ModNetworking {
                 .encoder(SkillRequestC2SPacket::toBytes)
                 .consumerMainThread(SkillRequestC2SPacket::handle)
                 .add();
-        net.messageBuilder(SkillPointS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(SkillPointS2CPacket::new)
-                .encoder(SkillPointS2CPacket::toBytes)
-                .consumerMainThread(SkillPointS2CPacket::handle)
-                .add();
-        net.messageBuilder(AbilityPointS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(AbilityPointS2CPacket::new)
-                .encoder(AbilityPointS2CPacket::toBytes)
-                .consumerMainThread(AbilityPointS2CPacket::handle)
-                .add();
-        net.messageBuilder(AbilityDataS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(AbilityDataS2CPacket::new)
-                .encoder(AbilityDataS2CPacket::toBytes)
-                .consumerMainThread(AbilityDataS2CPacket::handle)
-                .add();
-        net.messageBuilder(SkillDataS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(SkillDataS2CPacket::new)
-                .encoder(SkillDataS2CPacket::toBytes)
-                .consumerMainThread(SkillDataS2CPacket::handle)
-                .add();
-        net.messageBuilder(AbilityDataC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-                .decoder(AbilityDataC2SPacket::new)
-                .encoder(AbilityDataC2SPacket::toBytes)
-                .consumerMainThread(AbilityDataC2SPacket::handle)
-                .add();
-        net.messageBuilder(SkillDataC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-                .decoder(SkillDataC2SPacket::new)
-                .encoder(SkillDataC2SPacket::toBytes)
-                .consumerMainThread(SkillDataC2SPacket::handle)
-                .add();
-        net.messageBuilder(SkillSaveC2SPacket.class, id(), NetworkDirection.PLAY_TO_SERVER)
-                .decoder(SkillSaveC2SPacket::new)
-                .encoder(SkillSaveC2SPacket::toBytes)
-                .consumerMainThread(SkillSaveC2SPacket::handle)
-                .add();
-        net.messageBuilder(SkillSaveS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(SkillSaveS2CPacket::new)
-                .encoder(SkillSaveS2CPacket::toBytes)
-                .consumerMainThread(SkillSaveS2CPacket::handle)
-                .add();
-        net.messageBuilder(SwordSkill12S2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(SwordSkill12S2CPacket::new)
-                .encoder(SwordSkill12S2CPacket::toBytes)
-                .consumerMainThread(SwordSkill12S2CPacket::handle)
-                .add();
-        net.messageBuilder(BowSkill12S2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(BowSkill12S2CPacket::new)
-                .encoder(BowSkill12S2CPacket::toBytes)
-                .consumerMainThread(BowSkill12S2CPacket::handle)
-                .add();
-        net.messageBuilder(ManaSkill12S2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
-                .decoder(ManaSkill12S2CPacket::new)
-                .encoder(ManaSkill12S2CPacket::toBytes)
-                .consumerMainThread(ManaSkill12S2CPacket::handle)
-                .add();
         net.messageBuilder(ChargedClearS2CPacket.class, id(), NetworkDirection.PLAY_TO_CLIENT)
                 .decoder(ChargedClearS2CPacket::new)
                 .encoder(ChargedClearS2CPacket::toBytes)
@@ -1687,6 +1632,20 @@ public class ModNetworking {
                 .consumerMainThread(EquipRotateC2SPacket::handle)
                 .add();
         V2_PACKAGE_CLASS.add(EquipRotateC2SPacket.class);
+        // AI-Generated, 2026-12-12 拳术「灵环」4 颗环绕灵弹的客户端可视化状态同步
+        netV2.messageBuilder(FistOrbStateS2CPacket.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(FistOrbStateS2CPacket::new)
+                .encoder(FistOrbStateS2CPacket::toBytes)
+                .consumerMainThread(FistOrbStateS2CPacket::handle)
+                .add();
+        V2_PACKAGE_CLASS.add(FistOrbStateS2CPacket.class);
+        // AI-Generated, 2026-12-13 自定义彩色发光：服务端定向发给施加者，客户端用原版描边 pass 自绘
+        netV2.messageBuilder(ColoredGlowS2CPacket.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(ColoredGlowS2CPacket::new)
+                .encoder(ColoredGlowS2CPacket::toBytes)
+                .consumerMainThread(ColoredGlowS2CPacket::handle)
+                .add();
+        V2_PACKAGE_CLASS.add(ColoredGlowS2CPacket.class);
     }
 
     @SuppressWarnings("unchecked")

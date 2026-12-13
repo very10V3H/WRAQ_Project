@@ -14,7 +14,6 @@ import fun.wraq.core.bow.MyArrow;
 import fun.wraq.core.bow.MyArrowHitBlock;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.system.element.Element;
-import fun.wraq.process.system.skill.BowSkillTree;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.instance.quiver.WraqQuiver;
 import fun.wraq.series.overworld.divine.equip.weapon.DivineWeaponCommon;
@@ -66,7 +65,6 @@ public class ShiroBow extends WraqBow implements ForgeItem {
     @Override
     public void shoot(Player player, double rate, boolean mainShoot, boolean certainlyCritical, boolean noGravity,
                       MyArrowHitBlock myArrowHitBlock, MyArrowHitBlock myArrowHitBlockEntity) {
-        rate += BowSkillTree.skillIndex14(player);
         if (mainShoot) {
             OnShootArrowCurios.shoot(player);
             OnShootArrowEquip.shoot(player);

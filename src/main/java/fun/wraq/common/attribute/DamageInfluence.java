@@ -11,7 +11,6 @@ import fun.wraq.common.impl.onhit.OnHitDamageInfluenceEquip;
 import fun.wraq.common.impl.withstand.ModifyPlayerWithstandDamageInfluenceCurios;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.core.ManaAttackModule;
 import fun.wraq.customized.WraqUniformCurios;
 import fun.wraq.customized.uniform.attack.enhanced.WraqAttackEnhancedUniformCurios;
 import fun.wraq.customized.uniform.attack.normal.WraqAttackUniformCurios;
@@ -23,7 +22,6 @@ import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.instance.instances.element.IceInstance;
 import fun.wraq.events.mob.instance.instances.element.MushroomInstance;
 import fun.wraq.events.mob.instance.instances.element.WardenInstance;
-import fun.wraq.events.modules.AttackEventModule;
 import fun.wraq.process.func.EnhanceNormalAttackModifier;
 import fun.wraq.process.func.MobEffectAndDamageMethods;
 import fun.wraq.process.func.StableAttributesModifier;
@@ -59,7 +57,6 @@ import fun.wraq.series.overworld.cold.sc4.ColdIronArmor;
 import fun.wraq.series.overworld.divine.DivineUtils;
 import fun.wraq.series.overworld.divine.equip.boss.DivineKnife;
 import fun.wraq.series.overworld.sun.DevilPowerCurio;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -72,7 +69,6 @@ public class DamageInfluence {
         rate += VdWeaponCommon.damageEnhance(player, monster); // vd weapon
         rate += OnHitDamageInfluenceCurios.damageInfluence(player, monster);
         rate += OnHitDamageInfluenceEquip.damageInfluence(player, monster);
-        rate += ManaAttackModule.getManaSkill3DamageEnhance(player, monster); // 机体解构（对一名目标的持续法术攻击，可以使你对该目标的伤害至多提升至2%，在5次攻击后达到最大值）
         rate += getPlayerCommonDamageUpOrDown(player);
         // 精通：依赖目标生命比例的条件伤害
         rate += MasteryCombat.commonDamageTarget(player, monster);
@@ -84,8 +80,6 @@ public class DamageInfluence {
     // 普通伤害提升
     public static double getPlayerCommonDamageUpOrDown(Player player) {
         double rate = 0;
-        rate += AttackEventModule.SwordSkill5DamageEnhance(player); // 双刃剑
-        rate += AttackEventModule.ManaSkill5DamageEnhance(player); // 法术专注
         rate += FireEquip.DamageEnhance(player); // 炽焰元素武器
         rate += MineNewRune.damageEnhance(player);
         rate += HuskNewRune.damageEnhance(player);
@@ -121,8 +115,6 @@ public class DamageInfluence {
 
     public static double getPlayerAttackDamageEnhance(Player player) {
         double rate = 0;
-        rate += AttackEventModule.SwordSKillEnhance(player); // 多余技能点
-        rate += AttackEventModule.BowSKillEnhance(player); // 多余技能点
         rate += LabourDayIronPickaxe.playerAttackDamageEnhance(player);
         rate += Compute.getPlayerPotionEffectRate(player,
                 ModEffects.ATTACK_DAMAGE_ENHANCE.get(), 0.35, 0.5);
@@ -143,7 +135,6 @@ public class DamageInfluence {
 
     public static double getPlayerManaDamageEnhance(Player player) {
         double rate = 0;
-        rate += AttackEventModule.ManaSKillEnhance(player);
         rate += LabourDayIronHoe.playerManaDamageEnhance(player);
         rate += Compute.getPlayerPotionEffectRate(player,
                 ModEffects.MANA_DAMAGE_ENHANCE.get(), 0.35, 0.5);
@@ -220,7 +211,6 @@ public class DamageInfluence {
 
     public static double modifyPlayerWithstandDamageRate(Player player, Mob mob, double damage) {
         double rate = 1;
-        CompoundTag data = player.getPersistentData();
         // 精通：双刃剑的受到伤害提升
         rate *= (1 + MasteryBonusCache.stats(player).damageTaken());
         // 精通：主宰最终伤害承受 + 坚决伤害减免
@@ -236,11 +226,6 @@ public class DamageInfluence {
         rate *= (1 + ColdIronArmor.getWithstandDamageRate(player));
         rate *= (1 - StableTierAttributeModifier
                 .getModifierValue(player, StableTierAttributeModifier.playerWithstandDamageReduce));
-
-        rate *= (1 + Compute.getSwordSkill1And4(data, player));
-        rate *= (1 + Compute.getSwordSkill14(data, player, mob));
-        rate *= (1 + Compute.getBowSkill4(data, player));
-        rate *= (1 + Compute.getManaSkill4(data, player));
 
         if (!MobSpawn.getMobOriginName(mob).equals(SpringMobEvent.mobName)) {
             rate *= (1 - DamageInfluence.levelSuppress(player, mob)); // 等级压制

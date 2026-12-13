@@ -122,14 +122,6 @@ public class CommandHandler {
 
                 )
         );
-        CommandDispatcher<CommandSourceStack> dispatcher11 = event.getDispatcher();
-        LiteralCommandNode<CommandSourceStack> cmd11 = dispatcher11.register(
-                Commands.literal(Utils.MOD_ID).then(
-                        Commands.literal("clear")
-                                .requires(commandSourceStack -> commandSourceStack.hasPermission(2))
-                                .executes(ClearSkillCommand.instance)
-                )
-        );
         CommandDispatcher<CommandSourceStack> dispatcher12 = event.getDispatcher();
         LiteralCommandNode<CommandSourceStack> cmd12 = dispatcher12.register(
                 Commands.literal(Utils.MOD_ID).then(

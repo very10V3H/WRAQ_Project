@@ -13,22 +13,15 @@ import fun.wraq.common.impl.onhit.OnHitEffectCurios;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
 import fun.wraq.common.impl.onhit.OnHitEffectPassiveEquip;
 import fun.wraq.common.registry.ModEntityType;
-import fun.wraq.common.registry.ModSounds;
-import fun.wraq.common.registry.MySound;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
-import fun.wraq.common.util.struct.ManaSkillStruct.ManaSkill3;
 import fun.wraq.customized.uniform.mana.normal.ManaCurios1;
 import fun.wraq.events.mob.instance.instances.element.IceInstance;
-import fun.wraq.networking.ModNetworking;
-import fun.wraq.networking.misc.SkillPackets.Charging.ChargedClearS2CPacket;
-import fun.wraq.networking.misc.SkillPackets.SkillImageS2CPacket;
 import fun.wraq.process.func.EnhanceNormalAttackModifier;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.func.effect.SpecialEffectOnPlayer;
-import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.element.Element;
-import fun.wraq.process.system.skill.ManaSkillTree;
 import fun.wraq.process.system.skill.skillv2.mana.ManaNewSkillPassive0;
 import fun.wraq.projectiles.mana.ManaArrow;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -36,19 +29,15 @@ import fun.wraq.series.comsumable.passive.mixture.Mixture;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
 import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
 import fun.wraq.series.overworld.extraordinary.equip.KanupusSword;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 
-import java.util.Objects;
 import java.util.Random;
 
 public class ManaAttackModule {
@@ -85,10 +74,8 @@ public class ManaAttackModule {
         double exDamage = 0;
         double trueDamage = 0;
 
-        exDamage += ManaSkill12(data, player, damage); // 盈能攻击（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以目标为中心的范围内造成100%伤害）
         exDamage += BlackForestCore(player, mob); // 收割魔核
 
-        trueDamage += Compute.getManaSkillLevel(data, 0) * damage * 0.01; // 法术热诚（你的法术攻击额外造成法术攻击1%的真实伤害）
         trueDamage += SeaCore(player, mob); // 救赎魔核
         trueDamage += SakuraCoreExIgnoreDefenceDamage(player); // 樱妖魔核
 
@@ -165,8 +152,6 @@ public class ManaAttackModule {
         else fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, true, isCrit);
 
         // effect
-        ManaSkill3Attack(data, player, mob); // 机体解构（对一名目标的持续法术攻击，可以使你对该目标的伤害至多提升至2%，在5次攻击后达到最大值）
-        ManaSkill12Attack(data, player); // 盈能攻击（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以目标为中心的范围内造成100%伤害）
         SakuraCore(player); // 樱妖魔核
 
         Compute.getNearMob(mob, 2).forEach(eachMob -> {
@@ -175,12 +160,10 @@ public class ManaAttackModule {
             }
         });
 
-        Compute.ChargingModule(data, player);
         Compute.manaDamageExEffect(player, mob, damage);
         SameTypeModule.onNormalAttackHitMob(player, mob, 1, damage + trueDamage);
 
         ManaCurios1.getManaDamageExTrueDamage(player, mob, damage);
-        ManaSkillTree.handleManaDamageExTrueDamage(player, mob, damage);
 
         if (mainShoot) {
             OnHitEffectEquip.hit(player, mob);
@@ -216,79 +199,9 @@ public class ManaAttackModule {
         }
     }
 
-    public static void ManaSkill3Attack(CompoundTag data, Player player, Entity entity) {
-        int TickCount = Objects.requireNonNull(player.getServer()).getTickCount();
-        String name = player.getName().getString();
-        if (Compute.getManaSkillLevel(data, 3) > 0) {
-            if (Utils.ManaSkill3Map.containsKey(name)) {
-                ManaSkill3 manaSkill3 = Utils.ManaSkill3Map.get(name);
-                if (manaSkill3.getTime() > TickCount && manaSkill3.getEntity().equals(entity)) {
-                    if (manaSkill3.getCount() < 5) manaSkill3.setCount(manaSkill3.getCount() + 1);
-                    manaSkill3.setTime(TickCount + 200);
-                } else {
-                    manaSkill3.setEntity(entity);
-                    manaSkill3.setCount(1);
-                    manaSkill3.setTime(TickCount + 200);
-                }
-            } else {
-                ManaSkill3 manaSkill3 = new ManaSkill3(entity, 1, TickCount + 200);
-                Utils.ManaSkill3Map.put(name, manaSkill3);
-            }
-            ManaSkill3 manaSkill3 = Utils.ManaSkill3Map.get(name);
-            ModNetworking.sendToClient(new SkillImageS2CPacket(4, 10, 10, manaSkill3.getCount(), 2), (ServerPlayer) player);
-        }
-    }
-
-    public static double getManaSkill3DamageEnhance(Player player, LivingEntity mob) {
-        double DamageEnhance = 0;
-        CompoundTag data = player.getPersistentData();
-        int TickCount = Objects.requireNonNull(player.getServer()).getTickCount();
-        String name = player.getName().getString();
-        if (Compute.getManaSkillLevel(data, 3) > 0 && Utils.ManaSkill3Map.containsKey(name)) {
-            ManaSkill3 manaSkill3 = Utils.ManaSkill3Map.get(name);
-            if (manaSkill3.getEntity().equals(mob) && manaSkill3.getTime() > TickCount) {
-                DamageEnhance += Compute.getManaSkillLevel(data, 3) * 0.04 * manaSkill3.getCount();
-            }
-        }
-        return DamageEnhance;
-    }
-
-    public static double ManaSkill12(CompoundTag data, Player player, double BaseDamage) {
-        String name = player.getName().getString();
-        if (Compute.getManaSkillLevel(data, 12) > 0 && Utils.ManaSkill12.containsKey(name)
-                && Utils.ManaSkill12.get(name)) {
-            return BaseDamage * Compute.getManaSkillLevel(data, 12) * 0.4;
-        }
-        return 0;
-    }
-
-    public static void ManaSkill12Attack(CompoundTag data, Player player) {
-        String name = player.getName().getString();
-        if (Compute.getManaSkillLevel(data, 12) > 0 && Utils.ManaSkill12.containsKey(name)
-                && Utils.ManaSkill12.get(name)) {
-            Random random = new Random();
-            Compute.getNearMob(player, 6).forEach(mob -> {
-                if (random.nextDouble() < PlayerAttributes.critRate(player)) {
-                    Damage.causeRateApDamageToMonster(player, mob, Compute.getManaSkillLevel(data, 12) * PlayerAttributes.critDamage(player), false);
-                } else {
-                    Damage.causeRateApDamageToMonster(player, mob, Compute.getManaSkillLevel(data, 12), false);
-                }
-            });
-            Utils.ManaSkill12.put(name, false);
-            ModNetworking.sendToClient(new ChargedClearS2CPacket(2), (ServerPlayer) player);
-
-            ServerPlayer serverPlayer = (ServerPlayer) player;
-            ParticleProvider.VerticleCircleParticle(serverPlayer, 1, 6, 100, ParticleTypes.WITCH);
-            ParticleProvider.VerticleCircleParticle(serverPlayer, 1.5, 6, 100, ParticleTypes.WITCH);
-
-            MySound.soundToNearPlayer(player, ModSounds.Nether_Power.get());
-
-        }
-    }
-
     public static double SeaCore(Player player, Mob mob) {
-        CompoundTag data = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
-        if (data.contains(StringUtils.ManaCore.ManaCore)
+        CompoundTag data = ItemNbt.vmd(player.getItemInHand(InteractionHand.MAIN_HAND));
+        if (data != null && data.contains(StringUtils.ManaCore.ManaCore)
                 && data.getString(StringUtils.ManaCore.ManaCore).equals(StringUtils.ManaCore.SeaCore)) {
             double Rate = (1 - mob.getHealth() / mob.getMaxHealth());
             return PlayerAttributes.manaDamage(player) * Rate;
@@ -297,8 +210,8 @@ public class ManaAttackModule {
     }
 
     public static double BlackForestCore(Player player, Mob mob) {
-        CompoundTag data = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
-        if (data.contains(StringUtils.ManaCore.ManaCore)
+        CompoundTag data = ItemNbt.vmd(player.getItemInHand(InteractionHand.MAIN_HAND));
+        if (data != null && data.contains(StringUtils.ManaCore.ManaCore)
                 && data.getString(StringUtils.ManaCore.ManaCore).equals(StringUtils.ManaCore.BlackForestCore)) {
             double Rate = mob.getHealth() / mob.getMaxHealth();
             return PlayerAttributes.manaDamage(player) * Rate;
@@ -307,9 +220,9 @@ public class ManaAttackModule {
     }
 
     public static double SakuraCoreExIgnoreDefenceDamage(Player player) {
-        CompoundTag data = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
+        CompoundTag data = ItemNbt.vmd(player.getItemInHand(InteractionHand.MAIN_HAND));
         String name = player.getName().getString();
-        if (data.contains(StringUtils.ManaCore.ManaCore)
+        if (data != null && data.contains(StringUtils.ManaCore.ManaCore)
                 && data.getString(StringUtils.ManaCore.ManaCore).equals(StringUtils.ManaCore.SakuraCore)
                 && !Utils.playerSakuraCoreMap.getOrDefault(name, false)) {
             return PlayerAttributes.manaDamage(player);
@@ -318,9 +231,9 @@ public class ManaAttackModule {
     }
 
     public static double SakuraCoreDecreaseDamage(Player player) {
-        CompoundTag data = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
+        CompoundTag data = ItemNbt.vmd(player.getItemInHand(InteractionHand.MAIN_HAND));
         String name = player.getName().getString();
-        if (data.contains(StringUtils.ManaCore.ManaCore)
+        if (data != null && data.contains(StringUtils.ManaCore.ManaCore)
                 && data.getString(StringUtils.ManaCore.ManaCore).equals(StringUtils.ManaCore.SakuraCore)
                 && Utils.playerSakuraCoreMap.getOrDefault(name, false)) {
             Compute.playerHeal(player, PlayerAttributes.manaDamage(player) * 0.0125);
@@ -329,9 +242,9 @@ public class ManaAttackModule {
     }
 
     public static void SakuraCore(Player player) {
-        CompoundTag data = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
+        CompoundTag data = ItemNbt.vmd(player.getItemInHand(InteractionHand.MAIN_HAND));
         String name = player.getName().getString();
-        if (data.contains(StringUtils.ManaCore.ManaCore)
+        if (data != null && data.contains(StringUtils.ManaCore.ManaCore)
                 && data.getString(StringUtils.ManaCore.ManaCore).equals(StringUtils.ManaCore.SakuraCore)) {
             if (!Utils.playerSakuraCoreMap.containsKey(name)) Utils.playerSakuraCoreMap.put(name, true);
             else Utils.playerSakuraCoreMap.put(name, !Utils.playerSakuraCoreMap.get(name));

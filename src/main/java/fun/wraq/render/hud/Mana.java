@@ -5,7 +5,6 @@ import fun.wraq.common.util.StringUtils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.ManaSyncS2CPacket;
 import fun.wraq.process.func.power.PowerLogic;
-import fun.wraq.process.system.skill.ManaSkillTree;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.overworld.sakura.EarthMana.EarthBook;
 import net.minecraft.ChatFormatting;
@@ -47,7 +46,6 @@ public class Mana {
         if (value > 0) {
             data.putDouble("MANA",
                     Math.min(currentValue + value, getPlayerMaxManaNum(player)));
-            ManaSkillTree.skill14OnPlayerManaRecover(player, Math.min(getPlayerMaxManaNum(player) - currentValue, value));
         }
         else {
             double manaCostRate = 1;

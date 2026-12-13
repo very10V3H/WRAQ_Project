@@ -7,6 +7,7 @@ import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.inslot.InCuriosOrEquipSlotAttributesModify;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.customized.uniform.attack.normal.AttackCurios0;
@@ -210,41 +211,6 @@ public class PlayerAttributes {
         if (player.getEffect(ModEffects.ATTACKUP.get()) != null && player.getEffect(ModEffects.ATTACKUP.get()).getAmplifier() == 1)
             exDamage += baseAttackDamage * 0.40 + 40;
 
-        if (Compute.getSwordSkillLevel(data, 2) > 0 && data.contains(StringUtils.SwordSkillNum.Skill2) && data.getInt(StringUtils.SwordSkillNum.Skill2) > TickCount) {
-            exDamage += baseAttackDamage * Compute.getSwordSkillLevel(data, 2) * 0.02;
-        } // 战斗渴望（击杀一个单位时，提升2%攻击力，持续10s）‘
-
-        if (Compute.getBowSkillLevel(data, 2) > 0 && data.contains(StringUtils.BowSkillNum.Skill2) && data.getInt(StringUtils.BowSkillNum.Skill2) > TickCount) {
-            exDamage += baseAttackDamage * Compute.getBowSkillLevel(data, 2) * 0.02;
-        } // 狩猎渴望（击杀一个单位时，提升2%攻击力，持续10s）
-
-        if (Compute.getSwordSkillLevel(data, 5) > 0 && data.contains(StringUtils.SwordSkillNum.Skill5) && data.getInt(StringUtils.SwordSkillNum.Skill5) > TickCount) {
-            exDamage += baseAttackDamage * Compute.getSwordSkillLevel(data, 5) * 0.015;
-        } // 剑术-狂暴（造成暴击后，提升1%攻击力，持续3s）
-
-        if (Compute.getBowSkillLevel(data, 5) > 0 && data.contains(StringUtils.BowSkillNum.Skill5) && data.getInt(StringUtils.BowSkillNum.Skill5) > TickCount) {
-            exDamage += baseAttackDamage * Compute.getBowSkillLevel(data, 5) * 0.01;
-        } // 弓术-狂暴（造成暴击后，提升1%攻击力，持续5s）
-
-        String name = player.getName().getString();
-        if (Compute.getSwordSkillLevel(data, 6) > 0 && Utils.SwordSkill6Map.containsKey(name) && Utils.SwordSkill6Map.get(name).getTime() > TickCount) {
-            exDamage += baseAttackDamage * Compute.getSwordSkillLevel(data, 6) * 0.003 * Utils.SwordSkill6Map.get(name).getCount();
-        } // 完美（持续造成暴击，将提供至多30%攻击力，持续10s，在十次暴击后达最大值，在未造成暴击时重置层数）
-
-        if (Compute.getBowSkillLevel(data, 6) > 0
-                && Utils.BowSkill6Map.containsKey(name) && Utils.BowSkill6Map.get(name).getTime() > Tick.get()) {
-            exDamage += baseAttackDamage * Compute.getBowSkillLevel(data, 6) * 0.02 * Utils.BowSkill6Map.get(name).getCount() / 10;
-        } // 完美（持续的命中目标的箭矢，将提供至多20%攻击力，持续10s，在十次命中后达最大值，在未命中时重置层数）
-
-        if (Compute.getBowSkillLevel(data, 8) > 0 && BowAttribute.isHandling(player)) {
-            exDamage += baseAttackDamage * Compute.getBowSkillLevel(data, 8) * 0.02;
-        } // 锻弦-力量（手持弓时，获得2%攻击力）
-
-        int powerAbilityPoint = data.getInt(StringUtils.Ability.Power);
-        if (data.contains(StringUtils.Ability.Power) && data.getInt(StringUtils.Ability.Power) > 0) {
-            exDamage += powerAbilityPoint * 2;
-        } // 能力
-
         if (leggings.equals(ModItems.MINE_PANTS.get()) && (Utils.overworldIsNight || player.getY() < 63))
             exDamage += 50;
         // 矿工裤被动
@@ -324,11 +290,10 @@ public class PlayerAttributes {
         if (VolcanoArmor.isGuaranteedCrit(player) || ObsiManaArmor.isGuaranteedCrit(player)) {
             return 1;
         }
-        if (canGetFromCache(player, Utils.critRate)) {
-            return getFromCache(player, Utils.critRate);
-        }
-        CompoundTag data = player.getPersistentData();
-        double critRate = 0.0d;
+            if (canGetFromCache(player, Utils.critRate)) {
+                return getFromCache(player, Utils.critRate);
+            }
+            double critRate = 0.0d;
         Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         CompoundTag stackmainhandtag = new CompoundTag();
         if (player.getItemInHand(InteractionHand.MAIN_HAND).getTagElement(Utils.MOD_ID) != null) {
@@ -345,18 +310,6 @@ public class PlayerAttributes {
             critRate += 0.2;
         if (player.getEffect(ModEffects.CRITRATEUP.get()) != null && player.getEffect(ModEffects.CRITRATEUP.get()).getAmplifier() == 1)
             critRate += 0.4;
-        if (Compute.getBowSkillLevel(data, 11) > 0 && BowAttribute.isHandling(player)) {
-            critRate += Compute.getBowSkillLevel(data, 11) * 0.02;
-        } // 锻弦-平衡（手持弓时，获得额外2%暴击几率）
-        if (SceptreAttribute.isHandling(player)) {
-            critRate += Compute.getManaSkillLevel(data, 10) * 0.015; // 力凝魔核
-        }
-
-        int luckyAbilityPoint = data.getInt(StringUtils.Ability.Lucky);
-        if (data.contains(StringUtils.Ability.Lucky) && data.getInt(StringUtils.Ability.Lucky) > 0) {
-            critRate += luckyAbilityPoint * 0.001;
-        }
-
         critRate += WraqCurios.CuriosAttribute.attributeValue(player, Utils.critRate, StringUtils.RandomAttributes.critRate); // 新版饰品属性加成
 
         critRate += AttackCurios2.playerCritRateUp(player);
@@ -396,10 +349,6 @@ public class PlayerAttributes {
             critDamage += 0.1;
         if (player.getEffect(ModEffects.CRITDAMAGEUP.get()) != null && player.getEffect(ModEffects.CRITDAMAGEUP.get()).getAmplifier() == 1)
             critDamage += 0.2;
-
-        if (Compute.getBowSkillLevel(data, 7) > 0 && BowAttribute.isHandling(player)) {
-            critDamage += Compute.getBowSkillLevel(data, 7) * 0.04;
-        } // 锻矢-锋利（手持弓时，获得2%暴击伤害）
 
         if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MANA_KNIFE.get())) {
             critDamage += data.getDouble("HealthStealAfterCompute") * 1;
@@ -466,22 +415,6 @@ public class PlayerAttributes {
             movementSpeedUp += 0.2;
 
         // 精密已改用独立精通效果，旧 Flexibility 不再提供移速/迅捷，避免与新效果双算
-
-        if (Compute.getSwordSkillLevel(data, 9) > 0 && SwordAttribute.isHandling(player)) {
-            movementSpeedUp += Compute.getSwordSkillLevel(data, 9) * 0.02;
-        } // 剑舞（手持近战武器时，获得1%额外移动速度）
-
-        if (Compute.getBowSkillLevel(data, 1) > 0 && BowAttribute.isHandling(player)) {
-            movementSpeedUp += Compute.getBowSkillLevel(data, 1) * 0.01;
-        } // 原野护符（持有弓时，获得1%的额外移动速度）
-
-        if (Compute.getBowSkillLevel(data, 9) > 0 && BowAttribute.isHandling(player)) {
-            movementSpeedUp += Compute.getBowSkillLevel(data, 9) * 0.02;
-        } // 猎手本能（手持弓时，获得1%额外移动速度）
-
-        if (Compute.getManaSkillLevel(data, 9) > 0 && SceptreAttribute.isHandling(player)) {
-            movementSpeedUp += Compute.getManaSkillLevel(data, 9) * 0.02;
-        } // 法师（手持法杖时，获得1%额外移动速度）
 
         if (mainHandTag != null && mainHandTag.contains(StringUtils.ManaCore.ManaCore)
                 && mainHandTag.getString(StringUtils.ManaCore.ManaCore).
@@ -555,17 +488,12 @@ public class PlayerAttributes {
         return speedUp;
     }
 
-    public static double expUp(Player player) {
-        if (canGetFromCache(player, Utils.expUp)) {
-            return getFromCache(player, Utils.expUp);
-        }
-        CompoundTag data = player.getPersistentData();
-        double expUp = 0;
+        public static double expUp(Player player) {
+            if (canGetFromCache(player, Utils.expUp)) {
+                return getFromCache(player, Utils.expUp);
+            }
+            double expUp = 0;
         expUp += computeAllEquipSlotBaseAttributeValue(player, Utils.expUp, false);
-        int luckyAbilityPoint = data.getInt(StringUtils.Ability.Lucky);
-        if (data.contains(StringUtils.Ability.Lucky) && data.getInt(StringUtils.Ability.Lucky) > 0) {
-            expUp += luckyAbilityPoint * 0.01;
-        }
         expUp += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.expUp);
         expUp += WraqCurios.CuriosAttribute.attributeValue(player, Utils.expUp, StringUtils.RandomAttributes.expUp); // 新版饰品属性加成
         expUp += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.expUp); // 器灵属性加成
@@ -666,17 +594,9 @@ public class PlayerAttributes {
         return totalDefence;
     }
 
-    public static double damageDirectDecrease(Player player) {
-        double value = 0;
-        CompoundTag data = player.getPersistentData();
-
-        int powerAbilityPoint = data.getInt(StringUtils.Ability.Power);
-        if (data.contains(StringUtils.Ability.Power) && data.getInt(StringUtils.Ability.Power) > 0) {
-            value += powerAbilityPoint * 5;
-        } // 能力
-
-        return value;
-    }
+        public static double damageDirectDecrease(Player player) {
+            return 0;
+        }
 
     public static double getHealingAmplification(Player player) {
         if (canGetFromCache(player, Utils.healingAmplification)) {
@@ -686,10 +606,6 @@ public class PlayerAttributes {
         double healEffectUp = 1;
         CompoundTag data = player.getPersistentData();
         healEffectUp += computeAllEquipSlotBaseAttributeValue(player, Utils.healingAmplification, false);
-        int vitalityAbilityPoint = data.getInt(StringUtils.Ability.Vitality);
-        if (data.contains(StringUtils.Ability.Vitality) && data.getInt(StringUtils.Ability.Vitality) > 0) {
-            healEffectUp += vitalityAbilityPoint * 0.01;
-        }
         if (data.getInt(StringUtils.MineMonsterEffect) >= tick) healEffectUp -= 0.8;
 
         healEffectUp += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.healingAmplification);
@@ -739,12 +655,7 @@ public class PlayerAttributes {
         if (canGetFromCache(player, Utils.attackRangeUp)) {
             return getFromCache(player, Utils.attackRangeUp);
         }
-        CompoundTag data = player.getPersistentData();
         double rangeUp = 0.0d;
-        if (Compute.getSwordSkillLevel(data, 11) > 0 && SwordAttribute.isHandling(player)) {
-            rangeUp += Compute.getSwordSkillLevel(data, 11) * 0.2;
-        }
-
         if (Compute.isOnSky(player) && WraqCurios.CuriosAttribute.getDistinctCuriosSet(player).stream().anyMatch(item -> {
             return MidAutumnLetterCurio.items.contains(item);
         })) {
@@ -771,7 +682,6 @@ public class PlayerAttributes {
         }
         CompoundTag data = player.getPersistentData();
         double releaseSpeed = 0;
-        Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         releaseSpeed += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.coolDownDecrease);
         releaseSpeed += computeAllEquipSlotBaseAttributeValue(player, Utils.coolDownDecrease, false);
 
@@ -781,27 +691,13 @@ public class PlayerAttributes {
             releaseSpeed += 0.2;
         if (player.getEffect(ModEffects.COOLDOWNUP.get()) != null && player.getEffect(ModEffects.COOLDOWNUP.get()).getAmplifier() == 1)
             releaseSpeed += 0.4;
-        if (Compute.getSwordSkillLevel(data, 7) > 0 && mainhand instanceof SwordAttribute)
-            releaseSpeed += Compute.getSwordSkillLevel(data, 7) * 0.03; // 冷静（手持近战武器时，获得3%冷却缩减）
-
-        if (Compute.getManaSkillLevel(data, 7) > 0 && SceptreAttribute.isHandling(player))
-            releaseSpeed += Compute.getManaSkillLevel(data, 7) * 0.03; // 冷静（手持法杖时，获得3%冷却缩减）
-
         releaseSpeed += EarthPower.PlayerCoolDownEnhance(player); // 地蕴法术
 
         releaseSpeed += WraqCurios.CuriosAttribute.attributeValue(player, Utils.coolDownDecrease, StringUtils.RandomAttributes.coolDown); // 新版饰品属性加成
         releaseSpeed += CastleManaArmor.ExAttributeValue(player, CastleManaArmor.ExCoolDownDecrease);
 
-        int luckyAbilityPoint = data.getInt(StringUtils.Ability.Lucky);
-        if (data.contains(StringUtils.Ability.Lucky) && data.getInt(StringUtils.Ability.Lucky) > 0) {
-            releaseSpeed += luckyAbilityPoint * 0.01;
-        }
-
         releaseSpeed += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerCooldownModifier);
         releaseSpeed += InCuriosOrEquipSlotAttributesModify.getAttributes(player, Utils.coolDownDecrease);
-        if (SceptreAttribute.isHandling(player)) {
-            releaseSpeed += Compute.getManaSkillLevel(data, 11) * 0.03; // 术法全析
-        }
         releaseSpeed += SevenShadePiece.getEnhanceValue(player, Utils.coolDownDecrease);
 
         // 精通：超然
@@ -904,8 +800,7 @@ public class PlayerAttributes {
         if (canGetFromCache(player, Utils.healthRecover)) {
             return getFromCache(player, Utils.healthRecover);
         }
-        double healthRecover = BASE_HEALTH_RECOVER + PER_LEVEL_HEALTH_RECOVER * player.experienceLevel;
-        CompoundTag data = player.getPersistentData();
+            double healthRecover = BASE_HEALTH_RECOVER + PER_LEVEL_HEALTH_RECOVER * player.experienceLevel;
 
         // 处理随机属性装备
         healthRecover += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.healthRecover);
@@ -922,11 +817,6 @@ public class PlayerAttributes {
             healthRecover += player.getMaxHealth() * 0.025;
         if (player.getEffect(ModEffects.HEALTHRECOVER.get()) != null && player.getEffect(ModEffects.HEALTHRECOVER.get()).getAmplifier() == 1)
             healthRecover += player.getMaxHealth() * 0.05;
-
-        int vitalityAbilityPoint = data.getInt(StringUtils.Ability.Vitality);
-        if (data.contains(StringUtils.Ability.Vitality) && data.getInt(StringUtils.Ability.Vitality) > 0) {
-            healthRecover += vitalityAbilityPoint;
-        }
 
         healthRecover += WraqCurios.CuriosAttribute
                 .attributeValue(player, Utils.healthRecover, StringUtils.RandomAttributes.healthRecover);
@@ -967,15 +857,10 @@ public class PlayerAttributes {
         if (canGetFromCache(player, Utils.maxHealth)) {
             return getFromCache(player, Utils.maxHealth);
         }
-        double maxHealth = BASE_MAX_HEALTH + PER_LEVEL_MAX_HEALTH * player.experienceLevel;
-        CompoundTag data = player.getPersistentData();
+            double maxHealth = BASE_MAX_HEALTH + PER_LEVEL_MAX_HEALTH * player.experienceLevel;
         maxHealth += computeAllEquipSlotBaseAttributeValue(player, Utils.maxHealth, true);
         maxHealth += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.maxHealth);
         maxHealth += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.maxHealth);
-        int vitalityAbilityPoint = data.getInt(StringUtils.Ability.Vitality);
-        if (data.contains(StringUtils.Ability.Vitality) && data.getInt(StringUtils.Ability.Vitality) > 0) {
-            maxHealth += vitalityAbilityPoint * 40;
-        }
         maxHealth += WraqCurios.CuriosAttribute.attributeValue(player, Utils.maxHealth,
                 StringUtils.RandomAttributes.maxHealth); // 新版饰品属性加成
         maxHealth += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.maxHealth); // 器灵属性加成
@@ -1055,11 +940,6 @@ public class PlayerAttributes {
             exDamage += baseDamage * 0.25 + 25;
         if (player.getEffect(ModEffects.MANADAMAGEUP.get()) != null && player.getEffect(ModEffects.MANADAMAGEUP.get()).getAmplifier() == 1)
             exDamage += baseDamage * 0.4 + 40;
-
-        int intelligentAbilityPoint = data.getInt(StringUtils.Ability.Intelligent);
-        if (data.contains(StringUtils.Ability.Intelligent) && data.getInt(StringUtils.Ability.Intelligent) > 0) {
-            exDamage += intelligentAbilityPoint * 2;
-        } // 能力
 
         if (leggings.equals(ModItems.MINE_PANTS.get()) && (Utils.overworldIsNight || player.getY() < 63))
             exDamage += 75;
@@ -1156,8 +1036,6 @@ public class PlayerAttributes {
             return getFromCache(player, Utils.manaRecover);
         }
         double manaRecover = BASE_MANA_RECOVER + PER_LEVEL_MANA_RECOVER * player.experienceLevel;
-        Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
-        CompoundTag data = player.getPersistentData();
         CompoundTag stackmainhandtag = new CompoundTag();
         if (player.getItemInHand(InteractionHand.MAIN_HAND).getTagElement(Utils.MOD_ID) != null) {
             stackmainhandtag = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
@@ -1174,13 +1052,6 @@ public class PlayerAttributes {
                 && player.getEffect(ModEffects.MANAREPLYUP.get()).getAmplifier() == 1) {
             manaRecover += 25;
         }
-        if (Compute.getSwordSkillLevel(data, 8) > 0 && mainhand instanceof SwordAttribute)
-            manaRecover += Compute.getSwordSkillLevel(data, 8); // 洞悉（手持近战武器时，获得1额外法力回复）
-        if (Compute.getManaSkillLevel(data, 1) > 0 && SceptreAttribute.isHandling(player))
-            manaRecover += Compute.getManaSkillLevel(data, 1); // 仙女护符（持有法杖时，获得额外1点法力回复）
-        if (Compute.getManaSkillLevel(data, 8) > 0 && SceptreAttribute.isHandling(player))
-            manaRecover += Compute.getManaSkillLevel(data, 8); // 洞悉（手持法杖时，获得1额外法力回复）
-
         manaRecover += WraqCurios.CuriosAttribute.attributeValue(player,
                 Utils.manaRecover, StringUtils.RandomAttributes.manaRecover); // 新版饰品属性加成
         manaRecover += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerManaRecoverModifier);
@@ -1362,7 +1233,6 @@ public class PlayerAttributes {
         if (canGetFromCache(player, Utils.manaPenetration0)) {
             return getFromCache(player, Utils.manaPenetration0);
         }
-        CompoundTag data = player.getPersistentData();
         double manaPenetration0 = 0;
         Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         CompoundTag stackmainhandtag = new CompoundTag();
@@ -1385,10 +1255,6 @@ public class PlayerAttributes {
         manaPenetration0 += WraqCurios.CuriosAttribute.attributeValue(player, Utils.manaPenetration0, StringUtils.RandomAttributes.manaPenetration0); // 新版饰品属性加成
         manaPenetration0 += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.manaPenetration0); // 器灵属性加成
         manaPenetration0 += InCuriosOrEquipSlotAttributesModify.getAttributes(player, Utils.manaPenetration0);
-        if (SceptreAttribute.isHandling(player)) {
-            manaPenetration0 += Compute.getManaSkillLevel(data, 10) * 3; // 力凝魔核
-        }
-
         manaPenetration0 += StableAttributesModifier.getModifierValue(player,
                 StableAttributesModifier.playerManaPenetration0Modifier);
         manaPenetration0 += ManaCurios4.getExManaPenetration0(player);
@@ -1405,12 +1271,11 @@ public class PlayerAttributes {
         return manaPenetration0;
     }
 
-    public static double maxMana(Player player) {
-        if (canGetFromCache(player, Utils.maxMana)) {
-            return getFromCache(player, Utils.maxMana);
-        }
-        CompoundTag data = player.getPersistentData();
-        double maxMana = BASE_MAX_MANA + PER_LEVEL_MAX_MANA * player.experienceLevel;
+        public static double maxMana(Player player) {
+            if (canGetFromCache(player, Utils.maxMana)) {
+                return getFromCache(player, Utils.maxMana);
+            }
+            double maxMana = BASE_MAX_MANA + PER_LEVEL_MAX_MANA * player.experienceLevel;
         Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         CompoundTag stackmainhandtag = new CompoundTag();
         if (player.getItemInHand(InteractionHand.MAIN_HAND).getTagElement(Utils.MOD_ID) != null) {
@@ -1418,11 +1283,6 @@ public class PlayerAttributes {
         }
 
         maxMana += computeAllEquipSlotBaseAttributeValue(player, Utils.maxMana, false);
-        int intelligentAbilityPoint = data.getInt(StringUtils.Ability.Intelligent);
-        if (data.contains(StringUtils.Ability.Intelligent) && data.getInt(StringUtils.Ability.Intelligent) > 0) {
-            maxMana += intelligentAbilityPoint * 10;
-        } // 能力
-
         maxMana += WraqCurios.CuriosAttribute.attributeValue(player, Utils.maxMana, StringUtils.RandomAttributes.maxMana); // 新版饰品属性加成
         maxMana += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.maxMana); // 器灵属性加成
         maxMana += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.maxMana);
@@ -1451,14 +1311,9 @@ public class PlayerAttributes {
         return rate;
     }
 
-    public static double playerToughness(Player player) {
-        double value = 0;
-        CompoundTag data = player.getPersistentData();
-        value += computeAllEquipSlotBaseAttributeValue(player, Utils.toughness, false);
-        int powerAbilityPoint = data.getInt(StringUtils.Ability.Power);
-        if (data.contains(StringUtils.Ability.Power) && data.getInt(StringUtils.Ability.Power) > 0) {
-            value += powerAbilityPoint * 0.004;
-        } // 能力
+        public static double playerToughness(Player player) {
+            double value = 0;
+            value += computeAllEquipSlotBaseAttributeValue(player, Utils.toughness, false);
         // 精通：坚韧
         value += MasteryBonusCache.stats(player).tenacity();
         return Math.min(0.5, value);
@@ -1470,13 +1325,6 @@ public class PlayerAttributes {
         rate += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerExAttackSpeed);
         rate += WraqCurios.CuriosAttribute.attributeValue(player, Utils.attackSpeedEnhance,
                 StringUtils.RandomAttributes.attackSpeedEnhance);
-        CompoundTag data = player.getPersistentData();
-        if (Compute.getSwordSkillLevel(data, 10) > 0 && SwordAttribute.isHandling(player)) {
-            rate += Compute.getSwordSkillLevel(data, 10) * 0.03;
-        }
-        if (Compute.getBowSkillLevel(data, 10) > 0 && BowAttribute.isHandling(player)) {
-            rate += Compute.getBowSkillLevel(data, 10) * 0.03;
-        }
         // 精通：欢欣（致命节奏的叠层在 MasteryCombat 接入后追加）
         rate += MasteryBonusCache.stats(player).attackSpeed();
         rate += MasteryCombat.attackSpeed(player);
@@ -1521,34 +1369,34 @@ public class PlayerAttributes {
 
     public static double handleArmorRandomAttribute(Player player, String attributeType) {
         double value = 0;
-        CompoundTag helmetTag = player.getItemBySlot(EquipmentSlot.HEAD).getOrCreateTagElement(Utils.MOD_ID);
-        CompoundTag chestTag = player.getItemBySlot(EquipmentSlot.CHEST).getOrCreateTagElement(Utils.MOD_ID);
-        CompoundTag leggingsTag = player.getItemBySlot(EquipmentSlot.LEGS).getOrCreateTagElement(Utils.MOD_ID);
-        CompoundTag bootsTag = player.getItemBySlot(EquipmentSlot.FEET).getOrCreateTagElement(Utils.MOD_ID);
         ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
         ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
         ItemStack leggings = player.getItemBySlot(EquipmentSlot.LEGS);
         ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-        if (helmetTag.contains(attributeType)) {
+        CompoundTag helmetTag = ItemNbt.vmd(helmet);
+        CompoundTag chestTag = ItemNbt.vmd(chest);
+        CompoundTag leggingsTag = ItemNbt.vmd(leggings);
+        CompoundTag bootsTag = ItemNbt.vmd(boots);
+        if (helmetTag != null && helmetTag.contains(attributeType)) {
             double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, helmet, attributeType);
             value += baseValue;
             if (helmetTag.contains("Forging"))
                 value += Compute.forgingValue(helmet, baseValue);
 
         }
-        if (chestTag.contains(attributeType)) {
+        if (chestTag != null && chestTag.contains(attributeType)) {
             double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, chest, attributeType);
             value += baseValue;
             if (chestTag.contains("Forging"))
                 value += Compute.forgingValue(chest, baseValue);
         }
-        if (leggingsTag.contains(attributeType)) {
+        if (leggingsTag != null && leggingsTag.contains(attributeType)) {
             double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, leggings, attributeType);
             value += baseValue;
             if (leggingsTag.contains("Forging"))
                 value += Compute.forgingValue(leggings, baseValue);
         }
-        if (bootsTag.contains(attributeType)) {
+        if (bootsTag != null && bootsTag.contains(attributeType)) {
             double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, boots, attributeType);
             value += baseValue;
             if (bootsTag.contains("Forging"))
@@ -1559,8 +1407,8 @@ public class PlayerAttributes {
             if (stack.isEmpty()) {
                 continue;
             }
-            CompoundTag tag = stack.getOrCreateTagElement(Utils.MOD_ID);
-            if (tag.contains(attributeType)) {
+            CompoundTag tag = ItemNbt.vmd(stack);
+            if (tag != null && tag.contains(attributeType)) {
                 double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, stack, attributeType);
                 value += baseValue;
                 if (tag.contains("Forging"))

@@ -9,7 +9,6 @@ import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.MySound;
-import fun.wraq.common.util.SkillDataUtil;
 import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
@@ -158,9 +157,6 @@ public class LoginInEvent {
                 data.putDouble("Xp", MyExpSystem.getCurrentXpLevelUpNeedXpPoint(player.experienceLevel) * currentXpRate);
                 Compute.sendFormatMSG(player, Component.literal("经验改动").withStyle(ChatFormatting.LIGHT_PURPLE),
                         Component.literal("你的经验已经被改动，原因可查看群公告更新通知").withStyle(ChatFormatting.LIGHT_PURPLE));
-                SkillDataUtil.resetSkillAndAbility(player);
-                Compute.sendFormatMSG(player, Component.literal("经验改动").withStyle(ChatFormatting.LIGHT_PURPLE),
-                        Component.literal("因经验改动你的能力与专精点数已被重置").withStyle(ChatFormatting.WHITE));
             }
             List<ServerPlayer> list = event.getEntity().getServer().getPlayerList().getPlayers();
             PrefixCommand.handlePrefix(list);
@@ -171,6 +167,22 @@ public class LoginInEvent {
             for (String TickString : StringUtils.TickStringArray) {
                 if (data.contains(TickString)) data.putInt(TickString, 0);
             }
+            // AI-Generated, 2026-12-13: 旧专精（剑术/弓术/法术的 15 位旧树串与旧档位）已下线，
+            // 这里每次登录都做一次幂等的存量清理，避免老号继续吃到已删除的专精效果。
+            data.remove(StringUtils.SkillData.Sword);
+            data.remove(StringUtils.SkillData.Bow);
+            data.remove(StringUtils.SkillData.Mana);
+            data.remove(StringUtils.SkillArray[0]);
+            data.remove(StringUtils.SkillArray[1]);
+            data.remove(StringUtils.SkillArray[2]);
+            data.remove(StringUtils.SwordSkillNum.Skill2);
+            data.remove(StringUtils.SwordSkillNum.Skill5);
+            data.remove(StringUtils.BowSkillNum.Skill2);
+            data.remove(StringUtils.BowSkillNum.Skill5);
+            data.remove(StringUtils.BowSkillNum.Skill13);
+            data.remove(StringUtils.BowSkillNum.Skill14);
+            data.remove(StringUtils.ManaSkillNum.Skill2);
+            data.remove(StringUtils.ManaSkillNum.Skill14);
             if (!data.contains(StringUtils.Swift) || !data.contains(StringUtils.MaxSwift)) {
                 data.putDouble(StringUtils.Swift, 100);
                 data.putDouble(StringUtils.MaxSwift, 100);

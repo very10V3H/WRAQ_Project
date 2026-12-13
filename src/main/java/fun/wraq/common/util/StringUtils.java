@@ -713,7 +713,6 @@ public class StringUtils {
     public static String IceLoot = "IceLoot";
     public static String RevelationBook = "RevelationBook";
     public static String UnCommonLot1 = "UnCommonLot1";
-    public static String SkillReset = "SkillReset";
     public static String CompleteGem = "CompleteGem";
     public static String RedEnvelope = "RedEnvelope";
 

@@ -25,18 +25,6 @@ public class ChargedClearS2CPacket {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             switch (Num) {
-                case 0 -> {
-                    ClientUtils.ChargedCountsSwordSkill12 = 0;
-                    ClientUtils.ChargedFlagSwordSkill12 = true;
-                }
-                case 1 -> {
-                    ClientUtils.ChargedCountsBowSkill12 = 0;
-                    ClientUtils.ChargedFlagBowSkill12 = true;
-                }
-                case 2 -> {
-                    ClientUtils.ChargedCountsManaSkill12 = 0;
-                    ClientUtils.ChargedFlagManaSkill12 = true;
-                }
                 case 4 -> {
                     ClientUtils.ChargedCountsSakuraDemonSword = 0;
                     ClientUtils.ChargedFlagSakuraDemonSword = true;

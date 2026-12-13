@@ -29,6 +29,7 @@ import fun.wraq.process.system.vp.VpStoreScreen;
 import fun.wraq.render.gui.equipbag.OpenEquipBagC2SPacket;
 import fun.wraq.render.gui.illustrate.Illustrate;
 import fun.wraq.render.gui.html.HtmlPrototypeScreen;
+import fun.wraq.render.gui.html.HtmlScreen;
 import fun.wraq.render.gui.market.MarketScreen;
 import fun.wraq.render.gui.market.SmartPhone;
 import fun.wraq.render.gui.mission.OldMissionScreen;
@@ -36,7 +37,6 @@ import fun.wraq.render.gui.mission.ReputationStore;
 import fun.wraq.render.gui.skills.IdCardActions;
 import fun.wraq.render.gui.skills.IdCardGui;
 import fun.wraq.render.gui.skills.MasteryScreen;
-import fun.wraq.render.gui.skills.SkillTreeGui;
 import fun.wraq.render.gui.team.*;
 import fun.wraq.render.gui.trade.single.SingleItemChangeScreen;
 import fun.wraq.render.gui.villagerTrade.TradeScreen;
@@ -222,10 +222,11 @@ public class KeyInput {
         Screen screen = mc.screen;
         return screen instanceof Illustrate
                 || screen instanceof AchievementScreen || screen instanceof MasteryScreen
+                || screen instanceof HtmlScreen
                 || screen instanceof MarketScreen
                 || screen instanceof SmartPhone || screen instanceof OldMissionScreen
                 || screen instanceof ReputationStore || screen instanceof IdCardGui
-                || screen instanceof SkillTreeGui || screen instanceof InstanceScreen
+                || screen instanceof InstanceScreen
                 || screen instanceof PlayerRequestScreen || screen instanceof PlayerSearchScreen
                 || screen instanceof TeamInfoScreen || screen instanceof TeamInviteScreen
                 || screen instanceof TeamManageScreen || screen instanceof TeamSearchScreen

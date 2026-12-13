@@ -389,12 +389,6 @@ public class ClientPlayerTickEvent {
     public static void PacketsLimited(TickEvent.PlayerTickEvent event) {
         if (event.side.isClient() && event.phase.equals(TickEvent.Phase.START) && event.player.equals(Minecraft.getInstance().player)) {
             for (int i = 1; i <= 15; i++) {
-                if (ClientUtils.Sword_Image[i] != null && ClientUtils.Sword_Image[i].getTickTime() > 0)
-                    ClientUtils.Sword_Image[i].setTickTime(ClientUtils.Sword_Image[i].getTickTime() - 1);
-                if (ClientUtils.Bow_Image[i] != null && ClientUtils.Bow_Image[i].getTickTime() > 0)
-                    ClientUtils.Bow_Image[i].setTickTime(ClientUtils.Bow_Image[i].getTickTime() - 1);
-                if (ClientUtils.Mana_Image[i] != null && ClientUtils.Mana_Image[i].getTickTime() > 0)
-                    ClientUtils.Mana_Image[i].setTickTime(ClientUtils.Mana_Image[i].getTickTime() - 1);
                 if (ClientUtils.Demon_Image[i] != null && ClientUtils.Demon_Image[i].getTickTime() > 0)
                     ClientUtils.Demon_Image[i].setTickTime(ClientUtils.Demon_Image[i].getTickTime() - 1);
                 if (ClientUtils.Rune_Image[i] != null && ClientUtils.Rune_Image[i].getTickTime() > 0)
@@ -406,30 +400,12 @@ public class ClientPlayerTickEvent {
             Player player = event.player;
             Item MainHand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
             float Speed = player.getSpeed();
-            if (ClientUtils.ChargedCountsSwordSkill12 < 100 && player.getDeltaMovement().length() > 0.1 && ClientUtils.SwordSkillPoint.Point[13] > 0)
-                ClientUtils.ChargedCountsSwordSkill12 += Speed;
-            if (ClientUtils.ChargedCountsBowSkill12 < 100 && player.getDeltaMovement().length() > 0.1 && ClientUtils.BowSkillPoint.Point[13] > 0)
-                ClientUtils.ChargedCountsBowSkill12 += Speed;
-            if (ClientUtils.ChargedCountsManaSkill12 < 100 && player.getDeltaMovement().length() > 0.1 && ClientUtils.ManaSkillPoint.Point[13] > 0)
-                ClientUtils.ChargedCountsManaSkill12 += Speed;
             if (ClientUtils.ChargedCountsSakuraDemonSword < 100 && MainHand.equals(ModItems.SAKURA_SWORD.get())
                     && ClientUtils.Demon_Image[1] != null && ClientUtils.Demon_Image[1].getTickTime() == 0) {
                 if (player.getDeltaMovement().length() > 0.1) ClientUtils.ChargedCountsSakuraDemonSword += Speed;
                 ClientUtils.ChargedCountsSakuraDemonSword += 0.5;
             }
 
-            if (ClientUtils.ChargedCountsSwordSkill12 >= 100 && ClientUtils.ChargedFlagSwordSkill12) {
-                ModNetworking.sendToServer(new ChargedFullC2SPacket(0));
-                ClientUtils.ChargedFlagSwordSkill12 = false;
-            }
-            if (ClientUtils.ChargedCountsBowSkill12 >= 100 && ClientUtils.ChargedFlagBowSkill12) {
-                ModNetworking.sendToServer(new ChargedFullC2SPacket(1));
-                ClientUtils.ChargedFlagBowSkill12 = false;
-            }
-            if (ClientUtils.ChargedCountsManaSkill12 >= 100 && ClientUtils.ChargedFlagManaSkill12) {
-                ModNetworking.sendToServer(new ChargedFullC2SPacket(2));
-                ClientUtils.ChargedFlagManaSkill12 = false;
-            }
             if (ClientUtils.ChargedCountsSakuraDemonSword >= 100 && ClientUtils.ChargedFlagSakuraDemonSword) {
                 ModNetworking.sendToServer(new ChargedFullC2SPacket(4));
                 ClientUtils.ChargedFlagSakuraDemonSword = false;
@@ -439,9 +415,6 @@ public class ClientPlayerTickEvent {
                 ClientUtils.ChargedFlagZeusSword = false;
             }
             if (ClientUtils.TickCount % 20 == 0) {
-                ClientUtils.ChargedFlagSwordSkill12 = true;
-                ClientUtils.ChargedFlagBowSkill12 = true;
-                ClientUtils.ChargedFlagManaSkill12 = true;
                 ClientUtils.ChargedFlagSakuraDemonSword = true;
                 ClientUtils.ChargedFlagZeusSword = true;
             }

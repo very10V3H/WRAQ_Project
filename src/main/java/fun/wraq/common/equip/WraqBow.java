@@ -13,7 +13,6 @@ import fun.wraq.events.mob.loot.RandomLootEquip;
 import fun.wraq.items.dev.equip.ManageEquip;
 import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.damage.Damage;
-import fun.wraq.process.system.skill.BowSkillTree;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_0;
 import fun.wraq.render.gui.illustrate.Display;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -45,7 +44,6 @@ public abstract class WraqBow extends WraqMainHandEquip implements BowAttribute 
 
     public void shoot(Player player, double rate, boolean mainShoot, boolean certainlyCritical, boolean noGravity,
                       MyArrowHitBlock myArrowHitBlock, MyArrowHitBlock myArrowHitBlockEntity) {
-        rate += BowSkillTree.skillIndex14(player);
         MyArrow myArrow = summonArrow(player, rate);
         myArrow.mainShoot = mainShoot;
         myArrow.certainlyCritical = certainlyCritical;
