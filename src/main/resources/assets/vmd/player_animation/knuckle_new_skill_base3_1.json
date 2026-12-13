@@ -1,0 +1,239 @@
+{
+    "name": "knuckle_new_skill_base3_1",
+    "author": "very_H",
+    "description": "Fist skill 3 landing punch: right arm smashes from above to below, torso leans forward, 16 ticks.",
+    "emote": {
+        "isLoop": "false",
+        "returnTick": 2,
+        "beginTick": 0,
+        "endTick": 16,
+        "stopTick": 22,
+        "degrees": false,
+        "moves": [
+            {
+                "tick": 1,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "head": {
+                    "pitch": -0.2
+                }
+            },
+            {
+                "tick": 6,
+                "easing": "EASEINQUAD",
+                "turn": 0,
+                "head": {
+                    "pitch": 0.05
+                }
+            },
+            {
+                "tick": 10,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "head": {
+                    "pitch": 0.25
+                }
+            },
+            {
+                "tick": 16,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "head": {
+                    "pitch": -0.05
+                }
+            },
+            {
+                "tick": 1,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "torso": {
+                    "pitch": 0.0
+                }
+            },
+            {
+                "tick": 6,
+                "easing": "EASEINQUAD",
+                "turn": 0,
+                "torso": {
+                    "pitch": 0.15
+                }
+            },
+            {
+                "tick": 10,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "torso": {
+                    "pitch": 0.35
+                }
+            },
+            {
+                "tick": 16,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "torso": {
+                    "pitch": 0.05
+                }
+            },
+            {
+                "tick": 1,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "torso": {
+                    "yaw": -0.1
+                }
+            },
+            {
+                "tick": 10,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "torso": {
+                    "yaw": 0.1
+                }
+            },
+            {
+                "tick": 16,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "torso": {
+                    "yaw": -0.1
+                }
+            },
+            {
+                "tick": 1,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "pitch": -3.49
+                }
+            },
+            {
+                "tick": 4,
+                "easing": "EASEINQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "pitch": -2.8
+                }
+            },
+            {
+                "tick": 10,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "pitch": -0.175
+                }
+            },
+            {
+                "tick": 12,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "pitch": -0.3
+                }
+            },
+            {
+                "tick": 16,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "pitch": -0.85
+                }
+            },
+            {
+                "tick": 1,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "yaw": -0.35
+                }
+            },
+            {
+                "tick": 10,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "yaw": 0.0
+                }
+            },
+            {
+                "tick": 16,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "yaw": -0.35
+                }
+            },
+            {
+                "tick": 1,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "bend": -1.4
+                }
+            },
+            {
+                "tick": 10,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "bend": -0.15
+                }
+            },
+            {
+                "tick": 16,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "rightArm": {
+                    "bend": -1.55
+                }
+            },
+            {
+                "tick": 1,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "leftArm": {
+                    "pitch": -1.4
+                }
+            },
+            {
+                "tick": 10,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "leftArm": {
+                    "pitch": -0.6
+                }
+            },
+            {
+                "tick": 16,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "leftArm": {
+                    "pitch": -0.95
+                }
+            },
+            {
+                "tick": 1,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "leftArm": {
+                    "yaw": 0.3
+                }
+            },
+            {
+                "tick": 10,
+                "easing": "EASEOUTQUAD",
+                "turn": 0,
+                "leftArm": {
+                    "yaw": 0.15
+                }
+            },
+            {
+                "tick": 16,
+                "easing": "EASEINOUTQUAD",
+                "turn": 0,
+                "leftArm": {
+                    "yaw": 0.3
+                }
+            }
+        ]
+    }
+}
