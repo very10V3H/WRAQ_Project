@@ -2,6 +2,7 @@ package fun.wraq.process.system.expired;
 
 import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.system.tp.TpPass;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -56,11 +57,8 @@ public class ExpiredSystem {
     }
 
     public static @Nullable Calendar getStackExpiredDate(ItemStack stack) {
-        if (stack.getTagElement(Utils.MOD_ID) == null) {
-            return null;
-        }
-        CompoundTag tag = stack.getOrCreateTagElement(Utils.MOD_ID);
-        if (!tag.contains(EXPIRED_DATE_DATA_KEY)) {
+        CompoundTag tag = ItemNbt.vmd(stack);
+        if (tag == null || !tag.contains(EXPIRED_DATE_DATA_KEY)) {
             return null;
         }
         return Compute.castStringToCalendar(tag.getString(EXPIRED_DATE_DATA_KEY));
@@ -104,11 +102,11 @@ public class ExpiredSystem {
     }
 
     public static void addExpiredDateTooltips(ItemStack stack, List<Component> components) {
-        CompoundTag tag = stack.getOrCreateTagElement(Utils.MOD_ID);
         if (stack.getItem() instanceof TpPass) {
             return;
         }
-        if (tag.contains(EXPIRED_DATE_DATA_KEY)) {
+        CompoundTag tag = ItemNbt.vmd(stack);
+        if (tag != null && tag.contains(EXPIRED_DATE_DATA_KEY)) {
             SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
             Calendar expiredDate = Compute.castStringToCalendar(tag.getString(EXPIRED_DATE_DATA_KEY));
             ExpiredType expiredType = getExpiredType(stack);

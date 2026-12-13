@@ -89,7 +89,6 @@ public class ItemAndRate {
         int num = (int) Math.floor(rate);
         if (random.nextDouble() < rate) num ++;
         newStack.setCount(itemStack.getCount() * num);
-        newStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         InventoryOperation.giveItemStack(player, newStack);
     }
 
@@ -146,7 +145,6 @@ public class ItemAndRate {
         }
         ItemStack dropItemStack = new ItemStack(itemStack.getItem(), itemStack.getCount());
         handleRandomAttributeBeforeDrop(dropItemStack);
-        dropItemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         if (finalRate < 1 && rand.nextDouble() >= finalRate) return false;
         if (finalRate > 1) {
             dropItemStack.setCount((int) finalRate);
@@ -167,7 +165,6 @@ public class ItemAndRate {
 
     public static void send(Player player, ItemStack itemStack) {
         ItemStack dropItemStack = new ItemStack(itemStack.getItem(), itemStack.getCount());
-        dropItemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         InventoryOperation.giveItemStack(player, dropItemStack);
     }
 
@@ -186,7 +183,6 @@ public class ItemAndRate {
         }
         ItemStack dropItemStack = new ItemStack(itemStack.getItem(), itemStack.getCount());
         handleRandomAttributeBeforeDrop(dropItemStack);
-        dropItemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         if (finalRate < 1 && rand.nextDouble() >= finalRate) {
             return Items.AIR.getDefaultInstance();
         }
@@ -218,7 +214,6 @@ public class ItemAndRate {
 
     public static ItemEntity summonItemEntity(ItemStack itemStack, Vec3 pos, Level level, int pickUpDelay, boolean delta) {
         ItemEntity itemEntity = new ItemEntity(EntityType.ITEM, level);
-        itemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         itemEntity.setItem(itemStack);
         itemEntity.setPos(pos.add(0, 0.5, 0));
         itemEntity.setPickUpDelay(pickUpDelay);
@@ -243,7 +238,6 @@ public class ItemAndRate {
         }
         ItemStack dropItemStack = new ItemStack(itemStack.getItem());
         handleRandomAttributeBeforeDrop(dropItemStack);
-        dropItemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         if (finalRate < 1 && rand.nextDouble() >= finalRate) return false;
         if (finalRate > 1) {
             dropItemStack.setCount((int) finalRate);
@@ -265,7 +259,6 @@ public class ItemAndRate {
         }
         ItemStack dropItemStack = new ItemStack(itemStack.getItem());
         handleRandomAttributeBeforeDrop(dropItemStack);
-        dropItemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         if (finalRate < 1 && rand.nextDouble() >= finalRate) return;
         if (finalRate > 1) {
             dropItemStack.setCount((int) finalRate);
@@ -279,7 +272,6 @@ public class ItemAndRate {
     public static void summonBoundingItemEntity(Mob mob, ItemStack itemStack, Player player) {
         Random rand = new Random();
         ItemEntity itemEntity = new ItemEntity(EntityType.ITEM, mob.level());
-        itemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         itemEntity.setItem(itemStack);
         itemEntity.setPos(mob.position().add(0, 0.5, 0));
         itemEntity.setPickUpDelay(8);

@@ -170,12 +170,6 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
     }
 
     public static void tick(Level level, BlockPos pos, BlockState blockState, ForgingBlockEntity blockEntity) {
-        if (!level.isClientSide) {
-            for (int i = 0 ; i < blockEntity.itemStackHandler.getSlots() ; i ++) {
-                ItemStack stack = blockEntity.itemStackHandler.getStackInSlot(i);
-                stack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
-            }
-        }
         if (level.isClientSide()) {
             if (blockEntity.progress >= blockEntity.maxProgress) {
                 Player player = level.getNearestPlayer(TargetingConditions.DEFAULT, pos.getX(), pos.getY(), pos.getZ());

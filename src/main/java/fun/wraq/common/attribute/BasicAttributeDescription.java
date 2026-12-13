@@ -9,6 +9,7 @@ import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.forge.ForgeRandomEquip;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.customized.WraqUniformCurios;
@@ -39,6 +40,7 @@ import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.client.event.RenderTooltipEvent;
+import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -58,10 +60,7 @@ public class BasicAttributeDescription {
         Item item = itemStack.getItem();
         if (item instanceof WraqCurios) index = 5;
         if (item instanceof SevenShadePiece) index = 6;
-        if (!(item instanceof WraqCurios || item instanceof WraqUniformCurios
-                || item instanceof SevenShadePiece || item instanceof WraqPassiveEquip
-                || item instanceof WraqPickaxe || item instanceof WraqMainHandEquip
-                || item instanceof WraqArmor)
+        if (!isAttributeSectionItem(item)
                 && itemStack.getTagElement(Utils.MOD_ID) == null
                 && !Utils.offHandTag.containsKey(item)) {
             return;
@@ -69,7 +68,11 @@ public class BasicAttributeDescription {
         if (event.getTooltipElements().size() < 5) {
             return;
         }
-        CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
+        // 只读：没有 vmd tag 时使用临时空 tag，绝不写入物品
+        CompoundTag data = ItemNbt.vmd(itemStack);
+        if (data == null) {
+            data = new CompoundTag();
+        }
 
         if (Screen.hasAltDown() || Screen.hasShiftDown() || Screen.hasControlDown()) {
             event.setMaxWidth(-1);
@@ -838,7 +841,11 @@ public class BasicAttributeDescription {
                                                             List<Either<FormattedText, TooltipComponent>> components,
                                                             boolean previewQuality) {
         Item item = itemStack.getItem();
-        CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
+        // 只读：没有 vmd tag 时使用临时空 tag，绝不写入物品
+        CompoundTag data = ItemNbt.vmd(itemStack);
+        if (data == null) {
+            data = new CompoundTag();
+        }
         double traditionalEquipBaseValue
                 = ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, map, null, computeTier);
         double exBaseAttributeValue = ExBaseAttributeValueEquip.getExBaseAttributeValue(itemStack, map);
@@ -907,7 +914,11 @@ public class BasicAttributeDescription {
                                                           LocalPlayer localPlayer, boolean acceptForge,
                                                           Style forgeValueStyle) {
         Item item = itemStack.getItem();
-        CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
+        // 只读：没有 vmd tag 时使用临时空 tag，绝不写入物品
+        CompoundTag data = ItemNbt.vmd(itemStack);
+        if (data == null) {
+            data = new CompoundTag();
+        }
         if (map.containsKey(item) || data.contains(curiosAttributeTag)) {
             double value;
             int xpLevel = localPlayer.experienceLevel;
@@ -965,7 +976,11 @@ public class BasicAttributeDescription {
     /** 图鉴内显示五档品质数值时，读取未乘品质倍率的基础值。 */
     private static double rawAttributeValue(ItemStack itemStack, Map<Item, Double> map, String randomAttributeTagKey) {
         Item item = itemStack.getItem();
-        CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
+        // 只读：没有 vmd tag 时使用临时空 tag，绝不写入物品
+        CompoundTag data = ItemNbt.vmd(itemStack);
+        if (data == null) {
+            data = new CompoundTag();
+        }
         if (map.containsKey(item)) {
             return ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, map, null, false);
         }
@@ -1042,7 +1057,10 @@ public class BasicAttributeDescription {
     private static void handleRandomAttributeRate(ItemStack equip, String attributeType, MutableComponent mutableComponent) {
         Item curios = equip.getItem();
         if (curios instanceof RandomCurios randomCurios) {
-            CompoundTag data = equip.getOrCreateTagElement(Utils.MOD_ID);
+            CompoundTag data = ItemNbt.vmd(equip);
+            if (data == null) {
+                return;
+            }
             double rate = data.getDouble(attributeType);
             if (rate == 0) {
                 return;
@@ -1066,5 +1084,22 @@ public class BasicAttributeDescription {
     public static String getDecimal(double value, int scale) {
         if (Math.abs(value) >= 10) return String.format("%.0f", value);
         return BigDecimal.valueOf(value).setScale(scale, RoundingMode.HALF_UP).stripTrailingZeros().toString();
+    }
+
+    /**
+     * 即使物品没有任何 vmd tag，也应当展示基础属性区块的类别。
+     * <p>
+     * 宝石、Curios（含直接实现 ICurioItem 的首饰）以及武器/护甲/饰品表中的物品，
+     * 其属性全部来自 Utils 的静态属性表，无需（也不应）为此在物品上创建空 vmd tag。
+     */
+    private static boolean isAttributeSectionItem(Item item) {
+        return item instanceof WraqCurios || item instanceof WraqUniformCurios
+                || item instanceof SevenShadePiece || item instanceof WraqPassiveEquip
+                || item instanceof WraqPickaxe || item instanceof WraqMainHandEquip
+                || item instanceof WraqArmor
+                || item instanceof WraqGem // 宝石与被动宝石（WraqPassiveGem extends WraqGem）
+                || item instanceof ICurioItem // 直接实现 ICurioItem 的首饰：黑城堡三手镯、跑酷手套等
+                || Utils.weaponList.contains(item) || Utils.armorList.contains(item)
+                || Utils.curiosList.contains(item);
     }
 }

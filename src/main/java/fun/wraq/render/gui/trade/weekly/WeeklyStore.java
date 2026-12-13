@@ -107,7 +107,6 @@ public class WeeklyStore {
         }
         for (Integer i : indexSet) {
             ItemStack stack = new ItemStack(from.get(i).getItem(), from.get(i).getCount() * count);
-            stack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
             target.add(stack);
         }
         return target;

@@ -4,10 +4,11 @@ import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Name;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.MySound;
-import fun.wraq.common.util.Utils;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.WraqItem;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
@@ -35,17 +36,20 @@ public abstract class CountPassiveComsumableItem extends WraqItem {
     @Override
     public void appendHoverText(ItemStack itemStack, @Nullable Level level,
                                 List<Component> components, TooltipFlag tooltipFlag) {
+        CompoundTag tag = ItemNbt.vmd(itemStack);
+        int usedCount = tag == null ? 0 : tag.getInt(COUNT_KEY);
         components.add(Te.s(" 剩余可用:",
-                maxCount - itemStack.getOrCreateTagElement(Utils.MOD_ID).getInt(COUNT_KEY), ChatFormatting.AQUA,
+                maxCount - usedCount, ChatFormatting.AQUA,
                 "/", maxCount, CustomStyle.styleOfMoon));
         super.appendHoverText(itemStack, level, components, tooltipFlag);
     }
 
     public static void addCount(ItemStack itemStack, Player player) {
-        itemStack.getOrCreateTagElement(Utils.MOD_ID).putInt(COUNT_KEY,
-                itemStack.getOrCreateTagElement(Utils.MOD_ID).getInt(COUNT_KEY) + 1);
+        CompoundTag tag = ItemNbt.vmd(itemStack);
+        int count = (tag == null ? 0 : tag.getInt(COUNT_KEY)) + 1;
+        ItemNbt.vmdOrCreate(itemStack).putInt(COUNT_KEY, count);
         CountPassiveComsumableItem item = (CountPassiveComsumableItem) itemStack.getItem();
-        if (itemStack.getOrCreateTagElement(Utils.MOD_ID).getInt(COUNT_KEY) >= item.maxCount) {
+        if (count >= item.maxCount) {
             Compute.sendFormatMSG(player, Te.s("消耗品", CustomStyle.styleOfGold),
                     Te.s(itemStack, "已使用完毕"));
             itemStack.shrink(1);

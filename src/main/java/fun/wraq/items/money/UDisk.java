@@ -4,6 +4,7 @@ import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.MySound;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.TeamPackets.ScreenSetS2CPacket;
@@ -11,6 +12,7 @@ import fun.wraq.process.system.element.piece.ElementPieceData;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.WraqItem;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
@@ -80,7 +82,8 @@ public class UDisk extends WraqItem {
     }
 
     public static boolean getElementCollectionStatus(ItemStack stack) {
-        return stack.getOrCreateTagElement(Utils.MOD_ID).getBoolean(STATUS);
+        CompoundTag tag = ItemNbt.vmd(stack);
+        return tag != null && tag.getBoolean(STATUS);
     }
 
     @Override

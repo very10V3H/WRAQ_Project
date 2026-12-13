@@ -1,5 +1,6 @@
 package fun.wraq.common.equip.impl;
 
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Style;
@@ -29,7 +30,8 @@ public interface ExBaseAttributeValueEquip {
         if (!stack.getOrCreateTagElement(Utils.MOD_ID).contains(EX_BASE_ATTRIBUTE_DATA_KEY)) {
             stack.getOrCreateTagElement(Utils.MOD_ID).put(EX_BASE_ATTRIBUTE_DATA_KEY, new CompoundTag());
         }
-        return stack.getOrCreateTagElement(Utils.MOD_ID).getCompound(EX_BASE_ATTRIBUTE_DATA_KEY);
+        CompoundTag vmd = ItemNbt.vmd(stack);
+        return vmd == null ? new CompoundTag() : vmd.getCompound(EX_BASE_ATTRIBUTE_DATA_KEY);
     }
 
     static void forgeThisTypeEquip(ItemStack itemStack, Map<Item, Double> attributeMap, int forgeTier) {

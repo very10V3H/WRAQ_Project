@@ -56,7 +56,6 @@ public class LotteryHoe extends SwordItem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
-        stack.getOrCreateTagElement(Utils.MOD_ID);
         Style style = CustomStyle.styleOfPurpleIron;
         components.add(Component.literal("器灵                   ").withStyle(CustomStyle.styleOfSakura).append(Component.literal("长剑").withStyle(style)));
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);

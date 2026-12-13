@@ -2,6 +2,7 @@ package fun.wraq.process.system.tp;
 
 import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.WraqItem;
@@ -33,8 +34,8 @@ public class TpPass extends WraqItem {
         components.add(Te.s(" 由天空城发行的", "传送中枢", CustomStyle.styleOfEnd, "通票"));
         components.add(Te.s(" 可在有效期内无限次使用", "传送中枢", CustomStyle.styleOfEnd));
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-        CompoundTag tag = itemStack.getOrCreateTagElement(Utils.MOD_ID);
-        if (tag.contains(EXPIRED_DATE_DATA_KEY)) {
+        CompoundTag tag = ItemNbt.vmd(itemStack);
+        if (tag != null && tag.contains(EXPIRED_DATE_DATA_KEY)) {
             Calendar expiredDate = Compute.castStringToCalendar(tag.getString(EXPIRED_DATE_DATA_KEY));
             if (isValid(itemStack)) {
                 components.add(Te.s(" 在",
@@ -57,8 +58,8 @@ public class TpPass extends WraqItem {
     public static final String EXPIRED_DATE_DATA_KEY = "ExpiredDate";
     public static boolean isValid(ItemStack stack) {
         Calendar calendar = Calendar.getInstance();
-        CompoundTag tag = stack.getOrCreateTagElement(Utils.MOD_ID);
-        if (tag.contains(EXPIRED_DATE_DATA_KEY)) {
+        CompoundTag tag = ItemNbt.vmd(stack);
+        if (tag != null && tag.contains(EXPIRED_DATE_DATA_KEY)) {
             Calendar recordDate = Compute.castStringToCalendar(tag.getString(EXPIRED_DATE_DATA_KEY));
             return recordDate.after(calendar);
         } else {

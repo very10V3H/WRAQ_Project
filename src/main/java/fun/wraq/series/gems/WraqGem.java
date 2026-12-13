@@ -107,7 +107,6 @@ public class WraqGem extends Item {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
-        stack.getOrCreateTagElement(Utils.MOD_ID);
         Style style = hoverStyle;
         components.add(oneLineDescription);
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);

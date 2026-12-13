@@ -1,9 +1,11 @@
 package fun.wraq.series.secret;
 
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import fun.wraq.series.WraqItem;
 import net.minecraft.ChatFormatting;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -53,7 +55,8 @@ public class SecretKey extends WraqItem {
     private static final String USED_COUNT_DATA_KEY = "UsedCount";
 
     private static int getUsedCount(ItemStack stack) {
-        return stack.getOrCreateTagElement(Utils.MOD_ID).getInt(USED_COUNT_DATA_KEY);
+        CompoundTag tag = ItemNbt.vmd(stack);
+        return tag == null ? 0 : tag.getInt(USED_COUNT_DATA_KEY);
     }
 
     private static void setUsedCount(ItemStack stack, int count) {

@@ -3,6 +3,7 @@ package fun.wraq.series.instance.series.harbinger.weapon;
 import fun.wraq.blocks.entity.Decomposable;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.multiblockactive.rightclick.drive.EnhanceCondition;
 import fun.wraq.process.func.multiblockactive.rightclick.drive.EnhanceOperation;
@@ -10,6 +11,7 @@ import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.WraqItem;
 import fun.wraq.series.instance.series.harbinger.HarbingerItems;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
@@ -60,7 +62,8 @@ public class HarbingerWeaponMaterial extends WraqItem implements Decomposable {
     }
 
     public static int getQualityTier(ItemStack stack) {
-        return stack.getOrCreateTagElement(Utils.MOD_ID).getInt(TIER_KEY);
+        CompoundTag tag = ItemNbt.vmd(stack);
+        return tag == null ? 0 : tag.getInt(TIER_KEY);
     }
 
     public static void setQualityTier(ItemStack stack, int tier) {

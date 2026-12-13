@@ -6,6 +6,7 @@ import fun.wraq.common.equip.WraqCurios;
 import fun.wraq.common.fast.Name;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.Utils;
 import fun.wraq.customized.UniformItems;
 import fun.wraq.events.mob.loot.RandomLootEquip;
@@ -111,7 +112,6 @@ public class InventoryCheck {
                                 Te.s("以下物品属性已修复:", itemStack.getDisplayName()));
                     }
                 }
-                itemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
                 CountPassiveComsumableItem.onCheck(player, itemStack);
             }
             WraqCurios.CuriosAttribute.getDistinctCuriosList(player).forEach(stack -> {
@@ -159,7 +159,8 @@ public class InventoryCheck {
     }
 
     public static String getOwnerTag(ItemStack itemStack) {
-        return itemStack.getOrCreateTagElement(Utils.MOD_ID).getString(InventoryCheck.owner);
+        CompoundTag data = ItemNbt.vmd(itemStack);
+        return data == null ? "" : data.getString(InventoryCheck.owner);
     }
 
     public static boolean containOwnerTag(ItemStack itemStack) {

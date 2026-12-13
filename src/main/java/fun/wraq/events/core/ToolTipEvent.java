@@ -10,6 +10,7 @@ import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
+import fun.wraq.common.util.ToolTipUtils;
 import fun.wraq.items.misc.PocketItem;
 import fun.wraq.process.func.plan.SimpleTierPaper;
 import fun.wraq.process.system.cooking.CookingValue;
@@ -40,7 +41,7 @@ public class ToolTipEvent {
         ItemStack stack = event.getItemStack();
         Item item = stack.getItem();
         List<Component> tooltip = event.getToolTip();
-        stack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
+        ToolTipUtils.hideVanillaAttributeLines(tooltip);
         if (stack.is(ModItems.NOTE_PAPER.get())) {
             event.getToolTip().add(Component.literal(" 置于背包以获取").withStyle(ChatFormatting.WHITE).
                     append(Component.literal("副本奖励").withStyle(ChatFormatting.AQUA)));
@@ -74,9 +75,6 @@ public class ToolTipEvent {
             event.getToolTip().add(Component.literal(" 用于装备的24+增幅").withStyle(CustomStyle.styleOfWorld));
         }
         if (stack.getTagElement(Utils.MOD_ID) != null) {
-            if (item instanceof SwordItem || item instanceof BowItem || item instanceof ArmorItem || item instanceof PickaxeItem) {
-                stack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
-            }
             CompoundTag data = stack.getOrCreateTagElement(Utils.MOD_ID);
             if (stack.is(ModItems.BREWING_NOTE.get())) {
                 Component[] Name = {

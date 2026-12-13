@@ -528,7 +528,6 @@ public final class IllustrateData {
      */
     public static ItemStack prepareStack(Item item) {
         ItemStack itemStack = item.getDefaultInstance();
-        itemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
         data.putBoolean(Illustrate.DISPLAY_FLAG, true);
         return itemStack;

@@ -100,7 +100,6 @@ public class InjectBlockScreen extends AbstractContainerScreen<fun.wraq.render.g
 
                 ItemStack getItem = recipe.getProduct().getDefaultInstance();
                 getItem.getOrCreateTagElement(Utils.MOD_ID).merge(injectedItem.getOrCreateTagElement(Utils.MOD_ID));
-                getItem.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
                 Compute.forgingHoverName(getItem);
 
                 guiGraphics.renderFakeItem(neededMaterial, x + X1, y + Y1);

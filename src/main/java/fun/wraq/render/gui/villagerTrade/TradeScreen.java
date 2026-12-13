@@ -218,7 +218,6 @@ public class TradeScreen extends WraqScreen {
     }
 
     private void renderTradeRecipe(ItemStack targetItemStack, int i, int x, int y, GuiGraphics guiGraphics, int xOffset) {
-        targetItemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
         guiGraphics.renderItem(targetItemStack,
                 this.width / 2 - 100 - 33 + 206 + xOffset,
                 this.height / 2 - 75 + 32 * i);
@@ -245,7 +244,6 @@ public class TradeScreen extends WraqScreen {
         if (recipeList.size() <= 3) {
             for (int j = 0; j < recipeList.size(); j++) {
                 ItemStack material = recipeList.get(j);
-                material.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
                 guiGraphics.renderItem(material,
                         this.width / 2 - 100 - 33 + 150 - j * 28 + xOffset,
                         this.height / 2 - 75 + 32 * i);
@@ -306,7 +304,6 @@ public class TradeScreen extends WraqScreen {
             }
             for (int j = 1; j < 3; j++) {
                 ItemStack material = recipeList.get((ClientUtils.clientPlayerTick / 30 + j) % recipeList.size());
-                material.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
                 guiGraphics.renderItem(material,
                         this.width / 2 - 100 - 33 + 150 - j * 28 + xOffset, this.height / 2 - 75 + 32 * i);
                 if (x > this.width / 2 - 100 - 33 + 150 - j * 28 + xOffset && x < this.width / 2 - 100 - 33 + 16 + 150 - j * 28 + xOffset

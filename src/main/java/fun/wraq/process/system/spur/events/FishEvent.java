@@ -27,9 +27,6 @@ public class FishEvent {
     @SubscribeEvent
     public static void fish(ItemFishedEvent event) {
         ItemStack dropItem = event.getDrops().get(0);
-        event.getDrops().forEach(stack -> {
-            stack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
-        });
         event.getDrops().set(0, dropItem);
         Player player = event.getEntity();
         if (player.level().isClientSide) return;

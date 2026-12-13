@@ -29,7 +29,6 @@ public class FixBackpackCommand implements Command<CommandSourceStack> {
             UUID uuid = wrapper.getContentsUuid().get();
             InventoryHandler inventoryHandler = wrapper.getInventoryHandler();
             InventoryHelper.iterate(inventoryHandler, ((integer, itemStack) -> {
-                itemStack.hideTooltipPart(ItemStack.TooltipPart.MODIFIERS);
                 if (!InventoryCheck.getBoundingList().contains(itemStack.getItem())) {
                     InventoryCheck.removeOwnerTagDirect(itemStack);
                 }

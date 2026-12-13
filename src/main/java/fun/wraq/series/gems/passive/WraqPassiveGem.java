@@ -1,7 +1,6 @@
 package fun.wraq.series.gems.passive;
 
 import fun.wraq.common.util.ComponentUtils;
-import fun.wraq.common.util.Utils;
 import fun.wraq.series.gems.WraqGem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -24,7 +23,6 @@ public abstract class WraqPassiveGem extends WraqGem {
 
     @Override
     public void appendHoverText(ItemStack stack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
-        stack.getOrCreateTagElement(Utils.MOD_ID);
         Style style = hoverStyle;
         components.add(oneLineDescription);
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);

@@ -20,238 +20,297 @@ public class ComponentUtils {
     public static class AttributeDescription {
 
         public static Component expUp(String content) {
-            return Component.literal(Utils.Emoji.ExpUp + " " + content + "经验加成").withStyle(ChatFormatting.LIGHT_PURPLE);
+            return AttributeIcons.line(AttributeIcons.EXPUP, " ", content, "经验加成")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE);
         }
 
         public static Component maxHealth(String content) {
-            return Component.literal(Utils.Emoji.Health + " " + content + "最大生命值").withStyle(ChatFormatting.GREEN);
+            return AttributeIcons.line(AttributeIcons.MAXHEALTH, " ", content, "最大生命值")
+                    .withStyle(ChatFormatting.GREEN);
+        }
+
+        /**
+         * 与 {@link #maxHealth(String)} 等价，但内容本身就是带样式的 Component 片段
+         * （例如技能描述里的倍率片段，括号需要单独着色）。
+         * 整体套 GREEN，片段内部显式指定的颜色（如 AQUA 的公式括号）会覆盖外层的绿色。
+         */
+        public static Component maxHealth(Component content) {
+            return AttributeIcons.line(AttributeIcons.MAXHEALTH, " ", content, "最大生命值")
+                    .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component healValue(String content) {
-            return Component.literal(Utils.Emoji.Health + " " + content + "治疗量").withStyle(ChatFormatting.GREEN);
+            return AttributeIcons.line(AttributeIcons.HEALPOWER, " ", content, "治疗量")
+                    .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component lossHealth(String content) {
-            return Component.literal(Utils.Emoji.Health + " " + content + "已损失生命值").withStyle(ChatFormatting.DARK_GREEN);
+            return AttributeIcons.line(AttributeIcons.MAXHEALTH, " ", content, "已损失生命值")
+                    .withStyle(ChatFormatting.DARK_GREEN);
         }
 
         public static Component swiftness(String content) {
-            return Component.literal(Utils.Emoji.Swiftness + " " + content + "迅捷").withStyle(ChatFormatting.GREEN);
+            return AttributeIcons.line(AttributeIcons.SWIFT, " ", content, "迅捷")
+                    .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component movementSpeed(String content) {
-            return Component.literal(Utils.Emoji.Speed + " " + content + "移动速度").withStyle(ChatFormatting.GREEN);
+            return AttributeIcons.line(AttributeIcons.SPEED, " ", content, "移动速度")
+                    .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component toughness(String content) {
-            return Component.literal(Utils.Emoji.Speed + " " + content + "韧性").withStyle(CustomStyle.styleOfEnd);
+            return AttributeIcons.line(AttributeIcons.SPEED, " ", content, "韧性")
+                    .withStyle(CustomStyle.styleOfEnd);
         }
 
         public static Component movementSpeedWithoutBattle(String content) {
-            return Component.literal(Utils.Emoji.Speed + " " + content + "脱战移动速度").withStyle(ChatFormatting.GREEN);
+            return AttributeIcons.line(AttributeIcons.SPEED, " ", content, "脱战移动速度")
+                    .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component exMovementSpeed(String content) {
-            return Component.literal(Utils.Emoji.Speed + " " + content + "额外移动速度").withStyle(ChatFormatting.GREEN);
+            return AttributeIcons.line(AttributeIcons.SPEED, " ", content, "额外移动速度")
+                    .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component movementSpeedDecrease(String content) {
-            return Component.literal(Utils.Emoji.Speed + " " + content + "移动速度").withStyle(ChatFormatting.RED);
+            return AttributeIcons.line(AttributeIcons.SPEED, " ", content, "移动速度")
+                    .withStyle(ChatFormatting.RED);
         }
 
         public static Component manaDamage(String content) {
-            return Component.literal(Utils.Emoji.Mana + " " + content + "魔法攻击").withStyle(ChatFormatting.LIGHT_PURPLE);
+            return AttributeIcons.line(AttributeIcons.MANADAMAGE, " ", content, "魔法攻击")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE);
         }
 
         public static Component manaCost(String content) {
-            return Component.literal(Utils.Emoji.ManaCost + " " + content + "法力消耗").withStyle(ChatFormatting.LIGHT_PURPLE);
+            return AttributeIcons.line(AttributeIcons.MANACOST, " ", content, "法力消耗")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE);
         }
 
         public static Component exManaDamage(String content) {
-            return Component.literal(Utils.Emoji.Mana + " " + content + "额外魔法攻击").withStyle(ChatFormatting.LIGHT_PURPLE);
+            return AttributeIcons.line(AttributeIcons.MANADAMAGE, " ", content, "额外魔法攻击")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE);
         }
 
         public static Component manaRecover(String content) {
-            return Component.literal(Utils.Emoji.ManaRecover + " " + content + "法力回复").withStyle(ChatFormatting.LIGHT_PURPLE);
+            return AttributeIcons.line(AttributeIcons.MANAREPLY, " ", content, "法力回复")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE);
         }
 
         public static Component health(String content) {
-            return Component.literal(Utils.Emoji.Health + " " + content + "生命值").withStyle(ChatFormatting.GREEN);
+            return AttributeIcons.line(AttributeIcons.MAXHEALTH, " ", content, "生命值")
+                    .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component defence(String content) {
-            return Component.literal(Utils.Emoji.Defence + " " + content + "护甲").withStyle(ChatFormatting.GRAY);
+            return AttributeIcons.line(AttributeIcons.DEFENCE, " ", content, "护甲")
+                    .withStyle(ChatFormatting.GRAY);
         }
 
         public static Component damageDirectDecrease(String content) {
-            return Component.literal(Utils.Emoji.Defence + " " + content + "伤害减免").withStyle(CustomStyle.styleOfStone);
+            return AttributeIcons.line(AttributeIcons.DEFENCE, " ", content, "伤害减免")
+                    .withStyle(CustomStyle.styleOfStone);
         }
 
         public static Component healAmplification(String content) {
-            return Component.literal(Utils.Emoji.HealthAmplification + " " + content + "治疗强度").withStyle(CustomStyle.styleOfHealth);
+            return AttributeIcons.line(AttributeIcons.HEALPOWER, " ", content, "治疗强度")
+                    .withStyle(CustomStyle.styleOfHealth);
         }
 
         public static Component healthRecover(String content) {
-            return Component.literal(Utils.Emoji.HealthRecover + " " + content + "生命回复").withStyle(CustomStyle.styleOfHealth);
+            return AttributeIcons.line(AttributeIcons.HEALTHRECOVER, " ", content, "生命回复")
+                    .withStyle(CustomStyle.styleOfHealth);
         }
 
         public static Component manaDefence(String content) {
-            return Component.literal(Utils.Emoji.Defence + " " + content + "魔法抗性").withStyle(ChatFormatting.BLUE);
+            return AttributeIcons.line(AttributeIcons.MANADEFENCE, " ", content, "魔法抗性")
+                    .withStyle(ChatFormatting.BLUE);
         }
 
         public static Component exAttackDamage(String content) {
-            return Component.literal(Utils.Emoji.Sword + " " + content + "额外攻击力").withStyle(ChatFormatting.YELLOW);
+            return AttributeIcons.line(AttributeIcons.ATTACK, " ", content, "额外攻击力")
+                    .withStyle(ChatFormatting.YELLOW);
         }
 
         public static Component defencePenetration(String content) {
-            return Component.literal(Utils.Emoji.Defence + " " + content + "护甲穿透").withStyle(ChatFormatting.GRAY);
+            return AttributeIcons.line(AttributeIcons.BREAKDEFENCE, " ", content, "护甲穿透")
+                    .withStyle(ChatFormatting.GRAY);
         }
 
         public static Component critDamage(String content) {
-            return Component.literal(Utils.Emoji.CritDamage + " " + content + "暴击伤害").withStyle(ChatFormatting.BLUE);
+            return AttributeIcons.line(AttributeIcons.CRITDAMAGE, " ", content, "暴击伤害")
+                    .withStyle(ChatFormatting.BLUE);
         }
 
         public static Component critRate(String content) {
-            return Component.literal(Utils.Emoji.CritRate + " " + content + "暴击几率").withStyle(ChatFormatting.LIGHT_PURPLE);
+            return AttributeIcons.line(AttributeIcons.CRITRATE, " ", content, "暴击几率")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE);
         }
 
         /** 普通伤害（精通等通用伤害加成） */
         public static Component commonDamage(String content) {
-            return Component.literal(Utils.Emoji.Sword + " " + content + "普通伤害")
+            return AttributeIcons.line(AttributeIcons.ATTACK, " ", content, "普通伤害")
                     .withStyle(CustomStyle.styleOfPower);
         }
 
         /** 受到伤害提升（如双刃剑的负面部分） */
         public static Component damageTaken(String content) {
-            return Component.literal(Utils.Emoji.Defence + " " + content + "受到伤害")
+            return AttributeIcons.line(AttributeIcons.DEFENCE, " ", content, "受到伤害")
                     .withStyle(ChatFormatting.RED);
         }
 
         /** 击杀回复等非面板直接属性 */
         public static Component killHeal(String content) {
-            return Component.literal(Utils.Emoji.Health + " " + content)
+            return AttributeIcons.line(AttributeIcons.HEALSTEAL, " ", content)
                     .withStyle(CustomStyle.styleOfHealth);
         }
 
         public static Component finalDamage(String content) {
-            return Component.literal(Utils.Emoji.Sword + " " + content + "最终伤害")
+            return AttributeIcons.line(AttributeIcons.ATTACK, " ", content, "最终伤害")
                     .withStyle(CustomStyle.styleOfPower);
         }
 
         public static Component skillDamage(String content) {
-            return Component.literal(Utils.Emoji.Mana + " " + content + "技能伤害")
+            return AttributeIcons.line(AttributeIcons.MANADAMAGE, " ", content, "技能伤害")
                     .withStyle(CustomStyle.styleOfMana);
         }
 
         public static Component shieldPower(String content) {
-            return Component.literal(Utils.Emoji.Defence + " " + content + "护盾强度")
+            return AttributeIcons.line(AttributeIcons.DEFENCE, " ", content, "护盾强度")
                     .withStyle(ChatFormatting.AQUA);
         }
 
         public static Component dodgeRate(String content) {
-            return Component.literal(Utils.Emoji.Lucky + " " + content + "闪避几率")
+            return AttributeIcons.line(AttributeIcons.DODGE, " ", content, "闪避几率")
                     .withStyle(CustomStyle.styleOfFlexible);
         }
 
         public static Component experienceBonus(String content) {
-            return Component.literal(Utils.Emoji.ExpUp + " " + content + "经验加成")
+            return AttributeIcons.line(AttributeIcons.EXPUP, " ", content, "经验加成")
                     .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component extraProduce(String content) {
-            return Component.literal(Utils.Emoji.Lucky + " " + content + "额外产出")
+            return AttributeIcons.line(AttributeIcons.LUCK, " ", content, "额外产出")
                     .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component miningSpeed(String content) {
-            return Component.literal(Utils.Emoji.Sword + " " + content + "挖掘速度")
+            return AttributeIcons.line(AttributeIcons.EQUIP, " ", content, "挖掘速度")
                     .withStyle(ChatFormatting.GOLD);
         }
 
         public static Component equipmentPower(String content) {
-            return Component.literal(Utils.Emoji.Suit + " " + content + "装备效果")
+            return AttributeIcons.line(AttributeIcons.EQUIP, " ", content, "装备效果")
                     .withStyle(ChatFormatting.AQUA);
         }
 
         public static Component slowResist(String content) {
-            return Component.literal(Utils.Emoji.Swiftness + " " + content + "减速免疫")
+            return AttributeIcons.line(AttributeIcons.SWIFT, " ", content, "减速免疫")
                     .withStyle(CustomStyle.styleOfFlexible);
         }
 
         public static Component firstStrike(String content) {
-            return Component.literal(Utils.Emoji.Sword + " " + content + "先手伤害")
+            return AttributeIcons.line(AttributeIcons.ATTACK, " ", content, "先手伤害")
                     .withStyle(CustomStyle.styleOfPower);
         }
 
         public static Component thorns(String content) {
-            return Component.literal(Utils.Emoji.Defence + " " + content + "反伤")
+            return AttributeIcons.line(AttributeIcons.DEFENCE, " ", content, "反伤")
                     .withStyle(ChatFormatting.RED);
         }
 
         public static Component attackDamage(String content) {
-            return Component.literal(Utils.Emoji.Sword + " " + content + "攻击力").withStyle(ChatFormatting.YELLOW);
+            return AttributeIcons.line(AttributeIcons.ATTACK, " ", content, "攻击力")
+                    .withStyle(ChatFormatting.YELLOW);
         }
 
         /** 适应之力：物理形态使用 styleOfPower，法术形态使用 styleOfMana。 */
         public static Component adaptivePower(String content, boolean spell) {
-            return Component.literal((spell ? Utils.Emoji.Mana : Utils.Emoji.Sword) + " " + content + "适应之力")
+            return AttributeIcons.line(spell ? AttributeIcons.MANADAMAGE : AttributeIcons.ATTACK,
+                            " ", content, "适应之力")
                     .withStyle(spell ? CustomStyle.styleOfMana : CustomStyle.styleOfPower);
         }
 
         public static Component manaPenetration(String content) {
-            return Component.literal(Utils.Emoji.Defence + " " + content + "法术穿透").withStyle(ChatFormatting.BLUE);
+            return AttributeIcons.line(AttributeIcons.BREAKDEFENCE_MANA, " ", content, "法术穿透")
+                    .withStyle(ChatFormatting.BLUE);
         }
 
         public static Component releaseSpeed(String content) {
-            return Component.literal(Utils.Emoji.CoolDown + " " + content + "技能急速").withStyle(ChatFormatting.AQUA);
+            return AttributeIcons.line(AttributeIcons.COOLDOWN, " ", content, "技能急速")
+                    .withStyle(ChatFormatting.AQUA);
         }
 
         public static Component coolDown(String content) {
-            return Component.literal(Utils.Emoji.CoolDown + " " + content + "技能急速").withStyle(ChatFormatting.AQUA);
+            return AttributeIcons.line(AttributeIcons.COOLDOWN, " ", content, "技能急速")
+                    .withStyle(ChatFormatting.AQUA);
         }
 
         public static Component healthSteal(String content) {
-            return Component.literal(Utils.Emoji.HealSteal + " " + content + "生命偷取").withStyle(ChatFormatting.RED);
+            return AttributeIcons.line(AttributeIcons.HEALSTEAL, " ", content, "生命偷取")
+                    .withStyle(ChatFormatting.RED);
         }
 
         public static Component skillHealthSteal(String content) {
-            return Component.literal(Utils.Emoji.HealSteal + " " + content + "全能吸血").withStyle(CustomStyle.styleOfField);
+            return AttributeIcons.line(AttributeIcons.HEALSTEAL, " ", content, "全能吸血")
+                    .withStyle(CustomStyle.styleOfField);
         }
 
         public static Component manaHealSteal(String content) {
-            return Component.literal(Utils.Emoji.HealSteal + " " + content + "法术吸血").withStyle(CustomStyle.styleOfMana);
+            return AttributeIcons.line(AttributeIcons.MANA_HEALSTEAL, " ", content, "法术吸血")
+                    .withStyle(CustomStyle.styleOfMana);
         }
 
         public static Component maxMana(String content) {
-            return Component.literal(Utils.Emoji.MaxMana + " " + content + "最大法力值").withStyle(CustomStyle.styleOfMana);
+            return AttributeIcons.line(AttributeIcons.MAXMANA, " ", content, "最大法力值")
+                    .withStyle(CustomStyle.styleOfMana);
         }
 
         public static Component manaValue(String content) {
-            return Component.literal(Utils.Emoji.MaxMana + " " + content + "法力值").withStyle(CustomStyle.styleOfMana);
+            return AttributeIcons.line(AttributeIcons.MAXMANA, " ", content, "法力值")
+                    .withStyle(CustomStyle.styleOfMana);
         }
 
         public static Component exHealth(String content) {
-            return Component.literal(Utils.Emoji.Health + " " + content + "额外生命值").withStyle(ChatFormatting.GREEN);
+            return AttributeIcons.line(AttributeIcons.MAXHEALTH, " ", content, "额外生命值")
+                    .withStyle(ChatFormatting.GREEN);
         }
 
         public static Component attackRange(String content) {
-            return Component.literal(Utils.Emoji.AttackRange + " " + content + "攻击距离").withStyle(CustomStyle.styleOfSea);
+            return AttributeIcons.line(AttributeIcons.ATTACKRANGE, " ", content, "攻击距离")
+                    .withStyle(CustomStyle.styleOfSea);
         }
 
         public static Component attackDamageValue(String content) {
-            return Component.literal(Utils.Emoji.Sword + " " + content + "物理伤害").withStyle(ChatFormatting.YELLOW);
+            return AttributeIcons.line(AttributeIcons.ATTACK, " ", content, "物理伤害")
+                    .withStyle(ChatFormatting.YELLOW);
         }
 
         public static Component manaDamageValue(String content) {
-            return Component.literal(Utils.Emoji.Mana + " " + content + "魔法伤害").withStyle(ChatFormatting.LIGHT_PURPLE);
+            return AttributeIcons.line(AttributeIcons.MANADAMAGE, " ", content, "魔法伤害")
+                    .withStyle(ChatFormatting.LIGHT_PURPLE);
         }
 
         public static Component getAttackSpeed(String content) {
-            return Te.s(Utils.Emoji.AttackSpeed + " " + content + "攻击速度", CustomStyle.styleOfFlexible);
+            return AttributeIcons.line(AttributeIcons.ATTACKSPEED, " ", content, "攻击速度")
+                    .withStyle(CustomStyle.styleOfFlexible);
+        }
+
+        /**
+         * 与 {@link #getAttackSpeed(String)} 等价，但内容本身就是带样式的 Component 片段
+         * （例如技能描述里的倍率片段，括号需要单独着色）。
+         */
+        public static Component getAttackSpeed(Component content) {
+            return AttributeIcons.line(AttributeIcons.ATTACKSPEED, " ", content, "攻击速度")
+                    .withStyle(CustomStyle.styleOfFlexible);
         }
 
         public static Component getElementStrength(String content) {
-            return Te.s(Utils.Emoji.ELEMENT + " " + content + "元素强度", CustomStyle.styleOfWorld);
+            return AttributeIcons.line(AttributeIcons.ELEMENT, " ", content, "元素强度")
+                    .withStyle(CustomStyle.styleOfWorld);
         }
     }
 
@@ -621,57 +680,57 @@ public class ComponentUtils {
     }
 
     public static void emojiDescriptionBaseAttackDamage(List<Component> components, double BaseDamage) {
-        components.add(Component.literal(Utils.Emoji.Sword + " 基础攻击").withStyle(ChatFormatting.AQUA).
+        components.add(AttributeIcons.line(AttributeIcons.ATTACK, " 基础攻击").withStyle(ChatFormatting.AQUA).
                 append(Component.literal(" " + String.format("%.0f", BaseDamage)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionAttackSpeed(List<Component> components, double AttackSpeed) {
-        components.add(Component.literal(Utils.Emoji.AttackSpeed + " 攻击速度").withStyle(CustomStyle.styleOfSky).
+        components.add(AttributeIcons.line(AttributeIcons.ATTACKSPEED, " 攻击速度").withStyle(CustomStyle.styleOfSky).
                 append(Component.literal(" " + String.format("%.1f", (4 + AttackSpeed))).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionDefencePenetration(List<Component> components, double DefencePenetration) {
-        components.add(Component.literal(Utils.Emoji.Defence + " 护甲穿透").withStyle(ChatFormatting.GRAY).
+        components.add(AttributeIcons.line(AttributeIcons.BREAKDEFENCE, " 护甲穿透").withStyle(ChatFormatting.GRAY).
                 append(Component.literal("+" + String.format("%.0f%%", DefencePenetration * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionDefencePenetration0(List<Component> components, double DefencePenetration) {
-        components.add(Component.literal(Utils.Emoji.Defence + " 护甲穿透").withStyle(ChatFormatting.GRAY).
+        components.add(AttributeIcons.line(AttributeIcons.BREAKDEFENCE, " 护甲穿透").withStyle(ChatFormatting.GRAY).
                 append(Component.literal("+" + String.format("%.0f", DefencePenetration)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionCritRate(List<Component> components, double criticalHitRate) {
-        components.add(Component.literal(Utils.Emoji.CritRate + " 暴击几率").withStyle(ChatFormatting.LIGHT_PURPLE).
+        components.add(AttributeIcons.line(AttributeIcons.CRITRATE, " 暴击几率").withStyle(ChatFormatting.LIGHT_PURPLE).
                 append(Component.literal("+" + String.format(criticalHitRate == 0 ? "%.0f%%" : "%.1f%%", criticalHitRate * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionCritDamage(List<Component> components, double CriticalHitDamage) {
-        components.add(Component.literal(Utils.Emoji.CritDamage + " 暴击伤害").withStyle(ChatFormatting.BLUE).
+        components.add(AttributeIcons.line(AttributeIcons.CRITDAMAGE, " 暴击伤害").withStyle(ChatFormatting.BLUE).
                 append(Component.literal("+" + String.format("%.0f%%", CriticalHitDamage * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionHealSteal(List<Component> components, double HealSteal) {
-        components.add(Component.literal(Utils.Emoji.HealSteal + " 生命偷取").withStyle(ChatFormatting.RED).
+        components.add(AttributeIcons.line(AttributeIcons.HEALSTEAL, " 生命偷取").withStyle(ChatFormatting.RED).
                 append(Component.literal("+" + String.format("%.0f‱", HealSteal * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionManaHealSteal(List<Component> components, double HealSteal) {
-        components.add(Component.literal(Utils.Emoji.HealSteal + " 法术吸血").withStyle(CustomStyle.styleOfMana).
+        components.add(AttributeIcons.line(AttributeIcons.MANA_HEALSTEAL, " 法术吸血").withStyle(CustomStyle.styleOfMana).
                 append(Component.literal("+" + String.format("%.0f‱", HealSteal * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionCommonMovementSpeed(List<Component> components, double movementSpeed) {
         if (movementSpeed >= 0) {
-            components.add(Component.literal(Utils.Emoji.Speed + " 移动速度").withStyle(ChatFormatting.GREEN).
+            components.add(AttributeIcons.line(AttributeIcons.SPEED, " 移动速度").withStyle(ChatFormatting.GREEN).
                     append(Component.literal("+" + String.format(movementSpeed == 0 ? "%.0f%%" : "%.1f%%", movementSpeed * 100)).withStyle(ChatFormatting.WHITE)));
         } else {
-            components.add(Component.literal(Utils.Emoji.Speed + " 移动速度").withStyle(ChatFormatting.RED).
+            components.add(AttributeIcons.line(AttributeIcons.SPEED, " 移动速度").withStyle(ChatFormatting.RED).
                     append(Component.literal("-" + String.format(movementSpeed == 0 ? "%.0f%%" : "%.1f%%", -movementSpeed * 100)).withStyle(ChatFormatting.WHITE)));
 
         }
@@ -679,121 +738,121 @@ public class ComponentUtils {
 
 
     public static void emojiDescriptionAttackRange(List<Component> components, double attackRangeUp) {
-        components.add(Component.literal(Utils.Emoji.AttackRange + " 攻击距离").withStyle(CustomStyle.styleOfSea).
+        components.add(AttributeIcons.line(AttributeIcons.ATTACKRANGE, " 攻击距离").withStyle(CustomStyle.styleOfSea).
                 append(Component.literal("+" + String.format(attackRangeUp == 0 ? "%.0f" : "%.2f", attackRangeUp)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionManaAttackDamage(List<Component> components, double ManaDamage) {
-        components.add(Component.literal(Utils.Emoji.Mana + " 魔法攻击").withStyle(ChatFormatting.LIGHT_PURPLE).
+        components.add(AttributeIcons.line(AttributeIcons.MANADAMAGE, " 魔法攻击").withStyle(ChatFormatting.LIGHT_PURPLE).
                 append(Component.literal(" " + String.format("%.0f", ManaDamage)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void manaCostDescription(List<Component> components, double ManaCost) {
-        components.add(Component.literal(Utils.Emoji.ManaCost + " 法力消耗").withStyle(ChatFormatting.DARK_PURPLE).
+        components.add(AttributeIcons.line(AttributeIcons.MANACOST, " 法力消耗").withStyle(ChatFormatting.DARK_PURPLE).
                 append(Component.literal(" " + String.format("%.0f", ManaCost)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionManaPenetration(List<Component> components, double ManaPenetration) {
-        components.add(Component.literal(Utils.Emoji.Defence + " 魔法穿透").withStyle(ChatFormatting.BLUE).
+        components.add(AttributeIcons.line(AttributeIcons.BREAKDEFENCE_MANA, " 魔法穿透").withStyle(ChatFormatting.BLUE).
                 append(Component.literal("+" + String.format("%.0f%%", ManaPenetration * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionManaPenetration0(List<Component> components, double ManaPenetration0) {
-        components.add(Component.literal(Utils.Emoji.Defence + " 魔法穿透").withStyle(ChatFormatting.BLUE).
+        components.add(AttributeIcons.line(AttributeIcons.BREAKDEFENCE_MANA, " 魔法穿透").withStyle(ChatFormatting.BLUE).
                 append(Component.literal("+" + String.format("%.0f", ManaPenetration0)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionManaRecover(List<Component> components, double manaRecover) {
-        components.add(Component.literal(Utils.Emoji.ManaRecover + " 法力回复").withStyle(ChatFormatting.LIGHT_PURPLE).
+        components.add(AttributeIcons.line(AttributeIcons.MANAREPLY, " 法力回复").withStyle(ChatFormatting.LIGHT_PURPLE).
                 append(Component.literal("+" + String.format(manaRecover == 0 ? "%.0f" : "%.1f", manaRecover)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionMaxHealth(List<Component> components, double MaxHealth) {
         if (MaxHealth < 0) {
-            components.add(Component.literal(Utils.Emoji.Health + " 最大生命值").withStyle(ChatFormatting.GREEN).
+            components.add(AttributeIcons.line(AttributeIcons.MAXHEALTH, " 最大生命值").withStyle(ChatFormatting.GREEN).
                     append(Component.literal("-" + String.format("%.0f", -MaxHealth)).withStyle(ChatFormatting.RED)));
 
         } else {
-            components.add(Component.literal(Utils.Emoji.Health + " 最大生命值").withStyle(ChatFormatting.GREEN).
+            components.add(AttributeIcons.line(AttributeIcons.MAXHEALTH, " 最大生命值").withStyle(ChatFormatting.GREEN).
                     append(Component.literal("+" + String.format("%.0f", MaxHealth)).withStyle(ChatFormatting.WHITE)));
         }
     }
 
 
     public static void emojiDescriptionHealAmplification(List<Component> components, double HealEffect) {
-        components.add(Component.literal(Utils.Emoji.HealthAmplification + " 治疗强度").withStyle(CustomStyle.styleOfHealth).
+        components.add(AttributeIcons.line(AttributeIcons.HEALPOWER, " 治疗强度").withStyle(CustomStyle.styleOfHealth).
                 append(Component.literal("+" + String.format("%.0f%%", HealEffect * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionExpUp(List<Component> components, double ExpUp) {
-        components.add(Component.literal(Utils.Emoji.ExpUp + " 经验加成").withStyle(ChatFormatting.LIGHT_PURPLE).
+        components.add(AttributeIcons.line(AttributeIcons.EXPUP, " 经验加成").withStyle(ChatFormatting.LIGHT_PURPLE).
                 append(Component.literal("+" + String.format("%.0f%%", ExpUp * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionLuckyUp(List<Component> components, double Lucky) {
-        components.add(Component.literal(Utils.Emoji.Lucky + " 幸运加成").withStyle(ChatFormatting.LIGHT_PURPLE).
+        components.add(AttributeIcons.line(AttributeIcons.LUCK, " 幸运加成").withStyle(ChatFormatting.LIGHT_PURPLE).
                 append(Component.literal("+" + String.format("%.0f%%", Lucky * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionDefenceRate(List<Component> components, double Defence) {
-        components.add(Component.literal(Utils.Emoji.Defence + " 护甲加成").withStyle(ChatFormatting.GRAY).
+        components.add(AttributeIcons.line(AttributeIcons.DEFENCE, " 护甲加成").withStyle(ChatFormatting.GRAY).
                 append(Component.literal("+" + String.format("%.0f%%", Defence * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionExAttackDamageRate(List<Component> components, double ExDamageRate) {
-        components.add(Component.literal(Utils.Emoji.Sword + " 额外攻击").withStyle(ChatFormatting.YELLOW).
+        components.add(AttributeIcons.line(AttributeIcons.ATTACK, " 额外攻击").withStyle(ChatFormatting.YELLOW).
                 append(Component.literal(" " + String.format("%.0f%%", ExDamageRate * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionCoolDown(List<Component> components, double CoolDown) {
-        components.add(Component.literal(Utils.Emoji.CoolDown + " 技能急速").withStyle(ChatFormatting.AQUA).
+        components.add(AttributeIcons.line(AttributeIcons.COOLDOWN, " 技能急速").withStyle(ChatFormatting.AQUA).
                 append(Component.literal(" " + String.format("%.0f", CoolDown * 100)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionDefence(List<Component> components, double Defence) {
-        components.add(Component.literal(Utils.Emoji.Defence + " 基础护甲").withStyle(ChatFormatting.GRAY).
+        components.add(AttributeIcons.line(AttributeIcons.DEFENCE, " 基础护甲").withStyle(ChatFormatting.GRAY).
                 append(Component.literal("+" + String.format("%.0f", Defence)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionDamageDirectDecrease(List<Component> components, double value) {
-        components.add(Component.literal(Utils.Emoji.Defence + " 伤害削减").withStyle(CustomStyle.styleOfStone).
+        components.add(AttributeIcons.line(AttributeIcons.DEFENCE, " 伤害削减").withStyle(CustomStyle.styleOfStone).
                 append(Component.literal("+" + String.format("%.0f", value)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionHealthRecover(List<Component> components, double healthReplay) {
-        components.add(Component.literal(Utils.Emoji.HealthRecover + " 生命回复").withStyle(ChatFormatting.GREEN).
+        components.add(AttributeIcons.line(AttributeIcons.HEALTHRECOVER, " 生命回复").withStyle(ChatFormatting.GREEN).
                 append(Component.literal("+" + String.format(healthReplay == 0 ? "%.0f" : "%.1f", healthReplay)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionExAttackDamage(List<Component> components, double ExDamage) {
-        components.add(Component.literal(Utils.Emoji.Sword + " 额外攻击").withStyle(ChatFormatting.YELLOW).
+        components.add(AttributeIcons.line(AttributeIcons.ATTACK, " 额外攻击").withStyle(ChatFormatting.YELLOW).
                 append(Component.literal(" " + String.format("%.0f", ExDamage)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionManaDefence(List<Component> components, double Defence) {
-        components.add(Component.literal(Utils.Emoji.Defence + " 魔法抗性").withStyle(ChatFormatting.BLUE).
+        components.add(AttributeIcons.line(AttributeIcons.MANADEFENCE, " 魔法抗性").withStyle(ChatFormatting.BLUE).
                 append(Component.literal("+" + String.format("%.0f", Defence)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionMaxMana(List<Component> components, double MaxMana) {
-        components.add(Component.literal(Utils.Emoji.MaxMana + " 最大法力值").withStyle(ChatFormatting.LIGHT_PURPLE).
+        components.add(AttributeIcons.line(AttributeIcons.MAXMANA, " 最大法力值").withStyle(ChatFormatting.LIGHT_PURPLE).
                 append(Component.literal("+" + String.format("%.0f", MaxMana)).withStyle(ChatFormatting.WHITE)));
     }
 
 
     public static void emojiDescriptionSwiftness(List<Component> components, double swiftness) {
-        components.add(Component.literal(Utils.Emoji.Swiftness + " 迅捷").withStyle(ChatFormatting.GREEN).
+        components.add(AttributeIcons.line(AttributeIcons.SWIFT, " 迅捷").withStyle(ChatFormatting.GREEN).
                 append(Component.literal("+" + String.format(swiftness == 0 ? "%.0f" : "%.2f", swiftness)).withStyle(ChatFormatting.WHITE)));
     }
 
     public static void emojiDescriptionToughness(List<Component> components, double toughness) {
-        components.add(Te.s(Utils.Emoji.Speed + " " + "韧性", CustomStyle.styleOfEnd, Te.s("+",
-                BasicAttributeDescription.getDecimal(toughness, 1))));
+        components.add(AttributeIcons.line(AttributeIcons.SPEED, " 韧性").withStyle(CustomStyle.styleOfEnd)
+                .append(Te.s("+", BasicAttributeDescription.getDecimal(toughness, 1))));
     }
 
     public static void descriptionDash(List<Component> components, ChatFormatting chatFormatting0, ChatFormatting chatFormatting1, ChatFormatting chatFormatting2) {
