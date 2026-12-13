@@ -9,7 +9,7 @@ import fun.wraq.common.attribute.SameTypeModule;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
-import fun.wraq.common.impl.onhit.OnCritHitEffectMainHandWeapon;
+import fun.wraq.common.impl.onhit.OnCritHitEffectEquip;
 import fun.wraq.common.impl.onhit.OnHitEffectCurios;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
 import fun.wraq.common.impl.onhit.OnHitEffectPassiveEquip;
@@ -76,21 +76,23 @@ import java.util.concurrent.atomic.AtomicReference;
 @Mod.EventBusSubscriber
 public class AttackEvent {
     @SubscribeEvent
-    public static void Attack(AttackEntityEvent event) {
+    public static void attack(AttackEntityEvent event) {
         if (!event.getEntity().level().isClientSide) {
             event.setCanceled(true);
             Player player = event.getEntity();
             Entity entity = event.getTarget();
             if (entity.getClass() == Villager.class ||
                     entity.getClass() == WanderingTrader.class ||
-                    (entity instanceof Animal && !entity.hasCustomName())
-            ) event.setCanceled(true);                    //保护动物人人有责。
+                    (entity instanceof Animal && !entity.hasCustomName())) {
+                event.setCanceled(true);
+            }
             CompoundTag data = player.getPersistentData();
             data.putBoolean("ARROW", false);
             if (player.getName().getString().equals("very_H") && player.getItemInHand(InteractionHand.MAIN_HAND).getItem().equals(MinecartItem.byId(765))
                     || player.getName().getString().equals("Dev") && player.getItemInHand(InteractionHand.MAIN_HAND).getItem().equals(MinecartItem.byId(765))
-                    || player.isCreative() && player.getItemInHand(InteractionHand.MAIN_HAND).is(Items.STICK))
+                    || player.isCreative() && player.getItemInHand(InteractionHand.MAIN_HAND).is(Items.STICK)) {
                 entity.remove(Entity.RemovalReason.KILLED);
+            }
         }
     }
 
@@ -109,6 +111,18 @@ public class AttackEvent {
     }
 
     public static void module(Player player, double rate) {
+        module(player, rate, 1.0);
+    }
+
+    /**
+     * AI-Generated, 2026-12-12
+     * 普通攻击结算：对最近的主目标结算一次伤害（攻击特效按 effectRate 缩放），
+     * 范围内其余目标按溅射结算且不触发攻击特效。
+     *
+     * @param effectRate 攻击特效效能（1.0 = 100%，0.6 = 60%）
+     * @return 本次普攻的主目标（最近目标）；范围内没有目标时返回 null
+     */
+    public static Mob module(Player player, double rate, double effectRate) {
         List<Mob> mobList = new ArrayList<>(getPlayerNormalAttackRangeMobList(player));
         AtomicReference<Mob> nearestMob = new AtomicReference<>();
         AtomicReference<Double> distance = new AtomicReference<>((double) 20);
@@ -127,18 +141,16 @@ public class AttackEvent {
             }
             VolcanoArmor.onAttack(player);
             ObsiManaArmor.onAttack(player);
-            boolean crit = AttackEvent.crit(player, nearestMob.get(), false);
+            boolean crit = AttackEvent.judgeCrit(player, nearestMob.get(), false);
             // 精通：普攻叠层 + 强攻（只作用于最近的主目标）
             double masteryAttackRate = MasteryCombat.onNormalAttack(player, nearestMob.get());
-            AttackEvent.attackToMonster(nearestMob.get(), player, rate *
+            attackToMonster(nearestMob.get(), player, rate *
                     (mobList.size() == 1 ? 1 + SwordNewSkillPassive0.exTargetsDamageRate(player) * 2 : 1)
                     * masteryAttackRate,
-                    true, crit);
+                    true, crit, effectRate);
             if (player.getMainHandItem().getItem() instanceof KanupusSword) {
                 MyArrow.causeDamage(player, nearestMob.get(), 0.5, true);
             }
-            AttackEventModule.SwordSkill3Attack(player.getPersistentData(), player, nearestMob.get());// 破绽观察（对一名目标的持续攻击，可以使你对该目标的伤害至多提升至2%，在10次攻击后达到最大值）
-            AttackEventModule.SwordSkill12Attack(player.getPersistentData(), player); // 刀光剑影（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以自身为中心范围内造成100%伤害）
             double finalRate = rate;
             mobList.forEach(mob -> {
                 if (mob != nearestMob.get()) {
@@ -152,9 +164,10 @@ public class AttackEvent {
             });
             Whetstone.onReleaseNormalAttackAndHit(player);
         }
+        return nearestMob.get();
     }
 
-    public static boolean crit(Player player, Mob mob, boolean critSurely) {
+    public static boolean judgeCrit(Player player, Mob mob, boolean critSurely) {
         if (critSurely) {
             return true;
         }
@@ -167,7 +180,20 @@ public class AttackEvent {
         return RandomUtils.nextDouble(0, 1) < PlayerAttributes.critRate(player);
     }
 
+    public static void attackToMonsterWithCritRateJudge(Mob mob, Player player, double rate, boolean mainAttack) {
+        attackToMonster(mob, player, rate, mainAttack, judgeCrit(player, mob, false), 1.0);
+    }
+
     public static void attackToMonster(Mob mob, Player player, double rate, boolean mainAttack, boolean crit) {
+        attackToMonster(mob, player, rate, mainAttack, crit, 1.0);
+    }
+
+    /**
+     * AI-Generated, 2026-12-12
+     * @param effectRate 本次命中触发攻击特效的效能（0.6 表示 60% 效能，见 AttackEffectHelper#triggerNormalAttack）
+     */
+    private static void attackToMonster(Mob mob, Player player, double rate, boolean mainAttack, boolean crit,
+                                       double effectRate) {
         if (!Compute.isWraqMob(mob)) {
             return;
         }
@@ -208,16 +234,10 @@ public class AttackEvent {
 
         AttackEventModule.MineSwordAndSnowSwordSlowDownForce(equip, mob);
 
-        exDamage += AttackEventModule.SwordSkill12(data, player, baseDamage); // 刀光剑影（移动、攻击以及受到攻击将会获得充能，当充能满时，下一次攻击将造成额外200%伤害，并在以自身为中心范围内造成100%伤害）
-
-        trueDamage += AttackEventModule.SwordSkill0(data, baseDamage); //剑术热诚（获得1%额外真实伤害）
-        trueDamage += AttackEventModule.SwordSkill13(data, player, baseDamage); // 战争热诚（攻击将会提供1层充能，暴击提供2层充能，每层充能将会提升1%的额外真实伤害，并获得等量治疗效果 持续6秒）
-        trueDamage += AttackEventModule.SwordSkill14(data, player, baseDamage, mob); // 恃强凌弱（对生命值百分比低于你的目标造成至多20%额外真实伤害 在百分比差值达66%时达到最大值 当受到生命值百分比高于你的目标的伤害使伤害额外提升同样的数值）
         if (mainAttack) {
             trueDamage += SeaSword.consumeNextAttackTrueDamage(player); // 灵魂救赎者被动：海葬（释放技能后的下一次普通攻击附带50%攻击力真实伤害）
             trueDamage += HuskSword.consumeNextAttackTrueDamage(player); // 灵魂收割者被动：土葬（释放技能后的下一次普通攻击附带50%法术攻击真实伤害）
         }
-        damageEnhance += AttackEventModule.SwordSkill3(data, player, mob); // 破绽观察（对一名目标的持续攻击，可以使你对该目标的伤害至多提升至2%，在10次攻击后达到最大值）
         damageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
         damageEnhance += DamageInfluence.getPlayerAttackDamageEnhance(player, mob);
 
@@ -228,12 +248,9 @@ public class AttackEvent {
             damageBeforeDefence = baseDamage * (1 + critDamage);
             data.putBoolean(StringUtils.DamageTypes.Crit, true);
             if (mainAttack) {
-                AttackEventModule.SwordSkill5Attack(data, player); // 狂暴（造成暴击后，提升1%攻击力，持续3s）
-                AttackEventModule.SwordSkill6Attack(data, player); // 完美（持续造成暴击，将提供至多3%攻击力，持续10s，在十次暴击后达最大值，在未造成暴击时重置层数）
-                AttackEventModule.SwordSkill13Attack(player.getPersistentData(), player); // 战争热诚（攻击将会提供1层充能，暴击提供2层充能，每层充能将会提升1%的额外真实伤害，并获得等量治疗效果 持续6秒）
                 HurtEventModule.SabreDamage(player, mob);
                 AttackCurios1.playerCritEffect(player);
-                OnCritHitEffectMainHandWeapon.critHit(player, mob);
+                OnCritHitEffectEquip.critHit(player, mob);
                 MySound.soundToPlayer(player, SoundEvents.PLAYER_ATTACK_CRIT);
             }
             ModNetworking.sendToClient(new CritHitParticleS2CPacket(mob.getX(), mob.getY(), mob.getZ()), (ServerPlayer) player);
@@ -241,8 +258,6 @@ public class AttackEvent {
             damageBeforeDefence = baseDamage;
             data.putBoolean(StringUtils.DamageTypes.Crit, false);
             if (mainAttack) {
-                AttackEventModule.SwordSkill6Attack(data, player); // 完美（持续造成暴击，将提供至多3%攻击力，持续10s，在十次暴击后达最大值，在未造成暴击时重置层数）
-                AttackEventModule.SwordSkill13Attack(player.getPersistentData(), player); // 战争热诚（攻击将会提供1层充能，暴击提供2层充能，每层充能将会提升1%的额外真实伤害，并获得等量治疗效果 持续6秒）
                 HurtEventModule.SabreDamage(player, mob);
                 MySound.soundToPlayer(player, SoundEvents.PLAYER_ATTACK_STRONG);
             }
@@ -316,14 +331,13 @@ public class AttackEvent {
             SameTypeModule.onNormalAttackHitMob(player, mob, 0, damage + trueDamage);
             OnHitEffectEquip.hit(player, mob);
             // AI-Generated, 2026-12-05: 攻击特效（额外伤害/非数值效果），内部独立结算，不会再次触发普通攻击或 OnHitEffectEquip
-            AttackEffectHelper.triggerNormalAttack(player, mob);
+            AttackEffectHelper.triggerNormalAttack(player, mob, effectRate);
             OnHitEffectCurios.hit(player, mob);
             OnHitEffectPassiveEquip.hit(player, mob);
             EnhanceNormalAttackModifier.onHitEffect(player, mob, 0);
             Compute.additionEffects(player, mob, damage + trueDamage, 0);
         }
         // effect
-        Compute.ChargingModule(data, player);
         CastleSword.onNormalAttack(player, mob, damage);
         WraqBlade.onAttackHitEachTarget(player);
 

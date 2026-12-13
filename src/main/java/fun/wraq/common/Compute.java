@@ -5,9 +5,6 @@ import fun.wraq.process.system.worldtext.WorldTextDataManager;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.logging.LogUtils;
 import fun.wraq.common.attribute.PlayerAttributes;
-import fun.wraq.common.equip.BowAttribute;
-import fun.wraq.common.equip.SceptreAttribute;
-import fun.wraq.common.equip.SwordAttribute;
 import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.fast.Name;
 import fun.wraq.common.fast.Te;
@@ -77,43 +74,6 @@ import static java.lang.Math.acos;
 
 
 public class Compute {
-
-    public static double getSwordSkill1And4(CompoundTag data, Player player) {
-        double withStandDamageRate = 0;
-        if (SwordAttribute.isHandling(player)) {
-            withStandDamageRate -= Compute.getSwordSkillLevel(data, 1) * 0.01;
-            withStandDamageRate += Compute.getSwordSkillLevel(data, 4) * 0.015;
-        }
-        return withStandDamageRate;
-    }
-
-    public static double getSwordSkill14(CompoundTag data, Player player, LivingEntity monster) {
-        double damageRate = 0;
-        if (getSwordSkillLevel(data, 14) > 0) {
-            double playerHealthRate = player.getHealth() / player.getMaxHealth();
-            double monsterHealthRate = monster.getHealth() / monster.getMaxHealth();
-            if (playerHealthRate < monsterHealthRate) {
-                damageRate -= 0.2 * Math.min(1.0, (monsterHealthRate - playerHealthRate) / 0.66);
-            }
-        }
-        return damageRate;
-    }
-
-    public static double getBowSkill4(CompoundTag data, Player player) {
-        double damageRate = 0;
-        if (BowAttribute.isHandling(player)) {
-            damageRate += Compute.getBowSkillLevel(data, 4) * 0.015;
-        }
-        return damageRate;
-    }
-
-    public static double getManaSkill4(CompoundTag data, Player player) {
-        double damageRate = 0;
-        if (SceptreAttribute.isHandling(player)) {
-            damageRate += Compute.getManaSkillLevel(data, 4) * 0.015;
-        }
-        return damageRate;
-    }
 
     public static void forgingHoverName(ItemStack stack) {
         MutableComponent suffix = Component.literal("");
@@ -283,22 +243,6 @@ public class Compute {
 
     public static double Vec3Angle(Vec3 VecA, Vec3 VecB) {
         return acos(abs(VecA.dot(VecB)) / (VecA.length() * VecB.length()));
-    }
-
-    public static int getSwordSkillLevel(CompoundTag data, int index) {
-        return SkillDataUtil.getSwordSkillLevel(data, index);
-    }
-
-    public static int getBowSkillLevel(CompoundTag data, int index) {
-        return SkillDataUtil.getBowSkillLevel(data, index);
-    }
-
-    public static int getManaSkillLevel(CompoundTag data, int index) {
-        return SkillDataUtil.getManaSkillLevel(data, index);
-    }
-
-    public static void ChargingModule(CompoundTag data, Player player) {
-        SkillDataUtil.ChargingModule(data, player);
     }
 
     public static Boolean isOnSky(LivingEntity entity) {
@@ -535,10 +479,13 @@ public class Compute {
         Component component = Component.literal(String.format("%.0f", value)).withStyle(style);
         Vec3 pos = mob.getEyePosition();
         Random r = new Random();
+        // 注意：getHandHoldingItemAngle(Item) 的参数只用于判断「该物品是否由另一只手持有」，不是要显示的物品。
+        // 这里曾硬编码 ModItems.PLAIN_SWORD_0（平原短匕），玩家副手恰好持有它时手臂方向会被翻转，
+        // 伤害数字的左右偏移就会跑到另一侧。必须传真实主手物品（空手时传入 Items.AIR，判定仍稳定走主手侧）。
         if (type == 0)
-            pos = pos.add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(r.nextDouble()));
+            pos = pos.add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()).scale(r.nextDouble()));
         if (type == 1)
-            pos = pos.add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(-1 * r.nextDouble()));
+            pos = pos.add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()).scale(-1 * r.nextDouble()));
         pos = pos.add(r.nextDouble(0.5) - 0.25, r.nextDouble(0.5) - 0.25, r.nextDouble(0.5) - 0.25);
         DamageNumberS2CPacket packet = new DamageNumberS2CPacket(pos, component, 1000);
         ModNetworking.sendToClientsTrackingEntity(packet, mob);
@@ -550,10 +497,12 @@ public class Compute {
         }
         Vec3 pos = mob.getEyePosition();
         Random r = new Random();
+        // 同上：必须传真实主手物品，不要再用 ModItems.PLAIN_SWORD_0 之类的假物品，
+        // 否则副手持有同一物品时 getHandHoldingItemAngle 会把手翻到另一侧。
         if (type == 0)
-            pos = pos.add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(r.nextDouble()));
+            pos = pos.add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()).scale(r.nextDouble()));
         if (type == 1)
-            pos = pos.add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(-1 * r.nextDouble()));
+            pos = pos.add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()).scale(-1 * r.nextDouble()));
         pos = pos.add(r.nextDouble(0.5) - 0.25, r.nextDouble(0.5) - 0.25, r.nextDouble(0.5) - 0.25);
         DamageNumberS2CPacket packet = new DamageNumberS2CPacket(pos, component, 1000);
         ModNetworking.sendToClientsTrackingEntity(packet, mob);
@@ -712,42 +661,60 @@ public class Compute {
     }
 
     public static Vec3 getLivingEntityBackOffsetPos(LivingEntity livingEntity) {
+        // 注意：getHandHoldingItemAngle 的参数只用于判断「是否由另一只手持有该物品」，不是要显示的物品。
+        // 曾硬编码 ModItems.PLAIN_SWORD_0，副手恰好持有平原短匕时手臂会被翻转，偏移点跑到另一侧；
+        // 必须传真实主手物品（空手时为 Items.AIR，flag 仍为 false，稳定走主手侧）。
         Vec3 vec3 = livingEntity.pick(-1, 0, false).getLocation();
-        return vec3.add(livingEntity.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(Math.sqrt(4)));
+        return vec3.add(livingEntity.getHandHoldingItemAngle(livingEntity.getMainHandItem().getItem()).scale(Math.sqrt(4)));
     }
 
     public static Vec3 getLivingEntityFrontOffsetPos(LivingEntity livingEntity) {
         Vec3 vec3 = livingEntity.pick(1, 0, false).getLocation();
-        return vec3.add(livingEntity.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(Math.sqrt(4)));
+        return vec3.add(livingEntity.getHandHoldingItemAngle(livingEntity.getMainHandItem().getItem()).scale(Math.sqrt(4)));
     }
 
     public static Vec3 GetPlayerBackPos(Player player, int type) {
+        // 注意：此处的物品参数同样只用于判定持手方向，不是要显示的物品；
+        // 硬编码 ModItems.PLAIN_SWORD_0 时副手持有它会翻转手臂，必须传真实主手物品。
         Vec3 vec3 = player.pick(-1, 0, false).getLocation();
         switch (type) {
             case 0 -> {
                 return vec3.add(0, 2, 0);
             }
             case 1 -> {
-                return vec3.add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(Math.sqrt(4)));
+                return vec3.add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()).scale(Math.sqrt(4)));
             }
             case 2 -> {
-                return vec3.add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(-Math.sqrt(4)));
+                return vec3.add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()).scale(-Math.sqrt(4)));
             }
             case 3 -> {
-                return vec3.add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(4)).add(0, -1, 0);
+                return vec3.add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()).scale(4)).add(0, -1, 0);
             }
             case 4 -> {
-                return vec3.add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(-4)).add(0, -1, 0);
+                return vec3.add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()).scale(-4)).add(0, -1, 0);
             }
         }
         vec3 = player.pick(-1, 0, false).getLocation().
-                add(player.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()));
+                add(player.getHandHoldingItemAngle(player.getMainHandItem().getItem()));
         return vec3;
     }
 
+    /**
+     * 计算玩家手持物品（发射点）的世界坐标。
+     * <p>
+     * 注意：{@code Entity#getHandHoldingItemAngle(Item)} 的参数只用于判断「该物品是否由另一只手持有」，
+     * 并非「要显示的物品」。这里曾经硬编码 {@code ModItems.PLAIN_SWORD_0}（平原短匕）：
+     * 玩家副手恰好持有它而主手不是它时，vanilla 会把使用手臂翻成左手，发射点因此跑到角色左侧。
+     * 必须传入真实主手物品；空手时传入的是 {@code Items.AIR}，此时副手判定与主手判定同为 true，
+     * flag 为 {@code true && !true = false}，仍稳定走主手侧。
+     * <p>
+     * 如需更强语义，也可直接按 {@code getMainArm()} 自行计算偏移，不要再用假物品调用本方法。
+     *
+     * @param isRight 目前所有调用点恒传 {@code true}，等价于「右侧」；本次不重构该参数。
+     */
     public static Vec3 getPlayerHandItemPos(LivingEntity livingEntity, boolean isRight) {
         return livingEntity.pick(0.5, 0, false).getLocation().
-                add(livingEntity.getHandHoldingItemAngle(ModItems.PLAIN_SWORD_0.get()).scale(isRight ? 1 : -1));
+                add(livingEntity.getHandHoldingItemAngle(livingEntity.getMainHandItem().getItem()).scale(isRight ? 1 : -1));
     }
 
     public static void LevelRequire(List<Component> components, int Level) {

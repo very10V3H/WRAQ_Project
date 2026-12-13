@@ -10,6 +10,7 @@ import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.lottery.NewLotteries;
 import fun.wraq.process.system.market.MarketInfo;
 import fun.wraq.process.system.profession.pet.allay.AllayPet;
+import fun.wraq.process.system.skill.skillv2.fist.FistCombat;
 import fun.wraq.process.system.stock.StockPriceFetcher;
 import fun.wraq.process.system.stock.StockTradingSystem;
 import fun.wraq.process.system.worldtext.WorldTextDataManager;
@@ -37,6 +38,8 @@ public class ServerTick {
         Dot.tick(event);
         if (event.side.isServer() && event.phase == TickEvent.Phase.START) {
             DelayOperationWithAnimation.serverTick(event);
+            // AI-Generated, 2026-12-12：拳术状态（灵弹标记/腾空窗口/灵环/缠斗层数）过期清理
+            FistCombat.handleServerTick(event.getServer());
             int tickCount = Tick.get();
             if (tickCount % 80 == 0) {
                 PurpleIronCommon.handleServerTick();

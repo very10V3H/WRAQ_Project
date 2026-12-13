@@ -84,6 +84,16 @@ public class WaypointTeleportHandler {
     /** 坐标匹配容差 (方块半径) */
     private static final double MATCH_TOLERANCE = 3.0;
 
+    /**
+     * 非注册点的吸附半径（格）。
+     * <p>
+     * Xaero 世界地图上右键路径点「Teleport」时，客户端传出的坐标来自图标/点击位置，
+     * 与注册点坐标天然存在几格偏差；50 格足以覆盖路径点图标、入口附近的正常点选误差，
+     * 又不会把明显属于另一处地点的点击「张冠李戴」地吸到相隔很远的注册点上。
+     * 超过该半径的点仍然拒绝传送。
+     */
+    private static final double SNAP_RANGE = 50.0;
+
     /** 解锁交互范围 */
     private static final double UNLOCK_RANGE = 4.0;
 
@@ -381,18 +391,24 @@ public class WaypointTeleportHandler {
         double y = Double.parseDouble(matcher.group(2));
         double z = Double.parseDouble(matcher.group(3));
 
-        // 检查是否在允许的路径点列表中
+        // 检查是否在允许的路径点列表中（精确命中优先，否则吸附到 SNAP_RANGE 内最近的注册点）
         Vec3 target = new Vec3(x, y, z);
+        Map.Entry<String, WaypointInfo> resolved = resolveTeleportTarget(target);
 
-        // 找到匹配的锚点名称
-        String matchedName = matchWaypointName(target);
-
-        if (matchedName == null) {
+        if (resolved == null) {
             Compute.sendFormatMSG(player,
                     Component.literal("传送").withStyle(CustomStyle.styleOfEnd),
                     Component.literal("此路径点不可传送").withStyle(ChatFormatting.RED));
             return;
         }
+
+        String matchedName = resolved.getKey();
+        // 传送坐标一律用注册点坐标：解锁判定、主线记录、引导触发都只认注册点，
+        // 若沿用点击的原始坐标，玩家会落在注册点附近没有任何解锁判定的「野点」上，
+        // 相当于绕过锚点体系凭空多出一个可传送位置。
+        Vec3 destination = resolved.getValue().pos();
+        double snapDistance = destination.distanceTo(target);
+        boolean exactHit = snapDistance < MATCH_TOLERANCE;
 
         // 检查锚点是否已解锁
         if (!isWaypointUnlocked(player, matchedName)) {
@@ -408,8 +424,8 @@ public class WaypointTeleportHandler {
         int tick = Tick.get();
         int cooldownEnd = GateWay.playerTPCooldownMap.getOrDefault(pName, 0);
         if (tick < cooldownEnd) {
-            // 记录待传送目标，冷却结束后自动传送
-            pendingTeleports.put(pName, new PendingTeleport(target, matchedName));
+            // 记录待传送目标，冷却结束后自动传送（存注册点坐标，补传才不会落回点击的原始坐标）
+            pendingTeleports.put(pName, new PendingTeleport(destination, matchedName));
             Compute.sendFormatMSG(player,
                     Component.literal("传送").withStyle(CustomStyle.styleOfEnd),
                     Te.s("传送冷却中，剩余 ", String.valueOf((cooldownEnd - tick) / 20 + 1), " 秒",
@@ -418,8 +434,9 @@ public class WaypointTeleportHandler {
             return;
         }
 
-        // 执行传送
-        player.teleportTo(player.server.getLevel(Level.OVERWORLD), x, y, z, player.getYRot(), player.getXRot());
+        // 执行传送（始终使用注册点坐标，而不是点击的 x/y/z）
+        player.teleportTo(player.server.getLevel(Level.OVERWORLD),
+                destination.x, destination.y, destination.z, player.getYRot(), player.getXRot());
         // 主线：使用世界地图传送（独立任务）
         MainQuestHelper.recordMapTeleport(player, matchedName);
 
@@ -436,7 +453,11 @@ public class WaypointTeleportHandler {
 
         Compute.sendFormatMSG(player,
                 Component.literal("传送").withStyle(CustomStyle.styleOfEnd),
-                Component.literal("已传送至目标路径点").withStyle(ChatFormatting.GREEN));
+                exactHit
+                        ? Component.literal("已传送至目标路径点").withStyle(ChatFormatting.GREEN)
+                        : Component.literal("已传送至最近的已注册路径点「" + matchedName
+                                + "」（距所选位置 " + Math.round(snapDistance) + " 格）")
+                                .withStyle(ChatFormatting.GREEN));
     }
 
     // =================================================================
@@ -456,14 +477,20 @@ public class WaypointTeleportHandler {
 
             Vec3 target = new Vec3(x, y, z);
 
-            String matchedName = matchWaypointName(target);
+            Map.Entry<String, WaypointInfo> resolved = resolveTeleportTarget(target);
 
-            if (matchedName == null) {
+            if (resolved == null) {
                 Compute.sendFormatMSG(player,
                         Component.literal("传送").withStyle(CustomStyle.styleOfEnd),
                         Component.literal("此路径点不可传送").withStyle(ChatFormatting.RED));
                 return 0;
             }
+
+            String matchedName = resolved.getKey();
+            // 同 onCommand：坐标取注册点坐标，避免落到没有解锁判定的野点
+            Vec3 destination = resolved.getValue().pos();
+            double snapDistance = destination.distanceTo(target);
+            boolean exactHit = snapDistance < MATCH_TOLERANCE;
 
             if (!isWaypointUnlocked(player, matchedName)) {
                 Compute.sendFormatMSG(player,
@@ -473,16 +500,46 @@ public class WaypointTeleportHandler {
                 return 0;
             }
 
-            player.teleportTo(player.server.getLevel(Level.OVERWORLD), x, y, z, player.getYRot(), player.getXRot());
+            player.teleportTo(player.server.getLevel(Level.OVERWORLD),
+                    destination.x, destination.y, destination.z, player.getYRot(), player.getXRot());
             MainQuestHelper.recordMapTeleport(player, matchedName);
             Compute.sendFormatMSG(player,
                     Component.literal("传送").withStyle(CustomStyle.styleOfEnd),
-                    Component.literal("已传送至目标路径点").withStyle(ChatFormatting.GREEN));
+                    exactHit
+                            ? Component.literal("已传送至目标路径点").withStyle(ChatFormatting.GREEN)
+                            : Component.literal("已传送至最近的已注册路径点「" + matchedName
+                                    + "」（距所选位置 " + Math.round(snapDistance) + " 格）")
+                                    .withStyle(ChatFormatting.GREEN));
             return 1;
         }
     }
 
-    /** 按坐标匹配锚点名；不在白名单内返回 null。 */
+    /**
+     * 解析一次传送请求对应的注册点。
+     * <p>
+     * 精确命中（距离 &lt; {@link #MATCH_TOLERANCE}）优先；否则在 {@link #SNAP_RANGE} 内
+     * 找距离最近的注册点；都没有返回 {@code null}。
+     * 返回条目的 {@link WaypointInfo#pos()} 才是真正应该传送到的坐标。
+     */
+    private static Map.Entry<String, WaypointInfo> resolveTeleportTarget(Vec3 target) {
+        Map.Entry<String, WaypointInfo> nearest = null;
+        double nearestDistance = Double.MAX_VALUE;
+        for (Map.Entry<String, WaypointInfo> entry : ALLOWED_WAYPOINTS.entrySet()) {
+            double distance = entry.getValue().pos().distanceTo(target);
+            // 精确命中优先：只要落在容差内就直接返回，不参与后面的吸附比较
+            if (distance < MATCH_TOLERANCE) {
+                return entry;
+            }
+            // 非注册点：在吸附半径内取最近的一个
+            if (distance <= SNAP_RANGE && distance < nearestDistance) {
+                nearest = entry;
+                nearestDistance = distance;
+            }
+        }
+        return nearest;
+    }
+
+    /** 按坐标精确匹配锚点名（仅创造模式记录主线进度使用）；不在白名单内返回 null。 */
     private static String matchWaypointName(Vec3 target) {
         for (Map.Entry<String, WaypointInfo> entry : ALLOWED_WAYPOINTS.entrySet()) {
             if (entry.getValue().pos().distanceTo(target) < MATCH_TOLERANCE) {

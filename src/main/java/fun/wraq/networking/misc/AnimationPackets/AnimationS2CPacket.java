@@ -59,9 +59,18 @@ public class AnimationS2CPacket {
                     while (animation.size() > 0) {
                         animation.removeModifier(0);
                     }
-                    animation.addModifierLast(new SpeedModifier(speed));
-                    animation.setAnimation(new KeyframeAnimationPlayer(PlayerAnimationRegistry
-                            .getAnimation(new ResourceLocation(Utils.MOD_ID, animationId))));
+                    // AI-Generated, 2026-12-12 "none" 表示清除动画（停止循环待机，回到原版姿态）
+                    if (DelayOperationWithAnimation.ANIMATION_NONE.equals(animationId)) {
+                        animation.setAnimation(null);
+                    } else {
+                        var keyframeAnimation = PlayerAnimationRegistry
+                                .getAnimation(new ResourceLocation(Utils.MOD_ID, animationId));
+                        if (keyframeAnimation == null) {
+                            return;
+                        }
+                        animation.addModifierLast(new SpeedModifier(speed));
+                        animation.setAnimation(new KeyframeAnimationPlayer(keyframeAnimation));
+                    }
                 }
             }
             if (Minecraft.getInstance().player.equals(entity)) {
