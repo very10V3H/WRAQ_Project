@@ -20,6 +20,7 @@ import fun.wraq.process.system.teamInstance.NewTeamInstanceHud;
 import fun.wraq.render.hud.main.*;
 import fun.wraq.render.hud.ManaHud;
 import fun.wraq.render.entity.SkinMobRenderer;
+import fun.wraq.render.entity.SkinMobMoBends;
 import fun.wraq.render.entity.VmdStandingNpcRenderer;
 import fun.wraq.render.particles.*;
 import fun.wraq.render.toolTip.NewTooltip;
@@ -28,6 +29,7 @@ import net.minecraft.client.renderer.entity.EntityRenderers;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
@@ -35,6 +37,9 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public class ClientModEventSubscriber {
     @SubscribeEvent
     public static void OnClientSetup(FMLClientSetupEvent event) {
+        if (ModList.get().isLoaded("mobends")) {
+            event.enqueueWork(SkinMobMoBends::register);
+        }
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.SakuraMob.get(), SakuraMobRender::new);
         EntityRenderers.register(fun.wraq.common.registry.ModEntityType.Scarecrow.get(), ScarecrowRender::new);
         // AI-Generated, 2026-10-27 树苗精灵：渲染原版树苗方块模型

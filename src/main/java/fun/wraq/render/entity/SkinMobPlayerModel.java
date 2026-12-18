@@ -7,6 +7,7 @@ import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.world.entity.Mob;
+import net.minecraftforge.fml.ModList;
 
 /**
  * 玩家皮肤怪物的模型：原版 {@link PlayerModel}（64x64 皮肤 UV，wide / slim 两套）
@@ -57,6 +58,7 @@ import net.minecraft.world.entity.Mob;
  * 对一个纯表现层来说可以接受。
  */
 public class SkinMobPlayerModel<T extends Mob & SkinSource & ActionSource> extends PlayerModel<T> {
+    private static final boolean MO_BENDS_LOADED = ModList.get().isLoaded("mobends");
 
     /** 循环动作 id（短 id，{@link HumanoidActionAnimator} 会补 {@code vmd:} 前缀，资源在 assets/vmd/player_animation/）。 */
     private static final String LOCOMOTION_IDLE = "idle_standing";
@@ -99,6 +101,9 @@ public class SkinMobPlayerModel<T extends Mob & SkinSource & ActionSource> exten
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks,
                           float netHeadYaw, float headPitch) {
         super.setupAnim(entity, limbSwing, limbSwingAmount, ageInTicks, netHeadYaw, headPitch);
+        if (MO_BENDS_LOADED && SkinMobMoBends.isRendering(entity)) {
+            return;
+        }
         // 每个实体一份求值状态：同一个模型被同类型的所有实体轮流 setupAnim，
         // 共享一份状态一定会互相顶掉（见类注释），旧代码「腿不像玩家」也有一部分是这么来的。
         this.animatorFor(entity.getId()).apply(this, locomotionId(entity), entity.getActionId(),

@@ -1,22 +1,13 @@
 package fun.wraq.networking.misc.AnimationPackets;
 
-import fun.wraq.common.util.Utils;
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
-import dev.kosmx.playerAnim.api.layered.ModifierLayer;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
+import fun.wraq.render.entity.PlayerActionAnimation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-@SuppressWarnings({"deprecation", "unchecked"})
 public class AttackAnimationS2CPacket {
     private final int playerId;
     private final int count;
@@ -39,22 +30,14 @@ public class AttackAnimationS2CPacket {
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
-            Entity entity = Minecraft.getInstance().player.level().getEntity(playerId);
-            if (entity instanceof Player player1) {
-                var animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess.getPlayerAssociatedData((AbstractClientPlayer) player1).get(new ResourceLocation(Utils.MOD_ID, "animation"));
-                if (animation != null) {
-                    switch (count) {
-                        case 0 -> {
-                            animation.setAnimation(new KeyframeAnimationPlayer(PlayerAnimationRegistry.getAnimation(new ResourceLocation(Utils.MOD_ID, "test_attack1"))));
-                        }
-                        case 1 -> {
-                            animation.setAnimation(new KeyframeAnimationPlayer(PlayerAnimationRegistry.getAnimation(new ResourceLocation(Utils.MOD_ID, "test_attack2"))));
-                        }
-                        case 2 -> {
-                            animation.setAnimation(new KeyframeAnimationPlayer(PlayerAnimationRegistry.getAnimation(new ResourceLocation(Utils.MOD_ID, "test_attack3"))));
-                        }
-                    }
-                }
+            var level = Minecraft.getInstance().level;
+            if (level == null || !(level.getEntity(playerId) instanceof AbstractClientPlayer player)) {
+                return;
+            }
+            switch (count) {
+                case 0 -> PlayerActionAnimation.play(player, "test_attack1", 1.0F);
+                case 1 -> PlayerActionAnimation.play(player, "test_attack2", 1.0F);
+                case 2 -> PlayerActionAnimation.play(player, "test_attack3", 1.0F);
             }
         });
         return true;

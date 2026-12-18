@@ -595,7 +595,7 @@ public final class HumanoidActionAnimator {
      * 资源在 {@code assets/vmd/player_animation/} 下，对应 {@code vmd:xxx}；
      * 若调用方显式写了命名空间（{@code "vmd:xxx"}），原样使用。
      */
-    private static ResourceLocation resolveLocation(String actionId) {
+    static ResourceLocation resolveLocation(String actionId) {
         return actionId.indexOf(':') >= 0
                 ? new ResourceLocation(actionId)
                 : new ResourceLocation(Utils.MOD_ID, actionId);

@@ -1,24 +1,15 @@
 package fun.wraq.networking.misc.AnimationPackets;
 
-import dev.kosmx.playerAnim.api.layered.modifier.SpeedModifier;
-import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.DelayOperationWithAnimation;
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
-import dev.kosmx.playerAnim.api.layered.ModifierLayer;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
+import fun.wraq.render.entity.PlayerActionAnimation;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
 
-@SuppressWarnings({"deprecation", "unchecked"})
 public class AnimationS2CPacket {
     private final int playerId;
     private final String animationId;
@@ -46,34 +37,18 @@ public class AnimationS2CPacket {
         buf.writeFloat(this.speed);
     }
 
-    @SuppressWarnings("ALL")
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
-            Entity entity = Minecraft.getInstance().player.level().getEntity(playerId);
-            if (entity instanceof Player player1) {
-                var animation = (ModifierLayer<IAnimation>) PlayerAnimationAccess
-                        .getPlayerAssociatedData((AbstractClientPlayer) player1)
-                        .get(new ResourceLocation(Utils.MOD_ID, "animation"));
-                if (animation != null) {
-                    while (animation.size() > 0) {
-                        animation.removeModifier(0);
-                    }
-                    // AI-Generated, 2026-12-12 "none" 表示清除动画（停止循环待机，回到原版姿态）
-                    if (DelayOperationWithAnimation.ANIMATION_NONE.equals(animationId)) {
-                        animation.setAnimation(null);
-                    } else {
-                        var keyframeAnimation = PlayerAnimationRegistry
-                                .getAnimation(new ResourceLocation(Utils.MOD_ID, animationId));
-                        if (keyframeAnimation == null) {
-                            return;
-                        }
-                        animation.addModifierLast(new SpeedModifier(speed));
-                        animation.setAnimation(new KeyframeAnimationPlayer(keyframeAnimation));
-                    }
-                }
+            var localPlayer = Minecraft.getInstance().player;
+            if (localPlayer == null) {
+                return;
             }
-            if (Minecraft.getInstance().player.equals(entity)) {
+            Entity entity = localPlayer.level().getEntity(playerId);
+            if (entity instanceof AbstractClientPlayer player
+                    && PlayerActionAnimation.play(player, animationId, speed)
+                    && player == localPlayer
+                    && !DelayOperationWithAnimation.Animation.equipRotate.equals(animationId)) {
                 DelayOperationWithAnimation.clientPlayerAnimationPlayingLeftTick = lastTick;
             }
         });

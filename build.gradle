@@ -310,6 +310,8 @@ dependencies {
     // 只发布到 2.1.4-1.20.1（Modrinth 上同名版本号也指向 Fabric 文件）。
     // 因此取 CurseForge 上 [FORGE][1.20.1] MCEF 2.1.6 的文件 5828187。
     implementation fg.deobf("curse.maven:mcef-636236:5828187")
+    implementation fg.deobf("curse.maven:architectury-api-419699:5137938")
+    implementation fg.deobf("curse.maven:mo-bends-unofficial-modern-port-1438637:9551381")
 }
 
 dependencies {

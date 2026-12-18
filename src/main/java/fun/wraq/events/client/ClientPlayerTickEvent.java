@@ -1,8 +1,5 @@
 package fun.wraq.events.client;
 
-import dev.kosmx.playerAnim.api.layered.IAnimation;
-import dev.kosmx.playerAnim.api.layered.ModifierLayer;
-import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationAccess;
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.equip.WraqMainHandEquip;
@@ -42,6 +39,7 @@ import fun.wraq.process.system.afk.AfkScreen;
 import fun.wraq.process.system.missions.MissionScreen;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.smelt.SmeltRecipeScreen;
+import fun.wraq.render.entity.PlayerActionAnimation;
 import fun.wraq.render.gui.dialog.DialogScreen;
 import fun.wraq.render.gui.market.MarketScreen;
 import fun.wraq.render.gui.skills.IdCardGui;
@@ -66,10 +64,8 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -440,21 +436,11 @@ public class ClientPlayerTickEvent {
         Item current = player.getMainHandItem().getItem();
         if (current != lastMainHandItem) {
             if (lastMainHandItem != null && current instanceof WraqMainHandEquip
-                    && Minecraft.getInstance().screen == null && !isPlayerAnimationActive(player)) {
+                    && Minecraft.getInstance().screen == null && !PlayerActionAnimation.isPlaying(player)) {
                 ModNetworking.sendToServer(new EquipRotateC2SPacket());
             }
             lastMainHandItem = current;
         }
-    }
-
-    // AI-Generated, 2026-12-12 判断该玩家当前是否已有 playerAnimator 动画在播放，避免切换物品打断技能/攻击动画
-    @SuppressWarnings("unchecked")
-    private static boolean isPlayerAnimationActive(Player player) {
-        if (!(player instanceof AbstractClientPlayer clientPlayer)) return false;
-        ModifierLayer<IAnimation> layer = (ModifierLayer<IAnimation>) PlayerAnimationAccess
-                .getPlayerAssociatedData(clientPlayer)
-                .get(new ResourceLocation(Utils.MOD_ID, "animation"));
-        return layer != null && layer.isActive();
     }
 
     // AI-Generated, 2026-12-12 登录 / 重生换维度时重置缓存，避免误触发切换动画
