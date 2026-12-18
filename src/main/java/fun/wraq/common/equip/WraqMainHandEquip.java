@@ -6,7 +6,6 @@ import fun.wraq.common.attribute.BasicAttributeDescription;
 import fun.wraq.common.equip.impl.WraqMainHandOrPassiveEquip;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.display.ForgeItem;
-import fun.wraq.common.registry.ItemTier;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.CsvAttributeLoader;
 import fun.wraq.common.util.Utils;
@@ -21,8 +20,8 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -30,10 +29,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import javax.annotation.Nullable;
 import java.util.List;
 
-public abstract class WraqMainHandEquip extends SwordItem {
+public abstract class WraqMainHandEquip extends Item {
 
     public WraqMainHandEquip(Properties properties) {
-        super(ItemTier.VMaterial, 2, 0, properties);
+        super(properties.stacksTo(1));
         Utils.mainHandTag.put(this, 1d);
         if (!(this instanceof ManageEquip) && !(this instanceof RandomLootEquip)) {
             Utils.weaponList.add(this);
