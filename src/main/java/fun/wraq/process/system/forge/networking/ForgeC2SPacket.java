@@ -12,17 +12,26 @@ import java.util.function.Supplier;
 public class ForgeC2SPacket {
 
     private final ItemStack itemStack;
+    /** AI-Generated, 2026-12-13: 客户端指定的锻造锤（背包里的锤子）；空表示沿用「主手持锤」的旧行为 */
+    private final ItemStack hammer;
 
     public ForgeC2SPacket(ItemStack itemStack) {
+        this(itemStack, ItemStack.EMPTY);
+    }
+
+    public ForgeC2SPacket(ItemStack itemStack, ItemStack hammer) {
         this.itemStack = itemStack;
+        this.hammer = hammer == null ? ItemStack.EMPTY : hammer;
     }
 
     public ForgeC2SPacket(FriendlyByteBuf buf) {
         this.itemStack = buf.readItem();
+        this.hammer = buf.readItem();
     }
 
     public void toBytes(FriendlyByteBuf buf) {
         buf.writeItem(this.itemStack);
+        buf.writeItem(this.hammer);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
@@ -30,7 +39,8 @@ public class ForgeC2SPacket {
         context.enqueueWork(() -> {
             ServerPlayer serverPlayer = context.getSender();
             try {
-                WraqForge.tryToForge(serverPlayer, itemStack.getItem());
+                // 服务端会重新校验该锻造锤是否真的在玩家背包里，不能只信客户端
+                WraqForge.tryToForge(serverPlayer, itemStack.getItem(), hammer);
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }

@@ -57,9 +57,65 @@ public class WraqForge extends Item {
     }
 
     public static void tryToForge(Player player, Item forgedItem) throws IOException {
-        ItemStack forgeHammer = player.getMainHandItem();
-        Item hammer = forgeHammer.getItem();
+        tryToForge(player, forgedItem, ItemStack.EMPTY);
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 在玩家背包（含副手/护甲槽）里查找指定锻造锤，返回背包中的<b>真实</b> ItemStack；
+     * 找不到返回 null。服务端只用这个结果，避免相信客户端传来的物品数量/品质。
+     */
+    private static ItemStack findOwnedHammer(Player player, Item hammerItem) {
+        Inventory inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!stack.isEmpty() && stack.is(hammerItem)) {
+                return stack;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 锻造消耗一把锤子：沿用旧逻辑，只有 {@link ForgeHammer} 会被消耗，
+     * {@link SmithHammer} 视为等价锻造锤且不消耗。这里作用于实际使用的那个 stack
+     * （背包里的锤子也正确扣在背包，而不是主手）。
+     */
+    private static void useHammer(Player player, ItemStack hammerStack) {
+        if (hammerStack.getItem() instanceof ForgeHammer) {
+            LogUtils.getLogger().info("{} {} {}", player.getName().getString(),
+                    Utils.LogTypes.itemUsed, hammerStack.getItem());
+            hammerStack.shrink(1);
+        }
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 尝试锻造。{@code requestedHammer} 是客户端指定的锻造锤（通常是背包里点的那一把）：
+     * <ul>
+     *     <li>为空：沿用旧行为，用主手武器当锻造锤；</li>
+     *     <li>非空且确实是 {@link ForgeHammer}/{@link SmithHammer}：服务端在玩家背包里重新查找该锤子，
+     *     找到才用它的品质锻造，找不到直接提示并 return；</li>
+     *     <li>只信任锤子的<b>物品</b>（品质由物品实例决定），不信任客户端传来的任何品质数值。</li>
+     * </ul>
+     */
+    public static void tryToForge(Player player, Item forgedItem, ItemStack requestedHammer) throws IOException {
         boolean ignoreForgeQuality = ForgeEquipUtils.ignoresForgeQuality(forgedItem);
+        ItemStack hammerStack = player.getMainHandItem();
+        if (requestedHammer != null && !requestedHammer.isEmpty()) {
+            Item requestedItem = requestedHammer.getItem();
+            if (requestedItem instanceof ForgeHammer || requestedItem instanceof SmithHammer) {
+                ItemStack owned = findOwnedHammer(player, requestedItem);
+                if (owned == null) {
+                    // 防作弊：客户端声称的锤子并不在背包里
+                    sendFormatMSG(player, Te.s("背包里没有该锻造锤", ChatFormatting.GOLD));
+                    return;
+                }
+                hammerStack = owned;
+            }
+        }
+        Item hammer = hammerStack.getItem();
         if (!(hammer instanceof ForgeHammer || hammer instanceof SmithHammer) && !ignoreForgeQuality) {
             Compute.sendFormatMSG(player, Te.s("锻造", ChatFormatting.GRAY),
                     Te.s("请手持 ", "锻造锤", ChatFormatting.GOLD, "  进行锻造."));
@@ -96,7 +152,7 @@ public class WraqForge extends Item {
             if (hammer instanceof ForgeHammer forgeHammer1) {
                 tier = ForgeEquipUtils.getOneTimeForgeTier(forgeHammer1.getTier());
                 if (!ForgeEquipUtils.ignoresForgeQuality(forgedItem)) {
-                    Compute.playerItemUseWithRecord(player);
+                    useHammer(player, hammerStack);
                 }
             } else if (hammer instanceof SmithHammer smithHammer) {
                 tier = ForgeEquipUtils.getOneTimeForgeTier(smithHammer.getTier());
@@ -141,7 +197,7 @@ public class WraqForge extends Item {
                 if (hammer instanceof ForgeHammer forgeHammer1) {
                     tier = ForgeEquipUtils.getOneTimeForgeTier(forgeHammer1.getTier());
                     if (!ForgeEquipUtils.ignoresForgeQuality(forgedItem)) {
-                        Compute.playerItemUseWithRecord(player);
+                        useHammer(player, hammerStack);
                     }
                 } else if (hammer instanceof SmithHammer smithHammer) {
                     tier = ForgeEquipUtils.getOneTimeForgeTier(smithHammer.getTier());

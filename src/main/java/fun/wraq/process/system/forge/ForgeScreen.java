@@ -16,6 +16,7 @@ import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.system.forge.networking.ForgeC2SPacket;
 import fun.wraq.process.system.forge.networking.OpenForgingStationC2SPacket;
+import fun.wraq.process.system.profession.smith.SmithHammer;
 import fun.wraq.render.gui.WraqScreen;
 import fun.wraq.render.gui.blocks.ForgingBlockScreen;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -47,8 +48,14 @@ public class ForgeScreen extends WraqScreen {
     private int page = 0;
     private List<ItemStack> playerStacks = new ArrayList<>();
     private List<ItemStack> products = new ArrayList<>();
+    private final List<Button> forgeButtons = new ArrayList<>();
     private final List<Button> reforgeButtons = new ArrayList<>();
     private ItemStack hoveredMaterialStack;
+
+    /** 按钮区域最多渲染/可点击的锻造锤图标数量 */
+    private static final int MAX_HAMMER_ICONS = 3;
+    /** 图标边长（16x16），3 个总宽 48，居中于 64 宽按钮（左右各 8px） */
+    private static final int HAMMER_ICON_SIZE = 16;
 
     public ForgeScreen() {
         super(Component.translatable("menu.forge"));
@@ -88,6 +95,7 @@ public class ForgeScreen extends WraqScreen {
     private void createMenu() {
         int X = this.width / 2;
         int Y = this.height / 2;
+        forgeButtons.clear();
         reforgeButtons.clear();
         this.addRenderableWidget(Button.builder(Component.translatable("←"), (p_280814_) -> {
             if (page > 0) page--;
@@ -103,11 +111,13 @@ public class ForgeScreen extends WraqScreen {
             int xOffset = -102 + 95 * i;
             int yOffset = -36;
             int finalI = i;
-            this.addRenderableWidget(Button.builder(Component.translatable("\uD83D\uDEE0尝试锻造\uD83D\uDEE0"), (p_280814_) -> {
+            Button forgeButton = Button.builder(Component.translatable("\uD83D\uDEE0尝试锻造\uD83D\uDEE0"), (p_280814_) -> {
                 if (page * 3 + finalI < products.size()) {
                     ModNetworking.sendToServer(new ForgeC2SPacket(products.get(page * 3 + finalI)));
                 }
-            }).pos(X + xOffset - 24, Y + yOffset + 50).size(64, 16).build());
+            }).pos(X + xOffset - 24, Y + yOffset + 50).size(64, 16).build();
+            this.addRenderableWidget(forgeButton);
+            forgeButtons.add(forgeButton);
             // 重铸按钮常驻，但是否显示由当前页物品与玩家背包实时决定
             Button reforgeButton = Button.builder(Component.translatable("重铸"), (p_280814_) -> {
                 if (page * 3 + finalI < products.size()
@@ -126,6 +136,16 @@ public class ForgeScreen extends WraqScreen {
             ModNetworking.sendToServer(new OpenForgingStationC2SPacket());
         }).pos(X - 144, Y + 76).size(90, 18).build());
         updateReforgeButtons();
+        updateForgeButtons();
+    }
+
+    private void updateForgeButtons() {
+        for (int i = 0; i < forgeButtons.size(); i++) {
+            int index = page * 3 + i;
+            // 只有「无视锻造品质」的产品保留原按钮；其余改为渲染背包里的锻造锤（或无锤提示）
+            forgeButtons.get(i).visible = index < products.size()
+                    && ForgeEquipUtils.ignoresForgeQuality(products.get(index).getItem());
+        }
     }
 
     private void updateReforgeButtons() {
@@ -151,6 +171,92 @@ public class ForgeScreen extends WraqScreen {
     public void tick() {
         super.tick();
         updateReforgeButtons();
+        updateForgeButtons();
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 实时扫描玩家背包（主背包 + 副手）里所有锻造锤，按品质从高到低取至多 3 个不同物品。
+     * 每次点击/渲染都重新计算，不缓存跨 tick 数据。
+     */
+    private List<ItemStack> getForgeHammers() {
+        List<ItemStack> result = new ArrayList<>();
+        if (mc.player == null) {
+            return result;
+        }
+        List<ItemStack> candidates = new ArrayList<>();
+        for (ItemStack stack : mc.player.getInventory().items) {
+            if (isForgeHammer(stack)) {
+                candidates.add(stack);
+            }
+        }
+        for (ItemStack stack : mc.player.getInventory().offhand) {
+            if (isForgeHammer(stack)) {
+                candidates.add(stack);
+            }
+        }
+        candidates.sort(Comparator.comparingInt(this::hammerTier).reversed());
+        List<Item> seenItems = new ArrayList<>();
+        for (ItemStack stack : candidates) {
+            if (seenItems.contains(stack.getItem())) {
+                continue;
+            }
+            seenItems.add(stack.getItem());
+            result.add(stack);
+            if (result.size() >= MAX_HAMMER_ICONS) {
+                break;
+            }
+        }
+        return result;
+    }
+
+    private static boolean isForgeHammer(ItemStack stack) {
+        return stack != null && !stack.isEmpty()
+                && (stack.getItem() instanceof ForgeHammer || stack.getItem() instanceof SmithHammer);
+    }
+
+    private int hammerTier(ItemStack stack) {
+        if (stack.getItem() instanceof ForgeHammer hammer) {
+            return hammer.getTier();
+        }
+        if (stack.getItem() instanceof SmithHammer hammer) {
+            return hammer.getTier();
+        }
+        return 0;
+    }
+
+    /**
+     * AI-Generated, 2026-12-13
+     * 点击按钮位置上的锻造锤图标 -> 携带该锤子向服务端发起锻造（服务端会重新校验归属）。
+     */
+    @Override
+    public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        if (button == 0 && mc.player != null) {
+            for (int i = 0; i < 3; i++) {
+                int index = page * 3 + i;
+                if (index >= products.size()) {
+                    continue;
+                }
+                if (ForgeEquipUtils.ignoresForgeQuality(products.get(index).getItem())) {
+                    continue;
+                }
+                List<ItemStack> hammers = getForgeHammers();
+                if (hammers.isEmpty()) {
+                    continue;
+                }
+                int btnX = this.width / 2 + (-102 + 95 * i) - 24;
+                int btnY = this.height / 2 + (-36) + 50;
+                for (int h = 0; h < hammers.size(); h++) {
+                    int iconX = btnX + 8 + h * HAMMER_ICON_SIZE;
+                    if (mouseX >= iconX && mouseX < iconX + HAMMER_ICON_SIZE
+                            && mouseY >= btnY && mouseY < btnY + HAMMER_ICON_SIZE) {
+                        ModNetworking.sendToServer(new ForgeC2SPacket(products.get(index), hammers.get(h)));
+                        return true;
+                    }
+                }
+            }
+        }
+        return super.mouseClicked(mouseX, mouseY, button);
     }
 
     public void render(GuiGraphics p_96310_, int x, int y, float v) {
@@ -226,6 +332,29 @@ public class ForgeScreen extends WraqScreen {
                                 ForgeEquipUtils.getEquipPieceList()
                                         .get(ForgeEquipUtils.getEquipForgeQuality(itemStack))));
                         hoveredComponents = components;
+                    }
+                }
+
+                // 需要锻造锤的产品：原「尝试锻造」按钮已隐藏，在按钮位置渲染背包里的锻造锤；
+                // 没有锤子时居中显示提示文字（不可点击）。
+                if (!ForgeEquipUtils.ignoresForgeQuality(item)) {
+                    int btnX = this.width / 2 + xOffset - 24;
+                    int btnY = this.height / 2 + yOffset + 50;
+                    List<ItemStack> hammers = getForgeHammers();
+                    if (hammers.isEmpty()) {
+                        guiGraphics.drawCenteredString(fontRenderer, Te.s("需要锻造锤", ChatFormatting.RED),
+                                btnX + 32, btnY + 4, 0xFFFFFF);
+                    } else {
+                        for (int h = 0; h < hammers.size(); h++) {
+                            int iconX = btnX + 8 + h * HAMMER_ICON_SIZE;
+                            ItemStack hammerStack = hammers.get(h);
+                            guiGraphics.renderItem(hammerStack, iconX, btnY);
+                            if (materialHover == null
+                                    && x >= iconX && x < iconX + HAMMER_ICON_SIZE
+                                    && y >= btnY && y < btnY + HAMMER_ICON_SIZE) {
+                                hoveredStack = hammerStack;
+                            }
+                        }
                     }
                 }
             }
