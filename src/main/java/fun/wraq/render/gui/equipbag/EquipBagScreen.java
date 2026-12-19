@@ -2,6 +2,9 @@ package fun.wraq.render.gui.equipbag;
 
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.render.hud.main.HudUtils;
+import fun.wraq.render.toolTip.CustomStyle;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Style;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
@@ -12,6 +15,8 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.client.gui.CuriosScreenV2;
+
+import java.util.List;
 
 /**
  * AI-Generated, 2026-11-29
@@ -29,14 +34,42 @@ public class EquipBagScreen extends CuriosScreenV2 {
     private static ItemStack headDisplayStack = ItemStack.EMPTY;
 
     private static final int CRAFT_AREA_X = 96;
-    private static final int CRAFT_AREA_Y = 8;
-    private static final int CRAFT_AREA_RIGHT = 175;
-    private static final int CRAFT_AREA_BOTTOM = 68;
+    private static final int CRAFT_AREA_Y = 7;
+    private static final int CRAFT_AREA_RIGHT = 170;
+    private static final int CRAFT_AREA_BOTTOM = 79;
     private static final int ATTRIBUTE_ICON_SIZE = 12;
-    private static final int ATTRIBUTE_ROW_GAP = 11;
+    private static final int ATTRIBUTE_ROW_GAP = 13;
     private static final int ATTRIBUTE_LEFT_X = 99;
-    private static final int ATTRIBUTE_RIGHT_X = 136;
-    private static final int ATTRIBUTE_VALUE_OFFSET = 15;
+    private static final int ATTRIBUTE_RIGHT_X = 135;
+    private static final int ATTRIBUTE_VALUE_OFFSET = 12;
+    private static final AttributeTip SPEED_TIP = new AttributeTip("移动速度", 0x55FF55, Component.literal("移动速度增幅。"));
+    private static final List<AttributeTip> LEFT_TIPS = List.of(
+            new AttributeTip("物理攻击", 0x55FFFF, highlight("作为", "物理普攻", CustomStyle.styleOfPower, "与技能的基础伤害。")),
+            new AttributeTip("护甲", 0xE2EDFF, highlight("减少受到的", "物理攻击", CustomStyle.styleOfPower, "。")),
+            new AttributeTip("护甲穿透", 0xE2EDFF, highlight("造成", "物理伤害", CustomStyle.styleOfPower, "时，无视目标护甲的数额。")),
+            new AttributeTip("暴击几率", 0xFF9BEA, highlight("", "物理普攻", CustomStyle.styleOfPower, "的暴击几率。")),
+            SPEED_TIP);
+    private static final List<AttributeTip> RIGHT_TIPS = List.of(
+            new AttributeTip("魔法攻击", 0xFF9BEA, highlight("作为", "法术普攻", CustomStyle.styleOfMana, "与技能的基础伤害。")),
+            new AttributeTip("魔抗", 0xAFCBFF, highlight("减少受到的", "魔法攻击", CustomStyle.styleOfMana, "。")),
+            new AttributeTip("法术穿透", 0xAFCBFF, highlight("造成", "魔法伤害", CustomStyle.styleOfMana, "时，无视目标魔抗的数额。")),
+            new AttributeTip("法力回复", 0xFF9BEA, Component.literal("每秒回复的法力值。")),
+            new AttributeTip("技能急速", 0x55FFFF, Component.literal("降低技能冷却时间。")));
+
+    private record AttributeTip(String name, int baseColor, Component description) {
+        int color() {
+            return this == SPEED_TIP && ClientUtils.SpeedC < 0 ? 0xFF9999 : baseColor;
+        }
+
+        List<Component> lines() {
+            return List.of(Component.literal(name).withStyle(style -> style.withColor(color()).withBold(true)),
+                    description.copy().withStyle(ChatFormatting.GRAY));
+        }
+    }
+
+    private static Component highlight(String before, String keyword, Style style, String after) {
+        return Component.literal(before).append(Component.literal(keyword).setStyle(style)).append(after);
+    }
 
     public EquipBagScreen(EquipBagMenu menu, Inventory inventory, Component title) {
         super(menu, inventory, title);
@@ -69,50 +102,59 @@ public class EquipBagScreen extends CuriosScreenV2 {
         super.render(guiGraphics, mouseX, mouseY, partialTick);
         // 合成槽位由父类绘制，原版 renderSlot 为私有方法，只能在整屏渲染完成后覆盖
         renderCraftAreaCover(guiGraphics);
-        renderAttributes(guiGraphics);
+        renderAttributes(guiGraphics, mouseX, mouseY);
     }
 
     private void renderCraftAreaCover(GuiGraphics guiGraphics) {
         guiGraphics.fill(this.leftPos + CRAFT_AREA_X, this.topPos + CRAFT_AREA_Y,
-                this.leftPos + CRAFT_AREA_RIGHT, this.topPos + CRAFT_AREA_BOTTOM, 0xFFC0B8F3);
+                this.leftPos + CRAFT_AREA_RIGHT, this.topPos + CRAFT_AREA_BOTTOM, 0xFF193D60);
         guiGraphics.renderOutline(this.leftPos + CRAFT_AREA_X, this.topPos + CRAFT_AREA_Y,
-                CRAFT_AREA_RIGHT - CRAFT_AREA_X, CRAFT_AREA_BOTTOM - CRAFT_AREA_Y, 0xFFA7E6FF);
+                CRAFT_AREA_RIGHT - CRAFT_AREA_X, CRAFT_AREA_BOTTOM - CRAFT_AREA_Y, 0xFF609CDC);
     }
 
-    private void renderAttributes(GuiGraphics guiGraphics) {
+    private void renderAttributes(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         int x = this.leftPos + ATTRIBUTE_LEFT_X;
         int rightX = this.leftPos + ATTRIBUTE_RIGHT_X;
-        int y = this.topPos + 10;
+        int y = this.topPos + CRAFT_AREA_Y + (CRAFT_AREA_BOTTOM - CRAFT_AREA_Y
+                - ATTRIBUTE_ICON_SIZE - 4 * ATTRIBUTE_ROW_GAP) / 2;
 
         drawAttribute(guiGraphics, x, y, HudUtils.ATTACK,
-                String.format("%.0f", ClientUtils.AttackDamageC), 0x55FFFF);
+                String.format("%.0f", ClientUtils.AttackDamageC), LEFT_TIPS.get(0).color());
         drawAttribute(guiGraphics, x, y + ATTRIBUTE_ROW_GAP, HudUtils.DEFENCE,
-                String.format("%.0f", ClientUtils.DefenceC), 0xAAAAAA);
+                String.format("%.0f", ClientUtils.DefenceC), LEFT_TIPS.get(1).color());
         drawAttribute(guiGraphics, x, y + ATTRIBUTE_ROW_GAP * 2, HudUtils.DEFENCE_PENETRATION0,
-                String.format("%.0f", ClientUtils.BreakDefence0C), 0xAAAAAA);
+                String.format("%.0f", ClientUtils.BreakDefence0C), LEFT_TIPS.get(2).color());
         drawAttribute(guiGraphics, x, y + ATTRIBUTE_ROW_GAP * 3, HudUtils.CRIT_RATE,
-                String.format("%.0f%%", ClientUtils.CritRateC * 100), 0xFF55FF);
+                String.format("%.0f%%", ClientUtils.CritRateC * 100), LEFT_TIPS.get(3).color());
         drawAttribute(guiGraphics, x, y + ATTRIBUTE_ROW_GAP * 4, HudUtils.SPEED,
                 String.format("%.0f%%", ClientUtils.SpeedC * 100),
-                ClientUtils.SpeedC >= 0 ? 0x55FF55 : 0xFF5555);
+                LEFT_TIPS.get(4).color());
 
         drawAttribute(guiGraphics, rightX, y, HudUtils.MANA_DAMAGE,
-                String.format("%.0f", ClientUtils.ManaDamageC), 0xFF55FF);
+                String.format("%.0f", ClientUtils.ManaDamageC), RIGHT_TIPS.get(0).color());
         drawAttribute(guiGraphics, rightX, y + ATTRIBUTE_ROW_GAP, HudUtils.MANA_DEFENCE,
-                String.format("%.0f", ClientUtils.ManaDefenceC), 0x5555FF);
+                String.format("%.0f", ClientUtils.ManaDefenceC), RIGHT_TIPS.get(1).color());
         drawAttribute(guiGraphics, rightX, y + ATTRIBUTE_ROW_GAP * 2, HudUtils.MANA_PENETRATION0,
-                String.format("%.0f", ClientUtils.BreakManaDefence0C), 0x5555FF);
+                String.format("%.0f", ClientUtils.BreakManaDefence0C), RIGHT_TIPS.get(2).color());
         drawAttribute(guiGraphics, rightX, y + ATTRIBUTE_ROW_GAP * 3, HudUtils.MANA_REPLY,
-                String.format("%.0f", ClientUtils.ManaReplyC + 5), 0xFF55FF);
+                String.format("%.0f", ClientUtils.ManaReplyC + 5), RIGHT_TIPS.get(3).color());
         drawAttribute(guiGraphics, rightX, y + ATTRIBUTE_ROW_GAP * 4, HudUtils.COOL_DOWN,
-                String.format("%.0f", ClientUtils.CoolDownC * 100), 0x55FFFF);
+                String.format("%.0f", ClientUtils.CoolDownC * 100), RIGHT_TIPS.get(4).color());
+
+        if (mouseX >= x && mouseX < this.leftPos + CRAFT_AREA_RIGHT && mouseY >= y) {
+            List<AttributeTip> tips = mouseX < rightX ? LEFT_TIPS : RIGHT_TIPS;
+            int row = (mouseY - y) / ATTRIBUTE_ROW_GAP;
+            if (row < tips.size() && (mouseY - y) % ATTRIBUTE_ROW_GAP < ATTRIBUTE_ICON_SIZE) {
+                guiGraphics.renderComponentTooltip(this.font, tips.get(row).lines(), mouseX, mouseY);
+            }
+        }
     }
 
     private void drawAttribute(GuiGraphics guiGraphics, int x, int y,
                                ResourceLocation icon, String value, int color) {
         guiGraphics.blit(icon, x, y, 0, 0, ATTRIBUTE_ICON_SIZE, ATTRIBUTE_ICON_SIZE,
                 ATTRIBUTE_ICON_SIZE, ATTRIBUTE_ICON_SIZE);
-        guiGraphics.drawString(this.font, value, x + ATTRIBUTE_VALUE_OFFSET, y + 2, color, false);
+        guiGraphics.drawString(this.font, value, x + ATTRIBUTE_VALUE_OFFSET, y + 2, color, true);
     }
 
     @Override
@@ -174,10 +216,11 @@ public class EquipBagScreen extends CuriosScreenV2 {
             return;
         }
         EquipBagMenu equipBagMenu = (EquipBagMenu) this.menu;
-        int start = equipBagMenu.getEquipBagSlotStart();
-        for (int i = start; i < equipBagMenu.slots.size(); i++) {
-            Slot slot = equipBagMenu.slots.get(i);
-            guiGraphics.blit(INVENTORY_LOCATION, this.leftPos + slot.x - 1, this.topPos + slot.y - 1,
+        // 三个新增槽和下方的副手槽共用同一槽框。
+        Slot first = equipBagMenu.slots.get(equipBagMenu.getEquipBagSlotStart());
+        for (int row = 0; row < 4; row++) {
+            guiGraphics.blit(INVENTORY_LOCATION, this.leftPos + first.x - 1,
+                    this.topPos + first.y - 1 + row * SLOT_FRAME_SIZE,
                     SLOT_FRAME_U, SLOT_FRAME_V, SLOT_FRAME_SIZE, SLOT_FRAME_SIZE);
         }
         renderHeadFallbackItem(guiGraphics);
