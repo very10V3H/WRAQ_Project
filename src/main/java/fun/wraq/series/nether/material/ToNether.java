@@ -41,7 +41,7 @@ public class ToNether extends Item {
                 Compute.playerItemUseWithRecord(player);
                 ServerLevel nether = level.getServer().getLevel(Level.NETHER);
                 ServerPlayer serverPlayer = (ServerPlayer) player;
-                serverPlayer.teleportTo(nether, 591, 78, -619, 90, 0);
+                serverPlayer.teleportTo(nether, 444, 144, -444, 180, 0);
                 Guide.trigV2(serverPlayer, Guide.StageV2.TO_NETHER);
             } else {
                 Compute.sendFormatMSG(player, Component.literal("下界").withStyle(ChatFormatting.RED),
