@@ -155,6 +155,7 @@ public class NoTeamInstanceModule {
                 }
             } else {
                 noTeamInstance.reset(tick, true);
+                noTeamInstance.clearWorldText(level);
             }
             noTeamInstance.bossInfoSet(level);
         }

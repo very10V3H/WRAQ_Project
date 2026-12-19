@@ -121,6 +121,7 @@ public abstract class NoTeamInstance {
         if (getNearPlayers (level).isEmpty()
                 && (players.isEmpty() || players.stream().allMatch(LivingEntity::isDeadOrDying))) {
             reset(tick, true);
+            clearWorldText(level);
         }
         if (inChallenge && spawnTick != Tick.get()) {
             players.removeIf(Objects::isNull);
@@ -129,6 +130,7 @@ public abstract class NoTeamInstance {
             if (clearTick == Tick.get()) {
                 rewardPlayers();
                 reset(tick, false);
+                clearWorldText(level);
                 return;
             }
             if (!anyMobAlive() && clearTick < Tick.get()) {
@@ -293,8 +295,8 @@ public abstract class NoTeamInstance {
         } else if (inChallenge) {
             Compute.removeNearArmorStand(level, armorStandPos, range * 2);
         } else {
-            List<ArmorStand> armorStandList = level.getEntitiesOfClass(ArmorStand.class, AABB.ofSize(armorStandPos, range * 2, range * 2, range * 2));
-            armorStandList.forEach(armorStand -> armorStand.remove(Entity.RemovalReason.KILLED));
+            // 无人且未挑战时也要同时清掉世界文字，只删盔甲架无法清除客户端文字缓存。
+            Compute.removeNearArmorStand(level, armorStandPos, range * 2);
         }
     }
 
@@ -360,6 +362,16 @@ public abstract class NoTeamInstance {
         ready = false;
         players.clear();
         spawnTick = 0;
+    }
+
+    /**
+     * 战斗结束或重置后清除该副本范围内的世界文字。
+     * reset 只改变挑战状态，不会删除已同步到客户端的文字；若玩家仍在附近，
+     * 下一轮 %20 tick 还会重新写回标签，因此退出挑战的调用点必须显式清理。
+     * 使用 armorStandPos + range * 2，与原有盔甲架搜索范围保持一致，避免误删其它副本。
+     */
+    public void clearWorldText(Level level) {
+        Compute.removeNearArmorStand(level, armorStandPos, range * 2);
     }
 
     public abstract List<ItemAndRate> getRewardList();

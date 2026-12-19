@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -48,6 +49,15 @@ public class WorldTextRenderer {
         } else {
             ENTRIES.put(dimension, Collections.unmodifiableList(entries));
         }
+    }
+
+    /**
+     * 退出世界时清空静态缓存。服务端只在同维度条目变化时补发空快照，
+     * 不清空会导致旧世界的文字在下次进入世界时继续渲染。
+     */
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        ENTRIES.clear();
     }
 
     @SubscribeEvent

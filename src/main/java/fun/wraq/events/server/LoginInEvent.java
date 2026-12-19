@@ -60,6 +60,7 @@ import fun.wraq.process.system.teamInstance.NewTeamInstanceHandler;
 import fun.wraq.process.system.tower.Tower;
 import fun.wraq.process.system.tower.TowerStatusS2CPacket;
 import fun.wraq.process.system.vp.VpDataHandler;
+import fun.wraq.process.system.worldtext.WorldTextDataManager;
 import fun.wraq.process.system.xp.MyExpSystem;
 import fun.wraq.render.gui.trade.single.SingleItemChangePurchaseLimit;
 import fun.wraq.render.gui.trade.weekly.WeeklyStorePlayerData;
@@ -105,6 +106,9 @@ public class LoginInEvent {
             if (!Security.checkModBladeList(serverPlayer)) {
                 return;
             }
+            // 登录时主动校正当前维度的世界文字缓存；无条目也必须发空列表，
+            // 否则玩家客户端可能继续渲染上次会话留下的文字。
+            WorldTextDataManager.syncToPlayer(serverPlayer);
             // 预加载背包数据
             BackpackFileManager.get(player.getUUID());
             // 同步玩家个人成就数据
@@ -302,6 +306,17 @@ public class LoginInEvent {
             // 更新检查，放在最后吧
             ModNetworking.sendToClient(new VersionCheckS2CPacket(), serverPlayer);
             MidAutumnUtil.onLoginReward(player);
+        }
+    }
+
+    /**
+     * 换维度后主动同步新维度的世界文字快照。按脏维度广播只会发给当时已在该维度的玩家，
+     * 刚进入的玩家需要单独校正，避免显示该维度早先缓存的旧文字。
+     */
+    @SubscribeEvent
+    public static void playerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
+        if (event.getEntity() instanceof ServerPlayer serverPlayer) {
+            WorldTextDataManager.syncToPlayer(serverPlayer);
         }
     }
 

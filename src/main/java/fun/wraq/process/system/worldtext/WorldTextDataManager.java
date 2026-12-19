@@ -62,23 +62,39 @@ public class WorldTextDataManager {
         if (DIRTY.isEmpty()) return;
         List<ServerPlayer> allPlayers = server.getPlayerList().getPlayers();
 
-        for (ResourceKey<Level> dim : DIRTY) {
-            List<Entry> entries = ENTRIES.getOrDefault(dim, Collections.emptyList());
-            if (entries.isEmpty()) continue;
+        for (ResourceKey<Level> dim : Set.copyOf(DIRTY)) {
+            DIRTY.remove(dim);
 
-            // 构建快照（防御性拷贝，防止迭代中被修改）
-            List<Entry> snapshot = List.copyOf(entries);
-            WorldTextS2CPacket packet = new WorldTextS2CPacket(dim, snapshot);
+            List<Entry> entries = ENTRIES.get(dim);
+            // 空快照也必须发送：客户端只有收到空列表才会清除该维度的缓存，
+            // 若跳过，最后一条文字被删除后仍会永久残留在客户端。
+            List<Entry> snapshot = entries == null || entries.isEmpty()
+                    ? List.of() : List.copyOf(entries);
+            if (snapshot.isEmpty()) {
+                // 空快照已发出，同时回收该维度的空条目，避免服务端列表泄漏。
+                ENTRIES.remove(dim);
+            }
 
             // 仅发送给处于该维度的玩家
+            WorldTextS2CPacket packet = new WorldTextS2CPacket(dim, snapshot);
             for (ServerPlayer player : allPlayers) {
                 if (player.level().dimension().equals(dim)) {
                     ModNetworking.sendToClient(packet, player);
                 }
             }
         }
+    }
 
-        DIRTY.clear();
+    /**
+     * 单独向玩家同步其当前维度的世界文字快照（没有条目时发送空列表）。
+     * 登录或换维度时客户端可能还留着旧缓存，而按脏维度广播不会覆盖这些玩家。
+     */
+    public static void syncToPlayer(ServerPlayer player) {
+        ResourceKey<Level> dim = player.level().dimension();
+        List<Entry> entries = ENTRIES.get(dim);
+        List<Entry> snapshot = entries == null || entries.isEmpty()
+                ? List.of() : List.copyOf(entries);
+        ModNetworking.sendToClient(new WorldTextS2CPacket(dim, snapshot), player);
     }
 
     /**
