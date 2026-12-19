@@ -26,6 +26,7 @@ import fun.wraq.series.overworld.extraordinary.ExtraordinaryItems;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.UserBanList;
 import net.minecraft.server.players.UserBanListEntry;
@@ -38,6 +39,7 @@ import net.minecraft.world.item.Items;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.HashSet;
 import java.util.List;
@@ -45,6 +47,8 @@ import java.util.Set;
 
 @Mod.EventBusSubscriber
 public class InventoryCheck {
+
+    private static final ResourceLocation GIFT_SACK_ID = new ResourceLocation("armourers_workshop", "gift-sack");
 
     @SubscribeEvent
     public static void InventoryCheckEvent(TickEvent.PlayerTickEvent event) {
@@ -57,10 +61,16 @@ public class InventoryCheck {
                 return;
             }
             Inventory inventory = player.getInventory();
+            Item giftSack = ForgeRegistries.ITEMS.getValue(GIFT_SACK_ID);
             DragonDiamond.countMap.remove(Name.get(player));
             CountPassiveComsumableItem.beforeCheckClear(player);
             for (int i = 0; i < inventory.getMaxStackSize(); i++) {
                 ItemStack itemStack = inventory.getItem(i);
+                if (giftSack != null && itemStack.is(giftSack)) {
+                    inventory.removeItem(itemStack);
+                    inventory.setChanged();
+                    continue;
+                }
                 DragonDiamond.handleEachStack(itemStack, player);
                 Item item = itemStack.getItem();
                 if (item.equals(Items.AIR)) {
