@@ -3,11 +3,13 @@ package fun.wraq.entities.entities.skinmob;
 
 import fun.wraq.events.mob.MobSkillUtil;
 import fun.wraq.render.toolTip.CustomStyle;
+import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.EnumSet;
+import java.util.function.DoubleSupplier;
 
 /**
  * 「普莱尼」的法球攻击 goal（玩家 &gt; 4 格、≤ 30 格时使用）。
@@ -95,6 +97,8 @@ public class PlainieManaGoal extends Goal {
     private static final int NO_ACTION = -1;
 
     private final VmdSkinMonster mob;
+    private final DoubleSupplier baseDamage;
+    private final Style style;
 
     /**
      * 冷却累加器（tick）。刻意<b>不是</b> int：见 {@link #ATTACK_INTERVAL_TICKS}。
@@ -106,7 +110,13 @@ public class PlainieManaGoal extends Goal {
     private int actionTicks = NO_ACTION;
 
     public PlainieManaGoal(VmdSkinMonster mob) {
+        this(mob, () -> BASE_DAMAGE, CustomStyle.styleOfPlain);
+    }
+
+    public PlainieManaGoal(VmdSkinMonster mob, DoubleSupplier baseDamage, Style style) {
         this.mob = mob;
+        this.baseDamage = baseDamage;
+        this.style = style;
         // 只占 LOOK：MOVE 留给 PlainieKiteGoal，走位与施法才能同时进行（见类注释）
         this.setFlags(EnumSet.of(Goal.Flag.LOOK));
     }
@@ -224,7 +234,7 @@ public class PlainieManaGoal extends Goal {
         // 以玩家为目标的重载（MobSkillUtil 第 55~57 行）：内部 rotationTo（第 128~136 行）自己算朝向，
         // 不再依赖出手瞬间身体转到哪。hasWindup 必须传 false —— true 会 setNoAi(true)（第 99 行）冻住实体。
         MobSkillUtil.shootManaProjectile(this.mob, player, false,
-                PROJECTILE_SPEED, BASE_DAMAGE, CustomStyle.styleOfPlain,
+                PROJECTILE_SPEED, baseDamage.getAsDouble(), style,
                 MANA_PENETRATION, MANA_PENETRATION_0);
     }
 }

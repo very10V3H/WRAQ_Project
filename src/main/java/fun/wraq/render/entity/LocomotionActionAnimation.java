@@ -4,6 +4,7 @@ import dev.kosmx.playerAnim.api.TransformType;
 import dev.kosmx.playerAnim.api.layered.KeyframeAnimationPlayer;
 import dev.kosmx.playerAnim.core.data.KeyframeAnimation;
 import dev.kosmx.playerAnim.core.util.Vec3f;
+import fun.wraq.entities.entities.skinmob.IceKnight;
 import net.minecraft.client.Minecraft;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
@@ -30,6 +31,11 @@ class LocomotionActionAnimation extends KeyframeAnimationPlayer {
     @Override
     public @NotNull Vec3f get3DTransform(@NotNull String part, @NotNull TransformType type,
                                         float tickDelta, @NotNull Vec3f base) {
+        if (entity instanceof IceKnight knight && IceKnight.FROST_CAST.equals(knight.getActionId())
+                && part.equals("rightArm") && type == TransformType.ROTATION) {
+            Vec3f pose = super.get3DTransform(part, type, tickDelta, base);
+            return new Vec3f(pose.getX() + knight.frostAimOffset(tickDelta, pose.getX()), pose.getY(), pose.getZ());
+        }
         boolean leg = part.equals("leftLeg") || part.equals("rightLeg");
         boolean torso = useMoBends && part.equals("torso");
         if (!blendLocomotion || (!leg && !torso)) {

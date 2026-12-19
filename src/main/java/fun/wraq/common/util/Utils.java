@@ -22,6 +22,7 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.monster.Stray;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -108,7 +109,6 @@ public class Utils {
 
     // Entity
 
-    public static Stray[] IceHunterForIceKnight = new Stray[15];
 
     public static boolean overworldIsNight = false;
 

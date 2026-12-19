@@ -19,7 +19,6 @@ import fun.wraq.customized.uniform.bow.normal.WraqBowUniformCurios;
 import fun.wraq.customized.uniform.mana.enhanced.WraqManaEnhancedUniformCurios;
 import fun.wraq.customized.uniform.mana.normal.WraqManaUniformCurios;
 import fun.wraq.events.mob.MobSpawn;
-import fun.wraq.events.mob.instance.instances.element.IceInstance;
 import fun.wraq.events.mob.instance.instances.element.MushroomInstance;
 import fun.wraq.events.mob.instance.instances.element.WardenInstance;
 import fun.wraq.process.func.EnhanceNormalAttackModifier;
@@ -127,7 +126,6 @@ public class DamageInfluence {
 
     public static double getPlayerAttackDamageEnhance(Player player, Mob mob) {
         double rate = 0;
-        rate += IceInstance.IceKnightHealthAttackDamageFix(mob);
         rate += getPlayerAttackDamageEnhance(player);
         rate += SwordNewSkillBase2_1.getAttackDamageEnhanceRate(player, mob);
         return rate;

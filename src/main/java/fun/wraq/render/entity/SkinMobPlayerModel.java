@@ -3,6 +3,7 @@ package fun.wraq.render.entity;
 
 import fun.wraq.common.impl.entity.ActionSource;
 import fun.wraq.common.impl.entity.SkinSource;
+import fun.wraq.entities.entities.skinmob.IceKnight;
 import it.unimi.dsi.fastutil.ints.Int2ObjectLinkedOpenHashMap;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -108,6 +109,10 @@ public class SkinMobPlayerModel<T extends Mob & SkinSource & ActionSource> exten
         // 共享一份状态一定会互相顶掉（见类注释），旧代码「腿不像玩家」也有一部分是这么来的。
         this.animatorFor(entity.getId()).apply(this, locomotionId(entity), entity.getActionId(),
                 entity.getActionSeq(), entity.tickCount, ageInTicks);
+        if (entity instanceof IceKnight knight && IceKnight.FROST_CAST.equals(knight.getActionId())) {
+            this.rightArm.xRot += knight.frostAimOffset(ageInTicks - entity.tickCount, this.rightArm.xRot);
+            this.rightSleeve.copyFrom(this.rightArm);
+        }
     }
 
     /**

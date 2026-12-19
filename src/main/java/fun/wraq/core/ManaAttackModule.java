@@ -17,7 +17,6 @@ import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.customized.uniform.mana.normal.ManaCurios1;
-import fun.wraq.events.mob.instance.instances.element.IceInstance;
 import fun.wraq.process.func.EnhanceNormalAttackModifier;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.func.effect.SpecialEffectOnPlayer;
@@ -82,7 +81,6 @@ public class ManaAttackModule {
         double damageEnhance = 0; // 乘区0
         damageEnhance += SakuraCoreDecreaseDamage(player); // 樱妖魔核
         damageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
-        damageEnhance += IceInstance.IceKnightHealthManaDamageFix(mob); // 冰霜骑士伤害修正
         damageEnhance += DamageInfluence.getPlayerManaDamageEnhance(player); // 魔法伤害提升
 
         double NormalAttackDamageEnhance = 0;

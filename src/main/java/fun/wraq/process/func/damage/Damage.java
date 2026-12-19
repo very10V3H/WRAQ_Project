@@ -281,7 +281,6 @@ public class Damage {
                 Damage.defenceDamageDecreaseRate(player, mob, MobAttributes.manaDefence(mob),
                         PlayerAttributes.manaPenetration(player), PlayerAttributes.manaPenetration0(player));
         damageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
-        damageEnhance += IceInstance.IceKnightHealthManaDamageFix(mob); // 冰霜骑士伤害修正
         damageEnhance += DamageInfluence.getPlayerManaDamageEnhance(player); // 魔法伤害提升
         if (DebugCommand.playerFlagMap.getOrDefault(player.getName().getString(), false) && isPower) {
             player.sendSystemMessage(Component.literal("---ManaPower---"));
@@ -339,7 +338,6 @@ public class Damage {
         double damageEnhance = 0;
         double exDamage = 0;
         damageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
-        damageEnhance += IceInstance.IceKnightHealthManaDamageFix(mob); // 冰霜骑士伤害修正
         damageEnhance += DamageInfluence.getPlayerManaDamageEnhance(player); // 魔法伤害提升
         if (DebugCommand.playerFlagMap.getOrDefault(player.getName().getString(), false) && isPower) {
             player.sendSystemMessage(Component.literal("---ManaPower---"));
@@ -412,7 +410,6 @@ public class Damage {
         double DamageEnhance = 0;
         double ExDamage = 0;
         DamageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
-        DamageEnhance += IceInstance.IceKnightHealthManaDamageFix(mob); // 冰霜骑士伤害修正
         DamageEnhance += DamageInfluence.getPlayerManaDamageEnhance(player); // 魔法伤害提升
         damage += ExDamage;
         damage *= Damage.defenceDamageDecreaseRate(player, mob, Defence, BreakDefence, BreakDefence0);
@@ -437,7 +434,6 @@ public class Damage {
         double ExDamage = 0;
 
         DamageEnhance += DamageInfluence.getPlayerCommonDamageUpOrDown(player, mob);
-        DamageEnhance += IceInstance.IceKnightHealthManaDamageFix(mob); // 冰霜骑士伤害修正
         DamageEnhance += DamageInfluence.getPlayerManaDamageEnhance(player); // 魔法伤害提升
 
         if (DebugCommand.playerFlagMap.getOrDefault(player.getName().getString(), false) && isPower) {

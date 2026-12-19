@@ -10,6 +10,7 @@ import fun.wraq.entities.entities.SoraSword.SoraSwordAirRender;
 import fun.wraq.entities.entities.GraySlime.GraySlimeRenderer;
 import fun.wraq.entities.entities.SaplingSprite.SaplingSpriteRenderer;
 import fun.wraq.entities.entities.skinmob.PlainieFollower;
+import fun.wraq.entities.entities.skinmob.IceKnight;
 import fun.wraq.entities.entities.skinmob.PlainieMob;
 import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import fun.wraq.entities.render.*;
@@ -20,6 +21,9 @@ import fun.wraq.process.system.teamInstance.NewTeamInstanceHud;
 import fun.wraq.render.hud.main.*;
 import fun.wraq.render.hud.ManaHud;
 import fun.wraq.render.entity.SkinMobRenderer;
+import fun.wraq.render.entity.PlainRingRenderer;
+import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
+import fun.wraq.render.entity.FrostIcicleRenderer;
 import fun.wraq.render.entity.SkinMobMoBends;
 import fun.wraq.render.entity.VmdStandingNpcRenderer;
 import fun.wraq.render.particles.*;
@@ -37,6 +41,7 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 public class ClientModEventSubscriber {
     @SubscribeEvent
     public static void OnClientSetup(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> CuriosRendererRegistry.register(ModItems.PLAIN_RING.get(), PlainRingRenderer::new));
         if (ModList.get().isLoaded("mobends")) {
             event.enqueueWork(SkinMobMoBends::register);
         }
@@ -82,6 +87,9 @@ public class ClientModEventSubscriber {
         // AI-Generated, 2026-12-12 Boss「普莱尼」：沿用同一套玩家模型渲染器，动作层（含移动循环）自动生效
         event.registerEntityRenderer(ModEntityType.PLAINIE.get(),
                 context -> new SkinMobRenderer<PlainieMob>(context));
+        event.registerEntityRenderer(ModEntityType.ICE_KNIGHT.get(),
+                context -> new SkinMobRenderer<IceKnight>(context));
+        event.registerEntityRenderer(ModEntityType.FROST_ICICLE.get(), FrostIcicleRenderer::new);
         // AI-Generated, 2026-12-12 「普莱尼信徒」：同一渲染器，0.3 倍缩放由 SkinMobRenderer#scale 读 SkinSource 完成
         event.registerEntityRenderer(ModEntityType.PLAINIE_FOLLOWER.get(),
                 context -> new SkinMobRenderer<PlainieFollower>(context));

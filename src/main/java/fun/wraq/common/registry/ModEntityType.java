@@ -11,6 +11,8 @@ import fun.wraq.entities.entities.Scarecrow.Scarecrow;
 import fun.wraq.entities.entities.SoraSword.SoraSwordAir;
 import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import fun.wraq.entities.entities.skinmob.PlainieFollower;
+import fun.wraq.entities.entities.skinmob.FrostIcicle;
+import fun.wraq.entities.entities.skinmob.IceKnight;
 import fun.wraq.entities.entities.skinmob.PlainieMob;
 import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import fun.wraq.projectiles.firework.Firework;
@@ -203,6 +205,18 @@ public class ModEntityType {
                             .sized(0.6F, 1.8F)
                             .clientTrackingRange(10)
                             .build(new ResourceLocation(Utils.MOD_ID, "plainie").toString()));
+
+    public static final RegistryObject<EntityType<IceKnight>> ICE_KNIGHT =
+            ENTITY_TYPES.register("ice_knight",
+                    () -> EntityType.Builder.<IceKnight>of(IceKnight::new, MobCategory.MONSTER)
+                            .sized(0.6F, 1.8F).clientTrackingRange(10)
+                            .build(new ResourceLocation(Utils.MOD_ID, "ice_knight").toString()));
+
+    public static final RegistryObject<EntityType<FrostIcicle>> FROST_ICICLE =
+            ENTITY_TYPES.register("frost_icicle",
+                    () -> EntityType.Builder.<FrostIcicle>of(FrostIcicle::new, MobCategory.MISC)
+                            .sized(1.5F, 1.9F).clientTrackingRange(10).updateInterval(1).noSave().noSummon()
+                            .build(new ResourceLocation(Utils.MOD_ID, "frost_icicle").toString()));
 
     /**
      * AI-Generated, 2026-12-12

@@ -7,6 +7,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.EnumSet;
+import java.util.function.DoubleSupplier;
 
 /**
  * 「普莱尼」的近战普通攻击 goal（玩家 ≤ 4 格时使用）。
@@ -86,6 +87,7 @@ public class PlainieMeleeGoal extends Goal {
     private static final int NO_ACTION = -1;
 
     private final VmdSkinMonster mob;
+    private final DoubleSupplier attackDamage;
 
     /**
      * 冷却累加器（tick）。
@@ -98,7 +100,12 @@ public class PlainieMeleeGoal extends Goal {
     private int actionTicks = NO_ACTION;
 
     public PlainieMeleeGoal(VmdSkinMonster mob) {
+        this(mob, () -> ATTACK_DAMAGE);
+    }
+
+    public PlainieMeleeGoal(VmdSkinMonster mob, DoubleSupplier attackDamage) {
         this.mob = mob;
+        this.attackDamage = attackDamage;
         // 只占 LOOK：MOVE 留给 PlainieKiteGoal，走位与挥击才能同时进行（见类注释）
         this.setFlags(EnumSet.of(Goal.Flag.LOOK));
     }
@@ -219,6 +226,6 @@ public class PlainieMeleeGoal extends Goal {
         }
         // 走「攻击伤害」标准链：玩家 defence（含 Boss 穿透）→ mobAttack（减伤 / 闪避 / 护盾 / 抗性）。
         // 不能用直伤（causeDirectDamageToPlayer）：那会绕过玩家防御，150 攻击就是每刀 150 真实伤害。
-        Damage.causeAttackDamageToPlayer(this.mob, player, ATTACK_DAMAGE);
+        Damage.causeAttackDamageToPlayer(this.mob, player, attackDamage.getAsDouble());
     }
 }
