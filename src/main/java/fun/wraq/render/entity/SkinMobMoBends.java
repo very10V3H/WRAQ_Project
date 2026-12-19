@@ -1,9 +1,13 @@
 package fun.wraq.render.entity;
 
 import dev.kosmx.playerAnim.api.layered.IAnimation;
+import dev.kosmx.playerAnim.api.layered.ModifierLayer;
+import dev.kosmx.playerAnim.api.layered.modifier.AbstractFadeModifier;
+import dev.kosmx.playerAnim.core.util.Ease;
 import dev.kosmx.playerAnim.minecraftApi.PlayerAnimationRegistry;
 import fun.wraq.common.registry.ModEntityType;
 import fun.wraq.common.util.Utils;
+import fun.wraq.entities.entities.skinmob.PlainieMob;
 import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import fun.wraq.process.func.DelayOperationWithAnimation;
 import goblinbob.mobends.api.addon.AddonAnimationRegistry;
@@ -58,10 +62,11 @@ public final class SkinMobMoBends implements IAddon {
 
     /** AI-Generated, 2026-12-18 */
     public static final class Data extends CustomNpcData<VmdSkinMonster> {
+        private static final int PLAINIE_BLEND_TICKS = 2;
         private String actionId = "";
         private int actionSequence;
         private int lastActionTick;
-        private LocomotionActionAnimation action;
+        private IAnimation action;
 
         public Data(VmdSkinMonster entity) {
             super(entity);
@@ -78,8 +83,17 @@ public final class SkinMobMoBends implements IAddon {
                 lastActionTick = tick;
                 var key = id.isEmpty() ? null : HumanoidActionAnimator.resolveLocation(id);
                 var data = key == null ? null : PlayerAnimationRegistry.getAnimation(key);
-                action = data == null ? null : new LocomotionActionAnimation(data, entity, true,
+                IAnimation incoming = data == null ? null : new LocomotionActionAnimation(data, entity, true,
                         !DelayOperationWithAnimation.Animation.rolling.equals(key.getPath()));
+                if (entity instanceof PlainieMob && action != null && action.isActive()) {
+                    // 从当前动作接到下一招或移动姿态，保留动作序号和出手帧。
+                    var fade = AbstractFadeModifier.standardFadeIn(PLAINIE_BLEND_TICKS, Ease.INOUTQUAD);
+                    fade.setBeginAnimation(action);
+                    var layer = new ModifierLayer<>(incoming);
+                    layer.addModifierLast(fade);
+                    incoming = layer;
+                }
+                action = incoming;
             }
             if (action == null) {
                 return null;

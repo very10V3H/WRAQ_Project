@@ -51,6 +51,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.InputEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.fml.common.Mod;
@@ -74,6 +75,20 @@ public class KeyInput {
                 // discard stale queued click
             }
             SkillV2.screenRefreshFlag = false;
+        }
+
+        @SubscribeEvent
+        public static void onRollingInput(TickEvent.ClientTickEvent event) {
+            if (event.phase != TickEvent.Phase.END || !KeyBoradInput.Rolling.consumeClick()) {
+                return;
+            }
+            while (KeyBoradInput.Rolling.consumeClick()) {
+                // 同一 tick 只发送一次，兼容键盘和鼠标绑定。
+            }
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player != null && mc.player.isAlive() && mc.screen == null && !mc.isPaused()) {
+                ModNetworking.sendToServer(new RollingRequestC2SPacket());
+            }
         }
 
         @SubscribeEvent
@@ -153,10 +168,6 @@ public class KeyInput {
             if (KeyBoradInput.USE6.consumeClick()) {
                 ModNetworking.sendToServer(new UseC2SPacket(8));
             }
-            if (KeyBoradInput.Rolling.consumeClick()) {
-                ModNetworking.sendToServer(new RollingRequestC2SPacket());
-            }
-
             if (KeyBoradInput.Mission.consumeClick()) {
                 ModNetworking.sendToServer(new MissionScreenOpenC2SPacket(2));
             }

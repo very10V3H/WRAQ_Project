@@ -5,7 +5,7 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "vmd.refmap.json",
   "mixins": ["EntityGlowColorMixin"],
-  "client": ["ItemInHandRendererMixin", "MoBendsPlayerActionMixin"],
+  "client": ["ItemInHandRendererMixin", "MoBendsPlayerActionMixin", "PlayerRollingRendererMixin"],
   "injectors": {
     "defaultRequire": 1
   }

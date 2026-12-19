@@ -27,7 +27,7 @@ public abstract class DelayOperationWithAnimation {
         public static String axeAttack1 = "axe_attack_1";
         public static String axeAttack2 = "axe_attack_2";
         public static String bowAttack = "bow_attack";
-        public static String manaAttack = "mana_attack";
+        public static String manaAttack = "mana_staff_attack";
         public static String skill = "skill";
         public static String rolling = "rolling";
         public static String equipRotate = "equip_rotate_0";

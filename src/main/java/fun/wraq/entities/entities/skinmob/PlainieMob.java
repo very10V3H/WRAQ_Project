@@ -7,7 +7,6 @@ import fun.wraq.common.registry.ModItems;
 import fun.wraq.process.func.particle.ParticleProvider;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -31,9 +30,7 @@ import java.util.List;
 /**
  * Boss「普莱尼」：基于 {@link VmdSkinMonster}（玩家模型 + 玩家皮肤 + VMD 动作层）的敌对 Boss。
  * <p>
- * <b>表现层完全复用</b>：移动循环（{@code idle_standing / walking / running}）由 {@code HumanoidActionAnimator}
- * 的循环层提供，本类一行都不碰；手持「生机权杖-X」只是为了 {@code ItemInHandLayer} 有把权杖可渲染，
- * 以及给动作动画一个「手里确实握着法杖」的语义。
+ * 移动姿态与攻击关键帧由皮肤怪渲染器合成，手持生机权杖-X。
  * <p>
  * <b>按距离切换攻击</b>（这也是它和原皮肤弓手最大的区别）：
  * <ul>
@@ -51,10 +48,7 @@ import java.util.List;
  * 注意：Boss 主动保持 6 格以上，意味着近战（≤ 4 格）基本只在被玩家逼到死角 / 退无可退时才触发，
  * 法球才是它的主要输出手段——这是需求预期的结果，不是 bug。
  * <p>
- * <b>身体与头部始终朝向最近的玩家</b>：{@link #faceNearestPlayer()} 在 {@code super.tick()} 之后
- * 每 tick 限速 25° 写 {@code yRot / yBodyRot / yHeadRot}，走位仍由 {@link PlainieKiteGoal} 控制，
- * 所以它可以一边侧移 / 后退一边盯着人。为什么写在 {@code super.tick()} 之后才有效、
- * 为什么 25° 的限速不会被 {@code MoveControl} 的 90°/tick 拽回去，见该方法注释。
+ * 身体朝向由移动控制器决定，走位与攻击通过 LookControl 瞄准。
  * <p>
  * <b>治疗光环</b>：每 100 tick（5 秒）给自身半径 8 格内存活的生物回复 100 点生命（含自己），
  * 并播一圈「风向上吹草」的堆肥桶粒子。
@@ -96,30 +90,6 @@ public class PlainieMob extends VmdSkinMonster {
 
     /** 粒子：向上吹草的锥形层数（3~5 层足够看出「风向上」）。 */
     private static final int HEAL_PARTICLE_LAYERS = 4;
-
-    /** 强制转向：只盯着这个半径内最近的玩家（格）。与 FOLLOW_RANGE、{@link PlainieKiteGoal} 的 30 格对齐。 */
-    private static final double FACE_RANGE = 30.0D;
-
-    /**
-     * 每 tick 最大转身角度（度）。取需求区间 20~30 的中间值：180° 掉头约 7 tick（0.35 秒），
-     * 既不会「瞬移式扭头」，也不会追不上绕背的玩家。见 {@link #faceNearestPlayer()} 的说明。
-     */
-    private static final float MAX_TURN_DEGREES_PER_TICK = 25.0F;
-
-    /**
-     * 上一 tick 实际写进 {@code yRot} 的「面向玩家」角度；{@link Float#NaN} 表示还没写过。
-     * <p>
-     * 必须单独存一份，不能直接拿 {@code getYRot()} 当插值起点：{@code MoveControl} 每 tick 都会把
-     * {@code yRot} 拽向路径方向（最多 90°/tick），从它开始只追 25° 的话，最终会稳定在
-     * 「路径方向 ±25°」而不是玩家方向，背对玩家的问题依然存在。
-     */
-    private float facingYaw = Float.NaN;
-
-    /**
-     * 本 tick {@code super.tick()} 里 AI（{@code MoveControl}）最终定下的移动朝向；
-     * {@link Float#NaN} 表示下一 tick 不需要还原。见 {@link #faceNearestPlayer()} 的说明。
-     */
-    private float movementYaw = Float.NaN;
 
     public PlainieMob(EntityType<? extends PlainieMob> entityType, Level level) {
         super(entityType, level);
@@ -199,24 +169,9 @@ public class PlainieMob extends VmdSkinMonster {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
-    // ------------------------------------------------------------------
-    // 每 tick：强制朝向（被动） + 治疗光环（被动，固定 5 秒节拍）
-    // ------------------------------------------------------------------
-
     @Override
     public void tick() {
-        // 上一 tick 末尾把 yRot 写成了「面向玩家」，而 yRot 同时是寻路/走位的朝向输入：
-        // MoveControl 每 tick 只从当前 yRot 往路径方向转最多 90°（MoveControl.MAX_TURN），
-        // 若从「面向玩家」起步，撤退（路径方向与面向相差 180°）时就转不到路径方向，会横着走而不是后退。
-        // 所以进 super.tick() 前先把上一 tick AI 的移动朝向还原回去；客户端只在 tick 末尾收到同步包，
-        // 看不到这个中间值，渲染用的仍然是 faceNearestPlayer() 写入的朝向。
-        if (!this.level().isClientSide && !Float.isNaN(this.movementYaw)) {
-            this.setYRot(this.movementYaw);
-        }
         super.tick();
-        // 必须放在 super.tick() 之后：goalSelector / PathNavigation / MoveControl / LookControl /
-        // BodyRotationControl 都在 super.tick() 内按序跑完，只有在那之后写才不会被寻路方向覆盖。
-        this.faceNearestPlayer();
         // 光环只在服务端结算：客户端没有权威生命值，也不该自己发粒子包
         if (this.level().isClientSide) {
             return;
@@ -231,94 +186,6 @@ public class PlainieMob extends VmdSkinMonster {
         }
         this.healNearbyLivingEntities();
         this.spawnHealParticles();
-    }
-
-    // ------------------------------------------------------------------
-    // 强制朝向（被动，每 tick 一次）
-    // ------------------------------------------------------------------
-
-    /**
-     * 让身体与头部始终朝向 30 格内最近的玩家（旁观者不算，创造模式玩家也算）。
-     * <p>
-     * <b>为什么必须在 {@code super.tick()} 之后调用</b>：{@code GoalSelector}、
-     * {@code PathNavigation.tick()}、{@code MoveControl.tick()}、{@code LookControl.tick()} 和
-     * {@code BodyRotationControl} 全都在 {@code super.tick()} 内部按这个顺序跑完，其中：
-     * <ul>
-     *     <li>{@code MoveControl.tick()} 是 {@code yRot} 唯一的常规写入者：每 tick 都把它往
-     *         「当前路径节点」的方向拉，单次最多 90°（{@code MoveControl.MAX_TURN}）；</li>
-     *     <li>{@code LookControl.tick()} 只写 {@code yHeadRot / xRot}（攻击 goal 的 {@code setLookAt}
-     *         走的就是这条路），<b>不写 {@code yRot}</b>；</li>
-     *     <li>{@code BodyRotationControl} 在移动时直接把 {@code yBodyRot} 对齐到 {@code yRot}。</li>
-     * </ul>
-     * 所以只有在 {@code super.tick()} 之后写，本 tick 的朝向才不会被寻路方向盖掉；
-     * 写在前面、或者改成抢 {@code MOVE / LOOK} 旗标的 goal，都会重新和走位 goal 打架。
-     * <p>
-     * <b>为什么连 {@code yRot} 一起写</b>：生物的身体朝向由客户端自己推。{@code yHeadRot} 会经
-     * {@code ServerEntity} 的 {@code ClientboundRotateHeadPacket} 同步，但 {@code yBodyRot} 不同步：
-     * 客户端是在同步到的 {@code yRot} 上再跑一遍 {@code BodyRotationControl}（移动时
-     * {@code yBodyRot = yRot}）得到身体朝向的。因此「只写 {@code yBodyRot}」客户端根本看不见，
-     * 想让身体转过去就必须写 {@code yRot}。
-     * <p>
-     * <b>为什么每 tick 最多转 {@link #MAX_TURN_DEGREES_PER_TICK} 度</b>：玩家绕背时目标角度会一次跳接近
-     * 180°，直接赋值就是「瞬移式扭头」；限速后是一段连续的转身动作。插值用
-     * {@link Mth#approachDegrees(float, float, float)}，它内部就是 {@code wrapDegrees(差值)} + 截断，
-     * ±180° 跨环由它处理（注意参数顺序是 {@code (start, end, maxStep)}，不是
-     * {@code (delta, start, end)}）。插值起点用 {@link #facingYaw} 而不是 {@code getYRot()}，
-     * 原因见该字段的注释。
-     * <p>
-     * <b>为什么不写 {@code *O} 字段</b>：{@code yRotO / yBodyRotO / yHeadRotO} 是渲染插值用的
-     * 「上一帧角度」，由原版在 tick 开始时同步；手写会让插值失效（转头变硬跳），所以只写当前值。
-     * <p>
-     * <b>为什么不设置 {@code xRot}</b>：俯仰继续交给 {@code LookControl}（两个攻击 goal 每 tick 都
-     * {@code setLookAt}），它本来就会瞄准玩家眼睛并按 30°/tick 限速；这里再写一次只会和它的限速打架。
-     * <p>
-     * <b>为什么要把 {@code yRot} 在下一 tick 开头还原成 AI 的移动朝向</b>（见 {@link #tick()} 开头）：
-     * {@code MoveControl} 每 tick 只从「当前 yRot」往路径方向转最多 90°。如果让它从「面向玩家」这个角度
-     * 起步，玩家在正后方（撤退场景，路径方向与面向差 180°）时它就转不到路径方向，会横着走而不是后退。
-     * 所以这里在写死朝向前，先把 {@code super.tick()} 里 AI 最终定下的 {@code yRot} 记进
-     * {@link #movementYaw}，供下一 tick 在 {@code super.tick()} 之前还原；客户端只在 tick 末尾收到同步包，
-     * 看不到这个中间值，渲染仍然是 {@link #facingYaw}。
-     */
-    private void faceNearestPlayer() {
-        // 只在服务端执行：这里写的是权威朝向，客户端靠实体旋转包 / 头部旋转包接收
-        if (this.level().isClientSide) {
-            return;
-        }
-        // 骑乘 / 死亡 / 已移除时不强制转向（死亡动画期间 tick 仍会继续跑）
-        if (this.isPassenger() || !this.isAlive() || this.isRemoved()) {
-            this.movementYaw = Float.NaN;
-            return;
-        }
-        // 与 FOLLOW_RANGE、PlainieKiteGoal 的 30 格对齐。getNearestPlayer(Entity, double) 内部的谓词是
-        // EntitySelector.NO_SPECTATORS：只排除旁观者，<b>不排除创造模式</b>（创造玩家不能打，但也要被盯着看）。
-        Player player = this.level().getNearestPlayer(this, FACE_RANGE);
-        if (player == null || player.isSpectator()) {
-            // 没有玩家时直接返回，不要重置朝向：否则脱战瞬间会突然弹回旧角度
-            this.movementYaw = Float.NaN;
-            return;
-        }
-        double dx = player.getX() - this.getX();
-        double dz = player.getZ() - this.getZ();
-        if (dx * dx + dz * dz < 1.0E-6D) {
-            // 和玩家几乎重合时没有可用的水平方向（atan2(0, 0) 没有意义），保持当前朝向
-            this.movementYaw = Float.NaN;
-            return;
-        }
-        // 从自身指向玩家的水平偏航。MC 的 yaw 0 = +Z，所以标准角 atan2(dz, dx) 还要再减 90°
-        float targetYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0D);
-        // 先记下本 tick AI（MoveControl）定下的移动朝向，下一 tick 在 super.tick() 前还原（见方法注释）
-        float aiYaw = this.getYRot();
-        if (Float.isNaN(this.facingYaw)) {
-            // 第一次转向：从当前朝向起步，避免出生/重载后第一帧猛地扭头
-            this.facingYaw = aiYaw;
-        }
-        this.facingYaw = Mth.approachDegrees(this.facingYaw, targetYaw, MAX_TURN_DEGREES_PER_TICK);
-        this.setYRot(this.facingYaw);
-        this.setYBodyRot(this.facingYaw);
-        this.setYHeadRot(this.facingYaw);
-        this.movementYaw = aiYaw;
-        // 刻意不碰 xRot：上下瞄人仍由 LookControl 负责（见方法注释）
-        // 刻意不碰 *O 字段：让原版按上一帧当前值自动同步（见方法注释）
     }
 
     /**
