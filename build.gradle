@@ -325,6 +325,11 @@ reobf {
 
 tasks.jarJar.finalizedBy('reobfJarJar')
 
+// 将依赖路径写入参数文件，避免 Windows 的进程命令行长度限制。
+tasks.withType(net.minecraftforge.gradle.userdev.tasks.RenameJarInPlace).configureEach {
+    useArgsFile()
+}
+
 
 // Example for how to get properties into the manifest for reading at runtime.
 jar {
