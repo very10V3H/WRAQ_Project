@@ -10,6 +10,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.client.gui.overlay.IGuiOverlay;
 
@@ -20,7 +21,7 @@ import java.util.List;
  * AI-Generated, 2026-10-18
  * 委托任务迷你 HUD：替代原「按 Tab 显示的 tooltip」。
  * <p>
- * 位置在左上角、主线 HUD 下方；三行：
+ * 位置在左上角、主线 HUD 下方，分为标题、正文和底栏：
  * <ul>
  *     <li>进行中：击杀目标 / 进度与用时 / 声望与提交评级；</li>
  *     <li>空闲：委托声望 / 今日与本周次数 / 惩罚或衰减提示。</li>
@@ -48,12 +49,10 @@ public class MobKillEntrustmentHud {
     public static int averageTick;
     public static int nextAllowAcceptTick;
     public static final Minecraft mc = Minecraft.getInstance();
-    private static final Font fontRenderer = mc.font;
     private static final int X = 6;
     private static final int PADDING = 7;
-    private static final int LINE_HEIGHT = 13;
-    /** 三行内容。 */
-    public static final int HUD_HEIGHT = PADDING + LINE_HEIGHT * 3;
+    private static final int LINE_HEIGHT = 12;
+    private static final String BADGE = "委托";
     /** 上线 / 完成委托后强制显示的剩余 tick，由 {@link #clientTick()} 递减。 */
     public static int displayLeftTick = 0;
     /** 上线与完成委托后的保留显示时长。 */
@@ -64,15 +63,43 @@ public class MobKillEntrustmentHud {
             return;
         }
         int y = MainQuestHud.shouldShow() ? 6 + MainQuestHud.height() + 4 : 6;
+        Font font = mc.font;
         List<Component> lines = buildLines();
-        int textWidth = 0;
-        for (Component line : lines) {
-            textWidth = Math.max(textWidth, fontRenderer.width(line));
+        int badgeWidth = font.width(BADGE) + 6;
+        int limit = Math.min(180, width / 2);
+        List<FormattedCharSequence> title = font.split(lines.get(0), limit - badgeWidth - 4);
+        List<FormattedCharSequence> body = new ArrayList<>();
+        for (int i = 1; i < lines.size() - 1; i++) {
+            body.addAll(font.split(lines.get(i), limit));
         }
-        guiGraphics.fill(X, y, X + textWidth + PADDING * 2, y + HUD_HEIGHT, 0x90000000);
-        for (int i = 0; i < lines.size(); i++) {
-            guiGraphics.drawString(fontRenderer, lines.get(i),
-                    X + PADDING, y + 4 + i * LINE_HEIGHT, 0xFFE0E0E0);
+        List<FormattedCharSequence> footer = font.split(lines.get(lines.size() - 1), limit);
+        int textWidth = 96;
+        for (var line : title) textWidth = Math.max(textWidth, badgeWidth + 4 + font.width(line));
+        for (var line : body) textWidth = Math.max(textWidth, font.width(line));
+        for (var line : footer) textWidth = Math.max(textWidth, font.width(line));
+
+        int left = X + PADDING;
+        int right = left + textWidth + PADDING;
+        int bodyY = y + 9 + title.size() * LINE_HEIGHT;
+        int footerY = bodyY + body.size() * LINE_HEIGHT + 2;
+        int bottom = footerY + 4 + footer.size() * LINE_HEIGHT;
+        guiGraphics.fillGradient(X, y + 1, right, bottom - 1, 0xDC163B43, 0xC50D202D);
+        guiGraphics.fill(X + 1, y, right - 1, y + 1, 0x9989DBCF);
+        guiGraphics.fill(X + 1, bottom - 1, right - 1, bottom, 0x9043777B);
+        guiGraphics.fill(left, y + 4, left + badgeWidth, y + 16, 0xFFFFD58A);
+        guiGraphics.drawString(font, BADGE, left + 3, y + 6, 0xFF14324B, false);
+        for (var line : title) {
+            guiGraphics.drawString(font, line, left + badgeWidth + 4, y + 6, 0xFFFFEBB4, true);
+            y += LINE_HEIGHT;
+        }
+        for (var line : body) {
+            guiGraphics.drawString(font, line, left, bodyY, 0xFFE3EFFB, true);
+            bodyY += LINE_HEIGHT;
+        }
+        guiGraphics.fill(X + 1, footerY, right - 1, bottom - 1, 0x304AABA2);
+        for (var line : footer) {
+            guiGraphics.drawString(font, line, left, footerY + 4, 0xFFBCE7E3, false);
+            footerY += LINE_HEIGHT;
         }
     };
 
@@ -133,7 +160,7 @@ public class MobKillEntrustmentHud {
         List<Component> lines = new ArrayList<>();
         if (isEntrustmentActive()) {
             int deltaTick = Math.max(0, ClientUtils.serverTick - startServerTick);
-            lines.add(Te.s("「委托」", CustomStyle.styleOfWorld, " 击杀 ", mobName));
+            lines.add(Component.literal("击杀 ").append(mobName));
             Component progress = currentCount >= targetCount
                     ? Te.s(currentCount, "/", targetCount, ChatFormatting.GREEN)
                     : Te.s(currentCount, "/", targetCount, ChatFormatting.AQUA);
@@ -144,22 +171,20 @@ public class MobKillEntrustmentHud {
                     String.format(" (+%.0f%%)", MobKillEntrustment.getExRateOfReputation(reputation) * 100),
                     getTierStyle(reputation), " · 评级 ", rating(deltaTick)));
         } else {
-            lines.add(Te.s("「委托」", CustomStyle.styleOfWorld, " 委托声望 ", reputation,
+            lines.add(Component.literal("声望 " + reputation).append(Te.s(
                     String.format(" (+%.0f%%)", MobKillEntrustment.getExRateOfReputation(reputation) * 100),
-                    getTierStyle(reputation)));
-            lines.add(Te.s("今日 ", dailyFinishedTimes, " 次 · 本周 ",
-                    weeklyFinishedTimes, " 次 · 总 ", totalFinishedTimes, " 次", CustomStyle.styleOfMoon1));
+                    getTierStyle(reputation))));
+            lines.add(Component.literal("今日 " + dailyFinishedTimes + " 次 · 本周 "
+                    + weeklyFinishedTimes + " 次 · 总计 " + totalFinishedTimes + " 次"));
             if (nextAllowAcceptTick > ClientUtils.serverTick) {
-                lines.add(Te.s("惩罚剩余 ", MobKillEntrustment.getDeltaTimeFormatString(
-                        nextAllowAcceptTick, ClientUtils.serverTick), ChatFormatting.RED));
-            } else if (reputation > 0 && reputationExpiredMin > 0) {
-                lines.add(Te.s("声望衰减剩余 ", reputationExpiredMin + "min",
-                        ChatFormatting.GRAY, " · 平均用时 ",
-                        MobKillEntrustment.getDeltaTimeFormatString(averageTick, 0), CustomStyle.styleOfSky));
+                lines.add(Component.literal("惩罚剩余 ").append(Te.s(
+                        MobKillEntrustment.getDeltaTimeFormatString(nextAllowAcceptTick, ClientUtils.serverTick),
+                        ChatFormatting.RED)));
             } else {
-                lines.add(Te.s("平均用时 ",
-                        MobKillEntrustment.getDeltaTimeFormatString(averageTick, 0), CustomStyle.styleOfSky,
-                        " · 右键研院秘书接取委托", ChatFormatting.GRAY));
+                lines.add(Component.literal("平均用时 ").append(Te.s(
+                        MobKillEntrustment.getDeltaTimeFormatString(averageTick, 0), CustomStyle.styleOfSky)));
+                lines.add(Component.literal(reputation > 0 && reputationExpiredMin > 0
+                        ? "声望衰减剩余 " + reputationExpiredMin + " 分钟" : "右键研院秘书接取委托"));
             }
         }
         return lines;
