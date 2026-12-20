@@ -138,7 +138,7 @@ public final class MasteryCombat {
         state.normalHits++;
         int pressLevel = keystoneLevel(player, MasteryEffectId.PRESS_THE_ATTACK);
         if (pressLevel > 0 && state.normalHits % 3 == 0) {
-            rate += 0.30 + 0.01 * pressLevel;
+            rate += 0.50;
         }
 
         // 主宰：盈能

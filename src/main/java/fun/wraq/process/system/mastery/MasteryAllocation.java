@@ -97,9 +97,14 @@ public final class MasteryAllocation {
         return sum;
     }
 
-    /** 第 row 排是否已解锁（第一排始终解锁，其余排需要上一排点满） */
+    /** 草稿允许暂时撤回上层点数，因此需要检查所有前置排。 */
     public static boolean rowUnlocked(int[] tree, int row) {
-        return row == 0 || rowTotal(tree, row - 1) == ROW_CAP[row - 1];
+        for (int previous = 0; previous < row; previous++) {
+            if (rowTotal(tree, previous) != ROW_CAP[previous]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** 清空第 row 排以下的全部节点（保留 row 本排） */

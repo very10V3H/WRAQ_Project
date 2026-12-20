@@ -2604,9 +2604,14 @@
     }
 
     function rowUnlocked(tree, row) {
-        if (row <= 0) return true;
-        var prevCap = state.rows[row - 1].cap;
-        return prevCap > 0 && rowSum(tree, row - 1) >= prevCap;
+        return firstIncompleteRow(tree, row) === null;
+    }
+
+    function firstIncompleteRow(tree, row) {
+        for (var previous = 0; previous < row; previous++) {
+            if (!isRowFull(tree, previous)) return state.rows[previous];
+        }
+        return null;
     }
 
     function rowCap(row) {
@@ -3241,7 +3246,7 @@
         html += progressHtml(total, cap, accent);
 
         if (!unlocked) {
-            var prev = state.rows[row - 1];
+            var prev = firstIncompleteRow(tree, row);
             html += '<div class="tt-warn">尚未解锁：需先点满' + esc(prev.name) + '（' + prev.cap + ' 点）</div>';
             if (alloc > 0) html += '<div class="tt-warn tt-danger">保存时会清空本排及后续排</div>';
         } else {
@@ -3285,7 +3290,7 @@
 
         html += progressHtml(total, cap, accent);
         if (!unlocked) {
-            var prev = state.rows[ROW_COUNT - 2];
+            var prev = firstIncompleteRow(tree, ROW_COUNT - 1);
             html += '<div class="tt-warn">尚未解锁：需先点满' + esc(prev.name) + '（' + prev.cap + ' 点）</div>';
         }
         html += '<div class="tt-hint">左键打开基石选择界面</div>';
@@ -3787,7 +3792,7 @@
             [['欢欣', '坚韧', '疾行'], ['双刃剑', '凯旋'], ['超然', '血统', '双穿'], ['狂热', '恃强凌弱'], ['致命一击', '坚毅不倒', '巨人杀手']],
             [['破甲', '锐意', '致命'], ['伤害至上', '猎杀收藏'], ['嗜血', '穿透', '力量增幅'], ['灵动', '盈能'], ['众矢之的', '孤军深入', '压制']],
             [['奥术精通·壹', '奥术精通·贰', '奥术精通·叁'], ['疾风咒', '咒力汇聚'], ['节能·壹', '节能·贰', '节能·叁'], ['魔力燃烧', '暴击转化'], ['法力涌泉', '冥想', '急速咏唱']],
-            [['坚甲', '复苏', '强健'], ['铁壁', '荆棘'], ['生命洪流', '双抗强化', '再生'], ['不屈', '坚定'], ['护盾强化', '闪避', '治疗强化']],
+            [['坚甲', '复苏', '强健'], ['铁壁', '荆棘'], ['生命洪流', '坚壁不摧', '再生'], ['不屈', '坚定'], ['护盾强化', '闪避', '治疗强化']],
             [['博学', '轻装', '丰饶'], ['节俭', '水下亲和'], ['矿工', '元素共鸣', '脱战'], ['丰饶·进阶', '淘金'], ['装备共鸣', '装备急速', '装备强化']]
         ];
 

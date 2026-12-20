@@ -887,9 +887,7 @@ public class MasteryScreen extends Screen {
                 .withStyle(sum == cap ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         lines.add(Component.empty());
         if (!unlocked) {
-            lines.add(Component.literal("尚未解锁：需先点满"
-                            + MasteryAllocation.rowName(row - 1) + "（"
-                            + MasteryAllocation.rowCap(row - 1) + " 点）")
+            lines.add(Component.literal("尚未解锁：请先点满所有前置排")
                     .withStyle(ChatFormatting.RED));
             lines.add(Component.literal("左键可在同排选项间转移点数，右键减少").withStyle(ChatFormatting.GOLD));
             if (allocated > 0) {
@@ -942,9 +940,7 @@ public class MasteryScreen extends Screen {
                         ? ChatFormatting.GREEN : ChatFormatting.GRAY));
         lines.add(Component.empty());
         if (!unlocked) {
-            lines.add(Component.literal("尚未解锁：需先点满"
-                            + MasteryAllocation.rowName(ROW_COUNT - 2) + "（"
-                            + MasteryAllocation.rowCap(ROW_COUNT - 2) + " 点）")
+            lines.add(Component.literal("尚未解锁：请先点满所有前置排")
                     .withStyle(ChatFormatting.RED));
         }
         lines.add(Component.literal("左键打开基石选择界面").withStyle(ChatFormatting.GOLD));
@@ -1153,7 +1149,10 @@ public class MasteryScreen extends Screen {
         int cap = MasteryAllocation.rowCap(row);
         int rowTotal = MasteryAllocation.rowTotal(points, row);
         int free = draftAvailable();
-        boolean unlocked = MasteryAllocation.rowUnlocked(points, row);
+        if (!MasteryAllocation.rowUnlocked(points, row)) {
+            showNotice("请先点满前面的所有排，再给本排加点");
+            return;
+        }
         boolean frontier = MasteryAllocation.pointsBelow(points, row) == 0;
         int donor = findDonor(points, row, node);
 
@@ -1177,9 +1176,7 @@ public class MasteryScreen extends Screen {
             clearPendingRefund();
             return;
         }
-        if (!unlocked) {
-            showNotice("需先点满" + MasteryAllocation.rowName(row - 1) + "才能给这一排加点");
-        } else if (rowTotal >= cap) {
+        if (rowTotal >= cap) {
             showNotice("本排已满，且没有可转移的点数");
         } else if (free <= 0) {
             showNotice("精通点不足，且没有可转移的点数");
@@ -1209,8 +1206,7 @@ public class MasteryScreen extends Screen {
         }
         points[index]--;
         pendingRefund[treeIndex][row]++;
-        if (!MasteryAllocation.rowUnlocked(points, row)
-                && MasteryAllocation.pointsBelow(points, row) > 0) {
+        if (MasteryAllocation.pointsBelow(points, row) > 0) {
             showNotice("后续排将不满足前置，保存时会清空");
         }
     }
@@ -1252,7 +1248,7 @@ public class MasteryScreen extends Screen {
         }
         int[] points = draft[keystoneTree];
         if (!MasteryAllocation.rowUnlocked(points, ROW_COUNT - 1)) {
-            showNotice("需先点满" + MasteryAllocation.rowName(ROW_COUNT - 2) + "才能选择基石");
+            showNotice("请先点满所有前置排，再选择基石");
             return;
         }
         int oldTotal = MasteryAllocation.rowTotal(points, ROW_COUNT - 1);

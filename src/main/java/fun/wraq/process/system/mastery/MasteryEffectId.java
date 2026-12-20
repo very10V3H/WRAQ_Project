@@ -1,7 +1,9 @@
 /** AI-Generated, 2026-10-25 */
 package fun.wraq.process.system.mastery;
 
+import fun.wraq.common.util.AttributeIcons;
 import fun.wraq.common.util.ComponentUtils;
+import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 
@@ -102,7 +104,7 @@ public enum MasteryEffectId {
     R_THORNS(MasteryTree.RESOLVE, 1, 1, "荆棘"),
 
     R_PERCENT_HEALTH(MasteryTree.RESOLVE, 2, 0, "生命洪流"),
-    R_PERCENT_DEFENSES(MasteryTree.RESOLVE, 2, 1, "双抗强化"),
+    R_PERCENT_DEFENSES(MasteryTree.RESOLVE, 2, 1, "坚壁不摧"),
     R_PERCENT_REGEN(MasteryTree.RESOLVE, 2, 2, "再生"),
 
     R_HIGH_LOW(MasteryTree.RESOLVE, 3, 0, "不屈"),
@@ -214,8 +216,8 @@ public enum MasteryEffectId {
                             "+" + pct((30 + 3 * level) * 0.003) + "（满层）"),
                     ComponentUtils.AttributeDescription.skillHealthSteal("+0.10%（满层）"),
                     condition("技能释放 +2 层，普攻 +1 层，持续 5 秒"));
-            case PRESS_THE_ATTACK -> one(ComponentUtils.AttributeDescription.commonDamage(
-                    "+" + pct(0.30 + 0.01 * level) + "（每 3 次普攻的单体那一下）"));
+            case PRESS_THE_ATTACK -> one(AttributeIcons.line(AttributeIcons.ATTACK,
+                    " 每第三次普攻，基础倍率提升50%。").withStyle(CustomStyle.styleOfPower));
             case LETHAL_TEMPO -> list(
                     ComponentUtils.AttributeDescription.getAttackSpeed(
                             "+" + pct((20 + 2 * level) * 0.005) + "（满层）"),
@@ -360,12 +362,12 @@ public enum MasteryEffectId {
                             "+" + pct(0.10 + 0.02 * level)),
                     condition("受到伤害时按手持武器类型造成自适应伤害"));
             case R_PERCENT_HEALTH -> one(ComponentUtils.AttributeDescription.maxHealth(
-                    "+" + pct(level * 0.01) + " 最大生命"));
+                    "+" + pct(level * 0.01) + "（每级 +1%）"));
             case R_PERCENT_DEFENSES -> list(
                     ComponentUtils.AttributeDescription.defence(
-                            "+" + pct(level * 0.01) + " 护甲"),
+                            "+" + pct(level * 0.01) + "（每级 +1%）"),
                     ComponentUtils.AttributeDescription.manaDefence(
-                            "+" + pct(level * 0.01) + " 魔抗"));
+                            "+" + pct(level * 0.01) + "（每级 +1%）"));
             case R_PERCENT_REGEN -> one(ComponentUtils.AttributeDescription.healthRecover(
                     "+" + pct(level * 0.001) + " 最大生命/秒"));
             case R_HIGH_LOW -> list(
@@ -381,8 +383,8 @@ public enum MasteryEffectId {
                     "+" + pct(level * 0.02) + "（每级 +2%）"));
             case R_DODGE -> one(ComponentUtils.AttributeDescription.dodgeRate(
                     "+" + pct(level * 0.01) + "（每级 +1%）"));
-            case R_HEAL_POWER -> one(line("治疗强度 +"
-                    + pct(level * 0.01) + "（每级 +1%）", ChatFormatting.GREEN));
+            case R_HEAL_POWER -> one(ComponentUtils.AttributeDescription.healAmplification(
+                    "+" + pct(level * 0.01) + "（每级 +1%）"));
             case R_PERIODIC_SHIELD -> list(
                     ComponentUtils.AttributeDescription.shieldPower(
                             "每 10 秒获得 " + pct(0.10 + 0.01 * level)
@@ -413,8 +415,8 @@ public enum MasteryEffectId {
                     line("水下游泳速度 +" + pct(level * 0.10), ChatFormatting.AQUA));
             case I_MINING_SPEED -> one(ComponentUtils.AttributeDescription.miningSpeed(
                     "+" + pct(level * 0.02) + "（每级 +2%）"));
-            case I_ELEMENT_STRENGTH -> one(line("元素强度 +"
-                    + pct(level * 0.01) + "（每级 +1%）", ChatFormatting.AQUA));
+            case I_ELEMENT_STRENGTH -> one(ComponentUtils.AttributeDescription.getElementStrength(
+                    "+" + pct(level * 0.01) + "（每级 +1%）"));
             case I_OUT_OF_COMBAT_TIME -> one(line("脱战时间 8 秒 - "
                     + String.format("%.1f", level * 0.4) + " 秒", ChatFormatting.GRAY));
             case I_EXTRA_PRODUCE_2 -> one(ComponentUtils.AttributeDescription.extraProduce(

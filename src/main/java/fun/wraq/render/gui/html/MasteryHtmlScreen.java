@@ -363,7 +363,8 @@ public class MasteryHtmlScreen extends Screen implements HtmlScreen {
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (browser != null) {
-            browser.sendMousePress(browserX(mouseX), browserY(mouseY), cefButton(button));
+            // MCEF 在按下和释放时都会自行转换 GLFW 的右键和中键编号。
+            browser.sendMousePress(browserX(mouseX), browserY(mouseY), button);
             browser.setFocus(true);
             return true;
         }
@@ -373,7 +374,7 @@ public class MasteryHtmlScreen extends Screen implements HtmlScreen {
     @Override
     public boolean mouseReleased(double mouseX, double mouseY, int button) {
         if (browser != null) {
-            browser.sendMouseRelease(browserX(mouseX), browserY(mouseY), cefButton(button));
+            browser.sendMouseRelease(browserX(mouseX), browserY(mouseY), button);
             return true;
         }
         return super.mouseReleased(mouseX, mouseY, button);
@@ -474,18 +475,6 @@ public class MasteryHtmlScreen extends Screen implements HtmlScreen {
 
     private int browserY(double guiY) {
         return (int) Math.round(guiY * guiScale());
-    }
-
-    /**
-     * GLFW 鼠标键：0 左键、1 右键、2 中键；CEF 的约定是 0 左键、1 中键、2 右键。
-     */
-    private static int cefButton(int glfwButton) {
-        return switch (glfwButton) {
-            case GLFW.GLFW_MOUSE_BUTTON_LEFT -> 0;
-            case GLFW.GLFW_MOUSE_BUTTON_MIDDLE -> 1;
-            case GLFW.GLFW_MOUSE_BUTTON_RIGHT -> 2;
-            default -> glfwButton;
-        };
     }
 
     private void resizeBrowser() {
@@ -877,7 +866,10 @@ public class MasteryHtmlScreen extends Screen implements HtmlScreen {
         int cap = MasteryAllocation.rowCap(row);
         int rowTotal = MasteryAllocation.rowTotal(points, row);
         int free = draftAvailable();
-        boolean unlocked = MasteryAllocation.rowUnlocked(points, row);
+        if (!MasteryAllocation.rowUnlocked(points, row)) {
+            showNotice("请先点满前面的所有排，再给本排加点");
+            return;
+        }
         boolean frontier = MasteryAllocation.pointsBelow(points, row) == 0;
         int donor = findDonor(points, row, node);
 
@@ -901,9 +893,7 @@ public class MasteryHtmlScreen extends Screen implements HtmlScreen {
             clearPendingRefund();
             return;
         }
-        if (!unlocked) {
-            showNotice("需先点满" + MasteryAllocation.rowName(row - 1) + "才能给这一排加点");
-        } else if (rowTotal >= cap) {
+        if (rowTotal >= cap) {
             showNotice("本排已满，且没有可转移的点数");
         } else if (free <= 0) {
             showNotice("精通点不足，且没有可转移的点数");
@@ -933,8 +923,7 @@ public class MasteryHtmlScreen extends Screen implements HtmlScreen {
         }
         points[index]--;
         pendingRefund[treeIndex][row]++;
-        if (!MasteryAllocation.rowUnlocked(points, row)
-                && MasteryAllocation.pointsBelow(points, row) > 0) {
+        if (MasteryAllocation.pointsBelow(points, row) > 0) {
             showNotice("后续排将不满足前置，保存时会清空");
         }
     }
@@ -979,7 +968,7 @@ public class MasteryHtmlScreen extends Screen implements HtmlScreen {
         }
         int[] points = draft[keystoneTree];
         if (!MasteryAllocation.rowUnlocked(points, ROW_COUNT - 1)) {
-            showNotice("需先点满" + MasteryAllocation.rowName(ROW_COUNT - 2) + "才能选择基石");
+            showNotice("请先点满所有前置排，再选择基石");
             return;
         }
         int oldTotal = MasteryAllocation.rowTotal(points, ROW_COUNT - 1);
