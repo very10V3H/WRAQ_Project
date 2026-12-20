@@ -411,7 +411,7 @@ public final class MainQuestData {
             Te.s("天空城 · 索尔"),
             Te.s("炼金术士的请求"),
             List.of(new Objective.Instance("紫水晶巨蟹", "紫晶巨蟹", 1)),
-            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20)),
+            List.of(new Reward(() -> new ItemStack(ModItems.LAKE_SWORD_0.get(), 1)),
                     new Reward(() -> new ItemStack(GemItems.PURPLE_IRON_HEART.get(), 1)),
                     new Reward(() -> new ItemStack(GemItems.OPEN_SLOT.get(), 5)),
                     new Reward(() -> new ItemStack(GemItems.DISMANTLE.get(), 5))
