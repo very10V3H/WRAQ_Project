@@ -339,18 +339,12 @@ public class BasicAttributeDescription {
             }
         }
 
-        if (Utils.critRate.containsKey(item) || data.contains(StringUtils.RandomAttributes.critRate)
-                || data.contains(StringUtils.RandomAttributes.critRate)) {
-            double critRate;
-            if (Utils.critRate.containsKey(item)) critRate = Utils.critRate.get(item);
-            else if (item instanceof RandomCurios)
-                critRate = data.getDouble(StringUtils.RandomAttributes.critRate) * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.critRate);
-            else critRate = data.getInt(StringUtils.RandomAttributes.critRate);
-            if (data.contains(StringUtils.RandomAttributes.critRate))
-                critRate += data.getDouble(StringUtils.RandomAttributes.critRate);
+        if (Utils.critRate.containsKey(item) || data.contains(StringUtils.RandomAttributes.critRate)) {
+            String critRate = critTooltipPercent(item, data, StringUtils.RandomAttributes.critRate,
+                    Utils.critRate.get(item), "%.1f%%");
             MutableComponent mutableComponent = Component.literal("");
             mutableComponent.append(Component.literal(" 暴击几率").withStyle(ChatFormatting.LIGHT_PURPLE).
-                    append(Component.literal("+" + String.format("%.1f%%", critRate * 100)).withStyle(ChatFormatting.WHITE)));
+                    append(Component.literal("+" + critRate).withStyle(ChatFormatting.WHITE)));
 
             handleRandomAttributeRate(itemStack, StringUtils.RandomAttributes.critRate, mutableComponent);
 
@@ -362,21 +356,16 @@ public class BasicAttributeDescription {
                 StringUtils.RandomAttributes.xpLevelCritDamage, "暴击伤害", Style.EMPTY.applyFormat(ChatFormatting.BLUE),
                 0, true, itemStack, event.getTooltipElements(), localPlayer, false, Style.EMPTY);
 
-        if (Utils.critDamage.containsKey(item)
-                || data.contains(StringUtils.RandomAttributes.critDamage)
-                || data.contains(StringUtils.RandomAttributes.critDamage)) {
-            double critDamage;
-            if (Utils.critDamage.containsKey(item)) critDamage =
-                    ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, Utils.critDamage, null, false);
-            else if (item instanceof RandomCurios)
-                critDamage = data.getDouble(StringUtils.RandomAttributes.critDamage)
-                        * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.critDamage);
-            else critDamage = data.getInt(StringUtils.RandomAttributes.critDamage);
-            if (data.contains(StringUtils.RandomAttributes.critDamage))
-                critDamage += data.getDouble(StringUtils.RandomAttributes.critDamage);
+        if (Utils.critDamage.containsKey(item) || data.contains(StringUtils.RandomAttributes.critDamage)) {
+            Double base = Utils.critDamage.get(item);
+            if (base != null && !(item instanceof RandomCurios)) {
+                base = ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, Utils.critDamage, null, false);
+            }
+            String critDamage = critTooltipPercent(item, data, StringUtils.RandomAttributes.critDamage,
+                    base, "%.0f%%");
             MutableComponent mutableComponent = Component.literal("");
             mutableComponent.append(Component.literal(" 暴击伤害").withStyle(ChatFormatting.BLUE).
-                    append(Component.literal("+" + String.format("%.0f%%", critDamage * 100)).withStyle(ChatFormatting.WHITE)));
+                    append(Component.literal("+" + critDamage).withStyle(ChatFormatting.WHITE)));
 
             handleExBaseAttributeValue(itemStack, mutableComponent, Utils.critDamage, 0, true);
             handleRandomAttributeRate(itemStack, StringUtils.RandomAttributes.critDamage, mutableComponent);
@@ -1079,6 +1068,18 @@ public class BasicAttributeDescription {
                     ")", CustomStyle.styleOfMoon,
                     "⮅", CustomStyle.styleOfPower));
         }
+    }
+
+    private static String critTooltipPercent(Item item, CompoundTag data, String key, Double base, String format) {
+        if (item instanceof RandomCurios) {
+            // 随机饰品的 NBT 是倍率，与 CuriosAttribute.attributeValue 一致，只换算一次。
+            double rolled = data.getDouble(key) * RandomCuriosAttributesUtil.attributeValueMap.getOrDefault(key, 0d);
+            double total = (base == null ? 0 : base) + rolled;
+            return BigDecimal.valueOf(total).movePointRight(2).setScale(2, RoundingMode.HALF_UP)
+                    .stripTrailingZeros().toPlainString() + "%";
+        }
+        double value = (base == null ? data.getInt(key) : base) + data.getDouble(key);
+        return String.format(format, value * 100);
     }
 
     private static void handleRandomAttributeRate(ItemStack equip, String attributeType, MutableComponent mutableComponent) {
