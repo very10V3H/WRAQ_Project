@@ -7,9 +7,10 @@ public class DevilBow extends IceBow {
 
     public DevilBow(Properties properties) {
         super(properties, 1);
-        Utils.attackDamage.put(this, 1000d);
-        Utils.defencePenetration0.put(this, 25d);
-        Utils.critRate.put(this, 0.25);
+        Utils.attackSpeedEnhance.put(this, 0.2);
+        Utils.critRate.put(this, 0.2);
+        Utils.defencePenetration.put(this, 0.2);
+        Utils.coolDownDecrease.put(this, 0.2);
         Utils.levelRequire.put(this, 150);
     }
 }
