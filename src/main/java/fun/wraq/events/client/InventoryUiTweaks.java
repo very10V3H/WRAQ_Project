@@ -1,12 +1,14 @@
 package fun.wraq.events.client;
 
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.plan.DailySupply;
 import fun.wraq.process.system.mastery.MasteryAllocation;
 import fun.wraq.process.system.mastery.MasteryClientData;
 import fun.wraq.process.system.mastery.MasteryTree;
+import fun.wraq.process.system.vp.VpDataHandler;
 import fun.wraq.render.gui.equipbag.EquipBagScreen;
 import fun.wraq.render.gui.equipbag.OpenEquipBagC2SPacket;
 import fun.wraq.render.gui.skills.IdCardActions;
@@ -268,6 +270,26 @@ public final class InventoryUiTweaks {
                 graphics.renderItem(supply, x + 4, y + 132);
                 graphics.renderItemDecorations(font, supply, x + 4, y + 132);
             }
+
+            int middle = x + getWidth() / 2;
+            graphics.fill(x + 2, y + 150, right - 2, bottom - 2, CARD_HEADER);
+            graphics.fill(middle, y + 152, middle + 1, bottom - 4, CARD_LINE);
+            drawBalance(graphics, x + 4, y + 157, middle - x - 6, "VB", ClientUtils.VBNUM, 0xFF894500);
+            drawBalance(graphics, middle + 2, y + 157, right - middle - 6, "VP", VpDataHandler.clientVpValue, 0xFF006078);
+        }
+
+        private static void drawBalance(GuiGraphics graphics, int x, int centerY, int width,
+                                        String currency, double balance, int color) {
+            var font = Minecraft.getInstance().font;
+            String text = String.format(java.util.Locale.ROOT, "%s %.2f", currency, balance);
+            int textWidth = font.width(text);
+            float scale = Math.min(1F, (float) width / textWidth);
+            graphics.pose().pushPose();
+            graphics.pose().translate(x + (width - textWidth * scale) / 2F,
+                    centerY - (font.lineHeight - 1) * scale / 2F, 0);
+            graphics.pose().scale(scale, scale, 1F);
+            graphics.drawString(font, text, 0, 0, color, false);
+            graphics.pose().popPose();
         }
 
         private static void drawTriangle(GuiGraphics graphics, int x, int y, int color) {

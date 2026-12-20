@@ -1,6 +1,7 @@
 package fun.wraq.render.gui.equipbag;
 
 import fun.wraq.common.util.ClientUtils;
+import fun.wraq.process.func.damage.Damage;
 import fun.wraq.render.hud.main.HudUtils;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
@@ -17,6 +18,8 @@ import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.client.gui.CuriosScreenV2;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.function.IntFunction;
 
 /**
  * AI-Generated, 2026-11-29
@@ -45,25 +48,39 @@ public class EquipBagScreen extends CuriosScreenV2 {
     private static final AttributeTip SPEED_TIP = new AttributeTip("移动速度", 0x55FF55, Component.literal("移动速度增幅。"));
     private static final List<AttributeTip> LEFT_TIPS = List.of(
             new AttributeTip("物理攻击", 0x55FFFF, highlight("作为", "物理普攻", CustomStyle.styleOfPower, "与技能的基础伤害。")),
-            new AttributeTip("护甲", 0xE2EDFF, highlight("减少受到的", "物理攻击", CustomStyle.styleOfPower, "。")),
+            new AttributeTip("护甲", 0xE2EDFF, color -> defenceTip(ClientUtils.DefenceC,
+                    "物理攻击", CustomStyle.styleOfPower, color)),
             new AttributeTip("护甲穿透", 0xE2EDFF, highlight("造成", "物理伤害", CustomStyle.styleOfPower, "时，无视目标护甲的数额。")),
             new AttributeTip("暴击几率", 0xFF9BEA, highlight("", "物理普攻", CustomStyle.styleOfPower, "的暴击几率。")),
             SPEED_TIP);
     private static final List<AttributeTip> RIGHT_TIPS = List.of(
             new AttributeTip("魔法攻击", 0xFF9BEA, highlight("作为", "法术普攻", CustomStyle.styleOfMana, "与技能的基础伤害。")),
-            new AttributeTip("魔抗", 0xAFCBFF, highlight("减少受到的", "魔法攻击", CustomStyle.styleOfMana, "。")),
+            new AttributeTip("魔抗", 0xAFCBFF, color -> defenceTip(ClientUtils.ManaDefenceC,
+                    "魔法攻击", CustomStyle.styleOfMana, color)),
             new AttributeTip("法术穿透", 0xAFCBFF, highlight("造成", "魔法伤害", CustomStyle.styleOfMana, "时，无视目标魔抗的数额。")),
             new AttributeTip("法力回复", 0xFF9BEA, Component.literal("每秒回复的法力值。")),
             new AttributeTip("技能急速", 0x55FFFF, Component.literal("降低技能冷却时间。")));
 
-    private record AttributeTip(String name, int baseColor, Component description) {
+    private static Component defenceTip(double defence, String attack, Style style, int color) {
+        // 没有指定攻击者时按零穿透计算。战斗公式返回的是剩余伤害倍率。
+        double reduction = 1 - Damage.defenceDamageDecreaseRate(defence, 0, 0);
+        return Component.literal("使受到的").append(Component.literal(attack).setStyle(style))
+                .append("减少").append(Component.literal(String.format(Locale.ROOT, "%.2f%%", reduction * 100))
+                        .withStyle(s -> s.withColor(color))).append("。");
+    }
+
+    private record AttributeTip(String name, int baseColor, IntFunction<Component> description) {
+        AttributeTip(String name, int baseColor, Component description) {
+            this(name, baseColor, ignored -> description);
+        }
+
         int color() {
             return this == SPEED_TIP && ClientUtils.SpeedC < 0 ? 0xFF9999 : baseColor;
         }
 
         List<Component> lines() {
             return List.of(Component.literal(name).withStyle(style -> style.withColor(color()).withBold(true)),
-                    description.copy().withStyle(ChatFormatting.GRAY));
+                    description.apply(color()).copy().withStyle(ChatFormatting.GRAY));
         }
     }
 
