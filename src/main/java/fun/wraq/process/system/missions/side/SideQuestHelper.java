@@ -3,15 +3,20 @@ package fun.wraq.process.system.missions.side;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
+import fun.wraq.common.util.Utils;
+import fun.wraq.events.core.InventoryCheck;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.process.system.element.Element;
+import fun.wraq.process.system.equipbag.EquipBagStorage;
+import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.process.system.missions.mainline.MainQuestData;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.Objective;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.Reward;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.Stage;
 import fun.wraq.process.system.missions.mission2.MissionV2;
+import fun.wraq.series.overworld.chapter1.forest.ForestBow;
 import fun.wraq.series.overworld.chapter1.plain.LifeSceptre;
 import fun.wraq.series.overworld.chapter1.plain.PlainBow;
 import fun.wraq.series.overworld.chapter1.plain.PlainSword;
@@ -94,25 +99,28 @@ public final class SideQuestHelper {
 
     /** 锻造成功时同时检查锻造师 I 与锻造师 III。 */
     public static void recordForge(Player player, Item forgedItem) {
-        if (status(player, SideQuestData.FORGE_I).equals(MissionV2.Status.IN_PROGRESS)
-                && isPlainWeapon(forgedItem)) {
+        boolean submit = false;
+        if (isPlainWeapon(forgedItem)
+                && !MissionV2.Status.FINISHED.equals(status(player, SideQuestData.FORGE_I))) {
             player.getPersistentData().putBoolean(FORGED_PLAIN_WEAPON_KEY, true);
+            submit = MissionV2.Status.IN_PROGRESS.equals(status(player, SideQuestData.FORGE_I));
+        }
+        String type = forgeIIIType(forgedItem);
+        if (!type.isEmpty() && !MissionV2.Status.FINISHED.equals(status(player, SideQuestData.FORGE_III))) {
+            player.getPersistentData().putString(FORGED_FORGE_III_KEY, type);
+            submit |= MissionV2.Status.IN_PROGRESS.equals(status(player, SideQuestData.FORGE_III));
+        }
+        if (submit) {
             MissionV2.autoSubmit(player);
             refreshUnlock(player);
         }
-        if (!status(player, SideQuestData.FORGE_III).equals(MissionV2.Status.IN_PROGRESS)) {
-            return;
-        }
-        String type = null;
-        if (forgedItem == ModItems.FOREST_SWORD_0.get()) {
-            type = "sword";
-        } else if (forgedItem == ModItems.LIFE_SCEPTRE_X.get()) {
-            type = "sceptre";
-        }
-        if (type != null) {
-            player.getPersistentData().putString(FORGED_FORGE_III_KEY, type);
-            MissionV2.autoSubmit(player);
-        }
+    }
+
+    private static String forgeIIIType(Item item) {
+        if (item == ModItems.FOREST_SWORD_0.get()) return "sword";
+        if (item instanceof ForestBow) return "bow";
+        if (item == ModItems.LIFE_SCEPTRE_X.get()) return "sceptre";
+        return "";
     }
 
     public static void recordInjected(Player player, Item product) {
@@ -148,15 +156,49 @@ public final class SideQuestHelper {
     }
 
     public static boolean hasForgedPlainWeapon(Player player) {
-        return player.getPersistentData().getBoolean(FORGED_PLAIN_WEAPON_KEY);
+        if (player.getPersistentData().getBoolean(FORGED_PLAIN_WEAPON_KEY)) return true;
+        // 旧存档在接任务前未记录锻造事件，只认可带实际锻造标记的武器。
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (isPlainWeapon(stack.getItem()) && ForgeEquipUtils.itemContainForgeQuality(stack)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean hasEnhancedToLevel2(Player player) {
-        return player.getPersistentData().getBoolean(ENHANCED_TO_LEVEL_2_KEY);
+        if (player.getPersistentData().getBoolean(ENHANCED_TO_LEVEL_2_KEY)) return true;
+        // 兼容旧存档中漏记的强化。原版背包包含四甲和副手，另检查三个自定义装备槽。
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            if (isEnhancedEquipment(player, inventory.getItem(i))) return true;
+        }
+        return EquipBagStorage.getStacks(player).stream().anyMatch(stack -> isEnhancedEquipment(player, stack));
+    }
+
+    private static boolean isEnhancedEquipment(Player player, ItemStack stack) {
+        return !stack.isEmpty() && (Utils.armorTag.containsKey(stack.getItem())
+                || Utils.mainHandTag.containsKey(stack.getItem()))
+                && ForgeEquipUtils.getForgeLevel(stack) >= 2 && InventoryCheck.itemOwnerCorrect(player, stack);
     }
 
     public static boolean hasForgedIII(Player player) {
-        return !player.getPersistentData().getString(FORGED_FORGE_III_KEY).isEmpty();
+        return !resolveForgeIIIType(player).isEmpty();
+    }
+
+    private static String resolveForgeIIIType(Player player) {
+        String recorded = player.getPersistentData().getString(FORGED_FORGE_III_KEY);
+        if (!recorded.isEmpty()) return recorded;
+        var inventory = player.getInventory();
+        for (int i = 0; i < inventory.getContainerSize(); i++) {
+            ItemStack stack = inventory.getItem(i);
+            if (!ForgeEquipUtils.itemContainForgeQuality(stack)) continue;
+            String type = forgeIIIType(stack.getItem());
+            if (!type.isEmpty()) return type;
+        }
+        return "";
     }
 
     public static boolean hasOpenedRoulette(Player player) {
@@ -175,7 +217,7 @@ public final class SideQuestHelper {
                 player.getPersistentData().remove(ENHANCED_TO_LEVEL_2_KEY);
             }
             case "side_forge_iii" -> {
-                String type = player.getPersistentData().getString(FORGED_FORGE_III_KEY);
+                String type = resolveForgeIIIType(player);
                 Item reward = switch (type) {
                     case "sword" -> ModItems.PLAIN_SWORD_0.get();
                     default -> null;

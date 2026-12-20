@@ -49,10 +49,10 @@ public final class SideQuestData {
     public static final Stage FORGE_III = new Stage(
             "side_forge_iii", "SIDE_FORGE_III", "", null, Kind.AUTO,
             Te.s("锻造师III", CustomStyle.styleOfPlain),
-            Te.s("锻造森林粉碎者、森林长弓或生机权杖-X"),
+            Te.s("锻造森林粉碎者、或生机权杖"),
             Te.s("锻造师"),
             Te.s("需完成 锻造师II"),
-            List.of(new Objective.ForgeWeapon("锻造森林粉碎者、森林长弓或生机权杖-X")),
+            List.of(new Objective.ForgeWeapon("锻造森林粉碎者、或生机权杖")),
             List.of(),
             null, null, NO_DIALOGUE);
 

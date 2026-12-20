@@ -183,7 +183,7 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
             if (blockEntity.progress >= blockEntity.maxProgress) {
 
                 try {
-                    craftItem(blockEntity);
+                    craftItem(blockEntity, Utils.whoIsUsingBlock.get(blockEntity.getBlockPos()));
                 } catch (CommandSyntaxException e) {
                     throw new RuntimeException(e);
                 }
@@ -200,9 +200,7 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
         this.progress = 0;
     }
 
-    protected static void craftItem(ForgingBlockEntity blockEntity) throws CommandSyntaxException {
-
-        Player player = Utils.whoIsUsingBlock.getOrDefault(blockEntity.getBlockPos(), null);
+    private static void craftItem(ForgingBlockEntity blockEntity, Player player) throws CommandSyntaxException {
 
         if (hasRecipeOfForgePaper(blockEntity)) {
             ItemStack equip = blockEntity.itemStackHandler.getStackInSlot(4);
@@ -481,9 +479,6 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
             }
 
             Compute.forgingHoverName(equip);
-            if (!flag && player != null && forgeLevel < 2 && data.getInt("Forging") >= 2) {
-                ForgeMasterQuest.onEnhance(player);
-            }
             blockEntity.itemStackHandler.setStackInSlot(2, equip);
             blockEntity.itemStackHandler.extractItem(0, 1, false);
             blockEntity.itemStackHandler.extractItem(1, 1, false);
@@ -505,6 +500,9 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
                 else if (slot4Stack.is(ModItems.FORGE_PROTECT.get())) {
                     blockEntity.itemStackHandler.extractItem(4, 1, false);
                 }
+            }
+            if (!flag && player != null && ForgeEquipUtils.getForgeLevel(equip) >= 2) {
+                ForgeMasterQuest.onEnhance(player);
             }
         }
 
@@ -806,8 +804,8 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
         return inventory.getItem(2).isEmpty();
     }
 
-    public void craft() throws CommandSyntaxException {
-        craftItem(this);
+    public void craft(Player player) throws CommandSyntaxException {
+        craftItem(this, player);
     }
 
     public boolean decompose() {

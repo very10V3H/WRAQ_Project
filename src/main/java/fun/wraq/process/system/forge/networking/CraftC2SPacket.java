@@ -1,13 +1,10 @@
 package fun.wraq.process.system.forge.networking;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import fun.wraq.blocks.entity.ForgingBlockEntity;
-import fun.wraq.common.registry.ModBlocks;
+import fun.wraq.render.gui.blocks.ForgingBlockMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.function.Supplier;
@@ -33,16 +30,15 @@ public class CraftC2SPacket {
         context.enqueueWork(() -> {
             ServerPlayer serverPlayer = context.getSender();
 
-            Level level = serverPlayer.level();
-            if (level.getBlockState(blockPos).getBlock().equals(ModBlocks.FORGING_BLOCK.get())) {
-                BlockEntity blockEntity = level.getBlockEntity(blockPos);
-                if (blockEntity instanceof ForgingBlockEntity forgingBlockEntity) {
-                    try {
-                        forgingBlockEntity.craft();
-                    } catch (CommandSyntaxException e) {
-                        throw new RuntimeException(e);
-                    }
-                }
+            if (serverPlayer == null || !(serverPlayer.containerMenu instanceof ForgingBlockMenu menu)
+                    || !menu.blockEntity.getBlockPos().equals(blockPos) || !menu.stillValid(serverPlayer)
+                    || serverPlayer.level().getBlockEntity(blockPos) != menu.blockEntity) {
+                return;
+            }
+            try {
+                menu.blockEntity.craft(serverPlayer);
+            } catch (CommandSyntaxException e) {
+                throw new RuntimeException(e);
             }
         });
         return true;
