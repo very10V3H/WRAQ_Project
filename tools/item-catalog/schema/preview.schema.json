@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id","version","changes"],
+  "properties": {
+    "id": {"type":"string"},
+    "version": {"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "changes": {"type":"array","minItems":1,"maxItems":60,"items":{
+      "type":"object","required":["key","old","value"],
+      "properties":{"key":{"type":"string"},"old":{"type":["number","string"]},"value":{"type":["number","string"]}}
+    }}
+  }
+}

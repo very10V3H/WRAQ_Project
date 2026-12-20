@@ -1,0 +1,102 @@
+{
+  "seasword0": {
+    "name": "灵魂救赎者",
+    "stats": {
+      "attackDamage": 10,
+      "coolDownDecrease": 0.05
+    },
+    "effect": "海葬",
+    "source": "watersoul",
+    "zone": "海岸村",
+    "edit": "effects.0.ratio"
+  },
+  "blackforestsword0": {
+    "name": "灵魂收割者",
+    "stats": {
+      "manaDamage": 10
+    },
+    "effect": "土葬",
+    "source": "blackforestsoul",
+    "edit": "stats.manaDamage.raw"
+  },
+  "golden_shield": {
+    "name": "黄金圣盾",
+    "stats": {
+      "defence": 40
+    },
+    "effect": "右键使用",
+    "source": "gold_coin",
+    "lock": "stats.defence.raw"
+  },
+  "forestarmorchest": {
+    "name": "森林胸甲",
+    "stats": {
+      "defence": 20,
+      "manaDefence": 20
+    },
+    "effect": "森之壁垒",
+    "zone": "雨林村",
+    "lock": "stats.defence.raw"
+  },
+  "forestarmorleggings": {
+    "name": "森林护腿",
+    "stats": {
+      "maxHealth": 200
+    },
+    "effect": "林间复苏",
+    "zone": "雨林村",
+    "lock": "stats.maxHealth.raw"
+  },
+  "plain_necklace": {
+    "name": "生机项链",
+    "options": 7,
+    "source": "普莱尼",
+    "edit": "level"
+  },
+  "lavender_bracelet": {
+    "name": "薰衣草水晶手环",
+    "options": 5,
+    "source": "紫水晶巨蟹",
+    "edit": "level"
+  },
+  "purple_iron_heart": {
+    "name": "紫晶之心",
+    "stats": {
+      "defence": 20,
+      "manaDefence": 20
+    },
+    "effect": "真实伤害",
+    "source": "紫水晶巨蟹",
+    "lock": "stats.defence.raw"
+  },
+  "purple_iron_heart1": {
+    "name": "紫晶之心¹",
+    "stats": {
+      "defence": 20,
+      "manaDefence": 20
+    },
+    "effect": "真实伤害",
+    "source": "purple_iron_heart",
+    "lock": "stats.defence.raw"
+  },
+  "purple_iron_heart2": {
+    "name": "紫晶之心²",
+    "stats": {
+      "defence": 20,
+      "manaDefence": 20
+    },
+    "effect": "真实伤害",
+    "source": "purple_iron_heart",
+    "lock": "stats.defence.raw"
+  },
+  "purple_iron_heart3": {
+    "name": "紫晶之心³",
+    "stats": {
+      "defence": 20,
+      "manaDefence": 20
+    },
+    "effect": "真实伤害",
+    "source": "purple_iron_heart",
+    "lock": "stats.defence.raw"
+  }
+}

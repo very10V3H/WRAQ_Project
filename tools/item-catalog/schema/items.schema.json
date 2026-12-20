@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "name", "category", "subtype", "level", "stats", "effects", "images", "recipe", "quality", "issues"],
+    "properties": {
+      "id": {"type":"string","pattern":"^[a-z0-9_.-]+:[a-z0-9_./-]+$"},
+      "name": {"type":"string"},
+      "category": {"type":"string"},
+      "subtype": {"type":"string"},
+      "level": {"type":["number","null"]},
+      "stats": {"type":"array","items":{"type":"object","required":["key","raw"],"properties":{"key":{"type":"string"},"raw":{"type":"number"}}}},
+      "effects": {"type":"array","items":{"type":"object","required":["lines"]}},
+      "images": {"type":"array"},
+      "recipe": {"type":"array","items":{"type":"object","required":["id","count"]}},
+      "quality": {"enum":["static","partial"]},
+      "issues": {"type":"array","items":{"type":"string"}}
+    }
+  }
+}

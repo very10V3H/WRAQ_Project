@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>维瑞阿契 · 装备图鉴</title>
+<style>/*css*/</style>
+<body>
+<header><div class="mark">✦</div><h1>维瑞阿契 <small>装备图鉴</small></h1><span id="ver"></span><span class="sp"></span><button id="mode">每页 10 件</button><button id="compare">对比 0 / 2</button></header>
+<main>
+<aside><div class="cap">装备分类</div><nav id="cats"></nav><div class="cap">筛选条件</div>
+<label>装备类型<select id="type"></select></label>
+<label>锻造区域<select id="zone"></select></label>
+<label>等级上限<input type="number" min="0" id="level" placeholder="不限"></label>
+<label class="inline"><input type="checkbox" id="group" checked> 合并同系列</label>
+<label class="inline"><input type="checkbox" id="partial"> 仅待核对</label>
+<button id="reset">重置筛选</button></aside>
+<section><input id="q" placeholder="搜索名称、编号、属性或技能…" autocomplete="off">
+<div class="bar"><b id="total"></b><span class="sp"></span><button id="prev">‹</button><span id="page"></span><button id="next">›</button></div>
+<div id="cards"></div></section>
+<article id="detail"></article></main>
+<div id="tip" hidden></div><dialog id="dialog"><div class="bar"><b id="dialogTitle"></b><span class="sp"></span><button id="close">关闭</button></div><div id="content"></div></dialog>
+<div id="toast" hidden></div>
+<script id="data" type="application/json">__DATA__</script>
+<script>/*app*/</script><script>/*edit*/</script></body></html>
