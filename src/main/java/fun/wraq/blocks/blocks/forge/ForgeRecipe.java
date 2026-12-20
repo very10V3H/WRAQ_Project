@@ -58,14 +58,23 @@ public class ForgeRecipe {
         }});
 
         recipes.put(ModItems.MINE_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.MINE_RUNE.get(), 3));
-            add(new ItemStack(Items.IRON_INGOT, 16));
+            add(new ItemStack(ModItems.MINE_SOUL.get(), 20));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 5));
         }});
 
         recipes.put(ModItems.MINE_BOW_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.MINE_RUNE.get(), 3));
-            add(new ItemStack(ModItems.STONE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.IRON_INGOT, 16));
+            add(new ItemStack(ModItems.MINE_SOUL.get(), 20));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 5));
+        }});
+
+        recipes.put(ModItems.MINE_SHIELD.get(), new ArrayList<>() {{
+            add(new ItemStack(ModItems.MINE_SOUL.get(), 20));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 5));
+        }});
+
+        recipes.put(ModItems.IRON_HELMET.get(), new ArrayList<>() {{
+            add(new ItemStack(ModItems.MINE_SOUL.get(), 20));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 5));
         }});
 
         recipes.put(ModItems.SNOW_HELMET.get(), new ArrayList<>() {{

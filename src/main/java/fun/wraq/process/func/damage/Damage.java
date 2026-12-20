@@ -1,5 +1,7 @@
 package fun.wraq.process.func.damage;
 
+import fun.wraq.series.overworld.chapter1.mine.IronHelmet;
+
 import fun.wraq.commands.stable.players.DebugCommand;
 import fun.wraq.commands.stable.players.DpsCommand;
 import fun.wraq.common.Compute;
@@ -550,6 +552,7 @@ public class Damage {
             });
         }
         player.setHealth((float) (player.getHealth() - damage));
+        if (damage > 0) IronHelmet.onDamage(player);
     }
 
     public static void causeAttackDamageToPlayer(Mob mob, Player player, double Damage) {

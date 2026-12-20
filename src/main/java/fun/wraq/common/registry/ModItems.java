@@ -384,6 +384,7 @@ public class ModItems {
             () -> new MinePower(new Item.Properties().rarity(CustomStyle.MineItalic), 3));
 
     public static final RegistryObject<Item> MINE_SHIELD = ITEMS.register("mine_shield", MineShield::new);
+    public static final RegistryObject<Item> IRON_HELMET = ITEMS.register("iron_helmet", IronHelmet::new);
 
 
     public static final RegistryObject<Item> VOLCANO_SWORD_0 = ITEMS.register("volcanosword0",

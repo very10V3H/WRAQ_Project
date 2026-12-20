@@ -107,6 +107,8 @@ public class ForgeEquipUtils {
                 ModItems.FOREST_LEGGINGS.get(),
                 ModItems.MINE_SWORD_0.get(),
                 ModItems.MINE_BOW_0.get(),
+                ModItems.MINE_SHIELD.get(),
+                ModItems.IRON_HELMET.get(),
                 ModItems.VOLCANO_SWORD_0.get(),
                 ModItems.VOLCANO_HELMET.get()
         );
