@@ -4,6 +4,8 @@ import fun.wraq.common.Compute;
 import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.process.system.missions.mainline.MainQuestHelper;
+import fun.wraq.process.system.vp.VpStore;
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.customized.UniformItems;
 import fun.wraq.customized.uniform.attack.normal.WraqAttackUniformCurios;
@@ -298,6 +300,10 @@ public class NewLotteries extends Item {
         }
         InventoryCheck.addOwnerTagToItemStack(player, reward);
         InventoryOperation.giveItemStack(player, reward);
+        // 仅统计聚星商店的补给包，普通奖励箱不计入主线。
+        if (VpStore.getWorldSoul5Price().containsKey(this)) {
+            MainQuestHelper.recordSupplyPack(player);
+        }
     }
 
     public void setLoots(List<Loot> loots) {
