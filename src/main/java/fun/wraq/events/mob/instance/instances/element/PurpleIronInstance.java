@@ -145,12 +145,12 @@ public class PurpleIronInstance extends NoTeamInstance {
 
     @Override
     public boolean allowReward(Player player) {
-        return true;
+        return player.experienceLevel >= 20;
     }
 
     @Override
     public Component allowRewardCondition() {
-        return Te.s("");
+        return Te.s("需要达到", Utils.getLevelDescription(20));
     }
 
     public List<ItemAndRate> getRewardList() {
@@ -172,8 +172,10 @@ public class PurpleIronInstance extends NoTeamInstance {
     }
 
     @Override
-    public java.util.List<fun.wraq.common.util.items.ItemAndRate> getFirstClearRewards() {
-        return java.util.List.of();
+    public List<ItemAndRate> getFirstClearRewards() {
+        return List.of(
+                new ItemAndRate(ModItems.LAVENDER_BRACELET.get(), 1)
+        );
     }
 
     @Override

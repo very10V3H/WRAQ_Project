@@ -31,7 +31,7 @@ public class LavenderBracelet extends WraqCurios implements RandomCurios, UsageO
 
     public LavenderBracelet(Properties properties) {
         super(properties);
-        Utils.levelRequire.put(this, 80);
+        Utils.levelRequire.put(this, 20);
     }
 
     @Override
@@ -46,7 +46,7 @@ public class LavenderBracelet extends WraqCurios implements RandomCurios, UsageO
         List<Component> components = new ArrayList<>();
         Style style = hoverMainStyle();
         ComponentUtils.descriptionPassive(components, Component.literal("纳德斯膜").withStyle(style));
-        components.add(Component.literal(" 每秒为你提供持续1.5s的").withStyle(ChatFormatting.WHITE).
+        components.add(Component.literal(" 每3秒为你提供持续1.5s的").withStyle(ChatFormatting.WHITE).
                 append(Component.literal("5%").withStyle(style)).
                 append(ComponentUtils.AttributeDescription.maxHealth("")).
                 append(Component.literal("的").withStyle(ChatFormatting.WHITE)).
@@ -85,7 +85,7 @@ public class LavenderBracelet extends WraqCurios implements RandomCurios, UsageO
 
     @Override
     public void tick(Player player) {
-        if (player.tickCount % 20 == 0 && WraqCurios.hasCurios(player, ModItems.LAVENDER_BRACELET.get())) {
+        if (player.tickCount % 60 == 0 && WraqCurios.hasCurios(player, ModItems.LAVENDER_BRACELET.get())) {
             Shield.providePlayerShield(player, 30, PlayerAttributes.maxHealth(player) * 0.05);
         }
     }
