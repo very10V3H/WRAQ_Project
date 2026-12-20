@@ -31,13 +31,11 @@ import fun.wraq.events.mob.instance.NoTeamInstanceModule;
 import fun.wraq.events.mob.moontain.*;
 import fun.wraq.events.mob.ore.Ore2SpawnController;
 import fun.wraq.events.mob.ore.Ore3SpawnController;
-import fun.wraq.events.server.LoginInEvent;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.guide.Guide;
-import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.process.func.item.InventoryOperation;
+import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.process.system.data.PersistentDataUtil;
-import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.forge.EquipPiece;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
 import fun.wraq.process.system.missions.mission2.MissionV2Helper;
@@ -598,8 +596,7 @@ public class MobSpawn {
         MissionV2Helper.onKillMob(player, mob);
 
         if (!towerMob) {
-            // 旧版本元素材料（实际发放物品）与世界之魂随机掉落
-            oldVersionMaterial(mob, player);
+            // 世界之魂随机掉落
             Random rand = new Random();
             if (rand.nextDouble() < 0.1 * num) {
                 ItemAndRate itemAndRate = new ItemAndRate(ModItems.WORLD_SOUL_1.get(), 1);
@@ -720,34 +717,6 @@ public class MobSpawn {
     public static void recallSuccess(Recall recall, Player player, Mob mob, Item mobHelmet) {
         if (recall.recallPlayer != null && mob.getItemBySlot(EquipmentSlot.HEAD).getItem().equals(mobHelmet) && recall.recallPlayer.equals(player)) {
             recall.recallSuccess = true;
-        }
-    }
-
-    public static void oldVersionMaterial(Mob mob, Player player) {
-        Element.Unit unit = Element.entityElementUnit.getOrDefault(mob, new Element.Unit(Element.life, 0));
-        if (unit.value() > 0) {
-            String[] elementType = {Element.life, Element.water, Element.fire};
-            Item[] items = {ModItems.SUN_POWER.get(), ModItems.LAKE_CORE.get(), ModItems.VOLCANO_CORE.get()};
-            List<Map<String, Integer>> maps = new ArrayList<>() {{
-                add(LoginInEvent.sunPowerGetCount);
-                add(LoginInEvent.lakeCoreGetCount);
-                add(LoginInEvent.volcanoCoreGetCount);
-            }};
-            for (int i = 0; i < elementType.length; i++) {
-                String type = elementType[i];
-                Item item = items[i];
-                Random random = new Random();
-                if (unit.type().equals(type)) {
-                    if (random.nextDouble() < 0.03) {
-                        Map<String, Integer> getMap = maps.get(i);
-                        String name = player.getName().getString();
-                        if (!getMap.containsKey(name) || getMap.get(name) <= 36) {
-                            getMap.put(name, getMap.getOrDefault(name, 0) + 1);
-                            InventoryOperation.giveItemStack(player, item.getDefaultInstance());
-                        }
-                    }
-                }
-            }
         }
     }
 
