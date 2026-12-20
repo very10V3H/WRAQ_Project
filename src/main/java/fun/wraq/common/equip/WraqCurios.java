@@ -84,6 +84,9 @@ public abstract class WraqCurios extends Item implements ICurioItem {
                 components.add(getTypeDescription());
             }
         }
+        if (this instanceof RandomCurios random) {
+            RandomCuriosPreview.append(stack, random, components);
+        }
         int levelRequirement = Utils.levelRequire.getOrDefault(stack.getItem(), 0);
         if (levelRequirement != 0) {
             components.add(Component.literal(" 等级需求: ").withStyle(ChatFormatting.AQUA).

@@ -10,16 +10,16 @@ import java.util.*;
 public class RandomCuriosAttributesUtil {
 
     public static Map<String, Double> attributeValueMap = new HashMap<>() {{
-        put(StringUtils.RandomAttributes.attackDamage, 200d);
-        put(StringUtils.RandomAttributes.manaDamage, 400d);
-        put(StringUtils.RandomAttributes.maxHealth, 800d);
-        put(StringUtils.RandomAttributes.defence, 36d);
-        put(StringUtils.RandomAttributes.manaDefence, 48d);
-        put(StringUtils.RandomAttributes.defencePenetration0, 20d);
-        put(StringUtils.RandomAttributes.manaPenetration0, 20d);
+        put(StringUtils.RandomAttributes.attackDamage, 25d);
+        put(StringUtils.RandomAttributes.manaDamage, 25d);
+        put(StringUtils.RandomAttributes.maxHealth, 400d);
+        put(StringUtils.RandomAttributes.defence, 20d);
+        put(StringUtils.RandomAttributes.manaDefence, 20d);
+        put(StringUtils.RandomAttributes.defencePenetration0, 10d);
+        put(StringUtils.RandomAttributes.manaPenetration0, 10d);
         put(StringUtils.RandomAttributes.coolDown, 0.15);
         put(StringUtils.RandomAttributes.manaRecover, 15d);
-        put(StringUtils.RandomAttributes.maxMana, 50d);
+        put(StringUtils.RandomAttributes.maxMana, 150d);
         put(StringUtils.RandomAttributes.swiftnessUp, 0.8);
         put(StringUtils.RandomAttributes.critDamage, 0.06);
         put(StringUtils.RandomAttributes.expUp, 0.3);
@@ -60,6 +60,33 @@ public class RandomCuriosAttributesUtil {
             StringUtils.RandomAttributes.percentMaxHealthEnhance
     );
 
+    public static final double MIN_ROLL = 0.25;
+    public static final List<String> ATTACK_POOL = List.of(
+            StringUtils.RandomAttributes.attackDamage,
+            StringUtils.RandomAttributes.manaDamage,
+            StringUtils.RandomAttributes.defencePenetration0,
+            StringUtils.RandomAttributes.manaPenetration0,
+            StringUtils.RandomAttributes.critRate,
+            StringUtils.RandomAttributes.critDamage,
+            StringUtils.RandomAttributes.healthSteal,
+            StringUtils.RandomAttributes.manaHealthSteal,
+            StringUtils.RandomAttributes.defencePenetration,
+            StringUtils.RandomAttributes.manaPenetration);
+    public static final List<String> DEFENCE_POOL = List.of(
+            StringUtils.RandomAttributes.maxHealth,
+            StringUtils.RandomAttributes.defence,
+            StringUtils.RandomAttributes.manaDefence,
+            StringUtils.RandomAttributes.healthRecover,
+            StringUtils.RandomAttributes.healEffectUp);
+    public static final List<String> FUNCTION_POOL = List.of(
+            StringUtils.RandomAttributes.coolDown,
+            StringUtils.RandomAttributes.manaRecover,
+            StringUtils.RandomAttributes.maxMana,
+            StringUtils.RandomAttributes.swiftnessUp,
+            StringUtils.RandomAttributes.expUp,
+            StringUtils.RandomAttributes.movementSpeed,
+            StringUtils.RandomAttributes.commonMovementSpeed);
+
     public static void randomAttributeProvide(ItemStack itemStack, int attributeNum, double rate, boolean distinct) {
         CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
         List<String> attributeList = new ArrayList<>(attributeValueMap.keySet());
@@ -72,20 +99,7 @@ public class RandomCuriosAttributesUtil {
     }
 
     public static void randomAttackAttributeProvide(ItemStack itemStack, int attributeNum, double rate, boolean distinct) {
-        CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
-        List<String> attributeList = List.of(
-                StringUtils.RandomAttributes.attackDamage,
-                StringUtils.RandomAttributes.manaDamage,
-                StringUtils.RandomAttributes.defencePenetration0,
-                StringUtils.RandomAttributes.manaPenetration0,
-                StringUtils.RandomAttributes.critRate,
-                StringUtils.RandomAttributes.critDamage,
-                StringUtils.RandomAttributes.healthSteal,
-                StringUtils.RandomAttributes.manaHealthSteal,
-                StringUtils.RandomAttributes.defencePenetration,
-                StringUtils.RandomAttributes.manaPenetration
-        );
-        provideRandomAttributeFromList(attributeNum, rate, distinct, data, attributeList);
+        provideRandomAttributeFromList(attributeNum, rate, distinct, itemStack, ATTACK_POOL);
     }
 
     public static void randomAttackAttributeProvide(ItemStack itemStack, int attributeNum, double rate) {
@@ -93,18 +107,7 @@ public class RandomCuriosAttributesUtil {
     }
 
     public static void randomDefenceAttributeProvide(ItemStack itemStack, int attributeNum, double rate, boolean distinct) {
-        CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
-        List<String> attributeList = new ArrayList<>() {{
-            String[] strings = {
-                    StringUtils.RandomAttributes.maxHealth,
-                    StringUtils.RandomAttributes.defence,
-                    StringUtils.RandomAttributes.manaDefence,
-                    StringUtils.RandomAttributes.healthRecover,
-                    StringUtils.RandomAttributes.healEffectUp
-            };
-            addAll(List.of(strings));
-        }};
-        provideRandomAttributeFromList(attributeNum, rate, distinct, data, attributeList);
+        provideRandomAttributeFromList(attributeNum, rate, distinct, itemStack, DEFENCE_POOL);
     }
 
     public static void randomDefenceAttributeProvide(ItemStack itemStack, int attributeNum, double rate) {
@@ -112,20 +115,7 @@ public class RandomCuriosAttributesUtil {
     }
 
     public static void randomFunctionAttributeProvide(ItemStack itemStack, int attributeNum, double rate, boolean distinct) {
-        CompoundTag data = itemStack.getOrCreateTagElement(Utils.MOD_ID);
-        List<String> attributeList = new ArrayList<>() {{
-            String[] strings = {
-                    StringUtils.RandomAttributes.coolDown,
-                    StringUtils.RandomAttributes.manaRecover,
-                    StringUtils.RandomAttributes.maxMana,
-                    StringUtils.RandomAttributes.swiftnessUp,
-                    StringUtils.RandomAttributes.expUp,
-                    StringUtils.RandomAttributes.movementSpeed,
-                    StringUtils.RandomAttributes.commonMovementSpeed
-            };
-            addAll(List.of(strings));
-        }};
-        provideRandomAttributeFromList(attributeNum, rate, distinct, data, attributeList);
+        provideRandomAttributeFromList(attributeNum, rate, distinct, itemStack, FUNCTION_POOL);
     }
 
     public static void provideRandomAttributeFromList(int attributeNum, double rate, boolean distinct,
@@ -144,7 +134,7 @@ public class RandomCuriosAttributesUtil {
                 set.add(randomIndex);
             }
             String attribute = attributeList.get(randomIndex);
-            data.putDouble(attribute, data.getDouble(attribute) + random.nextDouble(0.25, 1) * rate);
+            data.putDouble(attribute, data.getDouble(attribute) + random.nextDouble(MIN_ROLL, 1) * rate);
         }
     }
 
