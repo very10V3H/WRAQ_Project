@@ -8,10 +8,14 @@ import net.minecraft.world.entity.player.Player;
 
 public class CurrencyUtil {
 
-    public static void VBIncomeAndMSGSend(Player player, double num) {
+    public static void addVB(Player player, double num) {
         CompoundTag data = player.getPersistentData();
-        if (!data.contains("VB")) data.putDouble("VB", num);
-        else data.putDouble("VB", data.getDouble("VB") + num);
+        data.putDouble("VB", data.getDouble("VB") + num);
+    }
+
+    public static void VBIncomeAndMSGSend(Player player, double num) {
+        addVB(player, num);
+        CompoundTag data = player.getPersistentData();
         if (!data.getBoolean(StringUtils.IgnoreType.VB)) {
             MessageUtil.sendFormatMSG(player, Component.literal("VB").withStyle(ChatFormatting.GOLD),
                     Component.literal("你的账户收入:").withStyle(ChatFormatting.WHITE).

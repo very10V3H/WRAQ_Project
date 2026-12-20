@@ -2,6 +2,7 @@ package fun.wraq.networking.misc.SmartPhonePackets.Currency;
 
 import fun.wraq.common.Compute;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.util.CurrencyUtil;
 import fun.wraq.process.func.item.InventoryOperation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.FriendlyByteBuf;
@@ -16,6 +17,7 @@ import java.util.function.Supplier;
 
 public class AllCurrencyC2SPacket {
 
+    private static final String U_DISK_NOTICE_SHOWN = "UDiskCoinConversionNoticeShown";
     private final boolean sendMSG;
 
     public AllCurrencyC2SPacket(boolean sendMSG) {
@@ -38,7 +40,13 @@ public class AllCurrencyC2SPacket {
             int silver = collect(player, ModItems.SILVER_COIN.get(), 10);
             int gold = collect(player, ModItems.GOLD_COIN.get(), 100);
 
-            if (sendMSG) {
+            if (!sendMSG) {
+                if ((copper > 0 || silver > 0 || gold > 0)
+                        && !player.getPersistentData().getBoolean(U_DISK_NOTICE_SHOWN)) {
+                    player.sendSystemMessage(Component.literal("U盾正在将背包中的钱币转换为银行的VB"));
+                    player.getPersistentData().putBoolean(U_DISK_NOTICE_SHOWN, true);
+                }
+            } else {
                 Compute.sendFormatMSG(player, Component.literal("货币").withStyle(ChatFormatting.GOLD),
                         Component.literal("本次存入了").withStyle(ChatFormatting.WHITE));
                 player.sendSystemMessage(Component.literal(" ").withStyle(ChatFormatting.WHITE).
@@ -56,12 +64,16 @@ public class AllCurrencyC2SPacket {
         return true;
     }
 
-    public static int collect(Player player, Item type, int rate) {
+    private int collect(Player player, Item type, int rate) {
         Inventory inventory = player.getInventory();
         int coinCount = InventoryOperation.itemStackCount(inventory, type);
         if (coinCount > 0) {
             InventoryOperation.itemStackRemoveIgnoreVB(inventory, type, coinCount);
-            Compute.VBIncomeAndMSGSend(player, coinCount * rate);
+            if (sendMSG) {
+                Compute.VBIncomeAndMSGSend(player, coinCount * rate);
+            } else {
+                CurrencyUtil.addVB(player, coinCount * rate);
+            }
         }
         return coinCount;
     }
