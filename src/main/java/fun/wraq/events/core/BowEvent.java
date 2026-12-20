@@ -49,7 +49,7 @@ public class BowEvent {
     @SubscribeEvent
     public static void onProjectileHit(ProjectileImpactEvent event) {
         Entity entity = event.getProjectile();
-        if (entity instanceof ThrownPotion) {
+        if (entity instanceof ThrownPotion || BossProjectiles.handles(event.getProjectile())) {
             return;
         }
         Level level = event.getEntity().level();

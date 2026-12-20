@@ -1,9 +1,11 @@
 package fun.wraq.events.mob.instance.instances.dimension;
 
 import com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.Ignited_Revenant_Entity;
+import com.github.L_Ender.cataclysm.entity.projectile.Blazing_Bone_Entity;
 import com.github.L_Ender.cataclysm.init.ModEntities;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.items.ItemAndRate;
@@ -72,6 +74,22 @@ public class NetherInstance extends NoTeamInstance {
         bossInfoList.add(serverBossEvent);
         mobList.add(entity);
         MobSpawn.setCanNotAddSlowDownOrImprison(entity);
+    }
+
+    @Override
+    public void tickModule() {
+        if (mobList.isEmpty() || !(mobList.get(0) instanceof Ignited_Revenant_Entity boss)
+                || !boss.isAlive() || boss.level().isClientSide || (Tick.get() - spawnTick) % 20 != 0) return;
+
+        for (Player player : players) {
+            if (!(player instanceof ServerPlayer) || player.level() != boss.level() || !player.isAlive()
+                    || player.isSpectator() || player.isCreative() || boss.distanceToSqr(player) <= 36) continue;
+            Blazing_Bone_Entity bone = new Blazing_Bone_Entity(boss.level(), boss);
+            bone.setNoGravity(true);
+            Vec3 direction = player.getBoundingBox().getCenter().subtract(bone.position());
+            bone.shoot(direction.x, direction.y, direction.z, 1.5F, 0);
+            boss.level().addFreshEntity(bone);
+        }
     }
 
     @Override

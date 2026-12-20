@@ -4,7 +4,7 @@
   "package": "fun.wraq.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "vmd.refmap.json",
-  "mixins": ["EntityGlowColorMixin", "SereneSeasonsSnowAndIceMixin"],
+  "mixins": ["EntityGlowColorMixin", "SereneSeasonsSnowAndIceMixin", "BlazingBoneGravityMixin"],
   "client": ["ItemInHandRendererMixin", "MoBendsPlayerActionMixin", "PlayerRollingRendererMixin"],
   "injectors": {
     "defaultRequire": 1

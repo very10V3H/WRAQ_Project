@@ -511,6 +511,7 @@ public class VariousEvents {
 
     @SubscribeEvent
     public static void fixProjectileErrorDamageToPlayer(ProjectileImpactEvent event) {
+        if (BossProjectiles.handleImpact(event)) return;
         Projectile projectile = event.getProjectile();
         if (!(projectile instanceof MyArrow)
                 && !(projectile instanceof ManaArrow)
