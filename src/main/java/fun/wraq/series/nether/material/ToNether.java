@@ -37,16 +37,15 @@ public class ToNether extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
         if (!level.isClientSide() && interactionHand.equals(InteractionHand.MAIN_HAND)) {
-            if (player.experienceLevel >= 50 || player.isCreative()) {
-                Compute.playerItemUseWithRecord(player);
-                ServerLevel nether = level.getServer().getLevel(Level.NETHER);
-                ServerPlayer serverPlayer = (ServerPlayer) player;
-                serverPlayer.teleportTo(nether, 444, 144, -444, 180, 0);
-                Guide.trigV2(serverPlayer, Guide.StageV2.TO_NETHER);
-            } else {
-                Compute.sendFormatMSG(player, Component.literal("下界").withStyle(ChatFormatting.RED),
-                        Component.literal("需要达到50级才能前往").withStyle(ChatFormatting.WHITE));
+            ServerPlayer serverPlayer = (ServerPlayer) player;
+            ServerLevel nether = serverPlayer.server.getLevel(Level.NETHER);
+            if (nether == null) {
+                player.sendSystemMessage(Component.literal("下界暂时不可用。"));
+                return InteractionResultHolder.fail(player.getItemInHand(interactionHand));
             }
+            Compute.playerItemUseWithRecord(player);
+            serverPlayer.teleportTo(nether, 444, 144, -444, 180, 0);
+            Guide.trigV2(serverPlayer, Guide.StageV2.TO_NETHER);
             player.getCooldowns().addCooldown(this, 40);
         }
         return super.use(level, player, interactionHand);

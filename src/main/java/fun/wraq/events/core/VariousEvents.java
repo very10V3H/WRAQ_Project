@@ -43,7 +43,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.chat.TextColor;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
@@ -370,15 +369,6 @@ public class VariousEvents {
             return Te.s(wayPoint.name, wayPoint.style);
         }
         return null;
-    }
-
-    @SubscribeEvent
-    public static void Dimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        Player player = event.getEntity();
-        if (player.experienceLevel < 50 && event.getTo().equals(ServerLevel.NETHER)) {
-            player.changeDimension(player.level().getServer().getLevel(Level.OVERWORLD));
-            player.sendSystemMessage(Component.literal("[").withStyle(ChatFormatting.GRAY).append(Component.literal("维瑞阿契").withStyle(ChatFormatting.AQUA)).append("]").withStyle(ChatFormatting.GRAY).append(Component.literal("50级后再来探索吧！").withStyle(ChatFormatting.WHITE)));
-        }
     }
 
     @SubscribeEvent
