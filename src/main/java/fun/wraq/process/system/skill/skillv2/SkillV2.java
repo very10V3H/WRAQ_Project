@@ -80,6 +80,10 @@ public abstract class SkillV2 {
 
     protected abstract void releaseOperation(Player player);
 
+    protected void releaseOperation(Player player, float movementYaw) {
+        releaseOperation(player);
+    }
+
     protected abstract List<Component> getSkillDescription(int level);
 
     protected int getCooldownDecrease(Player player) {
@@ -466,13 +470,17 @@ public abstract class SkillV2 {
     }
 
     public static void onPlayerTryToReleaseSkillBySkillType(Player player, int skillType) {
+        onPlayerTryToReleaseSkillBySkillType(player, skillType, player.getYRot());
+    }
+
+    public static void onPlayerTryToReleaseSkillBySkillType(Player player, int skillType, float movementYaw) {
         String name = player.getName().getString();
         Map<String, SkillV2> skillV2Map = getSkillMapBySkillType(skillType);
         if (!skillV2Map.containsKey(name)) {
             return;
         }
         SkillV2 skillV2 = getSkillMapBySkillType(skillType).get(name);
-        skillV2.onPlayerTryToRelease(player);
+        skillV2.onPlayerTryToRelease(player, movementYaw);
     }
 
     public static void onPlayerTryToEquipSkill(Player player, int professionType, int skillType, int serial) {
@@ -541,7 +549,7 @@ public abstract class SkillV2 {
         sendMSG(player, Te.s("升级成功!"));
     }
 
-    protected void onPlayerTryToRelease(Player player) {
+    private void onPlayerTryToRelease(Player player, float movementYaw) {
         if (SpecialEffectOnPlayer.inSilent(player)) {
             return;
         }
@@ -575,7 +583,7 @@ public abstract class SkillV2 {
         if (!animationSlotFree) {
             // 预输入：只差动画槽（冷却已过、蓝够）时登记最后一次按键，槽空闲后由 tryReleasePending 自动补发
             if (Mana.getPlayerCurrentManaNum(player) > manaCostValue) {
-                setPendingCast(player, skillType);
+                setPendingCast(player, skillType, movementYaw);
             }
             return;
         }
@@ -596,7 +604,7 @@ public abstract class SkillV2 {
             skillV2AllowReleaseTickMap.put(this, Tick.get() + afterDecreaseCooldownTick);
             ModNetworking.sendToClient(new SkillV2CooldownS2CPacket(skillType, afterDecreaseCooldownTick,
                     afterDecreaseCooldownTick), player);
-            releaseOperation(player);
+            releaseOperation(player, movementYaw);
             // 精通：技能释放后的叠层/冷却/蓝耗/终极判定
             MasteryCombat.onSkillRelease(player, skillType, afterDecreaseCooldownTick, manaCostValue);
             // 引导系统：检测剑术技能释放
@@ -621,15 +629,15 @@ public abstract class SkillV2 {
 
     private static final Map<String, PendingCast> pendingCastMap = new HashMap<>();
 
-    private record PendingCast(int skillType, int expireTick) {
+    private record PendingCast(int skillType, int expireTick, float movementYaw) {
     }
 
     /**
      * 登记一次预输入。同一玩家重复登记会覆盖，因此只保留最后一次按键。
      */
-    public static void setPendingCast(Player player, int skillType) {
+    private static void setPendingCast(Player player, int skillType, float movementYaw) {
         pendingCastMap.put(player.getName().getString(),
-                new PendingCast(skillType, Tick.get() + PENDING_CAST_TTL_TICK));
+                new PendingCast(skillType, Tick.get() + PENDING_CAST_TTL_TICK, movementYaw));
     }
 
     public static void clearPendingCast(Player player) {
@@ -656,7 +664,7 @@ public abstract class SkillV2 {
         }
         // 先移除，防止 onPlayerTryToRelease 内部重入
         pendingCastMap.remove(name);
-        onPlayerTryToReleaseSkillBySkillType(player, pending.skillType());
+        onPlayerTryToReleaseSkillBySkillType(player, pending.skillType(), pending.movementYaw());
     }
 
     public static void decreaseSkillCooldownTick(Player player, SkillV2 skillV2, int decreaseTick) {

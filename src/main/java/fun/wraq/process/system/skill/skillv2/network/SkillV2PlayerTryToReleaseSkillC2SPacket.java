@@ -10,17 +10,25 @@ import java.util.function.Supplier;
 public class SkillV2PlayerTryToReleaseSkillC2SPacket {
 
     private final int skillType;
+    private final float movementYaw;
 
     public SkillV2PlayerTryToReleaseSkillC2SPacket(int skillType) {
+        this(skillType, Float.NaN);
+    }
+
+    public SkillV2PlayerTryToReleaseSkillC2SPacket(int skillType, float movementYaw) {
         this.skillType = skillType;
+        this.movementYaw = movementYaw;
     }
 
     public SkillV2PlayerTryToReleaseSkillC2SPacket(FriendlyByteBuf buf) {
         this.skillType = buf.readInt();
+        this.movementYaw = skillType == 3 && buf.readableBytes() >= Float.BYTES ? buf.readFloat() : Float.NaN;
     }
 
     public void toBytes(FriendlyByteBuf buf) {
         buf.writeInt(skillType);
+        if (skillType == 3 && Float.isFinite(movementYaw)) buf.writeFloat(movementYaw);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
@@ -30,7 +38,8 @@ public class SkillV2PlayerTryToReleaseSkillC2SPacket {
             if (player == null) {
                 return;
             }
-            SkillV2.onPlayerTryToReleaseSkillBySkillType(player, skillType);
+            float yaw = Float.isFinite(movementYaw) ? movementYaw % 360 : player.getYRot();
+            SkillV2.onPlayerTryToReleaseSkillBySkillType(player, skillType, yaw);
         });
         return true;
     }

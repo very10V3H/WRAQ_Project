@@ -153,7 +153,8 @@ public class KeyInput {
                         ClientUtils.PowerQueue.add(3);
                     } else ClientUtils.PowerQueue.add(3);
                 } else {
-                    ModNetworking.sendToServer(new SkillV2PlayerTryToReleaseSkillC2SPacket(3));
+                    float movementYaw = player.getYRot() + movementDirection(mc).yawOffset;
+                    ModNetworking.sendToServer(new SkillV2PlayerTryToReleaseSkillC2SPacket(3, movementYaw));
                     SkillV2.clientLastReleaseTick = ClientUtils.serverTick;
                 }
             }

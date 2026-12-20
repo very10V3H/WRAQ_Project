@@ -16,6 +16,7 @@ import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,8 +31,14 @@ public class BowNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2Allow
 
     @Override
     protected void releaseOperation(Player player) {
+        releaseOperation(player, player.getYRot());
+    }
+
+    @Override
+    protected void releaseOperation(Player player, float movementYaw) {
         MySound.soundToNearPlayer(player, ModSounds.Rolling.get());
-        Compute.sendForwardMotionPacketToPlayer(player, 1 + PlayerAttributes.movementSpeedCurrent(player));
+        Vec3 direction = Vec3.directionFromRotation(0, movementYaw);
+        Compute.sendMotionPacketToPlayer(player, direction.scale(1 + PlayerAttributes.movementSpeedCurrent(player)));
         int skillLevel = getPlayerSkillLevel(player);
         int lastTick = Tick.s(5) + 10 * skillLevel;
         effectExpiredTickMap.put(player, Tick.get() + lastTick);
@@ -50,7 +57,7 @@ public class BowNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2Allow
         // 单位 "s" 留在括号外，与破绽（BowNewSkillPassive0）的 "…层" 写法一致。
         // 样式（styleOfFlexible）必须由 helper 施加：Te.s 对 Component 参数是原样 append，
         // 写在 helper 调用后面的 Style 不会被任何人消费、会被静默丢弃。
-        components.add(Te.s("向前突进，并获得持续",
+        components.add(Te.s("沿移动方向突进，并获得持续",
                 SkillV2.getLevelDescription(5, 0.5, level, CustomStyle.styleOfFlexible), "s", "的:"));
         components.add(Te.s(ComponentUtils.AttributeDescription.getAttackSpeed("30%"),
                 "与", "箭矢穿透效果", CustomStyle.styleOfEnd));
@@ -58,7 +65,8 @@ public class BowNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2Allow
                 "每穿过一个敌人，会提升", "33%伤害", CustomStyle.styleOfPower));
         components.add(Te.s("箭矢", CustomStyle.styleOfFlexible, "造成",
                 "暴击", CustomStyle.styleOfPower, "将减少", "1s剩余冷却时间", CustomStyle.styleOfWorld));
-        components.add(Te.s("位移的距离收益于玩家当前移动速度", ChatFormatting.ITALIC, ChatFormatting.GRAY));
+        components.add(Te.s("支持八向突进，未按方向键时向前突进", ChatFormatting.ITALIC, ChatFormatting.GRAY));
+        components.add(Te.s("突进距离随当前移动速度提升", ChatFormatting.ITALIC, ChatFormatting.GRAY));
         return components;
     }
 
