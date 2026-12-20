@@ -1144,11 +1144,6 @@ public class PlayerAttributes {
         }
         double healthSteal = 0.0d;
         CompoundTag data = player.getPersistentData();
-        Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
-        CompoundTag stackmainhandtag = new CompoundTag();
-        if (player.getItemInHand(InteractionHand.MAIN_HAND).getTagElement(Utils.MOD_ID) != null) {
-            stackmainhandtag = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
-        }
 
         healthSteal += computeAllEquipSlotBaseAttributeValue(player, Utils.healthSteal, false);
         healthSteal += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.healthSteal);

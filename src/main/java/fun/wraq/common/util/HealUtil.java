@@ -3,16 +3,12 @@ package fun.wraq.common.util;
 
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
-import fun.wraq.common.fast.Name;
-import fun.wraq.common.fast.Te;
-import fun.wraq.common.fast.Tick;
 import fun.wraq.customized.uniform.attack.normal.AttackCurios5;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.process.system.element.equipAndCurios.lifeElement.LifeElementSword;
 import fun.wraq.process.system.mastery.MasteryBonusCache;
 import fun.wraq.process.system.mastery.MasteryCombat;
 import fun.wraq.process.system.mastery.MasteryStat;
-import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.holy.ice.FrostInstance;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -63,15 +59,6 @@ public class HealUtil {
         // 精通：征服者满层的 0.1% 全能吸血按伤害直接结算，不经过旧生命偷取的 0.1 系数
         double healNum = damage * rate * 0.1
                 + damage * MasteryCombat.fullConquerorOmnivamp(player);
-        if (healNum > player.getMaxHealth() * 0.02) {
-            healNum = Math.min(healNum, player.getMaxHealth() * 0.02);
-            if (nextAllowSendMSGTickMap.getOrDefault(Name.get(player), 0) < Tick.get()) {
-                MessageUtil.sendFormatMSG(player, Te.s("治疗承受", CustomStyle.styleOfHealth),
-                        Te.s("单次生命偷取的数额将不会超过",
-                                ComponentUtils.AttributeDescription.maxHealth("2%")));
-                nextAllowSendMSGTickMap.put(Name.get(player), Tick.get() + Tick.min(10));
-            }
-        }
         playerHeal(player, healNum);
     }
 }
