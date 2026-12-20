@@ -306,7 +306,7 @@ public final class MainQuestHelper {
         AchievementManager.onMainQuestComplete(player, stage);
         Stage next = MainQuestData.next(stage);
         if (next != null) {
-            // 精通教学紧接技能组选择：自动开始，不要求玩家再跑回 PP 对话。
+            // 精通教学紧接技能组选择：自动开始，不要求玩家再跑回去找普普对话。
             if ("main_04c_mastery".equals(next.id())) {
                 setStatus(player, next, MissionV2.Status.IN_PROGRESS);
             } else {

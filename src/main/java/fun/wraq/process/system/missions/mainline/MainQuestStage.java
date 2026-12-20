@@ -57,9 +57,17 @@ public final class MainQuestStage {
     public record Reward(Supplier<ItemStack> stack) {
     }
 
-    public record Dialogue(List<Component> firstLines, List<Component> readyLines,
+    public record Dialogue(List<List<Component>> firstPages, List<List<Component>> readyPages,
                            String firstLabel, String readyLabel,
                            String progressText, String doneText) {
+        /** 默认每条台词一页。需要多条同屏时直接用构造器指定各页。 */
+        public static Dialogue byLine(List<Component> first, List<Component> ready,
+                                      String firstLabel, String readyLabel,
+                                      String progressText, String doneText) {
+            return new Dialogue(first.stream().map(List::of).toList(),
+                    ready.stream().map(List::of).toList(),
+                    firstLabel, readyLabel, progressText, doneText);
+        }
     }
 
     /**

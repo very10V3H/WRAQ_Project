@@ -5,6 +5,7 @@ import fun.wraq.common.impl.entity.SkinSource;
 import fun.wraq.common.impl.npc.VmdStandingNpcLike;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import fun.wraq.process.system.npc.NpcIds;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -347,6 +348,15 @@ public class VmdStandingNpc extends PathfinderMob implements VmdStandingNpcLike,
 
     public void setDialogId(String dialogId) {
         this.entityData.set(DATA_DIALOG_ID, dialogId == null ? "" : dialogId);
+    }
+
+    @Override
+    public void setCustomName(@org.jetbrains.annotations.Nullable Component name) {
+        // 旧存档和 NPC 配置可能仍带有原默认名，保留管理员自定义的其他名字。
+        if (name != null && NpcIds.OLD_PLAIN_CHIEF_NAME.equals(name.getString())) {
+            name = Component.literal(NpcIds.displayNameOf(NpcIds.MAIN_PP)).withStyle(name.getStyle());
+        }
+        super.setCustomName(name);
     }
 
     @Override

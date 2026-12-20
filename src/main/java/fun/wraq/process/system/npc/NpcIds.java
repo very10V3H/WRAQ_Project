@@ -57,7 +57,8 @@ public final class NpcIds {
     public static final String MAIN_BEIBEI = "secretary_beibei";
     /** 天空城城主 - 索尔。 */
     public static final String MAIN_SOL = "sky_mayor_sol";
-    /** 平原村村长 - PP。 */
+    /** 平原村村长 - 普普。 */
+    public static final String OLD_PLAIN_CHIEF_NAME = "平原村村长 - PP";
     public static final String MAIN_PP = "plain_chief_pp";
     /** 雨林村村长 - Chen。 */
     public static final String MAIN_CHEN = "rainforest_chief_chen";
@@ -106,7 +107,8 @@ public final class NpcIds {
         put("秘书 - 贝贝", MAIN_BEIBEI_STATION);
         put("秘书 - 贝贝", MAIN_BEIBEI);
         put("天空城城主 - 索尔", MAIN_SOL);
-        put("平原村村长 - PP", MAIN_PP);
+        put("平原村村长 - 普普", MAIN_PP);
+        BY_DISPLAY_NAME.put(OLD_PLAIN_CHIEF_NAME, MAIN_PP);
         put("雨林村村长 - Chen", MAIN_CHEN);
         put("海岸村村长 - Ushio", MAIN_USHIO);
         put("铁铁铁铁铁头", MAIN_TIETOU);

@@ -19,7 +19,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -80,12 +79,12 @@ public final class MainQuestDialogue implements DialogTrees.DialogTree {
             String report = stage.effectiveReportNpc();
             if (report.equals(dialogId) && status.equals(MissionV2.Status.IN_PROGRESS)) {
                 return MainQuestHelper.ready(player, stage)
-                        ? readyPage(stage, player, dialogId, sessionId)
+                        ? storyPage(stage, player, dialogId, sessionId, true, 0)
                         : progressPage(stage, player, dialogId, sessionId);
             }
             if (stage.npc().equals(dialogId)) {
                 if (status.equals(MissionV2.Status.NOT_ACCEPTED)) {
-                    return firstPage(stage, dialogId, sessionId);
+                    return storyPage(stage, player, dialogId, sessionId, false, 0);
                 }
                 if (status.equals(MissionV2.Status.IN_PROGRESS)) {
                     return progressPage(stage, player, dialogId, sessionId);
@@ -115,6 +114,27 @@ public final class MainQuestDialogue implements DialogTrees.DialogTree {
         Stage stage = MainQuestHelper.current(player);
         if (stage == null) {
             return null;
+        }
+        // 会话白名单只允许当前页的动作。任务已切换时丢弃旧页点击。
+        String prefix = stage.id() + ":";
+        if (actionId.startsWith(prefix)) {
+            actionId = actionId.substring(prefix.length());
+        } else if (!"close".equals(actionId)) {
+            return null;
+        }
+        if (actionId.startsWith("next:")) {
+            boolean ready = actionId.startsWith("next:ready:");
+            String status = MainQuestHelper.status(player, stage);
+            boolean valid = ready
+                    ? stage.effectiveReportNpc().equals(dialogId)
+                        && status.equals(MissionV2.Status.IN_PROGRESS) && MainQuestHelper.ready(player, stage)
+                    : stage.npc().equals(dialogId) && status.equals(MissionV2.Status.NOT_ACCEPTED);
+            if (!valid) {
+                return buildPage(player, dialogId, sessionId, null);
+            }
+            // 页码来自服务端上一页生成并登记的选项。
+            int index = Integer.parseInt(actionId.substring(actionId.lastIndexOf(':') + 1));
+            return storyPage(stage, player, dialogId, sessionId, ready, index);
         }
         if ("accept".equals(actionId)) {
             if (stage.npc().equals(dialogId) && MainQuestHelper.accept(player, stage)) {
@@ -146,18 +166,26 @@ public final class MainQuestDialogue implements DialogTrees.DialogTree {
     // 页面
     // ------------------------------------------------------------------
 
-    private DialogPage firstPage(Stage stage, String dialogId, String sessionId) {
+    private DialogPage storyPage(Stage stage, Player player, String dialogId, String sessionId,
+                                 boolean ready, int index) {
         Dialogue dialogue = stage.dialogue();
-        List<DialogOption> options = new ArrayList<>();
-        if (stage.kind() == Kind.TALK) {
-            options.add(new DialogOption("complete",
-                    Te.s(dialogue.firstLabel(), ChatFormatting.GREEN), Te.s("完成本阶段")));
+        List<List<Component>> pages = ready ? dialogue.readyPages() : dialogue.firstPages();
+        List<Component> lines = pages.isEmpty()
+                ? List.of(MainQuestHelper.objectiveText(player, stage)) : pages.get(index);
+        String prefix = stage.id() + ":";
+        DialogOption action;
+        if (index + 1 < pages.size()) {
+            String next = prefix + (ready ? "next:ready:" : "next:first:") + (index + 1);
+            action = new DialogOption(next, Te.s("...", ChatFormatting.GREEN), Te.s("下一页"));
+        } else if (ready) {
+            action = new DialogOption(prefix + "complete",
+                    Te.s(dialogue.readyLabel(), ChatFormatting.YELLOW), Te.s("完成本阶段"));
         } else {
-            options.add(new DialogOption("accept",
-                    Te.s(dialogue.firstLabel(), ChatFormatting.GREEN), Te.s("接取主线")));
+            boolean talk = stage.kind() == Kind.TALK;
+            action = new DialogOption(prefix + (talk ? "complete" : "accept"),
+                    Te.s(dialogue.firstLabel(), ChatFormatting.GREEN), Te.s(talk ? "完成本阶段" : "接取主线"));
         }
-        options.add(closeOption());
-        return page(dialogId, sessionId, dialogue.firstLines(), options);
+        return page(dialogId, sessionId, lines, List.of(action, closeOption()));
     }
 
     private DialogPage progressPage(Stage stage, Player player, String dialogId, String sessionId) {
@@ -165,18 +193,6 @@ public final class MainQuestDialogue implements DialogTrees.DialogTree {
         String text = dialogue.progressText();
         List<Component> lines = List.of(text != null ? Te.s(text) : MainQuestHelper.objectiveText(player, stage));
         return page(dialogId, sessionId, lines, List.of(closeOption()));
-    }
-
-    private DialogPage readyPage(Stage stage, Player player, String dialogId, String sessionId) {
-        Dialogue dialogue = stage.dialogue();
-        List<Component> lines = dialogue.readyLines().isEmpty()
-                ? List.of(MainQuestHelper.objectiveText(player, stage))
-                : dialogue.readyLines();
-        List<DialogOption> options = List.of(
-                new DialogOption("complete", Te.s(dialogue.readyLabel(), ChatFormatting.YELLOW),
-                        Te.s("完成本阶段")),
-                closeOption());
-        return page(dialogId, sessionId, lines, options);
     }
 
     private DialogPage donePage(Stage stage, String dialogId, String sessionId) {

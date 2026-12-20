@@ -8,6 +8,7 @@ import fun.wraq.events.mob.instance.instances.element.PurpleIronInstance;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.*;
 import fun.wraq.process.system.npc.NpcIds;
 import fun.wraq.render.toolTip.CustomStyle;
+import fun.wraq.series.fist.FistItems;
 import fun.wraq.series.gems.GemItems;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,8 +40,8 @@ public final class MainQuestData {
     public static final Stage MAIN_01 = new Stage(
             "main_01_depart_xusheng", "MAIN_01_DEPART_XUSHENG",
             NpcIds.MAIN_BEIBEI_STATION, NpcIds.MAIN_BEIBEI, Kind.AUTO,
-            Te.s("出发：旭升岛轻轨", CustomStyle.styleOfSky),
-            Te.s("使用世界地图传送"),
+            Te.s("重返埃里蒙特", CustomStyle.styleOfSky),
+            Te.s(""),
             Te.s("旭升岛轻轨站 · 贝贝"),
             Te.s("主线起点"),
             List.of(new Objective.MapTeleport("天空城")),
@@ -49,24 +50,24 @@ public final class MainQuestData {
             wp("主线 · 前往天空城", 1005, 226, -3),
             new Dialogue(
                     List.of(
-                            Te.s("【剧情占位】你在旭升岛轻轨站的候车椅上醒来，远处是驶向天空城的轨道。"),
-                            Te.s("我是联合研院的秘书贝贝，负责接引新到的考察员。"),
-                            Te.s("按 M 打开世界地图，右键「天空城」的路径点，选择 Teleport 传送过去。"),
-                            Te.s("传送完成后，去天空城的传送中枢找我。")),
+                            List.of(Te.s("作为本源研究院的一名资深研究员，受研究院委托，我再次来到了埃里蒙特大陆。"),
+                                    Te.s("在旭升岛轻轨站的候车椅上等待约定好的接应。")),
+                            List.of(Te.s("「Hello，初次见面，我是研究院驻埃里蒙特的秘书贝贝，我来接待您~」"),
+                                    Te.s("「我们先去天空城吧，城主也在等候您的到来~」"),
+                                    Te.s("提示：可以乘坐轻轨前往天空城，也可以按 M 打开世界地图，右键「天空城」的路径点，选择 Teleport 直接传送过去，对于世界地图上有显示的路径点，都可以使用此方式进行传送。"))),
                     List.of(
-                            Te.s("看来你平安到了。欢迎来到天空城。"),
-                            Te.s("这里就是联合研院的前哨，也是我们这次考察的起点。")),
+                            List.of(Te.s("「欢迎来到天空城！我来给你些研究院提供的基础物资，帮助你更快地熟悉这里。」。"))),
                     "「出发」", "「交付」",
                     "目标：按 M 打开世界地图 → 右键「天空城」路径点 → 选择 Teleport。",
-                    "天空城就交给你慢慢熟悉了。"));
+                    "怎么样，与你记忆中的天空城，有什么变化吗"));
 
     public static final Stage MAIN_02 = new Stage(
             "main_02_arrive_sky", "MAIN_02_ARRIVE_SKY",
             NpcIds.MAIN_BEIBEI, null, Kind.TALK,
-            Te.s("在天空城寻找贝贝", CustomStyle.styleOfSky),
-            Te.s("领取基础物资"),
+            Te.s("回到熟悉而又陌生的地方", CustomStyle.styleOfSky),
+            Te.s("浮云之城"),
             Te.s("天空城 · 贝贝"),
-            Te.s("需完成 出发：旭升岛轻轨"),
+            Te.s("重返埃里蒙特"),
             List.of(new Objective.Talk(NpcIds.MAIN_BEIBEI)),
             List.of(
                     new Reward(() -> new ItemStack(ModItems.SOUL_SWORD.get())),
@@ -80,29 +81,29 @@ public final class MainQuestData {
                         ItemStack elytra = new ItemStack(Items.ELYTRA);
                         elytra.enchant(Enchantments.UNBREAKING, 10);
                         return elytra;
-                    })),
+                    }),
+                    new Reward(() -> new ItemStack(FistItems.FIST.get()))),
             wp("主线 · 天空城传送中枢", 1005, 226, -3),
             wp("主线 · 天空城传送中枢", 1005, 226, -3),
             new Dialogue(
                     List.of(
-                            Te.s("【剧情占位】维瑞阿契带着天空城，在诸大陆之间做没有尽头的巡游。"),
-                            Te.s("【剧情占位】作为曾经的一员，你再次收到联合研院的委托，展开一场没有期限的考察。"),
-                            Te.s("考察员唯一的任务：探索各地，协助居民处理本源灾害。"),
-                            Te.s("这些是给你的基础物资：隙石尖刃、隙石锻弓、隙石权杖，还有一些食物和鞘翅。"),
-                            Te.s("可以先熟悉一下基础操作 Z 翻滚；N 打开技能界面"),
-                            Te.s("打开物品栏可以领取每日补给。都收好之后，去和城主索尔谈谈。")),
+                            List.of(Te.s("自从那次事故后，天空城有了去往任何地方的能力。这次在德朗斯蒂克上空停留了十年之久，也算是较为太平的一段时期了。")),
+                            List.of(Te.s("不过唯一不变的就是变化。作为曾经的一员，再次收到本源研究院的委托，来到这里，必定是有什么任务需要处理。")),
+                            List.of(Te.s("「听说前辈以前在天空城工作过一段时间，不知道现在天空城的环境是否和以前还是一样呢？」")),
+                            List.of(Te.s("「这些是给你的基础物资：隙石尖刃、隙石锻弓、隙石权杖，还有一些食物和鞘翅」。")),
+                            List.of(Te.s("提示：可以按 E 打开物品栏，先熟悉熟悉界面。领取一下每日补给。"))),
                     List.of(),
                     "「收下物资」", "「交付」",
                     null,
-                    "物资还够用吗？不够的话记得领每日补给。"));
+                    "每日补给也会提供一些基础物资，记得来领取。"));
 
     public static final Stage MAIN_03 = new Stage(
             "main_03_mayor_briefing", "MAIN_03_MAYOR_BRIEFING",
             NpcIds.MAIN_SOL, null, Kind.TALK,
             Te.s("城主的简报", CustomStyle.styleOfSky),
-            Te.s("了解三种机制"),
+            Te.s("来活了"),
             Te.s("天空城 · 索尔"),
-            Te.s("需完成 初到天空城"),
+            Te.s("回到熟悉而又陌生的地方"),
             List.of(new Objective.Talk(NpcIds.MAIN_SOL)),
             List.of(
                     new Reward(() -> new ItemStack(ModItems.COPPER_COIN.get(), 100)),
@@ -113,12 +114,12 @@ public final class MainQuestData {
             wp("主线 · 天空城城主", 956, 232, 19),
             new Dialogue(
                     List.of(
-                            Te.s("【剧情占位】我是天空城城主索尔，负责协调联合研院在这里的事务。"),
-                            Te.s("出发之前，先记住三件事。"),
-                            Te.s("聚星：完成本源挑战与塔类挑战可以获得，在身份卡的本源商店兑换补给包。"),
-                            Te.s("每日任务：右键身份卡打开任务列表，每天刷新，完成后有奖励。"),
-                            Te.s("委托：找联合研院秘书贝尔接取击杀委托，积累委托债券。"),
-                            Te.s("这里有些物资，带上它们去平原村找村长 PP，他会教你基础战斗。")),
+                            List.of(Te.s("「你好，研究院派来的资深专家！我是天空城城主索尔。」")),
+                            List.of(Te.s("「这次请您过来，主要是支撑一下天空城的相关事务，最近事务较多，人手不足。」")),
+                            List.of(Te.s("我早前听说天空城与其他势力发生了一些冲突，不知道真实情况如何了，也不知道埃里蒙特大陆现在的本源情况具体如何。")),
+                            List.of(Te.s("总之，请我过来，情况大概率比较糟糕了。。。")),
+                            List.of(Te.s("「现在平原村周围本源异动频繁，就在天空城下方，我们不能坐视不管。请你去找下平原村村长普普，帮他处理一下本源异动。」")),
+                            List.of(Te.s("「这里有些物资，带上它们去平原村找村长 ，他会教你基础战斗。」"))),
                     List.of(),
                     "「记住了」", "「交付」",
                     null,
@@ -131,26 +132,24 @@ public final class MainQuestData {
     public static final Stage MAIN_04 = new Stage(
             "main_04_plain_chief", "MAIN_04_PLAIN_CHIEF",
             NpcIds.MAIN_PP, null, Kind.TALK,
-            Te.s("平原村的请求", CustomStyle.styleOfPlain),
-            Te.s("学习基础战斗"),
-            Te.s("平原村 · PP"),
-            Te.s("需完成 城主的简报"),
+            Te.s("普普的请求", CustomStyle.styleOfPlain),
+            Te.s("开始处理本源异动"),
+            Te.s("平原村 · 普普"),
+            Te.s("城主的简报"),
             List.of(new Objective.Talk(NpcIds.MAIN_PP)),
             List.of(new Reward(() -> new ItemStack(ModItems.COPPER_COIN.get(), 100))),
             wp("主线 · 平原村", 754, 84, 207),
             wp("主线 · 平原村", 754, 84, 207),
             new Dialogue(
                     List.of(
-                            Te.s("【剧情占位】平原村最近不太平，怪物一天比一天多。"),
-                            Te.s("你是联合研院派来的考察员吧？先教你两手。"),
-                            Te.s("左键普攻；Z 翻滚可以躲开攻击；N 打开技能界面，选好技能组后按 Q 释放技能。"),
-                            Te.s("按 E 打开物品栏，按 M 打开世界地图，右键身份卡可以领取每日补给。"),
-                            Te.s("村外有农田，村里有肉类、蛋奶、作物制品、水果制品的烹饪商人，出发前可以补给。"),
-                            Te.s("先去练一次翻滚，再按 N 选好技能组，然后去村外拿平原僵尸练手。")),
+                            List.of(Te.s("就前往平原村的这一段路，我就看到了许多本源异动现象，看来情况还真是不容乐观。")),
+                            List.of(Te.s("「哎呀，是研究院派来的专家。」"),
+                                    Te.s("「最近平原村东部和南部，本源异动频繁，我们向天空城求助，没想到直接派来了重量级的专家啊。」")),
+                            List.of(Te.s("「既然专家都来了，那我就把处理异动的任务交给专家了！」"))),
                     List.of(),
-                    "「我记住了」", "「交付」",
+                    "「好的...」", "「交付」",
                     null,
-                    "村外就交给年轻人了。"));
+                    "异动就交给专家了。"));
 
     // ---- 基础操作练习：先翻滚，再选技能组，两个独立任务 ----
 
@@ -159,41 +158,40 @@ public final class MainQuestData {
             NpcIds.MAIN_PP, null, Kind.AUTO,
             Te.s("翻滚练习", CustomStyle.styleOfPlain),
             Te.s("使用一次翻滚"),
-            Te.s("平原村 · PP"),
-            Te.s("需完成 平原村的请求"),
+            Te.s("平原村 · 普普"),
+            Te.s("普普的请求"),
             List.of(new Objective.Roll(1)),
             List.of(new Reward(() -> new ItemStack(ModItems.COPPER_COIN.get(), 50))),
             wp("主线 · 平原村", 754, 84, 207),
             wp("主线 · 平原村", 754, 84, 207),
             new Dialogue(
                     List.of(
-                            Te.s("先练练走位。按 Z 翻滚，可以快速位移；体力充足时还能躲开怪物的攻击。"),
-                            Te.s("随便找块空地滚一次就会自动记录，不用回来交付。")),
+                            List.of(Te.s("心血来潮，给村长展示一下我们作为专家的功力！")),
+                            List.of(Te.s("随便找块空地进行一次翻滚！"))),
                     List.of(
-                            Te.s("翻滚的手感找到了吧？"),
-                            Te.s("接下来按 N 打开技能界面，挑一个技能组。")),
+                            List.of(Te.s("「我去，不愧是专家！」")),
+                            List.of(Te.s("接下来按 N 打开技能界面，挑一个技能组。"))),
                     "「试试」", "「交付」",
                     "目标：按 Z 使用一次翻滚（完成会自动记录）。",
-                    "翻滚要多练，之后打怪时能救命。"));
+                    "翻滚可以加速机动与闪避攻击。"));
 
     public static final Stage MAIN_04B = new Stage(
             "main_04b_skill_group", "MAIN_04B_SKILL_GROUP",
             NpcIds.MAIN_PP, null, Kind.AUTO,
             Te.s("选择技能组", CustomStyle.styleOfPlain),
             Te.s("选择一种技能组"),
-            Te.s("平原村 · PP"),
-            Te.s("需完成 翻滚练习"),
+            Te.s("平原村 · 普普"),
+            Te.s("翻滚练习"),
             List.of(new Objective.SelectSkillGroup(1)),
             List.of(new Reward(() -> new ItemStack(ModItems.COPPER_COIN.get(), 50))),
             wp("主线 · 平原村", 754, 84, 207),
             wp("主线 · 平原村", 754, 84, 207),
             new Dialogue(
                     List.of(
-                            Te.s("按 N 打开技能界面，在战士、弓箭手、法师三个技能组里选一个。"),
-                            Te.s("选好之后按 Q 就能释放对应技能，选好就会自动记录。")),
+                            List.of(Te.s("按 N 打开技能界面，在战士、弓箭手、法师等技能组里选一个。")),
+                            List.of(Te.s("选好之后按 Q 就能释放对应技能，选好就会自动记录。"))),
                     List.of(
-                            Te.s("技能组选好了，接下来该动真格的了。"),
-                            Te.s("村外有不少平原僵尸，先拿它们练手。")),
+                            List.of(Te.s("「专家的招式非常之专业！」"))),
                     "「我看看」", "「交付」",
                     "目标：按 N 打开技能界面，选择一个技能组（完成会自动记录）。",
                     "技能组选定后，战斗会顺手很多。"));
@@ -205,19 +203,18 @@ public final class MainQuestData {
             Te.s("精通配置", CustomStyle.styleOfWorld),
             Te.s("配置 1 点精通"),
             Te.s("物品栏 · 精通"),
-            Te.s("需完成 选择技能组"),
+            Te.s("选择技能组"),
             List.of(new Objective.Mastery(1)),
             List.of(new Reward(() -> new ItemStack(ModItems.COPPER_COIN.get(), 50))),
             wp("主线 · 平原村", 754, 84, 207),
             wp("主线 · 平原村", 754, 84, 207),
             new Dialogue(
                     List.of(
-                            Te.s("技能组选好了。刚才那一级给了你 1 点精通点。"),
-                            Te.s("按 E 打开物品栏，点击右侧「身份卡」面板里的「精通」。"),
-                            Te.s("在精通页面里分配 1 点，然后点击保存；保存后会自动完成。")),
+                            List.of(Te.s("按 E 打开物品栏，点击右侧「身份卡」面板里的「精通」。")),
+                            List.of(Te.s("在精通页面里分配 1 点，然后点击保存；保存后会自动完成。"))),
                     List.of(
-                            Te.s("精通配置好了。"),
-                            Te.s("接下来去村外清理平原僵尸吧。")),
+                            List.of(Te.s("「感觉你十分渴望打架了」")),
+                            List.of(Te.s("「村东侧有本源异动，麻烦您处理了。」"))),
                     "「明白了」", "「交付」",
                     "按 E 打开物品栏 → 身份卡 → 精通，分配 1 点并保存。",
                     "精通点之后每升一级都会增加。"));
@@ -226,11 +223,11 @@ public final class MainQuestData {
             "main_05_plain_purge", "MAIN_05_PLAIN_PURGE",
             NpcIds.MAIN_PP, null, Kind.OBJECTIVE,
             Te.s("平原清剿", CustomStyle.styleOfPlain),
-            Te.s("清剿平原僵尸"),
-            Te.s("平原村 · PP"),
-            Te.s("需完成 选择技能组"),
+            Te.s("处理平原村东侧本源异动"),
+            Te.s("平原村 · 普普"),
+            Te.s("精通配置"),
             List.of(
-                    new Objective.Kill("平原僵尸", 10),
+                    new Objective.Kill("平原僵尸", 20),
                     new Objective.Kill("森林僵尸", 20),
                     new Objective.Level(5)),
             List.of(
@@ -245,16 +242,13 @@ public final class MainQuestData {
             wp("主线 · 平原村", 754, 84, 207),
             new Dialogue(
                     List.of(
-                            Te.s("先清理村外 10 只平原僵尸；它们掉落的平原灵魂可以换购武器。"),
-                            Te.s("村里的武器商人那里能买到平原短匕、平原长弓或生机权杖，顺手把 U盾也买了。"),
-                            Te.s("练到 5 级之后，去西边的森林清理 20 只森林僵尸，它们的灵魂能换森林武器。"),
-                            Te.s("装备强化在锻造台进行，装备跟上了会轻松很多。")),
+                            List.of(Te.s("出发！"))),
                     List.of(
-                            Te.s("干得不错，平原暂时安稳了。"),
-                            Te.s("雨林村的村长 Chen 前天来求助，你去看看。")),
+                            List.of(Te.s("本源异动显著变弱了。")),
+                            List.of(Te.s("「哎呀感谢专家！雨林村的村长 fofo 前天来求助，你也去帮忙瞅瞅。」"))),
                     "「开工」", "「交付」",
                     null,
-                    "你已经是能独当一面的考察员了。"));
+                    "专家来了，你们聊"));
 
     public static final Stage MAIN_05A = new Stage(
             "main_05a_passive_skill", "MAIN_05A_PASSIVE_SKILL",
@@ -262,19 +256,19 @@ public final class MainQuestData {
             Te.s("技能觉醒", CustomStyle.styleOfFlexible),
             Te.s("将任意被动技能提升到1级"),
             Te.s("按 K 打开技能界面"),
-            Te.s("需完成 平原清剿"),
+            Te.s("平原清剿"),
             List.of(new Objective.PassiveSkill(1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 10))),
             wp("主线 · 平原村", 754, 84, 207),
             wp("主线 · 平原村", 754, 84, 207),
             new Dialogue(
                     List.of(
-                            Te.s("打开技能界面，选择任意一个被动技能。"),
-                            Te.s("将它提升到 1 级后，任务会自动完成。")),
+                            List.of(Te.s("打开技能界面，选择任意一个被动技能。")),
+                            List.of(Te.s("将它提升到 1 级后，任务会自动完成。"))),
                     List.of(),
                     "「明白了」", "「完成」",
                     "打开技能界面，将任意被动技能提升到 1 级。",
-                    "被动技能已经提升到 1 级了？"));
+                    "出发"));
 
     // =================================================================
     // 第三章 · 雨林
@@ -284,33 +278,36 @@ public final class MainQuestData {
             "main_06_forest_chief", "MAIN_06_FOREST_CHIEF",
             NpcIds.MAIN_CHEN, null, Kind.TALK,
             Te.s("雨林村的委托", CustomStyle.styleOfForest),
-            Te.s("了解雨林与支线"),
+            Te.s("熟悉雨林与支线"),
             Te.s("雨林村 · Chen"),
-            Te.s("需完成 技能觉醒"),
+            Te.s("技能觉醒"),
             List.of(new Objective.Talk(NpcIds.MAIN_CHEN)),
             List.of(new Reward(() -> new ItemStack(ModItems.FOREST_SOUL.get(), 10))),
             wp("主线 · 雨林村", 1102, 80, 43),
             wp("主线 · 雨林村", 1102, 80, 43),
             new Dialogue(
                     List.of(
-                            Te.s("【剧情占位】雨林村被藤蔓和潮气包围，最近连矿洞都不太安分。"),
-                            Te.s("考察员，我得先跟你说说这里的情况。"),
-                            Te.s("村外有雨林蜘蛛、矿洞骷髅，玛瑙矿区深处还有紫晶巨蟹；它们的材料都有用处。"),
-                            Te.s("能逛的地方不少：玉林小镇、玉林饭店、旧主城、旧铁匠铺、旧商品兑换都在附近，水果制品和菌菇类商人也在。"),
-                            Te.s("支线方面：玉林饭店最近缺人手；玛瑙与紫水晶巨蟹也可以去会一会。"),
-                            Te.s("主线这边，普莱尼在村外作乱（位置待调整），我们需要你击败它。")),
+                            List.of(Te.s("普普说雨林村的村长前天就去找他了。"),
+                                    Te.s("我还没走到村口，就有人朝我招手。")),
+                            List.of(Te.s("「专家！这边这边！」"),
+                                    Te.s("我寻思我也没穿研究院的衣服啊。。。")),
+                            List.of(Te.s("「普普说您来的时候，可能会一路翻滚过来。」"),
+                                    Te.s("。。。刚才最后那一下确实没什么必要。")),
+                            List.of(Te.s("「现在是这样，我们有个村民在本源异动清理中受伤了，我们需要普莱尼的生机精华来治疗。」")),
+                            List.of(Te.s("「你能到平原村南边，帮我们搞来普莱尼的生机精华吗？」")),
+                            List.of(Te.s("等一下，平原村南边？"))),
                     List.of(),
-                    "「我明白了」", "「交付」",
+                    "「普莱尼在哪？」", "「交付」",
                     null,
-                    "雨林村的路你应该比我熟了吧。"));
+                    "「玉林饭店就在附近，专家饿了可以去吃点东西。」"));
 
     public static final Stage MAIN_07 = new Stage(
             "main_07_plaini", "MAIN_07_PLAINI",
             NpcIds.MAIN_CHEN, null, Kind.OBJECTIVE,
             Te.s("击败普莱尼", CustomStyle.styleOfPlain),
             Te.s("击败普莱尼"),
-            Te.s("雨林村 · Chen"),
-            Te.s("需完成 雨林村的委托"),
+            Te.s("雨林村 · fofo"),
+            Te.s("雨林村的委托"),
             List.of(new Objective.Instance("普莱尼", "普莱尼", 1)),
             List.of(
                     new Reward(() -> new ItemStack(ModItems.PLAIN_BOSS_SOUL.get(), 4)),
@@ -321,15 +318,20 @@ public final class MainQuestData {
             new QuestWaypoint("主线 · 普莱尼", PlainInstance.POS),
             new Dialogue(
                     List.of(
-                            Te.s("普莱尼在平原村南边，它会召唤「普莱尼信徒」协助作战。"),
-                            Te.s("它会发射法球，请注意走位。"),
-                            Te.s("击败它之后回来找我。")),
+                            List.of(Te.s("「对啊，您刚从平原村过来，应该认识路吧？」")),
+                            List.of(Te.s("我在平原村的时候，普普说东边和南边都有本源异动。"),
+                                    Te.s("我处理完东边的，他就让我来雨林村了。"),
+                                    Te.s("合着南边的还得我回去处理。。。")),
+                            List.of(Te.s("「普莱尼会召唤普莱尼信徒，还会朝您发射法球，您可得注意躲一下。」"),
+                                    Te.s("这回翻滚总算能派上用场了。"),
+                                    Te.s("可以直接通过地图上的路径点，快速传送到普莱尼挑战点。"))),
                     List.of(
-                            Te.s("普莱尼被击败了，雨林村终于能喘口气。"),
-                            Te.s("天空城的索尔在找你，说炼金术士那边需要人手。")),
-                    "「交给我」", "「交付」",
+                            List.of(Te.s("感觉这次的本源异动比之前的难搞，是不是老了。。")),
+                            List.of(Te.s("「感谢专家！！」"),
+                                    Te.s("「对了，天空城的索尔在找您，说是炼金术士那边有点事。」"))),
+                    "「再回趟平原村」", "「交付」",
                     null,
-                    "普莱尼不会再回来了吧？"));
+                    "还好能传送，不然跑来跑去的得累死。"));
 
     public static final Stage MAIN_07A = new Stage(
             "main_07a_vp_supply", "MAIN_07A_VP_SUPPLY",
@@ -337,20 +339,25 @@ public final class MainQuestData {
             Te.s("聚星补给", CustomStyle.styleOfGold),
             Te.s("使用任意补给包"),
             Te.s("天空城 · 索尔"),
-            Te.s("需完成 击败普莱尼"),
+            Te.s("击败普莱尼"),
             List.of(new Objective.SupplyPack(1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 40))),
             wp("主线 · 天空城城主", 956, 232, 19),
             wp("主线 · 天空城城主", 956, 232, 19),
             new Dialogue(
                     List.of(
-                            Te.s("打开物品栏，在下方找到「VP商店」。"),
-                            Te.s("使用聚星购买任意补给包，然后使用它。"),
-                            Te.s("使用完成后，我会把 40 聚星补给给你。")),
+                            List.of(Te.s("「专家，您回来了！听说您从平原村一路翻滚到了雨林村？」"),
+                                    Te.s("这事到底传到哪了。。。")),
+                            List.of(Te.s("「这一路消耗不小吧？您身上的聚星，拿去买补给了吗？」")),
+                            List.of(Te.s("我打开背包看了一眼。"),
+                                    Te.s("别说买补给了，我连在哪买都不知道。")),
+                            List.of(Te.s("按 E 打开物品栏，在下方找到「VP商店」，用聚星购买任意一个补给包。"),
+                                    Te.s("使用刚买的补给包。")),
+                            List.of(Te.s("「您用完补给包，研究院这边就给您补 40 聚星。」"))),
                     List.of(),
-                    "「我去准备」", "「完成」",
+                    "「我现在就买」", "「完成」",
                     "打开物品栏 - VP商店，用聚星购买任意补给包并使用。",
-                    "补给包已经用完了？"));
+                    "「补给带好了吧？咱们说说炼金术士的事。」"));
 
     // =================================================================
     // 第四章 · 天空城：炼金术士的请求
@@ -362,27 +369,35 @@ public final class MainQuestData {
             Te.s("炼金术士的请求", CustomStyle.styleOfSky),
             Te.s("收集炼金素材"),
             Te.s("天空城 · 索尔"),
-            Te.s("需完成 聚星补给"),
+            Te.s("聚星补给"),
             List.of(
-                    new Objective.Kill("炽魂", 10),
-                    new Objective.Kill("唤魔者", 10)),
+                    new Objective.Kill("炽魂", 30),
+                    new Objective.Kill("唤魔者", 15)),
             List.of(
-                    new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20)),
-                    new Reward(() -> new ItemStack(ModItems.EVOKER_SOUL.get(), 10))),
+                    new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 40)),
+                    new Reward(() -> new ItemStack(ModItems.EVOKER_SOUL.get(), 10)),
+                    new Reward(() -> new ItemStack(ModItems.VOLCANO_SOUL.get(), 10))),
             wp("主线 · 天空城城主", 956, 232, 19),
             wp("主线 · 唤魔湖", 1484, 63, -240),
             new Dialogue(
                     List.of(
-                            Te.s("【剧情占位】炼金术士们正在准备一批试剂，缺两种关键素材。"),
-                            Te.s("一种是熔岩地带的产物：去熔岩区域清理炽魂，带回它们的掉落。"),
-                            Te.s("另一种与唤魔有关：唤魔湖一带的唤魔者身上有我们需要的东西。"),
-                            Te.s("两种素材各 10 份（建议值），收集齐了回来找我。")),
+                            List.of(Te.s("「专家，雨林村那位受伤的村民，今天已经能下地走路了。」"),
+                                    Te.s("那就好，看来普莱尼的生机精华确实有用。")),
+                            List.of(Te.s("「炼金术士听说这事以后，想多备些试剂，省得下次再有人受伤，还得临时去找普莱尼。」")),
+                            List.of(Te.s("我也是这么想的。"),
+                                    Te.s("总不能伤一个人我就去打一趟普莱尼吧。。。")),
+                            List.of(Te.s("「这是他们开出来的单子，您看看。」"),
+                                    Te.s("熔岩地带的炽魂，唤魔湖的唤魔者。")),
+                            List.of(Te.s("好消息，以后不用去打普莱尼了。"),
+                                    Te.s("坏消息，得跑两个地方。"))),
                     List.of(
-                            Te.s("素材够了，炼金术士那边会记你一功。"),
-                            Te.s("海岸村的村长 Ushio 传来消息，海岸一带需要支援。")),
-                    "「我去收集」", "「交付」",
+                            List.of(Te.s("「专家，您这趟怎么去了这么久？」"),
+                                    Te.s("我把单子翻了个面，指了指背后画的那只螃蟹。")),
+                            List.of(Te.s("「哦，这是我画的。」"),
+                                    Te.s("。。。我在唤魔湖边上找了半天。"))),
+                    "「我去一趟」", "「交付」",
                     null,
-                    "炼金术士们最近很忙。"));
+                    "「单子背面我以后尽量不画东西了。」"));
 
     // =================================================================
     // 第四章补充 · 海岸前的试炼
@@ -394,7 +409,7 @@ public final class MainQuestData {
             Te.s("挑战紫晶巨蟹", CustomStyle.styleOfPurpleIron),
             Te.s("挑战紫晶巨蟹"),
             Te.s("天空城 · 索尔"),
-            Te.s("需完成 炼金术士的请求"),
+            Te.s("炼金术士的请求"),
             List.of(new Objective.Instance("紫水晶巨蟹", "紫晶巨蟹", 1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20)),
                     new Reward(() -> new ItemStack(GemItems.PURPLE_IRON_HEART.get(), 1)),
@@ -405,15 +420,22 @@ public final class MainQuestData {
             new QuestWaypoint("主线 · 紫晶巨蟹", PurpleIronInstance.POS),
             new Dialogue(
                     List.of(
-                            Te.s("雨林矿洞深处还有一只紫晶巨蟹在盘踞。"),
-                            Te.s("它比普通巨蟹更坚硬，带上足够的补给再去。"),
-                            Te.s("击败它之后回来找我。")),
+                            List.of(Te.s("「您看我画得像不像雨林矿洞里的紫晶巨蟹？」"),
+                                    Te.s("我又看了一眼。")),
+                            List.of(Te.s("不像。")),
+                            List.of(Te.s("「矿工说最近它老趴在矿道口，半天不动。昨天有人把它当成矿，抡了一镐子。」")),
+                            List.of(Te.s("「人倒是没事，就是跑出来的时候把镐子扔里面了。您帮忙把紫晶巨蟹处理一下吧。」"),
+                                    Te.s("出发前还是多带点补给，这东西挨了一镐子都没什么事。"))),
                     List.of(
-                            Te.s("紫晶巨蟹已经被击败了。"),
-                            Te.s("接下来去挑战本源回廊-I，证明你的实力。")),
-                    "「我去挑战」", "「交付」",
+                            List.of(Te.s("「专家，您见到紫晶巨蟹了吧？怎么样？」"),
+                                    Te.s("确实挺硬的。")),
+                            List.of(Te.s("「我是问我画得怎么样。」"),
+                                    Te.s("。。。")),
+                            List.of(Te.s("我把单子翻到正面，发现最下面还有一行小字。"),
+                                    Te.s("本源回廊-I。"))),
+                    "「我去看看」", "「交付」",
                     null,
-                    "紫晶巨蟹的甲壳，连矿镐都要退让三分。"));
+                    "「下次我给它多画两条腿。」"));
 
     public static final Stage MAIN_08B = new Stage(
             "main_08b_origin_corridor", "MAIN_08B_ORIGIN_CORRIDOR",
@@ -421,22 +443,26 @@ public final class MainQuestData {
             Te.s("挑战本源回廊-I", CustomStyle.styleOfWorld),
             Te.s("挑战本源回廊-I"),
             Te.s("天空城 · 索尔"),
-            Te.s("需完成 紫晶巨蟹"),
+            Te.s("挑战紫晶巨蟹"),
             List.of(new Objective.Tower(0, "本源回廊-I", 1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 天空城城主", 956, 232, 19),
             wp("主线 · 本源回廊-I", 956, -62.5, -69.5),
             new Dialogue(
                     List.of(
-                            Te.s("本源回廊-I 是天空城附近的试炼。"),
-                            Te.s("进入回廊并完成挑战，哪怕只拿到一星也算通过。"),
-                            Te.s("完成后回来找我。")),
+                            List.of(Te.s("我特意问了一下索尔，这行字是谁写的。"),
+                                    Te.s("「这个真是炼金术士写的。」")),
+                            List.of(Te.s("「他们想拿您在本源回廊里的挑战记录，跟这几处本源异动的数据对一下。」")),
+                            List.of(Te.s("「去天空城的本源回廊-I 挑战一次就行，一星也算。」"),
+                                    Te.s("什么叫一星也算？多少有点看不起研究院的资深专家了。"))),
                     List.of(
-                            Te.s("本源回廊-I 的记录已经更新。"),
-                            Te.s("海岸村的 Ushio 传来消息，海岸一带需要支援。")),
-                    "「我去挑战」", "「交付」",
+                            List.of(Te.s("「专家，记录收到了，您看要不要把星数也写进报告里？」"),
+                                    Te.s("研究报告还是尽量写些和本次研究相关的内容吧。")),
+                            List.of(Te.s("「对了，海岸村的 Ushio 刚刚来信，说村里有人在退潮的时候差点淹死了。」"),
+                                    Te.s("退潮的时候？"))),
+                    "「我去试试」", "「交付」",
                     null,
-                    "本源回廊会记住每一位挑战者。"));
+                    "「放心，星数那一栏我空着呢。」"));
 
     // =================================================================
     // 第五章 · 海岸
@@ -448,25 +474,35 @@ public final class MainQuestData {
             Te.s("海岸村的潮声", CustomStyle.styleOfWater),
             Te.s("清理海岸怪物"),
             Te.s("海岸村 · Ushio"),
-            Te.s("需完成 本源回廊-I"),
+            Te.s("挑战本源回廊-I"),
             List.of(
-                    new Objective.Kill("脆弱的岩灵", 10),
-                    new Objective.Kill(LakeDrownSpawnController.mobName, 10)),
+                    new Objective.Kill("脆弱的岩灵", 60),
+                    new Objective.Kill(LakeDrownSpawnController.mobName, 30)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 海岸村", 881, 62, -423),
             wp("主线 · 海岸村", 881, 62, -423),
             new Dialogue(
                     List.of(
-                            Te.s("【剧情占位】海岸村外的海底神殿近来躁动，连海面都不平静了。"),
-                            Te.s("主线：清理海岸一带的脆弱灵魂（脆弱的岩灵）与" + LakeDrownSpawnController.mobName + "；深处的澈源之灵也会出现。"),
-                            Te.s("支线：附近的史莱姆最近很活跃，可以顺路处理。"),
-                            Te.s("两种怪物各 10 只（建议值），完成后回来找我。")),
+                            List.of(Te.s("到海岸村的时候，正好赶上退潮。"),
+                                    Te.s("Ushio 蹲在岸边，拿了根棍子在水里戳来戳去。")),
+                            List.of(Te.s("「专家您看，前天村里有人来这儿捡贝壳，踩着这块石头就往下走。」"),
+                                    Te.s("水还没到脚踝，这怎么淹得死人？")),
+                            List.of(Te.s("Ushio 又戳了一下。"),
+                                    Te.s("石头走了。")),
+                            List.of(Te.s("「。。。就是这么回事。他一脚踩空掉进深水里了，好不容易爬上来，又让" + LakeDrownSpawnController.mobName + "给拽下去了。」")),
+                            List.of(Te.s("「最近海底神殿那边本源异动频繁，连岸边都这样了。麻烦您清理一下脆弱的岩灵和" + LakeDrownSpawnController.mobName + "」")),
+                            List.of(Te.s("「再往深处走可能会碰上澈源之灵。您要是想顺手帮点忙，附近的史莱姆也挺多的。」"),
+                                    Te.s("我先低头看了一眼自己踩着的这块。"))),
                     List.of(
-                            Te.s("海面又平静了，谢谢你。"),
-                            Te.s("薰曦村有人想见你，一个叫「铁铁铁铁铁头」的家伙。")),
-                    "「我去清理」", "「交付」",
+                            List.of(Te.s("处理完这边的本源异动，Ushio 总算肯把手里的棍子放下了。")),
+                            List.of(Te.s("「对了，前天把人救上来的那位，听说您要来，托我请您去趟薰曦村。」"),
+                                    Te.s("「他叫铁铁铁铁铁头。」")),
+                            List.of(Te.s("我等了一会儿。"),
+                                    Te.s("「说完了啊，专家您怎么还不走？」"),
+                                    Te.s("我以为他卡住了。。。"))),
+                    "「先往岸上站站」", "「交付」",
                     null,
-                    "海风很适合养老，对吧。"));
+                    "「这块我戳过了，您放心坐。」"));
 
     // =================================================================
     // 第六章 · 薰曦村
@@ -478,22 +514,29 @@ public final class MainQuestData {
             Te.s("薰曦村的访客", CustomStyle.styleOfJacaranda),
             Te.s("拜访铁头"),
             Te.s("薰曦村 · 铁头"),
-            Te.s("需完成 海岸村的潮声"),
+            Te.s("海岸村的潮声"),
             List.of(new Objective.Talk(NpcIds.MAIN_TIETOU)),
             List.of(new Reward(() -> new ItemStack(ModItems.DIAMOND_HAMMER.get(), 2))),
             wp("主线 · 薰曦村", 1093, 80, -1326),
             wp("主线 · 薰曦村", 1093, 80, -1326),
             new Dialogue(
                     List.of(
-                            Te.s("【剧情占位】薰曦村是玩家们自己建起来的社区，房子一栋比一栋精致。"),
-                            Te.s("我是铁铁铁铁铁头，这里的事情我说了算。"),
-                            Te.s("你能特地跑一趟，说明联合研院还惦记着我们。这个给你。"),
-                            Te.s("（获得钻石锤 ×2）"),
-                            Te.s("村子随便逛，有什么需要就来找我。")),
+                            List.of(Te.s("到了薰曦村，我找人打听了一下铁头住哪。"),
+                                    Te.s("「哪个铁头？」")),
+                            List.of(Te.s("我在心里数了一下。"),
+                                    Te.s("铁、铁、铁、铁、铁头。")),
+                            List.of(Te.s("「哎，叫我干嘛？」"),
+                                    Te.s("旁边房顶上探出来个头。")),
+                            List.of(Te.s("「专家您来得正好！听说您把海岸那边的岩灵清理了，前天救上来的那小子今天又跑去捡贝壳了。」"),
+                                    Te.s("。。。心还挺大。")),
+                            List.of(Te.s("「他说要给我送点东西。我让他捡点好看的，正好这栋房子屋顶上还缺点装饰。」"),
+                                    Te.s("我这才注意到，薰曦村这一栋栋房子，居然都是住在这儿的人自己盖的。")),
+                            List.of(Te.s("「您要是也想动手试试，这两把钻石锤送您了！」"),
+                                    Te.s("「哦对了，天空城的贝贝托我带句话，让您有空回去接个委托。」"))),
                     List.of(),
-                    "「收下」", "「交付」",
+                    "「那我就收下了」", "「交付」",
                     null,
-                    "常来啊。"));
+                    "「哪天有空来看看我那屋顶！」"));
 
     public static final Stage MAIN_10A = new Stage(
             "main_10a_entrustment", "MAIN_10A_ENTRUSTMENT",
@@ -501,20 +544,25 @@ public final class MainQuestData {
             Te.s("研院委托", CustomStyle.styleOfWorld),
             Te.s("接取并完成一次委托"),
             Te.s("天空城 · 贝贝"),
-            Te.s("需完成 薰曦村的访客"),
+            Te.s("薰曦村的访客"),
             List.of(new Objective.Entrustment(1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 天空城", 956, 232, 17),
             wp("主线 · 天空城", 956, 232, 17),
             new Dialogue(
                     List.of(
-                            Te.s("联合研院最近的委托积压了不少。"),
-                            Te.s("去找秘书贝贝，接取并完成一次委托。"),
-                            Te.s("委托完成后会自动记录，不需要再回来交付。")),
+                            List.of(Te.s("「欢迎回来，专家！您手里怎么还拿着两把锤子？」"),
+                                    Te.s("说来话长。")),
+                            List.of(Te.s("「那我先跟您说个短的。研究院这边积压了不少委托，您帮忙做一份吧～」")),
+                            List.of(Te.s("我随手翻了一下。"),
+                                    Te.s("平时我写完委托往这儿一交就行了，还是第一次坐在桌子这边。")),
+                            List.of(Te.s("「您看这份怎么样？接了以后按委托上的要求完成就行，完成后会自动登记，不用再跑回来交一次。」")),
+                            List.of(Te.s("「办完了记得去找一下天空城的炼金术士辛Gi德，他说上次那批试剂有结果了。」"),
+                                    Te.s("总算能知道我跑这么多趟研究出个什么东西了。"))),
                     List.of(),
-                    "「我去看看」", "「完成」",
-                    "找到天空城的研院秘书贝贝，接取并完成一次委托。",
-                    "委托已经完成了吗？"));
+                    "「就这份吧」", "「完成」",
+                    "按委托要求完成一次研院委托，完成后自动记录。",
+                    "「辛Gi德还在天空城等您呢～」"));
 
     // =================================================================
     // 第七章 · 下界I
@@ -531,7 +579,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 天空城炼金区", 967, 230, 5),
             wp("主线 · 下界I", 529, 64, -540, Level.NETHER),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("【剧情占位】我是炼金术士辛Gi德，负责下界方向的试剂研究。"),
                             Te.s("下界I 的入口已经稳定，但里面的「燃魂」还在活动。"),
@@ -561,7 +609,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 北洋村", 1325, 63, -1655),
             wp("主线 · 北洋村", 1325, 63, -1655),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("【剧情占位】北洋村被冰雪围住，风一停，怪物的脚步声就格外清楚。"),
                             Te.s("主线：清理村外的冰川流浪者 10 只，以及冰霜骑士驻地里的冰霜骑士。"),
@@ -593,7 +641,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 风之高地", 1902, 162, -1657),
             wp("主线 · 风之高地", 1902, 162, -1657),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("【剧情占位】风之高地，风从来没有停过。"),
                             Te.s("我是索索，负责这一带的观测。"),
@@ -621,7 +669,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.CASTLE_ATTACK_CHEST.get()))),
             wp("主线 · 天空城传送中枢", 1005, 226, -3),
             wp("主线 · 暗黑城堡", 2417, 152, -1372),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("暗黑城堡是一处危险的暗黑魔法遗址，这次只需要通关一次。"),
                             Te.s("城堡里有烽火台哨卫、古树魔能研究者、熔岩湖溢出物，注意它们的配合。"),
@@ -651,7 +699,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 天空城传送中枢", 1005, 226, -3),
             wp("主线 · 火山村", 2573, 120, -492),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("火山村的炽魂与炽鬼在村外游荡，各清理 10 只。"),
                             Te.s("火山区域温度高、落石多，补给要带够。"),
@@ -678,7 +726,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 天空城传送中枢", 1005, 226, -3),
             wp("主线 · 东洋塔", 2335, 148, 17),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("东洋塔是每日挑战，完成一次即可。"),
                             Te.s("塔里每一层都是硬仗，带好补给再进。"),
@@ -705,7 +753,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.COPPER_COIN.get(), 100))),
             wp("主线 · 旭升岛", 1807, 74, 341),
             wp("主线 · 旭升岛", 1807, 74, 341),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("【剧情占位】我是 PM 托里，旭升岛功能区的负责人。"),
                             Te.s("这里能兑换秘藏、交易物品，南部沙滩还有活动。"),
@@ -731,7 +779,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 旭升岛", 1807, 74, 341),
             wp("主线 · 雷光岛", 1743, 68, 1285),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("雷光岛上游荡着雷光守卫（雷光灯塔驻卫），清理 10 只。"),
                             Te.s("岛上雷声不断，注意躲避落雷。"),
@@ -763,7 +811,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 绯樱村", 2388, 182, 1752),
             wp("主线 · 绯樱村", 2388, 182, 1752),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("【剧情占位】樱岛的樱花一年四季都不落。"),
                             Te.s("主线：清理岛上的樱灵、蓝灵（地蕴蓝灵）、血灵（腥月血灵）各 10 只；突见忍与魔王在岛深处。"),
@@ -791,7 +839,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 旭升岛", 1807, 74, 341),
             wp("主线 · 尘月宫", 1761, 130, -463),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("尘月宫是一座副本，通关一次即可。"),
                             Te.s("宫里的月引会把人推下高台，注意站位。"),
@@ -826,7 +874,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 天空城城主", 956, 232, 19),
             wp("主线 · 望山据点", 1921, 151, -936),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("望山的怪物成群结队：望山翎凤、望山孤魂、望山魂驹、望山阁灵、望山矿工各 10 只。"),
                             Te.s("望山武士、望山骑士、望山武魂在望山阁高层，各击败一次。"),
@@ -853,7 +901,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 绯樱村", 2388, 182, 1752),
             wp("主线 · 鹰眼工厂", 1934, -25, 1798),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("鹰眼工厂是团队副本，通关一次即可。"),
                             Te.s("工厂里的实验体配合紧密，最好带上队友。"),
@@ -882,7 +930,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 天空城传送中枢", 1005, 226, -3),
             wp("主线 · 菌菇聚落", 2006, 130, -1785),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("菌菇聚落的菌菇灵在扩散，清理 10 只。"),
                             Te.s("深处的菌菇灵统领也需要处理。"),
@@ -909,7 +957,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 天空城城主", 956, 232, 19),
             wp("主线 · 末地", 1075, 39, -704, Level.END),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("末地出现了新的威胁，去末地击败「影珀守卫」。"),
                             Te.s("具体位置已在路径点中标记（仅在末地显示）。"),
@@ -936,7 +984,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 绯樱村", 2368, 172, 1743),
             wp("主线 · 炼魔平原", 1364, 79, 44),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("【剧情占位】我是慎，负责禁忌之地的观测。"),
                             Te.s("炼魔塔是每日挑战，完成一次即可。"),
@@ -963,7 +1011,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 绯樱村", 2368, 172, 1743),
             wp("主线 · 远古之城", 2352, -34, -704),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("远古之城的石墙里藏着「坚守者」，击败它。"),
                             Te.s("古城地形复杂，注意幽匿尖啸体。"),
@@ -990,7 +1038,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 绯樱村", 2368, 172, 1743),
             wp("主线 · 熔岩地堡", 3841, -17, 1902),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("熔岩地堡里的「熔蚀」暴动，击败它。"),
                             Te.s("地堡温度极高，注意装备与补给。"),
@@ -1017,7 +1065,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 旭升岛", 1807, 74, 341),
             wp("主线 · 圣光岛码头", 1899.5, 70, 295.5),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("圣光岛的圣光会灼伤飞行者，尽量不要在高空久留。"),
                             Te.s("主线：在圣光岛击败「圣光班尼」。"),
@@ -1044,7 +1092,7 @@ public final class MainQuestData {
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 30))),
             wp("主线 · 北洋村", 1325, 63, -1655),
             wp("主线 · 极冬之境", 2076, 222, 1973),
-            new Dialogue(
+            Dialogue.byLine(
                     List.of(
                             Te.s("极冬之境是最后一段主线。"),
                             Te.s("这里比北洋村更冷，做好准备再进。"),
