@@ -114,6 +114,9 @@ public class ForgeEquipUtils {
         }});
 
         List<Item> lake = List.of(
+                ModItems.SEA_SWORD_0.get(),
+                ModItems.SEA_BOW.get(),
+                ModItems.HUSK_SWORD_0.get(),
                 ModItems.LAKE_SWORD_0.get(),
                 ModItems.LAKE_HELMET.get(),
                 ModItems.SLIME_BOOTS.get()
@@ -158,9 +161,6 @@ public class ForgeEquipUtils {
         }});
 
         List<Item> birch = List.of(
-                ModItems.SEA_SWORD_0.get(),
-                ModItems.HUSK_SWORD_0.get(),
-                ModItems.SEA_BOW.get(),
                 HarbingerItems.HARBINGER_SWORD.get(),
                 HarbingerItems.HARBINGER_BOW.get(),
                 HarbingerItems.HARBINGER_SCEPTRE.get()

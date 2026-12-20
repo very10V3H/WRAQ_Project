@@ -15,8 +15,6 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -44,9 +42,9 @@ public class SeaBow extends WraqBow implements OnHitEffectEquip, OnReleaseSkillE
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         Compute.DescriptionPassive(components, Component.literal("灵晶爆裂").withStyle(CustomStyle.styleOfSea));
-        components.add(Component.literal(" 释放技能后，下一次普通攻击会对目标及其周围敌人造成")
+        components.add(Component.literal(" 释放技能后，下一次普通攻击会对目标及其6格范围内的敌人造成")
                 .withStyle(ChatFormatting.WHITE)
-                .append(ComponentUtils.AttributeDescription.attackDamage("25%"))
+                .append(ComponentUtils.AttributeDescription.attackDamage("30%"))
                 .append(Component.literal("真实伤害").withStyle(CustomStyle.styleOfSea)));
         components.add(ComponentUtils.getCritDamageInfluenceDescription());
         return components;
@@ -67,13 +65,13 @@ public class SeaBow extends WraqBow implements OnHitEffectEquip, OnReleaseSkillE
         if (!Boolean.TRUE.equals(NEXT_ATTACK_TRUE_DAMAGE.remove(player.getUUID()))) {
             return;
         }
-        Level level = player.level();
-        double damage = PlayerAttributes.attackDamage(player) * 0.25;
-        List<Mob> mobList = level.getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 10, 10, 10));
-        mobList.forEach(target -> {
-            if (target.distanceTo(mob) <= 3) {
-                Damage.causeTrueDamageToMonster(player, target, damage);
-            }
-        });
+        double baseDamage = PlayerAttributes.attackDamage(player) * 0.30;
+        double critRate = PlayerAttributes.critRate(player);
+        double critMultiplier = 1 + PlayerAttributes.critDamage(player);
+        // getNearMob 包含中心目标。每个目标独立判定暴击，结算仍走真实伤害。
+        for (Mob target : Compute.getNearMob(mob, 6)) {
+            double damage = player.getRandom().nextDouble() < critRate ? baseDamage * critMultiplier : baseDamage;
+            Damage.causeTrueDamageToMonster(player, target, damage);
+        }
     }
 }

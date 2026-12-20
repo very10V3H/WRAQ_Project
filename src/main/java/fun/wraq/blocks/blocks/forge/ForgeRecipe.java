@@ -114,17 +114,13 @@ public class ForgeRecipe {
         }});
 
         recipes.put(ModItems.SEA_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SEA_RUNE.get(), 16));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 128));
-            add(new ItemStack(PickaxeItems.TINKER_GOLD.get(), 4));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 1));
+            add(new ItemStack(ModItems.LAKE_SOUL.get(), 40));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 20));
         }});
 
         recipes.put(ModItems.HUSK_SWORD_0.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.HUSK_RUNE.get(), 16));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 128));
-            add(new ItemStack(PickaxeItems.TINKER_GOLD.get(), 4));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 1));
+            add(new ItemStack(ModItems.HUSK_SOUL.get(), 40));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 20));
         }});
 
         recipes.put(ModItems.SAKURA_BOW.get(), new ArrayList<>() {{
@@ -145,11 +141,9 @@ public class ForgeRecipe {
         }});
 
         recipes.put(ModItems.SEA_BOW.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SEA_RUNE.get(), 8));
-            add(new ItemStack(ModItems.HUSK_RUNE.get(), 8));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 128));
-            add(new ItemStack(PickaxeItems.TINKER_GOLD.get(), 4));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 1));
+            add(new ItemStack(ModItems.LAKE_SOUL.get(), 20));
+            add(new ItemStack(ModItems.HUSK_SOUL.get(), 20));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 20));
         }});
 
         recipes.put(ModItems.MOON_SHIELD.get(), new ArrayList<>() {{

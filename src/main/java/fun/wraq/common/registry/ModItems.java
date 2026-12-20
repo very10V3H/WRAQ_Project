@@ -490,6 +490,15 @@ public class ModItems {
     public static final RegistryObject<Item> EVOKER_BOOK_0 = ITEMS.register("evokerbook0",
             () -> new ManaNote(new Item.Properties().rarity(CustomStyle.EvokerItalic)));
 
+    public static final RegistryObject<Item> SEA_SWORD_0 = ITEMS.register("seasword0",
+            () -> new SeaSword(new Item.Properties().rarity(CustomStyle.SeaItalic)));
+
+    public static final RegistryObject<Item> SEA_BOW = ITEMS.register("sea_bow",
+            () -> new SeaBow(new Item.Properties().rarity(CustomStyle.SeaBold)));
+
+    public static final RegistryObject<Item> HUSK_SWORD_0 = ITEMS.register("blackforestsword0",
+            () -> new HuskSword(new Item.Properties().rarity(CustomStyle.HuskItalic)));
+
     public static final RegistryObject<Item> LIFE_MANA_CHEST = ITEMS.register("lifemanaarmorchest",
             () -> new LifeManaArmor(ModArmorMaterials.LifeMana, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(CustomStyle.LifeItalic)));
     public static final RegistryObject<Item> LIFE_MANA_LEGGINGS = ITEMS.register("lifemanaarmorleggings",
@@ -668,17 +677,8 @@ public class ModItems {
     public static final RegistryObject<Item> LIGHTNING_RUNE = ITEMS.register("lightningrune",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.LightningBold)));
 
-    public static final RegistryObject<Item> SEA_SWORD_0 = ITEMS.register("seasword0",
-            () -> new SeaSword(new Item.Properties().rarity(CustomStyle.SeaItalic)));
-
-    public static final RegistryObject<Item> SEA_BOW = ITEMS.register("sea_bow",
-            () -> new SeaBow(new Item.Properties().rarity(CustomStyle.SeaBold)));
-
     public static final RegistryObject<Item> SEA_MANA_CORE = ITEMS.register("sea_mana_core",
             () -> new SeaCore(new Item.Properties().rarity(CustomStyle.SeaBold)));
-
-    public static final RegistryObject<Item> HUSK_SWORD_0 = ITEMS.register("blackforestsword0",
-            () -> new HuskSword(new Item.Properties().rarity(CustomStyle.HuskItalic)));
 
     public static final RegistryObject<Item> BLACK_FOREST_MANA_CORE = ITEMS.register("blackforest_mana_core",
             () -> new BlackForestCore(new Item.Properties().rarity(CustomStyle.HuskBold)));
