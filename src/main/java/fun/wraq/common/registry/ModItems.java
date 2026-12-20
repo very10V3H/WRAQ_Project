@@ -925,82 +925,6 @@ public class ModItems {
     public static final RegistryObject<Item> NETHER_MANA_BOOTS = ITEMS.register("nether_mana_boots",
             () -> new NetherManaArmor(ModArmorMaterials.NetherMana, ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.NetherItalic)));
 
-    public static final RegistryObject<Item> PLAIN_CREST_0 = ITEMS.register("plain_crest_0",
-            () -> new PlainCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
-    public static final RegistryObject<Item> PLAIN_CREST_1 = ITEMS.register("plain_crest_1",
-            () -> new PlainCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
-    public static final RegistryObject<Item> PLAIN_CREST_2 = ITEMS.register("plain_crest_2",
-            () -> new PlainCrest(new Item.Properties().rarity(Rarity.RARE), 2));
-    public static final RegistryObject<Item> PLAIN_CREST_3 = ITEMS.register("plain_crest_3",
-            () -> new PlainCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
-    public static final RegistryObject<Item> PLAIN_CREST_4 = ITEMS.register("plain_crest_4",
-            () -> new PlainCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
-
-    public static final RegistryObject<Item> LAKE_CREST_0 = ITEMS.register("lake_crest_0",
-            () -> new LakeCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
-    public static final RegistryObject<Item> LAKE_CREST_1 = ITEMS.register("lake_crest_1",
-            () -> new LakeCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
-    public static final RegistryObject<Item> LAKE_CREST_2 = ITEMS.register("lake_crest_2",
-            () -> new LakeCrest(new Item.Properties().rarity(Rarity.RARE), 2));
-    public static final RegistryObject<Item> LAKE_CREST_3 = ITEMS.register("lake_crest_3",
-            () -> new LakeCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
-    public static final RegistryObject<Item> LAKE_CREST_4 = ITEMS.register("lake_crest_4",
-            () -> new LakeCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
-
-    public static final RegistryObject<Item> VOLCANO_CREST_0 = ITEMS.register("volcano_crest_0",
-            () -> new VolcanoCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
-    public static final RegistryObject<Item> VOLCANO_CREST_1 = ITEMS.register("volcano_crest_1",
-            () -> new VolcanoCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
-    public static final RegistryObject<Item> VOLCANO_CREST_2 = ITEMS.register("volcano_crest_2",
-            () -> new VolcanoCrest(new Item.Properties().rarity(Rarity.RARE), 2));
-    public static final RegistryObject<Item> VOLCANO_CREST_3 = ITEMS.register("volcano_crest_3",
-            () -> new VolcanoCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
-    public static final RegistryObject<Item> VOLCANO_CREST_4 = ITEMS.register("volcano_crest_4",
-            () -> new VolcanoCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
-
-    public static final RegistryObject<Item> MINE_CREST_0 = ITEMS.register("mine_crest_0",
-            () -> new MineCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
-    public static final RegistryObject<Item> MINE_CREST_1 = ITEMS.register("mine_crest_1",
-            () -> new MineCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
-    public static final RegistryObject<Item> MINE_CREST_2 = ITEMS.register("mine_crest_2",
-            () -> new MineCrest(new Item.Properties().rarity(Rarity.RARE), 2));
-    public static final RegistryObject<Item> MINE_CREST_3 = ITEMS.register("mine_crest_3",
-            () -> new MineCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
-    public static final RegistryObject<Item> MINE_CREST_4 = ITEMS.register("mine_crest_4",
-            () -> new MineCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
-
-    public static final RegistryObject<Item> SNOW_CREST_0 = ITEMS.register("snow_crest_0",
-            () -> new SnowCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
-    public static final RegistryObject<Item> SNOW_CREST_1 = ITEMS.register("snow_crest_1",
-            () -> new SnowCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
-    public static final RegistryObject<Item> SNOW_CREST_2 = ITEMS.register("snow_crest_2",
-            () -> new SnowCrest(new Item.Properties().rarity(Rarity.RARE), 2));
-    public static final RegistryObject<Item> SNOW_CREST_3 = ITEMS.register("snow_crest_3",
-            () -> new SnowCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
-    public static final RegistryObject<Item> SNOW_CREST_4 = ITEMS.register("snow_crest_4",
-            () -> new SnowCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
-
-    public static final RegistryObject<Item> SKY_CREST_0 = ITEMS.register("sky_crest_0",
-            () -> new SkyCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
-    public static final RegistryObject<Item> SKY_CREST_1 = ITEMS.register("sky_crest_1",
-            () -> new SkyCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
-    public static final RegistryObject<Item> SKY_CREST_2 = ITEMS.register("sky_crest_2",
-            () -> new SkyCrest(new Item.Properties().rarity(Rarity.RARE), 2));
-    public static final RegistryObject<Item> SKY_CREST_3 = ITEMS.register("sky_crest_3",
-            () -> new SkyCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
-    public static final RegistryObject<Item> SKY_CREST_4 = ITEMS.register("sky_crest_4",
-            () -> new SkyCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
-
-    public static final RegistryObject<Item> MANA_CREST_0 = ITEMS.register("mana_crest_0",
-            () -> new ManaCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
-    public static final RegistryObject<Item> MANA_CREST_1 = ITEMS.register("mana_crest_1",
-            () -> new ManaCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
-    public static final RegistryObject<Item> MANA_CREST_2 = ITEMS.register("mana_crest_2",
-            () -> new ManaCrest(new Item.Properties().rarity(Rarity.RARE), 2));
-    public static final RegistryObject<Item> MANA_CREST_3 = ITEMS.register("mana_crest_3",
-            () -> new ManaCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
-    public static final RegistryObject<Item> MANA_CREST_4 = ITEMS.register("mana_crest_4",
-            () -> new ManaCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
 
     public static final RegistryObject<Item> RAILWAY_PILLAR_SET_TOOL = ITEMS.register("railway_pillar_set_tool",
             () -> new RailwayPillarSetTool(new Item.Properties().rarity(Rarity.EPIC)));
@@ -1084,6 +1008,8 @@ public class ModItems {
             () -> new PlainDefenceRing(new Item.Properties().rarity(CustomStyle.PlainItalic), 2));
     public static final RegistryObject<Item> PLAIN_DEFENCE_RING_3 = ITEMS.register("plain_defence_ring3",
             () -> new PlainDefenceRing(new Item.Properties().rarity(CustomStyle.PlainItalic), 3));
+    public static final RegistryObject<Item> PLAIN_NECKLACE = ITEMS.register("plain_necklace",
+            () -> new PlainNecklace(new Item.Properties().rarity(CustomStyle.PlainBold)));
 
     public static final RegistryObject<Item> PLAIN_BOSS_SOUL = ITEMS.register("plain_boss_soul",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.PlainBold)));
@@ -1119,18 +1045,6 @@ public class ModItems {
     public static final RegistryObject<Item> ICE_COMPLETE_GEM = ITEMS.register("ice_complete_gem",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.IceBold)));
 
-    public static final RegistryObject<Item> FANTASY_MEDAL = ITEMS.register("fantasy_medal",
-            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 0));
-    public static final RegistryObject<Item> FANTASY_BRACELET = ITEMS.register("fantasy_bracelet",
-            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 0));
-    public static final RegistryObject<Item> FANTASY_MEDAL_1 = ITEMS.register("fantasy_medal_1",
-            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 1));
-    public static final RegistryObject<Item> FANTASY_BRACELET_1 = ITEMS.register("fantasy_bracelet_1",
-            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 1));
-    public static final RegistryObject<Item> FANTASY_MEDAL_2 = ITEMS.register("fantasy_medal_2",
-            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 2));
-    public static final RegistryObject<Item> FANTASY_BRACELET_2 = ITEMS.register("fantasy_bracelet_2",
-            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 2));
 
     public static final RegistryObject<Item> COMMON_LOTTERIES = ITEMS.register("common_lotteries",
             () -> new CommonLotteries(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -1390,8 +1304,6 @@ public class ModItems {
             () -> new MoonBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.Moon1Italic), 0.1, 0));
     public static final RegistryObject<Item> MOON_BOW_BELL = ITEMS.register("moon_bow_bell",
             () -> new MoonBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.Moon1Italic), 0.1, 0));
-    public static final RegistryObject<Item> MOON_CURIOS = ITEMS.register("moon_curios",
-            () -> new MoonCurios(new Item.Properties().rarity(CustomStyle.Moon1Bold)));
     public static final RegistryObject<Item> MOON_BELT = ITEMS.register("moon_belt",
             () -> new MoonBelt(new Item.Properties().rarity(CustomStyle.Moon1Bold)));
 
@@ -1631,75 +1543,6 @@ public class ModItems {
     public static final RegistryObject<Item> RAINBOW_CRYSTAL = ITEMS.register("rainbow_crystal",
             () -> new RainbowCrystal(new Item.Properties()));
 
-    public static final RegistryObject<Item> LIFE_HOLY_STONE_0 = ITEMS.register("life_holy_stone_0",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LifeBold), 0,
-                    CustomStyle.styleOfLife, Element.lifeElementValue));
-    public static final RegistryObject<Item> LIFE_HOLY_STONE_1 = ITEMS.register("life_holy_stone_1",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LifeBold), 1,
-                    CustomStyle.styleOfLife, Element.lifeElementValue));
-    public static final RegistryObject<Item> LIFE_HOLY_STONE_2 = ITEMS.register("life_holy_stone_2",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LifeBold), 2,
-                    CustomStyle.styleOfLife, Element.lifeElementValue));
-
-    public static final RegistryObject<Item> WATER_HOLY_STONE_0 = ITEMS.register("water_holy_stone_0",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WaterBold), 0,
-                    CustomStyle.styleOfWater, Element.waterElementValue));
-    public static final RegistryObject<Item> WATER_HOLY_STONE_1 = ITEMS.register("water_holy_stone_1",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WaterBold), 1,
-                    CustomStyle.styleOfWater, Element.waterElementValue));
-    public static final RegistryObject<Item> WATER_HOLY_STONE_2 = ITEMS.register("water_holy_stone_2",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WaterBold), 2,
-                    CustomStyle.styleOfWater, Element.waterElementValue));
-
-    public static final RegistryObject<Item> FIRE_HOLY_STONE_0 = ITEMS.register("fire_holy_stone_0",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.FireBold), 0,
-                    CustomStyle.styleOfFire, Element.fireElementValue));
-    public static final RegistryObject<Item> FIRE_HOLY_STONE_1 = ITEMS.register("fire_holy_stone_1",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.FireBold), 1,
-                    CustomStyle.styleOfFire, Element.fireElementValue));
-    public static final RegistryObject<Item> FIRE_HOLY_STONE_2 = ITEMS.register("fire_holy_stone_2",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.FireBold), 2,
-                    CustomStyle.styleOfFire, Element.fireElementValue));
-
-    public static final RegistryObject<Item> STONE_HOLY_STONE_0 = ITEMS.register("stone_holy_stone_0",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.StoneBold), 0,
-                    CustomStyle.styleOfStone, Element.stoneElementValue));
-    public static final RegistryObject<Item> STONE_HOLY_STONE_1 = ITEMS.register("stone_holy_stone_1",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.StoneBold), 1,
-                    CustomStyle.styleOfStone, Element.stoneElementValue));
-    public static final RegistryObject<Item> STONE_HOLY_STONE_2 = ITEMS.register("stone_holy_stone_2",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.StoneBold), 2,
-                    CustomStyle.styleOfStone, Element.stoneElementValue));
-
-    public static final RegistryObject<Item> ICE_HOLY_STONE_0 = ITEMS.register("ice_holy_stone_0",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.IceBold), 0,
-                    CustomStyle.styleOfIce, Element.iceElementValue));
-    public static final RegistryObject<Item> ICE_HOLY_STONE_1 = ITEMS.register("ice_holy_stone_1",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.IceBold), 1,
-                    CustomStyle.styleOfIce, Element.iceElementValue));
-    public static final RegistryObject<Item> ICE_HOLY_STONE_2 = ITEMS.register("ice_holy_stone_2",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.IceBold), 2,
-                    CustomStyle.styleOfIce, Element.iceElementValue));
-
-    public static final RegistryObject<Item> LIGHTNING_HOLY_STONE_0 = ITEMS.register("lightning_holy_stone_0",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LightningBold), 0,
-                    CustomStyle.styleOfLightning, Element.lightningElementValue));
-    public static final RegistryObject<Item> LIGHTNING_HOLY_STONE_1 = ITEMS.register("lightning_holy_stone_1",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LightningBold), 1,
-                    CustomStyle.styleOfLightning, Element.lightningElementValue));
-    public static final RegistryObject<Item> LIGHTNING_HOLY_STONE_2 = ITEMS.register("lightning_holy_stone_2",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LightningBold), 2,
-                    CustomStyle.styleOfLightning, Element.lightningElementValue));
-
-    public static final RegistryObject<Item> WIND_HOLY_STONE_0 = ITEMS.register("wind_holy_stone_0",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WindBold), 0,
-                    CustomStyle.styleOfWind, Element.windElementValue));
-    public static final RegistryObject<Item> WIND_HOLY_STONE_1 = ITEMS.register("wind_holy_stone_1",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WindBold), 1,
-                    CustomStyle.styleOfWind, Element.windElementValue));
-    public static final RegistryObject<Item> WIND_HOLY_STONE_2 = ITEMS.register("wind_holy_stone_2",
-            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WindBold), 2,
-                    CustomStyle.styleOfWind, Element.windElementValue));
 
     public static final RegistryObject<Item> LIFE_ELEMENT_SWORD = ITEMS.register("life_element_sword",
             () -> new LifeElementSword(new Item.Properties().stacksTo(1).rarity(CustomStyle.LifeItalic)));
@@ -2141,8 +1984,6 @@ public class ModItems {
     public static final RegistryObject<Item> LAVENDER_BRACELET = ITEMS.register("lavender_bracelet",
             () -> new LavenderBracelet(new Item.Properties().rarity(CustomStyle.JacarandaBold).stacksTo(1)));
 
-    public static final RegistryObject<Item> PLAIN_NECKLACE = ITEMS.register("plain_necklace",
-            () -> new PlainNecklace(new Item.Properties().rarity(CustomStyle.PlainBold)));
 
     public static final RegistryObject<Item> NETHER_HAND = ITEMS.register("nether_hand",
             () -> new NetherHand(new Item.Properties().rarity(CustomStyle.NetherBold)));
@@ -2542,4 +2383,155 @@ public class ModItems {
     public static final RegistryObject<Item> COLLEGE_SENIOR_EQUIP_TICKET
             = ITEMS.register("college_senior_equip_ticket_new",
             () -> new WraqItem(new Item.Properties().rarity(Rarity.EPIC)));
+
+    // 在其他模块的普通饰品之后注册，图鉴与创造栏共用这一顺序。
+    public static final DeferredRegister<Item> LATE_CURIOS = DeferredRegister.create(ForgeRegistries.ITEMS, Utils.MOD_ID);
+
+    public static final RegistryObject<Item> PLAIN_CREST_0 = LATE_CURIOS.register("plain_crest_0",
+            () -> new PlainCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
+    public static final RegistryObject<Item> PLAIN_CREST_1 = LATE_CURIOS.register("plain_crest_1",
+            () -> new PlainCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
+    public static final RegistryObject<Item> PLAIN_CREST_2 = LATE_CURIOS.register("plain_crest_2",
+            () -> new PlainCrest(new Item.Properties().rarity(Rarity.RARE), 2));
+    public static final RegistryObject<Item> PLAIN_CREST_3 = LATE_CURIOS.register("plain_crest_3",
+            () -> new PlainCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
+    public static final RegistryObject<Item> PLAIN_CREST_4 = LATE_CURIOS.register("plain_crest_4",
+            () -> new PlainCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
+    public static final RegistryObject<Item> LAKE_CREST_0 = LATE_CURIOS.register("lake_crest_0",
+            () -> new LakeCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
+    public static final RegistryObject<Item> LAKE_CREST_1 = LATE_CURIOS.register("lake_crest_1",
+            () -> new LakeCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
+    public static final RegistryObject<Item> LAKE_CREST_2 = LATE_CURIOS.register("lake_crest_2",
+            () -> new LakeCrest(new Item.Properties().rarity(Rarity.RARE), 2));
+    public static final RegistryObject<Item> LAKE_CREST_3 = LATE_CURIOS.register("lake_crest_3",
+            () -> new LakeCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
+    public static final RegistryObject<Item> LAKE_CREST_4 = LATE_CURIOS.register("lake_crest_4",
+            () -> new LakeCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
+    public static final RegistryObject<Item> VOLCANO_CREST_0 = LATE_CURIOS.register("volcano_crest_0",
+            () -> new VolcanoCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
+    public static final RegistryObject<Item> VOLCANO_CREST_1 = LATE_CURIOS.register("volcano_crest_1",
+            () -> new VolcanoCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
+    public static final RegistryObject<Item> VOLCANO_CREST_2 = LATE_CURIOS.register("volcano_crest_2",
+            () -> new VolcanoCrest(new Item.Properties().rarity(Rarity.RARE), 2));
+    public static final RegistryObject<Item> VOLCANO_CREST_3 = LATE_CURIOS.register("volcano_crest_3",
+            () -> new VolcanoCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
+    public static final RegistryObject<Item> VOLCANO_CREST_4 = LATE_CURIOS.register("volcano_crest_4",
+            () -> new VolcanoCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
+    public static final RegistryObject<Item> MINE_CREST_0 = LATE_CURIOS.register("mine_crest_0",
+            () -> new MineCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
+    public static final RegistryObject<Item> MINE_CREST_1 = LATE_CURIOS.register("mine_crest_1",
+            () -> new MineCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
+    public static final RegistryObject<Item> MINE_CREST_2 = LATE_CURIOS.register("mine_crest_2",
+            () -> new MineCrest(new Item.Properties().rarity(Rarity.RARE), 2));
+    public static final RegistryObject<Item> MINE_CREST_3 = LATE_CURIOS.register("mine_crest_3",
+            () -> new MineCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
+    public static final RegistryObject<Item> MINE_CREST_4 = LATE_CURIOS.register("mine_crest_4",
+            () -> new MineCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
+    public static final RegistryObject<Item> SNOW_CREST_0 = LATE_CURIOS.register("snow_crest_0",
+            () -> new SnowCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
+    public static final RegistryObject<Item> SNOW_CREST_1 = LATE_CURIOS.register("snow_crest_1",
+            () -> new SnowCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
+    public static final RegistryObject<Item> SNOW_CREST_2 = LATE_CURIOS.register("snow_crest_2",
+            () -> new SnowCrest(new Item.Properties().rarity(Rarity.RARE), 2));
+    public static final RegistryObject<Item> SNOW_CREST_3 = LATE_CURIOS.register("snow_crest_3",
+            () -> new SnowCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
+    public static final RegistryObject<Item> SNOW_CREST_4 = LATE_CURIOS.register("snow_crest_4",
+            () -> new SnowCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
+    public static final RegistryObject<Item> SKY_CREST_0 = LATE_CURIOS.register("sky_crest_0",
+            () -> new SkyCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
+    public static final RegistryObject<Item> SKY_CREST_1 = LATE_CURIOS.register("sky_crest_1",
+            () -> new SkyCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
+    public static final RegistryObject<Item> SKY_CREST_2 = LATE_CURIOS.register("sky_crest_2",
+            () -> new SkyCrest(new Item.Properties().rarity(Rarity.RARE), 2));
+    public static final RegistryObject<Item> SKY_CREST_3 = LATE_CURIOS.register("sky_crest_3",
+            () -> new SkyCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
+    public static final RegistryObject<Item> SKY_CREST_4 = LATE_CURIOS.register("sky_crest_4",
+            () -> new SkyCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
+    public static final RegistryObject<Item> MANA_CREST_0 = LATE_CURIOS.register("mana_crest_0",
+            () -> new ManaCrest(new Item.Properties().rarity(Rarity.COMMON), 0));
+    public static final RegistryObject<Item> MANA_CREST_1 = LATE_CURIOS.register("mana_crest_1",
+            () -> new ManaCrest(new Item.Properties().rarity(Rarity.UNCOMMON), 1));
+    public static final RegistryObject<Item> MANA_CREST_2 = LATE_CURIOS.register("mana_crest_2",
+            () -> new ManaCrest(new Item.Properties().rarity(Rarity.RARE), 2));
+    public static final RegistryObject<Item> MANA_CREST_3 = LATE_CURIOS.register("mana_crest_3",
+            () -> new ManaCrest(new Item.Properties().rarity(Rarity.EPIC), 3));
+    public static final RegistryObject<Item> MANA_CREST_4 = LATE_CURIOS.register("mana_crest_4",
+            () -> new ManaCrest(new Item.Properties().rarity(CustomStyle.Red), 4));
+    public static final RegistryObject<Item> FANTASY_MEDAL = LATE_CURIOS.register("fantasy_medal",
+            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 0));
+    public static final RegistryObject<Item> FANTASY_BRACELET = LATE_CURIOS.register("fantasy_bracelet",
+            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 0));
+    public static final RegistryObject<Item> FANTASY_MEDAL_1 = LATE_CURIOS.register("fantasy_medal_1",
+            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 1));
+    public static final RegistryObject<Item> FANTASY_BRACELET_1 = LATE_CURIOS.register("fantasy_bracelet_1",
+            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 1));
+    public static final RegistryObject<Item> FANTASY_MEDAL_2 = LATE_CURIOS.register("fantasy_medal_2",
+            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 2));
+    public static final RegistryObject<Item> FANTASY_BRACELET_2 = LATE_CURIOS.register("fantasy_bracelet_2",
+            () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 2));
+    public static final RegistryObject<Item> MOON_CURIOS = LATE_CURIOS.register("moon_curios",
+            () -> new MoonCurios(new Item.Properties().rarity(CustomStyle.Moon1Bold)));
+    public static final RegistryObject<Item> LIFE_HOLY_STONE_0 = LATE_CURIOS.register("life_holy_stone_0",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LifeBold), 0,
+                    CustomStyle.styleOfLife, Element.lifeElementValue));
+    public static final RegistryObject<Item> LIFE_HOLY_STONE_1 = LATE_CURIOS.register("life_holy_stone_1",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LifeBold), 1,
+                    CustomStyle.styleOfLife, Element.lifeElementValue));
+    public static final RegistryObject<Item> LIFE_HOLY_STONE_2 = LATE_CURIOS.register("life_holy_stone_2",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LifeBold), 2,
+                    CustomStyle.styleOfLife, Element.lifeElementValue));
+    public static final RegistryObject<Item> WATER_HOLY_STONE_0 = LATE_CURIOS.register("water_holy_stone_0",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WaterBold), 0,
+                    CustomStyle.styleOfWater, Element.waterElementValue));
+    public static final RegistryObject<Item> WATER_HOLY_STONE_1 = LATE_CURIOS.register("water_holy_stone_1",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WaterBold), 1,
+                    CustomStyle.styleOfWater, Element.waterElementValue));
+    public static final RegistryObject<Item> WATER_HOLY_STONE_2 = LATE_CURIOS.register("water_holy_stone_2",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WaterBold), 2,
+                    CustomStyle.styleOfWater, Element.waterElementValue));
+    public static final RegistryObject<Item> FIRE_HOLY_STONE_0 = LATE_CURIOS.register("fire_holy_stone_0",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.FireBold), 0,
+                    CustomStyle.styleOfFire, Element.fireElementValue));
+    public static final RegistryObject<Item> FIRE_HOLY_STONE_1 = LATE_CURIOS.register("fire_holy_stone_1",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.FireBold), 1,
+                    CustomStyle.styleOfFire, Element.fireElementValue));
+    public static final RegistryObject<Item> FIRE_HOLY_STONE_2 = LATE_CURIOS.register("fire_holy_stone_2",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.FireBold), 2,
+                    CustomStyle.styleOfFire, Element.fireElementValue));
+    public static final RegistryObject<Item> STONE_HOLY_STONE_0 = LATE_CURIOS.register("stone_holy_stone_0",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.StoneBold), 0,
+                    CustomStyle.styleOfStone, Element.stoneElementValue));
+    public static final RegistryObject<Item> STONE_HOLY_STONE_1 = LATE_CURIOS.register("stone_holy_stone_1",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.StoneBold), 1,
+                    CustomStyle.styleOfStone, Element.stoneElementValue));
+    public static final RegistryObject<Item> STONE_HOLY_STONE_2 = LATE_CURIOS.register("stone_holy_stone_2",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.StoneBold), 2,
+                    CustomStyle.styleOfStone, Element.stoneElementValue));
+    public static final RegistryObject<Item> ICE_HOLY_STONE_0 = LATE_CURIOS.register("ice_holy_stone_0",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.IceBold), 0,
+                    CustomStyle.styleOfIce, Element.iceElementValue));
+    public static final RegistryObject<Item> ICE_HOLY_STONE_1 = LATE_CURIOS.register("ice_holy_stone_1",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.IceBold), 1,
+                    CustomStyle.styleOfIce, Element.iceElementValue));
+    public static final RegistryObject<Item> ICE_HOLY_STONE_2 = LATE_CURIOS.register("ice_holy_stone_2",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.IceBold), 2,
+                    CustomStyle.styleOfIce, Element.iceElementValue));
+    public static final RegistryObject<Item> LIGHTNING_HOLY_STONE_0 = LATE_CURIOS.register("lightning_holy_stone_0",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LightningBold), 0,
+                    CustomStyle.styleOfLightning, Element.lightningElementValue));
+    public static final RegistryObject<Item> LIGHTNING_HOLY_STONE_1 = LATE_CURIOS.register("lightning_holy_stone_1",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LightningBold), 1,
+                    CustomStyle.styleOfLightning, Element.lightningElementValue));
+    public static final RegistryObject<Item> LIGHTNING_HOLY_STONE_2 = LATE_CURIOS.register("lightning_holy_stone_2",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.LightningBold), 2,
+                    CustomStyle.styleOfLightning, Element.lightningElementValue));
+    public static final RegistryObject<Item> WIND_HOLY_STONE_0 = LATE_CURIOS.register("wind_holy_stone_0",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WindBold), 0,
+                    CustomStyle.styleOfWind, Element.windElementValue));
+    public static final RegistryObject<Item> WIND_HOLY_STONE_1 = LATE_CURIOS.register("wind_holy_stone_1",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WindBold), 1,
+                    CustomStyle.styleOfWind, Element.windElementValue));
+    public static final RegistryObject<Item> WIND_HOLY_STONE_2 = LATE_CURIOS.register("wind_holy_stone_2",
+            () -> new ElementHolyStone(new Item.Properties().rarity(CustomStyle.WindBold), 2,
+                    CustomStyle.styleOfWind, Element.windElementValue));
 }

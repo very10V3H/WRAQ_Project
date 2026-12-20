@@ -175,6 +175,8 @@ public class VMD {
         WindItems.ITEMS.register(modEvenBus);
         SecretItems.ITEMS.register(modEvenBus);
         FistItems.ITEMS.register(modEvenBus);
+        IceHolyItems.LATE_ITEMS.register(modEvenBus);
+        ModItems.LATE_CURIOS.register(modEvenBus);
 
         ModBlocks.BLOCKS.register(modEvenBus);
         ModEntityType.ENTITY_TYPES.register(modEvenBus);
@@ -668,6 +670,7 @@ public class VMD {
                     .stream()
                     .map(entry -> entry.get().asItem())
                     .forEach(event::accept);
+            IceHolyItems.LATE_ITEMS.getEntries().forEach(entry -> event.accept(entry.get()));
         }
         if (event.getTabKey().equals(ModCreativeModeTab.MANA_TOWER.getKey())) {
             ExtraordinaryItems.ITEMS.getEntries()
