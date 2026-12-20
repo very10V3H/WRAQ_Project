@@ -1138,9 +1138,9 @@ public class ModItems {
             () -> new UnCommonLotteries(new Item.Properties().rarity(Rarity.EPIC)));
 
     public static final RegistryObject<Item> REVELATION_BOOK = ITEMS.register("revelation_book",
-            () -> new ExpItem(new Item.Properties().rarity(CustomStyle.Fantasy), 0.05, 0.1, true));
+            () -> new ExpItem(new Item.Properties().rarity(CustomStyle.Fantasy), 10, true));
     public static final RegistryObject<Item> REVELATION_HEART = ITEMS.register("revelation_heart",
-            () -> new ExpItem(new Item.Properties().rarity(CustomStyle.Fantasy), 0.9, 1.1));
+            () -> new ExpItem(new Item.Properties().rarity(CustomStyle.Fantasy), 100, false));
 
     public static final RegistryObject<Item> MOB_ARMOR_ICE_HUNTER_HELMET = ITEMS.register("mob_armor_ice_hunter_helmet",
             () -> new MobArmor(ModArmorMaterials.ArmorLeather, ArmorItem.Type.HELMET, StringUtils.MobName.IceHunter));
