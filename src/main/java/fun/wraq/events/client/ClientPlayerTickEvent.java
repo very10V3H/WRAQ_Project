@@ -159,7 +159,7 @@ public class ClientPlayerTickEvent {
                 && event.player.equals(Minecraft.getInstance().player)) {
             ClientAttackEvent.tick();
             if (ClientUtils.missionScreenFlag != -1) {
-                Minecraft.getInstance().setScreen(new MissionScreen(ClientUtils.missionScreenFlag, 0, 0, true));
+                Minecraft.getInstance().setScreen(MissionScreen.openList(ClientUtils.missionScreenFlag, 0));
                 ClientUtils.missionScreenFlag = -1;
             }
             if (ClientUtils.afkScreenOpenFlag) {

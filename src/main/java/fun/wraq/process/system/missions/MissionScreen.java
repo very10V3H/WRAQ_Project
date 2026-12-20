@@ -41,6 +41,15 @@ public class MissionScreen extends Screen {
     private final int category; // 0 - 全部分类 1 - 每日任务 2 - 主线任务 3 - 支线任务
     private List<MissionV2> missionList;
 
+    // 只在打开列表或切换分类时自动选择状态，保留玩家手动选择的空筛选页。
+    public static MissionScreen openList(int type, int category) {
+        if (type == 2 && getFilteredMissions(2, category).isEmpty()
+                && !getFilteredMissions(1, category).isEmpty()) {
+            type = 1;
+        }
+        return new MissionScreen(type, 0, category, true);
+    }
+
     public MissionScreen(int type, int page) {
         this(type, page, 0, false);
     }
@@ -177,7 +186,8 @@ public class MissionScreen extends Screen {
             if (this.category == targetCategory) label = label.copy().withStyle(ChatFormatting.GOLD);
             this.addRenderableWidget(Button.builder(label, (p_280814_) -> {
                 int newCategory = this.category == targetCategory ? 0 : targetCategory;
-                this.minecraft.setScreen(new MissionScreen(this.type, 0, newCategory, true));
+                // 切换分类时优先查看进行中任务，不沿用上一分类的状态筛选。
+                this.minecraft.setScreen(openList(2, newCategory));
             }).pos(X - 206, Y - 74 + 24 * i).size(56, 20).build());
         }
         this.addRenderableWidget(Button.builder(Te.s("←"), (p_280814_) -> {
