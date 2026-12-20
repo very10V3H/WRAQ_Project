@@ -9,6 +9,7 @@ import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.forge.ForgeRandomEquip;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
+import fun.wraq.common.util.AttributeIcons;
 import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
@@ -20,6 +21,9 @@ import fun.wraq.render.gui.illustrate.Illustrate;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.render.toolTip.NewTooltip;
 import fun.wraq.render.toolTip.TraditionalTooltip;
+import fun.wraq.series.overworld.chapter2.blackForest.HuskSword;
+import fun.wraq.series.overworld.chapter2.sea.Sword.SeaSword;
+import fun.wraq.series.overworld.sakura.SakuraMob.SakuraSword;
 import fun.wraq.series.dragon.SilverDragonBloodWeapon;
 import fun.wraq.series.events.ForgePaper;
 import fun.wraq.series.events._7shade.SevenShadePiece;
@@ -67,6 +71,29 @@ public class BasicAttributeDescription {
         }
         if (event.getTooltipElements().size() < 5) {
             return;
+        }
+        // 被动数值行复用基础属性贴图，避免私用区字形被其他字体替换。
+        if (item instanceof SeaSword || item instanceof HuskSword || item instanceof SakuraSword) {
+            var elements = event.getTooltipElements();
+            for (int i = 0; i < elements.size(); i++) {
+                if (elements.get(i).left().orElse(null) instanceof Component line
+                        && !line.getSiblings().isEmpty()) {
+                    Component icon = line.getSiblings().get(0);
+                    if (!AttributeIcons.FONT.equals(icon.getStyle().getFont())) continue;
+                    ResourceLocation texture = switch (icon.getString()) {
+                        case AttributeIcons.SPEED -> TraditionalTooltip.movementSpeed;
+                        case AttributeIcons.DEFENCE -> TraditionalTooltip.defence;
+                        case AttributeIcons.ATTACK -> item instanceof SakuraSword
+                                ? TraditionalTooltip.commonDamageEnhance : TraditionalTooltip.attackDamage;
+                        case AttributeIcons.MANADAMAGE -> TraditionalTooltip.manaDamage;
+                        default -> null;
+                    };
+                    if (texture == null) continue;
+                    MutableComponent text = line.plainCopy().setStyle(line.getStyle());
+                    line.getSiblings().stream().skip(1).forEach(text::append);
+                    elements.set(i, Either.right(new NewTooltip.MyNewTooltip(text, texture)));
+                }
+            }
         }
         // 只读：没有 vmd tag 时使用临时空 tag，绝不写入物品
         CompoundTag data = ItemNbt.vmd(itemStack);

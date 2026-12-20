@@ -52,17 +52,14 @@ public class SakuraSword extends WraqSword implements OnHitEffectEquip {
         components.add(Component.literal(" 移动时积攒").withStyle(ChatFormatting.WHITE).
                 append(Component.literal("樱灵之息").withStyle(style)).
                 append(Component.literal("，至多100层").withStyle(ChatFormatting.WHITE)));
-        components.add(Component.literal(" 每5层提供").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.movementSpeed("1%")));
+        components.add(ComponentUtils.AttributeDescription.movementSpeed("+1%").copy()
+                .append(Component.literal("（每5层）").withStyle(ChatFormatting.WHITE)));
         ComponentUtils.descriptionPassive(components, Te.s("妖化樱灵之力", style));
         components.add(Component.literal(" 樱灵之息充盈时，普通攻击命中将消耗全部层数，获得10s的").withStyle(ChatFormatting.WHITE).
                 append(Component.literal("妖化樱灵之力").withStyle(style)));
-        components.add(Component.literal(" 1.").withStyle(CustomStyle.styleOfDemon).
-                append(ComponentUtils.AttributeDescription.movementSpeed("25%")));
-        components.add(Component.literal(" 2.").withStyle(CustomStyle.styleOfDemon).
-                append(ComponentUtils.AttributeDescription.commonDamage("25%")));
-        components.add(Component.literal(" 3.").withStyle(CustomStyle.styleOfDemon).
-                append(ComponentUtils.AttributeDescription.damageDirectDecrease("25%")));
+        components.add(ComponentUtils.AttributeDescription.movementSpeed("+25%"));
+        components.add(ComponentUtils.AttributeDescription.commonDamage("+25%"));
+        components.add(ComponentUtils.AttributeDescription.damageDirectDecrease("+25%"));
         components.add(Component.literal(" 期间不再积攒").withStyle(ChatFormatting.WHITE).
                 append(Component.literal("樱灵之息").withStyle(style)));
         return components;

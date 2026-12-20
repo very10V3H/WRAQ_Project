@@ -55,12 +55,9 @@ public class SakuraBow extends WraqBow implements OnHitEffectEquip, OnCostManaEq
         ComponentUtils.descriptionPassive(components, Te.s("妖化樱灵祝福", style));
         components.add(Component.literal(" 樱灵之息充盈时，释放技能将消耗全部层数，获得10s的").withStyle(ChatFormatting.WHITE).
                 append(Component.literal("妖化樱灵祝福").withStyle(style)));
-        components.add(Component.literal(" 1.").withStyle(CustomStyle.styleOfDemon).
-                append(ComponentUtils.AttributeDescription.movementSpeed("25%")));
-        components.add(Component.literal(" 2.").withStyle(CustomStyle.styleOfDemon).
-                append(ComponentUtils.AttributeDescription.releaseSpeed("25%")));
-        components.add(Component.literal(" 3.").withStyle(CustomStyle.styleOfDemon).
-                append(ComponentUtils.AttributeDescription.healAmplification("25%")));
+        components.add(ComponentUtils.AttributeDescription.movementSpeed("+25%"));
+        components.add(ComponentUtils.AttributeDescription.releaseSpeed("+25%"));
+        components.add(ComponentUtils.AttributeDescription.healAmplification("+25%"));
         components.add(Component.literal(" 期间不再积攒").withStyle(ChatFormatting.WHITE).
                 append(Component.literal("樱灵之息").withStyle(style)));
         return components;

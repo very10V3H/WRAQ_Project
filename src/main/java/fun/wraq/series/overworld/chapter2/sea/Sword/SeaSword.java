@@ -3,9 +3,11 @@ package fun.wraq.series.overworld.chapter2.sea.Sword;
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqSword;
 import fun.wraq.common.impl.onshoot.OnReleaseSkillEquip;
+import fun.wraq.common.util.AttributeIcons;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.player.Player;
@@ -44,10 +46,12 @@ public class SeaSword extends WraqSword implements OnReleaseSkillEquip {
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
-        ComponentUtils.descriptionPassive(components, Component.literal("海葬").withStyle(CustomStyle.styleOfSea));
-        components.add(Component.literal(" 释放技能后的下一次普通攻击附带").withStyle(CustomStyle.styleOfSea).
-                append(ComponentUtils.AttributeDescription.attackDamage("50%")).
-                append(Component.literal("的真实伤害").withStyle(CustomStyle.styleOfSea)));
+        components.add(Component.literal(" - 被动 海葬").withStyle(ChatFormatting.WHITE));
+        components.add(Component.literal(" 释放技能后的下一次普通攻击附带").withStyle(ChatFormatting.WHITE));
+        components.add(AttributeIcons.line(AttributeIcons.ATTACK,
+                Component.literal(" 50%物理攻击").withStyle(ChatFormatting.AQUA),
+                "的", Component.literal("真实伤害").withStyle(CustomStyle.styleOfSea))
+                .withStyle(ChatFormatting.WHITE));
         return components;
     }
 
