@@ -26,16 +26,12 @@ public final class PlainRingRenderer implements ICurioRenderer {
     private static final RenderType GREEN = RenderType.entitySolid(
             new ResourceLocation("minecraft", "textures/block/emerald_block.png"));
 
-    // 模型单位为皮肤像素的 1/4。戒圈绕过手部外缘，留出皮肤外层的厚度。
-    private final ModelPart band = bake(CubeListBuilder.create()
-            .addBox(-3, -1, -10, 6, 2, 1)
-            .addBox(-3, -1, 9, 6, 2, 1)
-            .addBox(-3, -1, -9, 1, 2, 18)
-            .addBox(2, -1, -9, 1, 2, 18)
-            .addBox(-3, -2.5F, -11, 6, 5, 1));
+    // 模型单位为皮肤像素的 1/4，银托底部贴合手部表面。
+    private final ModelPart setting = bake(CubeListBuilder.create()
+            .addBox(-3, -2.5F, -10, 6, 5, 2));
     private final ModelPart gem = bake(CubeListBuilder.create()
-            .addBox(-2, -2, -12, 4, 4, 1)
-            .addBox(-1.5F, -1.5F, -13, 3, 3, 1));
+            .addBox(-2, -2, -11, 4, 4, 1)
+            .addBox(-1.5F, -1.5F, -12, 3, 3, 1));
 
     private static ModelPart bake(CubeListBuilder cubes) {
         MeshDefinition mesh = new MeshDefinition();
@@ -59,10 +55,10 @@ public final class PlainRingRenderer implements ICurioRenderer {
         pose.pushPose();
         hand.translateAndRotate(pose);
         float outerEdge = "slim".equals(player.getModelName()) ? 2 : 3;
-        float x = (arm == HumanoidArm.RIGHT ? -1 : 1) * (outerEdge - 0.375F);
+        float x = (arm == HumanoidArm.RIGHT ? -1 : 1) * (outerEdge - 0.75F);
         pose.translate(x / 16, 8.75F / 16, 0);
         pose.scale(0.25F, 0.25F, 0.25F);
-        band.render(pose, buffers.getBuffer(SILVER), light, OverlayTexture.NO_OVERLAY);
+        setting.render(pose, buffers.getBuffer(SILVER), light, OverlayTexture.NO_OVERLAY);
         gem.render(pose, buffers.getBuffer(GREEN), light, OverlayTexture.NO_OVERLAY, 0.65F, 1, 0.25F, 1);
         pose.popPose();
     }
