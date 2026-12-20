@@ -290,15 +290,10 @@ public class PlayerAttributes {
         if (VolcanoArmor.isGuaranteedCrit(player) || ObsiManaArmor.isGuaranteedCrit(player)) {
             return 1;
         }
-            if (canGetFromCache(player, Utils.critRate)) {
-                return getFromCache(player, Utils.critRate);
-            }
-            double critRate = 0.0d;
-        Item mainhand = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
-        CompoundTag stackmainhandtag = new CompoundTag();
-        if (player.getItemInHand(InteractionHand.MAIN_HAND).getTagElement(Utils.MOD_ID) != null) {
-            stackmainhandtag = player.getItemInHand(InteractionHand.MAIN_HAND).getOrCreateTagElement(Utils.MOD_ID);
+        if (canGetFromCache(player, Utils.critRate)) {
+            return getFromCache(player, Utils.critRate);
         }
+        double critRate = 0.0d;
         critRate += computeAllEquipSlotBaseAttributeValue(player, Utils.critRate, false);
         critRate += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.critRate);
         critRate += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.critRate);
