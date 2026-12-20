@@ -27,15 +27,16 @@ public class MagmaSpawnController extends MobSpawnController {
     public static MagmaSpawnController getInstance(Level world) {
         if (instance == null) {
             List<Vec3> spawnPos = List.of(
-                    new Vec3(482, 63, -624),
-                    new Vec3(480, 64, -614),
-                    new Vec3(482, 64, -602),
-                    new Vec3(489, 62, -598),
-                    new Vec3(498, 60, -591),
-                    new Vec3(510, 63, -593),
-                    new Vec3(504, 67, -672),
-                    new Vec3(577, 60, -614),
-                    new Vec3(517, 60, -607)
+                    new Vec3(599, 142, -438),
+                    new Vec3(611, 146, -418),
+                    new Vec3(598, 148, -410),
+                    new Vec3(601, 145, -395),
+                    new Vec3(587, 146, -378),
+                    new Vec3(576, 152, -385),
+                    new Vec3(518, 145, -353),
+                    new Vec3(537, 145, -356),
+                    new Vec3(536, 142, -374),
+                    new Vec3(550, 143, -378)
             );
             instance = new MagmaSpawnController(spawnPos, 528, -582, 464, -645, world, 80);
         }

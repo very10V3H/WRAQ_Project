@@ -31,17 +31,15 @@ public class NetherSkeletonSpawnController extends MobSpawnController {
     public static NetherSkeletonSpawnController getInstance(Level world) {
         if (instance == null) {
             List<Vec3> spawnPos = List.of(
-                    new Vec3(507, 67, -711),
-                    new Vec3(507, 67, -678),
-                    new Vec3(474, 67, -633),
-                    new Vec3(509, 67, -633),
-                    new Vec3(544, 67, -633),
-                    new Vec3(558, 67, -624),
-                    new Vec3(558, 67, -672),
-                    new Vec3(577, 67, -665),
-                    new Vec3(565, 67, -649),
-                    new Vec3(577, 67, -665),
-                    new Vec3(565, 70, -624)
+                    new Vec3(300, 147, -394),
+                    new Vec3(310, 146, -377),
+                    new Vec3(324, 144, -386),
+                    new Vec3(343, 144, -377),
+                    new Vec3(335, 143, -363),
+                    new Vec3(358, 143, -354),
+                    new Vec3(365, 146, -368),
+                    new Vec3(374, 146, -355),
+                    new Vec3(386, 147, -358)
             );
             instance = new NetherSkeletonSpawnController(spawnPos, 598, -583, 445, -753, world, 80);
         }

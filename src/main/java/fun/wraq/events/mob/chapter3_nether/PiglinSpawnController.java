@@ -31,14 +31,15 @@ public class PiglinSpawnController extends MobSpawnController {
     public static PiglinSpawnController getInstance(Level world) {
         if (instance == null) {
             List<Vec3> spawnPos = List.of(
-                    new Vec3(621, 79, -642),
-                    new Vec3(607, 78, -630),
-                    new Vec3(621, 79, -626),
-                    new Vec3(594, 78, -624),
-                    new Vec3(609, 79, -613),
-                    new Vec3(591, 78, -611),
-                    new Vec3(597, 79, -599),
-                    new Vec3(609, 80, -595)
+                    new Vec3(553, 141, -467),
+                    new Vec3(535, 145, -463),
+                    new Vec3(538, 151, -448),
+                    new Vec3(548, 146, -437),
+                    new Vec3(536, 143, -422),
+                    new Vec3(519, 146, -430),
+                    new Vec3(507, 142, -421),
+                    new Vec3(519, 145, -411),
+                    new Vec3(497, 146, -405)
             );
             instance = new PiglinSpawnController(spawnPos, 633, -588, 574, -659, world, 80);
         }

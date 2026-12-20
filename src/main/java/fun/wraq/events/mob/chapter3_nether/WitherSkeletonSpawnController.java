@@ -29,17 +29,15 @@ public class WitherSkeletonSpawnController extends MobSpawnController {
     public static WitherSkeletonSpawnController getInstance(Level world) {
         if (instance == null) {
             List<Vec3> spawnPos = List.of(
-                    new Vec3(507, 67, -698),
-                    new Vec3(507, 67, -650),
-                    new Vec3(491, 67, -633),
-                    new Vec3(525, 67, -633),
-                    new Vec3(558, 67, -597),
-                    new Vec3(558, 67, -646),
-                    new Vec3(533, 67, -665),
-                    new Vec3(565, 70, -624),
-                    new Vec3(578, 67, -633),
-                    new Vec3(577, 67, -665),
-                    new Vec3(507, 67, -620)
+                    new Vec3(347, 146, -468),
+                    new Vec3(334, 148, -455),
+                    new Vec3(341, 147, -441),
+                    new Vec3(353, 146, -439),
+                    new Vec3(343, 144, -427),
+                    new Vec3(360, 143, -409),
+                    new Vec3(363, 147, -422),
+                    new Vec3(379, 146, -419),
+                    new Vec3(382, 147, -406)
             );
             instance = new WitherSkeletonSpawnController(spawnPos, 598, -583, 445, -753, world, 80);
         }
