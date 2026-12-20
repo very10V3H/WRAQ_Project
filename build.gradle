@@ -249,6 +249,7 @@ dependencies {
     implementation fg.deobf("curse.maven:when-dungeons-arise-442508:4983862")
     implementation fg.deobf("curse.maven:when-dungeons-arise-seven-seas-953637:4981380")
     implementation fg.deobf("curse.maven:choicetheorems-overhauled-village-623908:5249449")
+    implementation fg.deobf("maven.modrinth:revamped-piles:zOaLo2vX") // Revamped Piles 0.2.0 (Forge)
     implementation fg.deobf("curse.maven:lithostitched-936015:5095048")
     implementation fg.deobf("curse.maven:mrcrayfish-furniture-mod-55438:4602980")
     implementation fg.deobf("curse.maven:additional-lights-384991:4596807")
