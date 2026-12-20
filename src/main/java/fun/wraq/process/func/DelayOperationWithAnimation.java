@@ -98,12 +98,16 @@ public abstract class DelayOperationWithAnimation {
 
     public abstract void trig();
 
+    protected float animationYaw() {
+        return Float.NaN;
+    }
+
     public void sendAnimation(MinecraftServer server) {
         server.getPlayerList().getPlayers().stream()
                 .filter(p -> p.level().equals(trigPlayer.level()) && p.distanceTo(trigPlayer) <= 48)
                 .forEach(serverPlayer -> {
                     ModNetworking.sendToClient(
-                            new AnimationS2CPacket(trigPlayer.getId(), animationId, trigTick - Tick.get(), speed)
+                            new AnimationS2CPacket(trigPlayer.getId(), animationId, trigTick - Tick.get(), speed, animationYaw())
                             , serverPlayer);
         });
     }

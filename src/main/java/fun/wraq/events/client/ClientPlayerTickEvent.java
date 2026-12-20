@@ -367,14 +367,9 @@ public class ClientPlayerTickEvent {
             if (ClientUtils.Mission && ClientUtils.MissionIndex > 0) ClientUtils.MissionIndex -= 5;
             if (!ClientUtils.Mission && ClientUtils.MissionIndex < 100) ClientUtils.MissionIndex += 5;
             if (ClientUtils.RollingFlag) {
-                Vec3 CurrentDeltaMovement = player.getDeltaMovement();
-                Vec3 Pick = player.pick(2, 0, true).getLocation();
-                Vec3 MoveVec = Pick.subtract(player.getEyePosition());
-                MoveVec = new Vec3(MoveVec.x, 0, MoveVec.z);
-                MoveVec = MoveVec.normalize();
-                MoveVec = MoveVec.scale(1 + ClientUtils.RollingRate);
-                MoveVec = MoveVec.add(0, 0.35, 0);
-                player.setDeltaMovement(CurrentDeltaMovement.add(MoveVec));
+                float yaw = Float.isFinite(ClientUtils.rollingYaw) ? ClientUtils.rollingYaw : player.getYRot();
+                Vec3 impulse = Vec3.directionFromRotation(0, yaw).scale(1 + ClientUtils.RollingRate);
+                player.setDeltaMovement(player.getDeltaMovement().add(impulse).add(0, 0.35, 0));
                 ClientUtils.RollingTick = player.tickCount;
                 ClientUtils.RollingFlag = false;
             }

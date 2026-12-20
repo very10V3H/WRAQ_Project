@@ -9,6 +9,7 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.customized.uniform.bow.normal.BowCurios0;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.DelayOperationWithAnimation;
+import fun.wraq.process.func.RollDirection;
 import fun.wraq.process.func.effect.SpecialEffectOnPlayer;
 import fun.wraq.process.func.guide.Guide;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
@@ -23,16 +24,30 @@ import java.util.function.Supplier;
 public class RollingRequestC2SPacket {
 
 
-    public RollingRequestC2SPacket() {}
+    private final RollDirection direction;
+    private final float yaw;
 
-    public RollingRequestC2SPacket(FriendlyByteBuf buf) {}
+    public RollingRequestC2SPacket(RollDirection direction, float yaw) {
+        this.direction = direction;
+        this.yaw = yaw;
+    }
 
-    public void toBytes(FriendlyByteBuf buf) {}
+    public RollingRequestC2SPacket(FriendlyByteBuf buf) {
+        this(buf.isReadable() ? buf.readEnum(RollDirection.class) : RollDirection.FORWARD,
+                buf.isReadable() ? buf.readFloat() : Float.NaN);
+    }
+
+    public void toBytes(FriendlyByteBuf buf) {
+        buf.writeEnum(direction);
+        buf.writeFloat(yaw);
+    }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             ServerPlayer serverPlayer = context.getSender();
+            if (serverPlayer == null || !serverPlayer.isAlive()) return;
+            float facing = Float.isFinite(yaw) ? yaw % 360 : serverPlayer.getYRot();
             if (SpecialEffectOnPlayer.inVertigo(serverPlayer)) {
                 ModNetworking.sendToClient(new AnimationTickResetS2CPacket(), serverPlayer);
             } else {
@@ -41,13 +56,19 @@ public class RollingRequestC2SPacket {
                     DelayOperationWithAnimation.remove(serverPlayer);
 
                     DelayOperationWithAnimation.addToQueue(new DelayOperationWithAnimation(
-                            DelayOperationWithAnimation.Animation.rolling, 8, 8, serverPlayer, 0, 1
+                            direction.animation, 8, 8, serverPlayer, 0, 1
                     ) {
+                        @Override
+                        protected float animationYaw() {
+                            return facing;
+                        }
+
                         @Override
                         public void trig() {}
                     });
 
-                    ModNetworking.sendToClient(new RollingS2CPacket(PlayerAttributes.extraSwiftness(serverPlayer) / 10.0), serverPlayer);
+                    ModNetworking.sendToClient(new RollingS2CPacket(PlayerAttributes.extraSwiftness(serverPlayer) / 10.0,
+                            facing + direction.yawOffset), serverPlayer);
                     if (!serverPlayer.isCreative()) SwiftData.changePlayerSwift(serverPlayer, -100.0 / 3);
                     Utils.rollingTickMap.put(serverPlayer.getName().getString(), Tick.get() + 10);
                     MySound.soundToNearPlayer(serverPlayer, ModSounds.Rolling.get());

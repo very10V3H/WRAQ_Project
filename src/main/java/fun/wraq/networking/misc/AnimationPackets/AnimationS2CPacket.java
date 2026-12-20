@@ -15,8 +15,14 @@ public class AnimationS2CPacket {
     private final String animationId;
     private final int lastTick;
     private final float speed;
+    private final float yaw;
 
     public AnimationS2CPacket(int playerID, String animationId, int lastTick, float speed) {
+        this(playerID, animationId, lastTick, speed, Float.NaN);
+    }
+
+    public AnimationS2CPacket(int playerID, String animationId, int lastTick, float speed, float yaw) {
+        this.yaw = yaw;
         this.playerId = playerID;
         this.animationId = animationId;
         this.lastTick = lastTick;
@@ -28,6 +34,7 @@ public class AnimationS2CPacket {
         this.animationId = buf.readUtf();
         this.lastTick = buf.readInt();
         this.speed = buf.readFloat();
+        this.yaw = buf.isReadable() ? buf.readFloat() : Float.NaN;
     }
 
     public void toBytes(FriendlyByteBuf buf) {
@@ -35,6 +42,7 @@ public class AnimationS2CPacket {
         buf.writeUtf(this.animationId);
         buf.writeInt(this.lastTick);
         buf.writeFloat(this.speed);
+        if (Float.isFinite(yaw)) buf.writeFloat(yaw);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
@@ -46,7 +54,7 @@ public class AnimationS2CPacket {
             }
             Entity entity = localPlayer.level().getEntity(playerId);
             if (entity instanceof AbstractClientPlayer player
-                    && PlayerActionAnimation.play(player, animationId, speed)
+                    && PlayerActionAnimation.play(player, animationId, speed, yaw)
                     && player == localPlayer
                     && !DelayOperationWithAnimation.Animation.equipRotate.equals(animationId)) {
                 DelayOperationWithAnimation.clientPlayerAnimationPlayingLeftTick = lastTick;

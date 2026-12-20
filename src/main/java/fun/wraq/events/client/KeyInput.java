@@ -6,6 +6,7 @@ import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.AnimationPackets.RollingRequestC2SPacket;
+import fun.wraq.process.func.RollDirection;
 import fun.wraq.networking.misc.TeamPackets.TeamScreenOpenRequestC2SPacket;
 import fun.wraq.networking.misc.USE.UseC2SPacket;
 import fun.wraq.networking.unSorted.PlayerClickSpaceC2SPacket;
@@ -87,8 +88,13 @@ public class KeyInput {
             }
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null && mc.player.isAlive() && mc.screen == null && !mc.isPaused()) {
-                ModNetworking.sendToServer(new RollingRequestC2SPacket());
+                ModNetworking.sendToServer(new RollingRequestC2SPacket(movementDirection(mc), mc.player.getYRot()));
             }
+        }
+
+        private static RollDirection movementDirection(Minecraft mc) {
+            return RollDirection.fromKeys(mc.options.keyUp.isDown(), mc.options.keyDown.isDown(),
+                    mc.options.keyLeft.isDown(), mc.options.keyRight.isDown());
         }
 
         @SubscribeEvent

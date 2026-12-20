@@ -181,6 +181,7 @@ public class ClientUtils {
 
     public static boolean RollingFlag = false;
     public static double RollingRate = 0;
+    public static float rollingYaw = Float.NaN;
 
     public static boolean Mission = false;
     public static int MissionIndex = 0;

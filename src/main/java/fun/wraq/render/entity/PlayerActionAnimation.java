@@ -1,5 +1,7 @@
 package fun.wraq.render.entity;
 
+import fun.wraq.process.func.RollDirection;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.kosmx.playerAnim.api.layered.IAnimation;
 import dev.kosmx.playerAnim.api.layered.ModifierLayer;
@@ -38,6 +40,10 @@ public final class PlayerActionAnimation {
     private PlayerActionAnimation() {}
 
     public static boolean play(AbstractClientPlayer player, String animationId, float speed) {
+        return play(player, animationId, speed, Float.NaN);
+    }
+
+    public static boolean play(AbstractClientPlayer player, String animationId, float speed, float yaw) {
         if (DelayOperationWithAnimation.Animation.equipRotate.equals(animationId)) {
             EquipRotateAnimation.play(player);
             return true;
@@ -68,10 +74,11 @@ public final class PlayerActionAnimation {
             return true;
         }
         IAnimation action;
+        RollDirection roll = RollDirection.forAnimation(animationId);
         if (rapidBow) {
             action = new RapidBowAnimation(data, player, useMoBends);
-        } else if (DelayOperationWithAnimation.Animation.rolling.equals(animationId)) {
-            action = new RollingAnimation(data, player);
+        } else if (roll != null) {
+            action = new RollingAnimation(data, Float.isFinite(yaw) ? yaw : player.getYRot(), roll);
         } else {
             action = new LocomotionActionAnimation(data, player, useMoBends, true);
         }

@@ -9,16 +9,20 @@ import java.util.function.Supplier;
 public class RollingS2CPacket {
     private final double Rate;
 
-    public RollingS2CPacket(double rate) {
+    private final float movementYaw;
+
+    public RollingS2CPacket(double rate, float movementYaw) {
         this.Rate = rate;
+        this.movementYaw = movementYaw;
     }
 
     public RollingS2CPacket(FriendlyByteBuf buf) {
-        this.Rate = buf.readDouble();
+        this(buf.readDouble(), buf.isReadable() ? buf.readFloat() : Float.NaN);
     }
 
     public void toBytes(FriendlyByteBuf buf) {
         buf.writeDouble(this.Rate);
+        buf.writeFloat(movementYaw);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
@@ -26,6 +30,7 @@ public class RollingS2CPacket {
         context.enqueueWork(() -> {
             ClientUtils.RollingFlag = true;
             ClientUtils.RollingRate = Rate;
+            ClientUtils.rollingYaw = movementYaw;
         });
         return true;
     }
