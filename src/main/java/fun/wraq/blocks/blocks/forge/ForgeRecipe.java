@@ -35,6 +35,10 @@ public class ForgeRecipe {
             add(new ItemStack(ModItems.FOREST_SOUL.get(), 20));
         }});
 
+        recipes.put(ModItems.LIFE_SCEPTRE_X.get(), new ArrayList<>() {{
+            add(new ItemStack(ModItems.FOREST_SOUL.get(), 20));
+        }});
+
         recipes.put(ModItems.LAKE_HELMET.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.LAKE_SOUL.get(), 20));
         }});

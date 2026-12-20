@@ -102,9 +102,8 @@ public class PlainInstance extends NoTeamInstance {
         Style style = CustomStyle.styleOfPlain;
         return List.of(
                 Te.s("1.召唤:", style, "战斗开始时召唤4名", "「普莱尼信徒」", ChatFormatting.GRAY, "协助作战"),
-                Te.s("2.元素:", style, "拥有", "2级生命元素", ChatFormatting.GREEN, "加成"),
-                Te.s("3.攻击方式:", style, "距离≤4格时挥杖近战；4~30格时施放生机法球，出手前有动作前摇。"),
-                Te.s("4.信徒增益:", style, "每有一名存活的普莱尼信徒，普莱尼每秒回复", "25", ChatFormatting.GREEN, "生命值。")
+                Te.s("2.攻击方式:", style, "距离≤4格时挥杖近战；4~30格时施放生机法球，出手前有动作前摇。"),
+                Te.s("3.信徒增益:", style, "每有一名存活的普莱尼信徒，普莱尼每秒回复", "25", ChatFormatting.GREEN, "生命值。")
         );
     }
 

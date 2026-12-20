@@ -102,6 +102,7 @@ public class ForgeEquipUtils {
 
         List<Item> forest = List.of(
                 ModItems.FOREST_SWORD_0.get(),
+                ModItems.LIFE_SCEPTRE_X.get(),
                 ModItems.FOREST_CHEST.get(),
                 ModItems.FOREST_LEGGINGS.get(),
                 ModItems.MINE_SWORD_0.get(),

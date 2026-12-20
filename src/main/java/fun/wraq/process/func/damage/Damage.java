@@ -19,7 +19,9 @@ import fun.wraq.common.impl.damage.OnCauseFinalDamageEquip;
 import fun.wraq.common.impl.onhit.OnPowerCauseDamageEquip;
 import fun.wraq.common.impl.onkill.OnKillEffectCurios;
 import fun.wraq.common.impl.onkill.OnKillEffectEquip;
+import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.MySound;
+import fun.wraq.entities.entities.skinmob.PlainieMob;
 import fun.wraq.common.util.HudUtil;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.struct.MobShield;
@@ -536,6 +538,11 @@ public class Damage {
                             append(Te.m("在与")).
                             append(mob.getDisplayName()).
                             append(Component.literal("的战斗中不幸重伤。").withStyle(ChatFormatting.WHITE)));
+            if (mob instanceof PlainieMob) {
+                player.sendSystemMessage(Te.s("可以锻造", ModItems.PLAIN_SWORD_0.get(), "、",
+                        ModItems.FOREST_SWORD_0.get(), "、", ModItems.LIFE_SCEPTRE_X.get(), "，来提升战斗力。"));
+                player.sendSystemMessage(Component.literal("也可以配置防御属性的精通来抵抗普莱尼的攻击。"));
+            }
             NewTeamInstanceHandler.getInstances().forEach(newTeamInstance -> {
                 if (!newTeamInstance.players.isEmpty()) {
                     if (newTeamInstance.players.contains(player)) newTeamInstance.deadTimes++;

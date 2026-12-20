@@ -66,7 +66,9 @@ public class ForgeScreen extends WraqScreen {
         if (player == null) {
             return;
         }
-        // 若拥有可以使用锻造碎片重铸的装备，则将这件装备放在展示界面第一位。
+        playerStacks.clear();
+        products.clear();
+        // 优先展示可重铸的装备，并保留玩家装备上的实际属性。
         ForgeEquipUtils.getPlayerInZoneItemList(player).forEach(itemStack -> {
             if ((itemStack.getItem() instanceof WraqMainHandEquip || itemStack.getItem() instanceof WraqArmor)
                     && InventoryOperation.checkPlayerHasItem(player, itemStack.getItem(), 1)) {
@@ -89,6 +91,14 @@ public class ForgeScreen extends WraqScreen {
             return item instanceof ForgeItem forgeItem
                     ? forgeItem.forgeRecipe().isEmpty() : ForgeRecipe.recipes.getOrDefault(item, List.of()).isEmpty();
         });
+        // 雨林村两件推荐武器固定在前，其余配方保持原有重铸优先顺序。
+        if (products.stream().anyMatch(stack -> stack.is(ModItems.FOREST_SWORD_0.get()))) {
+            products.sort(Comparator.comparingInt(stack -> {
+                if (stack.is(ModItems.FOREST_SWORD_0.get())) return 0;
+                if (stack.is(ModItems.LIFE_SCEPTRE_X.get())) return 1;
+                return 2;
+            }));
+        }
         this.createMenu();
     }
 
