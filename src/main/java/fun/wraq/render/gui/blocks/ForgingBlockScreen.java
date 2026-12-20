@@ -128,7 +128,38 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
             guiGraphics.blit(TEXTURE, x + 105, y + 33, 176, 0, 8, menu.getScaledProgress());
         }
 
+        renderEquipmentPanel(guiGraphics);
         renderSlotHints(guiGraphics);
+    }
+
+    private void renderEquipmentPanel(GuiGraphics graphics) {
+        int x = leftPos + ForgingBlockMenu.PANEL_X;
+        int y = topPos + ForgingBlockMenu.PANEL_Y;
+        int right = x + ForgingBlockMenu.PANEL_WIDTH;
+        int bottom = y + ForgingBlockMenu.PANEL_HEIGHT;
+        graphics.fill(x + 1, y, right - 1, bottom, 0xFF151515);
+        graphics.fill(x, y + 1, right, bottom - 1, 0xFF151515);
+        graphics.fill(x + 1, y + 1, right - 1, bottom - 1, 0xFF656565);
+        graphics.fill(x + 1, y + 1, right - 3, bottom - 3, 0xFFFFFFFF);
+        graphics.fill(x + 3, y + 3, right - 3, bottom - 3, 0xFFC6C6C6);
+        String title = "装备栏";
+        graphics.drawString(font, title, x + (ForgingBlockMenu.PANEL_WIDTH - font.width(title)) / 2,
+                y + 6, 0xFF404040, false);
+        for (int i = ForgingBlockMenu.EQUIPMENT_START; i < menu.slots.size(); i++) {
+            Slot slot = menu.slots.get(i);
+            // 复用锻造台背包区的空槽框。
+            graphics.blit(TEXTURE, leftPos + slot.x - 1, topPos + slot.y - 1, 7, 85, 18, 18);
+        }
+    }
+
+    @Override
+    protected boolean hasClickedOutside(double mouseX, double mouseY, int left, int top, int button) {
+        double x = mouseX - left - ForgingBlockMenu.PANEL_X;
+        double y = mouseY - top - ForgingBlockMenu.PANEL_Y;
+        if (x >= 0 && x < ForgingBlockMenu.PANEL_WIDTH && y >= 0 && y < ForgingBlockMenu.PANEL_HEIGHT) {
+            return false;
+        }
+        return super.hasClickedOutside(mouseX, mouseY, left, top, button);
     }
 
     /** 五个锻造槽位的彩色边框，并给玩家背包中可放入对应槽位的物品标色。 */
@@ -136,7 +167,8 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
         for (int i = 0; i < SLOT_X.length; i++) {
             drawSlotBorder(graphics, leftPos + SLOT_X[i], topPos + SLOT_Y[i], SLOT_COLORS[i]);
         }
-        for (int i = 0; i < 36 && i < menu.slots.size(); i++) {
+        for (int i = 0; i < menu.slots.size(); i++) {
+            if (i >= ForgingBlockMenu.STATION_START && i < ForgingBlockMenu.EQUIPMENT_START) continue;
             Slot slot = menu.slots.get(i);
             int targetSlot = matchingSlot(slot.getItem());
             if (targetSlot >= 0) {
