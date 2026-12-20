@@ -75,9 +75,8 @@ public class HuskSpawnController extends MobSpawnController {
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
             add(new ItemAndRate(ModItems.HUSK_SOUL.get(), 0.1));
-            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 3));
+            add(new ItemAndRate(ModItems.COPPER_COIN.get(), 3));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
-            add(new ItemAndRate(ModItems.STONE_ELEMENT_PIECE_0.get(), 0.1));
             add(ItemAndRate.ofExp(4.5, averageLevel));
         }};
     }
@@ -87,3 +86,4 @@ public class HuskSpawnController extends MobSpawnController {
         return "Husk";
     }
 }
+

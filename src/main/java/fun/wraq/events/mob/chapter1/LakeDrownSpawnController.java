@@ -50,7 +50,7 @@ public class LakeDrownSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(250, 50, 50, 0.2, 1, 0, 0, 1, 1000, 0.3);
+        return new MobAttributes(75, 50, 50, 0.2, 1, 0, 0, 1, 1000, 0.3);
     }
 
     @Override
@@ -76,7 +76,6 @@ public class LakeDrownSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.LAKE_SOUL.get(), 0.1));
             add(new ItemAndRate(ModItems.COPPER_COIN.get(), 3));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.01));
-            add(new ItemAndRate(ModItems.WATER_ELEMENT_PIECE_0.get(), 0.1));
             add(ItemAndRate.ofExp(4.5, averageLevel));
         }};
     }
