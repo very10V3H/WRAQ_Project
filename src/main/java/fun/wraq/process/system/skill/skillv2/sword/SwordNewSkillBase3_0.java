@@ -115,6 +115,7 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
         components.add(ComponentUtils.getCritDamageInfluenceDescription());
         components.add(Te.s("击杀", CustomStyle.styleOfRed, "任意敌人后，会",
                 "刷新", ChatFormatting.AQUA, "这个技能。"));
+        components.add(Te.s("突进过程中免疫伤害", ChatFormatting.ITALIC, ChatFormatting.GRAY));
         components.add(Te.s("位移的距离收益于玩家当前移动速度", ChatFormatting.ITALIC, ChatFormatting.GRAY));
         return components;
     }
