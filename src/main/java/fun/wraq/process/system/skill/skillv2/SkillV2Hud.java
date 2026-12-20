@@ -3,7 +3,6 @@ package fun.wraq.process.system.skill.skillv2;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ClientUtils;
-import fun.wraq.common.util.Utils;
 import fun.wraq.render.hud.Mana;
 import fun.wraq.render.hud.main.QuickUseHud;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -23,7 +22,6 @@ public class SkillV2Hud {
     public static final IGuiOverlay SKILL_V2_HUD = ((gui, poseStack, partialTick, width, height) -> {
 
         if (ClientUtils.isInBattle || SkillV2.clientLastReleaseTick + 100 > ClientUtils.serverTick) {
-            int x = width / 2;
             int y = height / 2;
 
             int xOffset = 2;
@@ -42,40 +40,21 @@ public class SkillV2Hud {
                         .stream().filter(skillV2 -> skillV2.skillType == skillType).toList();
                 SkillV2 skillV2 = typeSkillV2List.get(serial);
 
-                Style keyStyle;
-                ResourceLocation skillTexture;
-                ResourceLocation cdTexture;
-                if (SkillV2.clientLeftCooldownTick.containsKey(skillType)
-                        && SkillV2.clientLeftCooldownTick.get(skillType) > 0
-                        && SkillV2.clientOriginCooldownTick.containsKey(skillType)) {
-                    int originCooldownTick = SkillV2.clientOriginCooldownTick.get(skillType);
-                    int leftCooldownTick = Math.max(0, SkillV2.clientLeftCooldownTick.get(skillType));
-                    int textureIndex = leftCooldownTick * 12 / originCooldownTick;
-
-                    skillTexture = skillV2.getTexture0();
-                    cdTexture = new ResourceLocation(Utils.MOD_ID,
-                            "textures/hud/new_skill_cd" + textureIndex + ".png");
-                    keyStyle = CustomStyle.styleOfStone;
-                } else {
-                    skillTexture = skillV2.getTexture1();
-                    cdTexture = new ResourceLocation(Utils.MOD_ID,
-                            "textures/hud/new_skill_cd0.png");
-                    keyStyle = CustomStyle.styleOfWorld;
+                int left = SkillV2.clientLeftCooldownTick.getOrDefault(skillType, 0);
+                boolean unavailable = left > 0 || skillV2.manaCost > Mana.getCurrentMana();
+                Style keyStyle = unavailable ? CustomStyle.styleOfStone : CustomStyle.styleOfWorld;
+                ResourceLocation skillTexture = unavailable ? skillV2.getTexture0() : skillV2.getTexture1();
+                int iconY = y + yOffset + i * yDifference;
+                drawFrame(guiGraphics, xOffset, iconY, left > 0);
+                guiGraphics.blit(skillTexture, xOffset, iconY, 0, 0, 24, 24, 24, 24);
+                if (left > 0) {
+                    int total = SkillV2.clientOriginCooldownTick.getOrDefault(skillType, 0);
+                    drawCooldown(guiGraphics, xOffset, iconY, left, total);
                 }
-
-                if (skillV2.manaCost > Mana.getCurrentMana()) {
-                    skillTexture = skillV2.getTexture0();
-                    keyStyle = CustomStyle.styleOfStone;
-                }
-
-                guiGraphics.blit(skillTexture, xOffset, y + yOffset + i * yDifference,
-                        0, 0, 24, 24, 24, 24);
-                guiGraphics.blit(cdTexture, 0, y + yOffset + i * yDifference - 2,
-                        0, 0, 28, 28, 28, 28);
 
                 if (!(skillV2 instanceof SkillV2PassiveSkill)) {
                     guiGraphics.drawCenteredString(font, Te.s(QuickUseHud.getKeyName(i - 1), keyStyle),
-                            xOffset + 24, y + yOffset + i * yDifference + 20, 0);
+                            xOffset + 24, iconY + 20, 0);
                 }
             }
             guiGraphics.drawString(font,
@@ -96,4 +75,28 @@ public class SkillV2Hud {
             }*/
         }
     });
+
+    private static void drawFrame(GuiGraphics graphics, int x, int y, boolean cooling) {
+        int top = cooling ? 0xFF9DAFC5 : 0xFFB8EFFF;
+        int bottom = cooling ? 0xFF455368 : 0xFF4578BD;
+        // 外框四角内收一像素，内沿将浅色图标与高光隔开。
+        graphics.fillGradient(x - 2, y - 1, x + 26, y + 25, top, bottom);
+        graphics.fill(x - 1, y - 2, x + 25, y - 1, top);
+        graphics.fill(x - 1, y + 25, x + 25, y + 26, bottom);
+        graphics.fillGradient(x - 1, y - 1, x + 25, y + 25, 0xFF476789, 0xFF182C47);
+    }
+
+    private static void drawCooldown(GuiGraphics graphics, int x, int y, int left, int total) {
+        if (total > 0) {
+            int height = (int) Math.ceil(24.0 * Math.min(left, total) / total);
+            graphics.fill(x, y + 24 - height, x + 24, y + 24, 0x8208172C);
+        }
+        // 向上取整，避免技能尚未就绪时显示 0。
+        int tenths = (left + 1) / 2;
+        String time = left <= 60 ? tenths / 10 + "." + tenths % 10 : Integer.toString((left + 19) / 20);
+        int halfWidth = (font.width(time) + 1) / 2 + 1;
+        int textY = y + (24 - font.lineHeight + 1) / 2;
+        graphics.fill(x + 12 - halfWidth, textY - 1, x + 12 + halfWidth, textY + font.lineHeight, 0xA0000814);
+        graphics.drawCenteredString(font, time, x + 12, textY, 0xFFFFFFFF);
+    }
 }

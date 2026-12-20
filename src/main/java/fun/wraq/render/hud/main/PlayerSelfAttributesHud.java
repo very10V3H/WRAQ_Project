@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import fun.wraq.common.equip.BowAttribute;
 import fun.wraq.common.equip.SceptreAttribute;
 import fun.wraq.common.equip.SwordAttribute;
+import fun.wraq.common.equip.WraqMainHandEquip;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -21,6 +22,10 @@ public class PlayerSelfAttributesHud {
     public static final IGuiOverlay SELF_ATTRIBUTES_HUD = ((gui, poseStack, partialTick, width, height) -> {
 
         Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || (mc.player.isCreative()
+                && !(mc.player.getMainHandItem().getItem() instanceof WraqMainHandEquip))) {
+            return;
+        }
         Font fontRenderer = mc.font;
 
         GuiGraphics guiGraphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
