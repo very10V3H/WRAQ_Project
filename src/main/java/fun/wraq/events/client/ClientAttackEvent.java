@@ -29,6 +29,9 @@ public class ClientAttackEvent {
 
     @SubscribeEvent
     public static void clientShootManaAndArrow0(PlayerInteractEvent event) {
+        // 左键已有专用处理，避免同一次点击重复发出远程普攻。
+        if (event instanceof PlayerInteractEvent.LeftClickBlock
+                || event instanceof PlayerInteractEvent.LeftClickEmpty) return;
         if (event.getSide().isClient()) {
             Player player = event.getEntity();
             Item item = player.getMainHandItem().getItem();
@@ -66,7 +69,8 @@ public class ClientAttackEvent {
     }
 
     private static void resetHoldState() {
-        lastHoldAttackTick = 0;
+        lastAttackTick = -1;
+        lastHeldActiveTick = 0;
     }
 
     @SubscribeEvent
@@ -103,14 +107,12 @@ public class ClientAttackEvent {
     }
 
     // === 按住左键连续攻击 ===
-    /** 上次通过按住逻辑发送攻击的 client tick */
-    private static int lastHoldAttackTick = 0;
-
-    /** 按住攻击的最小间隔（tick） */
-    private static final int HOLD_ATTACK_INTERVAL = 4;
+    private static int lastAttackTick = -1;
+    private static int lastHeldActiveTick = 0;
+    private static final int HOLD_ACTIVE_INTERVAL = 4;
 
     /**
-     * 每个 client tick 调用一次，检查左键是否按住并在间隔结束后发包。
+     * 每个 client tick 尝试普攻，由服务端动作队列决定出手时机。
      * 从客户端的 PlayerTickEvent 中调用。
      *
      * 修复：不再自行监听 InputEvent.MouseButton 记录左键状态。
@@ -122,23 +124,25 @@ public class ClientAttackEvent {
     public static void tick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
-        if (player == null || mc.level == null || mc.screen != null) return;
+        if (player == null || !player.isAlive() || mc.level == null || mc.screen != null || mc.isPaused()) return;
         if (!mc.options.keyAttack.isDown()) return;
 
         int currentTick = player.tickCount;
         // 玩家实体被重建（重新进入游戏 / 死亡重生）时 tickCount 会重新从小值开始，
         // 此时必须重置记录，否则会长时间无法按住攻击。
-        if (currentTick < lastHoldAttackTick) lastHoldAttackTick = 0;
-        if (currentTick - lastHoldAttackTick < HOLD_ATTACK_INTERVAL) return;
-        lastHoldAttackTick = currentTick;
-
         leftClick(player);
+        if (currentTick < lastHeldActiveTick) lastHeldActiveTick = 0;
+        if (currentTick - lastHeldActiveTick < HOLD_ACTIVE_INTERVAL) return;
+        lastHeldActiveTick = currentTick;
         activeBowAndSceptre(player);
     }
 
     // 客户端侧左键发包
     public static void leftClick(Player player) {
         Item item = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
+        if (lastAttackTick == player.tickCount) return;
+        if (!(item instanceof WraqSword || item instanceof WraqBow || item instanceof WraqSceptre)) return;
+        lastAttackTick = player.tickCount;
         if (item instanceof WraqSword) {
             ModNetworking.sendToServer(new AttackRequestC2SPacket());
         }
