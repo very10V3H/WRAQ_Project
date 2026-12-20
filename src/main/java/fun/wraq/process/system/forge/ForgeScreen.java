@@ -478,9 +478,13 @@ public class ForgeScreen extends WraqScreen {
         if (material.is(ModItems.GOLDEN_VB.get())) {
             have = (int) ClientUtils.VBNUM;
         } else {
-            have = mc.player == null ? 0 : InventoryOperation.itemStackCount(mc.player, material.getItem());
+            have = mc.player == null ? 0 : ForgeMaterials.count(mc.player, material.getItem());
         }
-        if (have >= need) {
+        int coinValue = InventoryOperation.coinVbValue(material.getItem());
+        if (have < need && coinValue > 0 && ClientUtils.VBNUM >= (double) need * coinValue) {
+            lines.add(Te.s(material, " (", have, "/", need, ")  可用 ", (long) need * coinValue,
+                    " VB 抵扣", ChatFormatting.GREEN));
+        } else if (have >= need) {
             lines.add(Te.s(material, " (", have, ChatFormatting.AQUA, "/", need,
                     CustomStyle.styleOfMoon, ")", " √", ChatFormatting.GREEN));
         } else {

@@ -74,7 +74,7 @@ public class InventoryOperation {
         return itemStackCount(inventory, item) >= requirementNum;
     }
 
-    private static int coinVbValue(Item item) {
+    public static int coinVbValue(Item item) {
         if (item == ModItems.COPPER_COIN.get()) {
             return 1;
         }

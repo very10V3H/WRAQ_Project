@@ -17,6 +17,7 @@ import fun.wraq.events.mob.instance.instances.element.WardenInstance;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.Limit.CheckBlockLimitS2CPacket;
 import fun.wraq.networking.misc.TeamPackets.ScreenSetS2CPacket;
+import fun.wraq.process.system.forge.networking.ForgeBagS2CPacket;
 import fun.wraq.networking.unSorted.BlockLimit;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.system.bonuschest.BonusChestInfo;
@@ -181,7 +182,7 @@ public class BlockEvent {
                         if (blockState.getBlock().equals(ModBlocks.FORGING_BLOCK.get())
                                 && !player.isShiftKeyDown()
                                 && !ForgeEquipUtils.getPlayerInZoneItemList(player).isEmpty()) {
-                            ModNetworking.sendToClient(new ScreenSetS2CPacket(4), (ServerPlayer) player);
+                            ForgeBagS2CPacket.send((ServerPlayer) player, true);
                             MySound.soundToPlayer(player, SoundEvents.ANVIL_LAND);
                             event.setCanceled(true);
                         } else {

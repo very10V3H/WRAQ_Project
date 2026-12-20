@@ -1,8 +1,6 @@
 package fun.wraq.process.system.forge.networking;
 
 import fun.wraq.events.core.BlockEvent;
-import fun.wraq.networking.ModNetworking;
-import fun.wraq.networking.misc.TeamPackets.ScreenSetS2CPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -34,7 +32,7 @@ public class OpenForgeScreenC2SPacket {
             }
             BlockEvent.removePlayerLimit(player);
             player.closeContainer();
-            ModNetworking.sendToClient(new ScreenSetS2CPacket(4), player);
+            ForgeBagS2CPacket.send(player, true);
         });
         return true;
     }

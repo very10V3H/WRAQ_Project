@@ -19,6 +19,7 @@ import fun.wraq.process.func.guide.Guide;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.process.system.forge.ForgeHammer;
+import fun.wraq.process.system.forge.ForgeMaterials;
 import fun.wraq.process.system.missions.side.ForgeMasterQuest;
 import fun.wraq.process.system.profession.smith.SmithHammer;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -32,7 +33,6 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.NotNull;
@@ -130,13 +130,7 @@ public class WraqForge extends Item {
         if (materialList.isEmpty()) {
             return;
         }
-        Inventory inventory = player.getInventory();
-        boolean containMaterial = true;
-        for (ItemStack value : materialList) {
-            if (!InventoryOperation.checkPlayerHasItem(inventory, value.getItem(), value.getCount())) {
-                containMaterial = false;
-            }
-        }
+        ForgeMaterials materials = new ForgeMaterials(player, materialList);
         ItemStack sameStack = InventoryOperation.findFirstItem(player, forgedItem);
         if (sameStack != null
                 && (Utils.mainHandTag.containsKey(forgedItem) || Utils.armorTag.containsKey(forgedItem))) {
@@ -175,15 +169,10 @@ public class WraqForge extends Item {
             ForgeMasterQuest.onForge(player, forgedItem);
             return;
         }
-        if (player.isCreative()) {
-            containMaterial = true;
-        }
-        if (containMaterial) {
+        if (player.isCreative() || materials.missing().isEmpty()) {
             ItemStack productItemStack = forgedItem.getDefaultInstance();
-            CompoundTag data = null;
-            int oldTier = 0;
-            OldEquipInfo result
-                    = getOldEquipInfo(player, forgedItem, materialList, inventory, data, oldTier, productItemStack);
+            OldEquipInfo result = getOldEquipInfo(forgedItem, materialList, materials, productItemStack);
+            materials.consume();
             Compute.sendFormatMSG(player, Component.literal("锻造").withStyle(ChatFormatting.GRAY),
                     Component.literal("锻造成功！").withStyle(ChatFormatting.GOLD));
             MySound.soundToPlayer(player, SoundEvents.ANVIL_USE);
@@ -236,56 +225,38 @@ public class WraqForge extends Item {
         } else {
             Compute.sendFormatMSG(player, Component.literal("锻造").withStyle(ChatFormatting.GRAY),
                     Component.literal("背包里似乎没有足够的物品用于锻造。"));
-            for (ItemStack itemStack : materialList) {
-                if (InventoryOperation.itemStackCount(inventory, itemStack.getItem()) < itemStack.getCount()) {
+            materials.missing().forEach((item, count) ->
                     Compute.sendFormatMSG(player, Component.literal("锻造").withStyle(ChatFormatting.GRAY),
-                            Component.literal("缺少:").withStyle(ChatFormatting.WHITE).append(itemStack.getItem().getDefaultInstance().getDisplayName()).append(Component.literal("*" + (itemStack.getCount() - InventoryOperation.itemStackCount(inventory, itemStack.getItem())))));
-                }
-            }
+                            Te.s("缺少:", item, "*" + count)));
             Compute.sendFormatMSG(player, Component.literal("锻造预览").withStyle(ChatFormatting.GRAY),
                     Component.literal("锻造预览：").withStyle(ChatFormatting.WHITE).append(forgedItem.getDefaultInstance().getDisplayName()));
         }
     }
 
-    private static @NotNull OldEquipInfo getOldEquipInfo(Player player, Item forgedItem, List<ItemStack> materialList, Inventory inventory, CompoundTag data, int oldTier, ItemStack productItemStack) {
+    private static @NotNull OldEquipInfo getOldEquipInfo(Item forgedItem, List<ItemStack> materialList,
+                                                         ForgeMaterials materials, ItemStack productItemStack) {
+        CompoundTag data = null;
+        int oldTier = 0;
         for (ItemStack stack : materialList) {
             Item item = stack.getItem();
-            // 复制必要的Tag
-            if (Utils.weaponList.contains(item)
-                    || Utils.armorList.contains(item)
-                    || Utils.offHandTag.containsKey(item)) {
-                for (int i = 0; i < inventory.getContainerSize(); i++) {
-                    ItemStack itemStack = inventory.getItem(i);
-                    if (itemStack.is(item)) {
-                        if ((Utils.mainHandTag.containsKey(item) && Utils.mainHandTag.containsKey(forgedItem))
-                                || (Utils.armorTag.containsKey(item) && Utils.armorTag.containsKey(forgedItem))
-                                || (Utils.offHandTag.containsKey(item) && Utils.offHandTag.containsKey(forgedItem))) {
-                            data = inventory.getItem(i).getOrCreateTagElement(Utils.MOD_ID).copy();
-                        }
-                        if (Utils.mainHandTag.containsKey(item) || Utils.armorTag.containsKey(item)) {
-                            oldTier = ForgeEquipUtils.getEquipForgeQuality(itemStack);
-                        }
-                        break;
-                    }
+            ItemStack source = materials.first(item);
+            if (!source.isEmpty() && (Utils.weaponList.contains(item) || Utils.armorList.contains(item)
+                    || Utils.offHandTag.containsKey(item))) {
+                if ((Utils.mainHandTag.containsKey(item) && Utils.mainHandTag.containsKey(forgedItem))
+                        || (Utils.armorTag.containsKey(item) && Utils.armorTag.containsKey(forgedItem))
+                        || (Utils.offHandTag.containsKey(item) && Utils.offHandTag.containsKey(forgedItem))) {
+                    CompoundTag tag = source.getTagElement(Utils.MOD_ID);
+                    data = tag == null ? null : tag.copy();
+                }
+                if (Utils.mainHandTag.containsKey(item) || Utils.armorTag.containsKey(item)) {
+                    oldTier = ForgeEquipUtils.getEquipForgeQuality(source);
                 }
             }
-            // 在移除前作一些操作，例如耗材的品质判断
-            if (forgedItem instanceof BeforeRemoveMaterialOnForge beforeRemoveMaterialOnForge) {
-                ItemStack removingStack = Items.AIR.getDefaultInstance();
-                for (int i = 0; i < inventory.getContainerSize(); i++) {
-                    if (inventory.getItem(i).is(stack.getItem())) {
-                        removingStack = inventory.getItem(i);
-                    }
-                }
-                beforeRemoveMaterialOnForge.beforeRemoveMaterialOnForge(productItemStack, removingStack);
-            }
-            // 移除物品
-            if (!player.isCreative()) {
-                InventoryOperation.removeItem(inventory, stack.getItem(), stack.getCount());
+            if (forgedItem instanceof BeforeRemoveMaterialOnForge hook) {
+                hook.beforeRemoveMaterialOnForge(productItemStack, source);
             }
         }
-        OldEquipInfo result = new OldEquipInfo(data, oldTier);
-        return result;
+        return new OldEquipInfo(data, oldTier);
     }
 
     private record OldEquipInfo(CompoundTag data, int oldTier) {
