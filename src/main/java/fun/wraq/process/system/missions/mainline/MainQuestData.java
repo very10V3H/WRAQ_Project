@@ -411,7 +411,7 @@ public final class MainQuestData {
             Te.s("天空城 · 索尔"),
             Te.s("炼金术士的请求"),
             List.of(new Objective.Instance("紫水晶巨蟹", "紫晶巨蟹", 1)),
-            List.of(new Reward(() -> new ItemStack(ModItems.LAKE_SWORD_0.get(), 1)),
+            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20)),
                     new Reward(() -> new ItemStack(GemItems.PURPLE_IRON_HEART.get(), 1)),
                     new Reward(() -> new ItemStack(GemItems.OPEN_SLOT.get(), 5)),
                     new Reward(() -> new ItemStack(GemItems.DISMANTLE.get(), 5))
@@ -478,7 +478,7 @@ public final class MainQuestData {
             List.of(
                     new Objective.Kill("脆弱的岩灵", 60),
                     new Objective.Kill(LakeDrownSpawnController.mobName, 30)),
-            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
+            List.of(new Reward(() -> new ItemStack(ModItems.LAKE_SWORD_0.get(), 1))),
             wp("主线 · 海岸村", 881, 62, -423),
             wp("主线 · 海岸村", 881, 62, -423),
             new Dialogue(
@@ -578,7 +578,7 @@ public final class MainQuestData {
             List.of(new Objective.Instance("燃魂", "下界I（燃魂）", 1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 天空城炼金区", 967, 230, 5),
-            wp("主线 · 下界I", 529, 64, -540, Level.NETHER),
+            wp("主线 · 下界I", 444, 141, -488, Level.NETHER),
             Dialogue.byLine(
                     List.of(
                             Te.s("【剧情占位】我是炼金术士辛Gi德，负责下界方向的试剂研究。"),

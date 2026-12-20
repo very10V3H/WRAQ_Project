@@ -5,6 +5,7 @@ import com.github.L_Ender.cataclysm.init.ModEntities;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.items.ItemAndRate;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.instance.NoTeamInstance;
@@ -17,6 +18,7 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -28,22 +30,24 @@ public class NetherInstance extends NoTeamInstance {
 
     public static String mobName = "燃魂";
 
+    private static final int xpLevel = 45;
+
     public static NetherInstance getInstance() {
         if (instance == null) {
-            instance = new NetherInstance(new Vec3(529, 64, -540), 50, 60, new Vec3(529, 64, -540),
+            instance = new NetherInstance(new Vec3(444, 141, -488), 50, 60, new Vec3(444, 141, -488),
                     Component.literal("燃魂").withStyle(CustomStyle.styleOfPower));
         }
         return instance;
     }
 
     public NetherInstance(Vec3 pos, double range, int delayTick, Vec3 armorStandPos, MutableComponent name) {
-        super(pos, range, delayTick, armorStandPos, name, 90);
+        super(pos, range, delayTick, armorStandPos, name, xpLevel);
     }
 
     @Override
     public MobAttributes getMainMobAttributes() {
-        double maxHealth = 125000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
-        return new MobAttributes(400, 55, 55, 0.35, 3, 0.2, 20, 0, maxHealth, 0.3);
+        double maxHealth = 12000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
+        return new MobAttributes(500, 70, 70, 0, 0, 0.2, 30, 0, maxHealth, 0.3);
     }
 
     @Override
@@ -55,8 +59,8 @@ public class NetherInstance extends NoTeamInstance {
     public void summonModule(Level level) {
         Ignited_Revenant_Entity entity = new Ignited_Revenant_Entity(ModEntities.IGNITED_REVENANT.get(), level);
         entity.setBaby(true);
-        MobSpawn.setMobCustomName(entity, Component.literal("燃魂").withStyle(CustomStyle.styleOfPower), 90);
-        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(entity), 90);
+        MobSpawn.setMobCustomName(entity, Component.literal("燃魂").withStyle(CustomStyle.styleOfPower), xpLevel);
+        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(entity), xpLevel);
         applyBossAttributes(entity, "main", getMainMobAttributes());
         entity.moveTo(pos);
         level.addFreshEntity(entity);
@@ -77,18 +81,19 @@ public class NetherInstance extends NoTeamInstance {
 
     @Override
     public boolean allowReward(Player player) {
-        return true;
+        return player.experienceLevel >= 35;
     }
 
     @Override
     public Component allowRewardCondition() {
-        return Te.s("");
+        return Te.s("需要达到", Utils.getLevelDescription(35));
     }
 
     public List<ItemAndRate> getRewardList() {
-        return List.of(new ItemAndRate(ModItems.NETHER_QUARTZ.get(), 8),
-                new ItemAndRate(ModItems.NETHER_IMPRINT.get(), 0.5),
-                new ItemAndRate(ModItems.RUBY.get(), 8),
+        return List.of(
+                new ItemAndRate(ModItems.NETHER_QUARTZ.get(), 2),
+                new ItemAndRate(ModItems.NETHER_IMPRINT.get(), 0.25),
+                new ItemAndRate(ModItems.RUBY.get(), 2),
                 new ItemAndRate(ModItems.REVENANT_GOLDEN_HELMET.get(), 0.02),
                 new ItemAndRate(ModItems.NETHER_HAND.get(), 0.16),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
@@ -101,7 +106,22 @@ public class NetherInstance extends NoTeamInstance {
     }
 
     @Override
-    public java.util.List<fun.wraq.common.util.items.ItemAndRate> getFirstClearRewards() {
-        return java.util.List.of();
+    public List<ItemAndRate> getFirstClearRewards() {
+        return List.of(
+                new ItemAndRate(ModItems.NETHER_HAND.get(), 1),
+                new ItemAndRate(ModItems.NETHER_QUARTZ.get(), 10),
+                new ItemAndRate(ModItems.RUBY.get(), 10),
+                new ItemAndRate(ModItems.NETHER_IMPRINT.get(), 1)
+        );
+    }
+
+    @Override
+    public Item getRewardNeedItem() {
+        return ModItems.REASON.get();
+    }
+
+    @Override
+    public int getRewardNeedItemCount() {
+        return 2;
     }
 }

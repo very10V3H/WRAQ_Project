@@ -22,7 +22,7 @@ public class NetherHand extends WraqCurios implements RandomCurios, UsageOrGetWa
 
     public NetherHand(Properties properties) {
         super(properties);
-        Utils.levelRequire.put(this, 90);
+        Utils.levelRequire.put(this, 35);
     }
 
     @Override
