@@ -38,7 +38,7 @@ public class MagmaSpawnController extends MobSpawnController {
                     new Vec3(536, 142, -374),
                     new Vec3(550, 143, -378)
             );
-            instance = new MagmaSpawnController(spawnPos, 528, -582, 464, -645, world, 80);
+            instance = new MagmaSpawnController(spawnPos, 627, -337, 502, -454, world, 80);
         }
         return instance;
     }
@@ -51,7 +51,7 @@ public class MagmaSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(200, 50, 50, 0.35, 3, 0.2, 5, 15, 54000, 0.25);
+        return new MobAttributes(350, 60, 60, 0.2, 1, 0, 18, 1, 1500, 0.3);
     }
 
     @Override
@@ -74,13 +74,10 @@ public class MagmaSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.RUBY.get(), 0.5));
-            add(new ItemAndRate(ModItems.NETHER_QUARTZ.get(), 0.15));
+            add(new ItemAndRate(ModItems.RUBY.get(), 0.1));
             add(new ItemAndRate(ModItems.MAGMA_SOUL.get(), 0.4));
             add(new ItemAndRate(ModItems.COPPER_COIN.get(), 3));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
-            add(new ItemAndRate(ModItems.FIRE_ELEMENT_PIECE_0.get(), 0.2));
-            add(new ItemAndRate(ModItems.NETHER_PEARL.get(), 0.005));
         }};
     }
 

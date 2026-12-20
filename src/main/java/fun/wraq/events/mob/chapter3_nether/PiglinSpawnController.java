@@ -41,7 +41,7 @@ public class PiglinSpawnController extends MobSpawnController {
                     new Vec3(519, 145, -411),
                     new Vec3(497, 146, -405)
             );
-            instance = new PiglinSpawnController(spawnPos, 633, -588, 574, -659, world, 80);
+            instance = new PiglinSpawnController(spawnPos, 569, -389, 481, -483, world, 80);
         }
         return instance;
     }
@@ -53,7 +53,7 @@ public class PiglinSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(200, 50, 50, 0.35, 3, 0.2, 5, 15, 9000, 0.25);
+        return new MobAttributes(350, 30, 30, 0.2, 1, 0, 18, 1, 2500, 0.3);
     }
 
     @Override
@@ -83,13 +83,10 @@ public class PiglinSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.RUBY.get(), 1));
-            add(new ItemAndRate(ModItems.NETHER_QUARTZ.get(), 0.33));
-            add(new ItemAndRate(ModItems.PIGLIN_SOUL.get(), 0.8));
+            add(new ItemAndRate(ModItems.RUBY.get(), 0.1));
+            add(new ItemAndRate(ModItems.PIGLIN_SOUL.get(), 0.1));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.5));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.04));
-            add(new ItemAndRate(ModItems.FIRE_ELEMENT_PIECE_0.get(), 0.4));
-            add(new ItemAndRate(ModItems.NETHER_PEARL.get(), 0.01));
         }};
     }
 
