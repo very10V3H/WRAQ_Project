@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
  * 精通系统的服务端数据入口。
  *
  * <p>点数池：旧「能力点」与旧「专精点」合并为 {@link StringUtils#MasteryPoint_Total}。
- * 初始精通点为 70 点；总点数取 {@code max(70, 等级)}，70 级后随等级增长。
+ * 初始精通点为 70 点；超过 45 级后每级增加 1 点。
  * 旧池只作为历史来源，不再分别计数。</p>
  *
  * <p>所有配置均以每棵树一个 int[36] 存于玩家 PersistentData，服务端保存前统一走
@@ -69,11 +69,12 @@ public final class MasteryData {
         ensureInitialized(player, player.experienceLevel);
     }
 
-    private static void ensureInitialized(Player player, int fallbackLevel) {
+    private static void ensureInitialized(Player player, int level) {
         CompoundTag data = player.getPersistentData();
-        if (!data.contains(StringUtils.MasteryPoint_Total)) {
-            // 初始 70 点；70 级后总点数继续随等级增长。
-            data.putInt(StringUtils.MasteryPoint_Total, expectedTotal(fallbackLevel));
+        int total = expectedTotal(level);
+        boolean migrate = !data.contains(StringUtils.MasteryPoint_Total);
+        data.putInt(StringUtils.MasteryPoint_Total, total);
+        if (migrate) {
             // 旧能力五维按同一对应关系迁移到五条路径，尽量保留玩家原有加点
             int[][] migrated = MasteryAllocation.empty();
             migrateTree(migrated, MasteryTree.PRECISION,
@@ -86,14 +87,8 @@ public final class MasteryData {
                     data.getInt(StringUtils.Ability.Vitality));
             migrateTree(migrated, MasteryTree.INSPIRATION,
                     data.getInt(StringUtils.Ability.Lucky));
-            write(data, MasteryAllocation.sanitize(migrated, data.getInt(StringUtils.MasteryPoint_Total)));
+            write(data, MasteryAllocation.sanitize(migrated, total));
         }
-        // 点数池只向上同步，避免升级事件与调试命令导致点数滞后。
-        int expected = expectedTotal(player.experienceLevel);
-        if (data.getInt(StringUtils.MasteryPoint_Total) < expected) {
-            data.putInt(StringUtils.MasteryPoint_Total, expected);
-        }
-        int total = data.getInt(StringUtils.MasteryPoint_Total);
         int[][] clean = MasteryAllocation.sanitize(read(data), total);
         write(data, clean);
         applyLegacyAbilityMapping(player, clean);
@@ -151,23 +146,14 @@ public final class MasteryData {
      * @return 本次实际获得的精通点
      */
     public static int onLevelUp(Player player, int fromLevel, int toLevel) {
-        CompoundTag data = player.getPersistentData();
-        if (!data.contains(StringUtils.MasteryPoint_Total)) {
-            ensureInitialized(player, toLevel);
-            return 0;
-        }
-        int gained = Math.max(0, expectedTotal(toLevel) - expectedTotal(fromLevel));
-        if (gained > 0) {
-            data.putInt(StringUtils.MasteryPoint_Total,
-                    data.getInt(StringUtils.MasteryPoint_Total) + gained);
-            MasteryBonusCache.invalidate(player);
-        }
-        return gained;
+        // 任务奖励可能先结算精通，再更新玩家等级。按目标等级重算，重复调用不会累加。
+        ensureInitialized(player, toLevel);
+        return Math.max(0, expectedTotal(toLevel) - expectedTotal(fromLevel));
     }
 
-    /** 70 级前固定 70 点；70 级后每升 1 级增加 1 点。 */
+    /** 45 级及以下固定 70 点；45 级后每升 1 级增加 1 点。 */
     public static int expectedTotal(int level) {
-        return Math.max(INITIAL_POINTS, level);
+        return INITIAL_POINTS + Math.max(0, level - 45);
     }
 
     /** 保存客户端配置（服务端权威校验），并写入当前精通页 */
@@ -210,7 +196,7 @@ public final class MasteryData {
         int activePage = clampPreset(page);
         CompoundTag data = player.getPersistentData();
         data.putString(presetNameKey(activePage), sanitizePresetName(name, activePage));
-        sendData(player, getTotal(player), getSanitized(player));
+        sendData(player, data.getInt(StringUtils.MasteryPoint_Total), read(data));
     }
 
     public static String[] getPresetNames(Player player) {

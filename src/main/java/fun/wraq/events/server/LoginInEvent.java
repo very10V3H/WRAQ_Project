@@ -208,7 +208,7 @@ public class LoginInEvent {
                 data.putInt(StringUtils.SkillPoint_Total, player.experienceLevel / 2);
             if (!data.contains(StringUtils.AbilityPoint_Total))
                 data.putInt(StringUtils.AbilityPoint_Total, player.experienceLevel / 2);
-            // AI-Generated, 2026-10-18 精通系统：初始化合并后的精通点数（总点数 = 等级，旧加点自动迁移）
+            // AI-Generated, 2026-10-18 精通系统：初始化合并后的精通点数（按等级核定总额，旧加点自动迁移）
             MasteryData.ensureInitialized(player);
             MasteryData.sync(serverPlayer);
             Compute.EntropyPacketSend(player);

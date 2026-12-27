@@ -3359,7 +3359,15 @@
         if (!state || !target) return;
         var html = '';
         var accent = '#8fb6e4';
-        if (target.classList.contains('km-option')) {
+        if (target.classList.contains('points-pill')) {
+            accent = '#E3C98F';
+            html = '<div class="tt-accent" style="background:' + accent + '"></div>'
+                + '<div class="tt-head"><span class="tt-node">精通点数</span></div>'
+                + '<div class="tt-hint">总点数 = 70 + max(0, 玩家等级 − 45)</div>'
+                + '<div class="tt-hint dim">45 级及以下有 70 点，之后每升 1 级增加 1 点。</div>'
+                + '<div class="tt-hint">可用点数 = 总点数 − 已用点数</div>'
+                + '<div class="tt-hint dim">' + state.total + ' − ' + state.used + ' = ' + state.available + '</div>';
+        } else if (target.classList.contains('km-option')) {
             var idx = toNum(target.getAttribute('data-i'), -1);
             html = tooltipHtmlKeystoneOption(idx);
             var treeIndex = state.modal.keystone.tree;
@@ -3465,7 +3473,7 @@
        ------------------------------------------------------------------ */
     function findInteractive(target) {
         if (!target || !target.closest) return null;
-        var found = target.closest('.km-option, .node, .keystone, .path-emblem, .preset-tab, .page-chip');
+        var found = target.closest('.km-option, .node, .keystone, .path-emblem, .preset-tab, .page-chip, .points-pill');
         if (!found) return null;
         if (found.style && found.style.display === 'none') return null;
         return found;

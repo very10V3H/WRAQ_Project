@@ -212,6 +212,10 @@ public class ServerPlayerTickEvent {
                 ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(inBattle,
                         fun.wraq.process.system.tower.Tower.playerIsChallengingTower(player) != -1), serverPlayer);
             }
+            if (changed && !inBattle && player.isAlive()
+                    && player.getPersistentData().getInt(StringUtils.MasteryPoint_Used) < MasteryData.expectedTotal(player.experienceLevel)) {
+                serverPlayer.sendSystemMessage(Component.literal("当前仍有未配置的精通点数，可以打开精通界面配置。"));
+            }
             if (player.tickCount % 6000 == 0) {
                 Smelt.checkIfAnyProgressFinished(player);
             }
@@ -354,7 +358,7 @@ public class ServerPlayerTickEvent {
                         data.putDouble("Xp", xpValue - needXpForLevelUp);
                         player.experienceProgress = (float) rate;
 
-                        // AI-Generated, 2026-10-18 精通系统：初始 70 点，70 级后每级 +1 点
+                        // AI-Generated, 2026-10-18 精通系统：初始 70 点，45 级后每级 +1 点
                         int masteryGained = MasteryData.onLevelUp(player, oldLevel, oldLevel + 1);
                         MasteryData.sync(serverPlayer);
                         if (masteryGained > 0) {

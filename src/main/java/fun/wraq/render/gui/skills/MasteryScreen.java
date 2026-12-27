@@ -362,7 +362,7 @@ public class MasteryScreen extends Screen {
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         graphics.fillGradient(0, 0, this.width, this.height, 0xAA7E9BB8, 0xCCB8CBDD);
-        drawPanel(graphics, mouseX, mouseY);
+        boolean overPoints = drawPanel(graphics, mouseX, mouseY);
 
         boolean modal = warningOpen || keystoneOpen || renameOpen;
         List<Component> pageNameTooltip = drawPageName(graphics,
@@ -374,7 +374,15 @@ public class MasteryScreen extends Screen {
         List<Component> tooltip = drawColumns(graphics,
                 modal ? Integer.MIN_VALUE : mouseX,
                 modal ? Integer.MIN_VALUE : mouseY);
-        if (pageTooltip != null) {
+        if (!modal && overPoints) {
+            tooltip = List.of(
+                    Component.literal("精通点数").withStyle(ChatFormatting.GOLD),
+                    Component.literal("总点数 = 70 + max(0, 玩家等级 − 45)"),
+                    Component.literal("45 级及以下有 70 点，之后每升 1 级增加 1 点。").withStyle(ChatFormatting.GRAY),
+                    Component.literal("可用点数 = 总点数 − 已用点数"),
+                    Component.literal(MasteryClientData.total + " − " + draftUsed() + " = " + draftAvailable())
+                            .withStyle(ChatFormatting.GOLD));
+        } else if (pageTooltip != null) {
             tooltip = pageTooltip;
         } else if (pageNameTooltip != null) {
             tooltip = pageNameTooltip;
@@ -426,7 +434,7 @@ public class MasteryScreen extends Screen {
         }
     }
 
-    private void drawPanel(GuiGraphics graphics, int mouseX, int mouseY) {
+    private boolean drawPanel(GuiGraphics graphics, int mouseX, int mouseY) {
         graphics.fill(panelX - 3, panelY - 3, panelX + panelW + 3, panelY + panelH + 3, 0x30000000);
         graphics.fillGradient(panelX, panelY, panelX + panelW, panelY + panelH, PANEL_TOP, PANEL_BOTTOM);
         border(graphics, panelX, panelY, panelX + panelW, panelY + panelH, PANEL_BORDER);
@@ -470,6 +478,7 @@ public class MasteryScreen extends Screen {
                 closeHovered ? 0xFFE25A55 : BUTTON_BORDER);
         drawCentered(graphics, "×", closeX + 9, closeY + 5,
                 closeHovered ? 0xFFB03A3A : TEXT);
+        return inRect(mouseX, mouseY, pillX, pillY, pillW, pillH);
     }
 
     private List<Component> drawPageName(GuiGraphics graphics, int mouseX, int mouseY) {
