@@ -26,6 +26,8 @@ import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.Ignited_Revenant_Entity;
+import fun.wraq.events.mob.instance.instances.dimension.NetherInstance;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -56,7 +58,7 @@ public class Tower {
 
     public static final String[] numToRoma = {"I", "II", "III", "IV", "V", "VI"};
     /*, "VII", "VIII", "IX", "X"*/
-    public static final int[] levelRequire = {20, 50, 80, 120, 160, 200};
+    public static final int[] levelRequire = {20, 40, 80, 120, 160, 200};
     /** 每次挑战召唤的波数（第 0 层按波次区分内容，其它层两波内容相同）。 */
     public static final int MOB_SUMMON_TIMES = 2;
 
@@ -167,8 +169,15 @@ public class Tower {
                             }
                         }
                     }
-                    // 第 0 层不使用塔的统一元素覆盖，保留怪物自身（控制器 / Boss）提供的元素；其它层不变。
-                    if (serialNum != 0) {
+                    if (serialNum == 1 && tower.currentPlayer != null) {
+                        for (Mob mob : tower.mobList) {
+                            if (mob instanceof Ignited_Revenant_Entity boss && boss.isAlive() && boss.tickCount % 20 == 0) {
+                                NetherInstance.fireBones(boss, List.of(tower.currentPlayer));
+                            }
+                        }
+                    }
+                    // 前两层使用野外怪物和领主自身的元素。
+                    if (serialNum >= 2) {
                         String[] elementType = {Element.life, Element.water, Element.fire,
                                 Element.stone, Element.ice, Element.lightning};
                         tower.mobList.forEach(mob -> {
@@ -250,6 +259,7 @@ public class Tower {
                         "本源回廊 - " + Tower.numToRoma[instanceList.indexOf(this)], CustomStyle.styleOfWorld, " 的 ",
                         stage + "★", CustomStyle.styleOfWorld, "挑战."));
         MainQuestHelper.recordTower(this.currentPlayer, index);
+        fun.wraq.process.system.compute.OriginCompute.towerScore(this.currentPlayer);
         AchievementManager.onTowerClear(this.currentPlayer, index);
         Guide.trigV2(currentPlayer, Guide.StageV2.CORRIDOR);
     }

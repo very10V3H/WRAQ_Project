@@ -8,7 +8,6 @@ import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.process.func.StableTierAttributeModifier;
 import fun.wraq.process.system.element.equipAndCurios.waterElement.WaterElementSword;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_1;
-import fun.wraq.process.system.tower.TowerMob;
 import fun.wraq.series.overworld.sakura.EarthMana.EarthPower;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.Mob;
@@ -71,7 +70,6 @@ public class  MobAttributes {
         double exDefence = 0;
         double rate = 1;
         // 固定
-        exDefence += TowerMob.mobDefenceUp(mob);
         exDefence += StableAttributesModifier.getModifierValue(mob, StableAttributesModifier.mobDefenceModifier);
         exDefence += StableTierAttributeModifier.getModifierValue(mob, StableTierAttributeModifier.mobDefence);
         CompoundTag data = mob.getPersistentData();
@@ -99,7 +97,6 @@ public class  MobAttributes {
         double exDefence = 0;
         double rate = 1;
         exDefence += defence * EarthPower.MobManaDefenceDecrease(mob); // 地蕴法术
-        exDefence += TowerMob.mobManaDefenceUp(mob);
         exDefence += StableTierAttributeModifier.getModifierValue(mob, StableTierAttributeModifier.manaDefence);
         exDefence += StableAttributesModifier.getModifierValue(mob, StableAttributesModifier.mobManaDefenceModifier);
         exDefence += StableTierAttributeModifier.getModifierValue(mob, StableTierAttributeModifier.mobManaDefence);

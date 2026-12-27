@@ -55,7 +55,12 @@ public class HuskSpawnController extends MobSpawnController {
 
     @Override
     public Mob setMobItem() {
-        Husk husk = new Husk(EntityType.HUSK, this.level);
+        return setMobItem(level);
+    }
+
+    @Override
+    protected Mob setMobItem(Level targetLevel) {
+        Husk husk = new Husk(EntityType.HUSK, targetLevel);
         Random random = new Random();
         int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         // 设置颜色与名称

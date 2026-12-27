@@ -406,7 +406,20 @@ public abstract class MobSpawnController {
      * @return 已设置好名称 / 属性 / 元素，尚未加入世界、也未加入 {@link #mobList} 的怪物
      */
     public Mob spawnMobAt(Vec3 pos, int xpLevel, double attributeRate) {
-        Mob mob = this.setMobItem();
+        return prepareSpawn(setMobItem(), pos, xpLevel, attributeRate);
+    }
+
+    // 跨维度副本只指定本次创建实体的世界，不修改野外控制器绑定的世界。
+    public Mob spawnMobAt(Level target, Vec3 pos) {
+        return prepareSpawn(setMobItem(target), pos, averageLevel, 1.0);
+    }
+
+    protected Mob setMobItem(Level target) {
+        if (target != level) throw new IllegalArgumentException("Controller requires its own level");
+        return setMobItem();
+    }
+
+    private Mob prepareSpawn(Mob mob, Vec3 pos, int xpLevel, double attributeRate) {
         makeEquipmentUnbreakable(mob);
         MobSpawn.setMobCustomName(mob, mobName, xpLevel);
         MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(mob), xpLevel);

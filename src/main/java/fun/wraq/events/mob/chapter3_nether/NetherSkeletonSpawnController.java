@@ -25,7 +25,7 @@ import java.util.Random;
 
 public class NetherSkeletonSpawnController extends MobSpawnController {
 
-    public static String mobName = "下界骷髅";
+    public static String mobName = "下界遗骸";
     private static NetherSkeletonSpawnController instance;
 
     public static NetherSkeletonSpawnController getInstance(Level world) {
@@ -48,7 +48,7 @@ public class NetherSkeletonSpawnController extends MobSpawnController {
 
     public NetherSkeletonSpawnController(List<Vec3> canSpawnPos, int boundaryUpX, int boundaryUpZ,
                                          int boundaryDownX, int boundaryDownZ, Level level, int averageLevel) {
-        super(Te.s("下界骷髅", CustomStyle.styleOfNether), canSpawnPos, boundaryUpX, boundaryUpZ, boundaryDownX, boundaryDownZ, level, averageLevel);
+        super(Te.s("下界遗骸", CustomStyle.styleOfNether), canSpawnPos, boundaryUpX, boundaryUpZ, boundaryDownX, boundaryDownZ, level, averageLevel);
     }
 
     @Override
@@ -58,7 +58,12 @@ public class NetherSkeletonSpawnController extends MobSpawnController {
 
     @Override
     public Mob setMobItem() {
-        Skeleton skeleton = new Skeleton(EntityType.SKELETON, this.level);
+        return setMobItem(level);
+    }
+
+    @Override
+    protected Mob setMobItem(Level targetLevel) {
+        Skeleton skeleton = new Skeleton(EntityType.SKELETON, targetLevel);
         Random random = new Random();
         int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         // 设置颜色与名称
@@ -87,6 +92,7 @@ public class NetherSkeletonSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.NETHER_SKELETON_SOUL.get(), 0.1));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.5));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.04));
+            add(ItemAndRate.ofExp(5, averageLevel));
         }};
     }
 

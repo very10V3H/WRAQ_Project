@@ -1,6 +1,13 @@
 package fun.wraq.process.system.tower;
 
-import fun.wraq.common.attribute.PlayerAttributes;
+import fun.wraq.events.mob.chapter1.LakeDrownSpawnController;
+import fun.wraq.events.mob.chapter2.HuskSpawnController;
+import fun.wraq.events.mob.chapter3_nether.MagmaSpawnController;
+import fun.wraq.events.mob.chapter3_nether.PiglinSpawnController;
+import fun.wraq.events.mob.chapter3_nether.NetherSkeletonSpawnController;
+import fun.wraq.events.mob.chapter3_nether.WitherSkeletonSpawnController;
+import fun.wraq.events.mob.instance.instances.dimension.NetherInstance;
+import net.minecraft.world.entity.monster.piglin.Piglin;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.events.mob.MobSpawn;
@@ -20,7 +27,6 @@ import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Skeleton;
-import net.minecraft.world.entity.monster.Stray;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -111,29 +117,35 @@ public class TowerMob {
         mob.getPersistentData().putBoolean(MobSpawn.TOWER_MOB_TAG, true);
     }
 
-    public static void summon2FloorMob(Level level, List<Mob> mobList, List<Vec3> posList) {
-        for (Vec3 pos : posList) {
-            Stray stray = new Stray(EntityType.STRAY, level);
-
-            Item helmet = ModItems.MOB_ARMOR_TOWER_2_FLOOR_HELMET.get();
-
-            MobSpawn.setMobCustomName(stray, helmet, Component.literal("本源碧水元素").withStyle(CustomStyle.styleOfWater));
-            stray.setItemSlot(EquipmentSlot.HEAD, helmet.getDefaultInstance());
-            stray.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_WATER_ELEMENT_CHEST.get().getDefaultInstance());
-            stray.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_WATER_ELEMENT_LEGGINGS.get().getDefaultInstance());
-            stray.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_WATER_ELEMENT_BOOTS.get().getDefaultInstance());
-            stray.setItemSlot(EquipmentSlot.MAINHAND, ModItems.WATER_ELEMENT_SCEPTRE.get().getDefaultInstance());
-
-            MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(stray), 120);
-            MobSpawn.MobBaseAttributes.setMobBaseAttributes(stray, 800, 70, 70, 0.4,
-                    4, 0.25, 20, 20, 180000, 0.35);
-
-            stray.setHealth(stray.getMaxHealth());
-
-            stray.moveTo(pos);
-            mobList.add(stray);
-            level.addFreshEntity(stray);
+    public static void summon2FloorMob(Level level, List<Mob> mobList, List<Vec3> points, int wave) {
+        if (wave == 1) {
+            spawnGroup(level, mobList, points.get(0), LakeDrownSpawnController.getInstance(level), 0);
+            spawnGroup(level, mobList, points.get(1), HuskSpawnController.getInstance(level), 0);
+            spawnGroup(level, mobList, points.get(2), MagmaSpawnController.getInstance(level), 0);
+            spawnGroup(level, mobList, points.get(3), PiglinSpawnController.getInstance(level), 0);
+        } else {
+            Vec3 center = points.get(0);
+            Mob boss = NetherInstance.getInstance().spawnBossAt(level, center, 1);
+            var element = NetherInstance.getInstance().getElementUnit();
+            fun.wraq.process.system.element.Element.provideElement(boss, element.type(), element.value());
+            addTowerMob(level, mobList, boss);
+            spawnGroup(level, mobList, center, NetherSkeletonSpawnController.getInstance(level), -2);
+            spawnGroup(level, mobList, center, WitherSkeletonSpawnController.getInstance(level), 2);
         }
+    }
+
+    private static void spawnGroup(Level level, List<Mob> mobs, Vec3 center, MobSpawnController controller, int z) {
+        for (int i = -1; i <= 1; i++) {
+            Mob mob = controller.spawnMobAt(level, center.add(2 * i, 0, z));
+            if (mob instanceof Piglin piglin) piglin.setImmuneToZombification(true);
+            addTowerMob(level, mobs, mob);
+        }
+    }
+
+    private static void addTowerMob(Level level, List<Mob> mobs, Mob mob) {
+        markTowerMob(mob);
+        level.addFreshEntity(mob);
+        mobs.add(mob);
     }
 
     public static void summon3FloorMob(Level level, List<Mob> mobList, List<Vec3> posList) {
@@ -243,22 +255,6 @@ public class TowerMob {
         }
     }
 
-    public static double mobDefenceUp(Mob mob) {
-        fun.wraq.process.system.tower.Tower tower = fun.wraq.process.system.tower.Tower.instanceList.get(1);
-        if (tower != null && tower.getMobList() != null && tower.getCurrentPlayer() != null) {
-            if (tower.getMobList().contains(mob)) return PlayerAttributes.defence(tower.getCurrentPlayer());
-        }
-        return 0;
-    }
-
-    public static double mobManaDefenceUp(Mob mob) {
-        fun.wraq.process.system.tower.Tower tower = fun.wraq.process.system.tower.Tower.instanceList.get(1);
-        if (tower != null && tower.getMobList() != null && tower.getCurrentPlayer() != null) {
-            if (tower.getMobList().contains(mob)) return PlayerAttributes.manaDefence(tower.getCurrentPlayer());
-        }
-        return 0;
-    }
-
     public static boolean playerIsChallenging2Floor(Player player) {
         fun.wraq.process.system.tower.Tower tower = fun.wraq.process.system.tower.Tower.instanceList.get(1);
         if (tower != null && tower.getCurrentPlayer() != null) {
@@ -306,7 +302,7 @@ public class TowerMob {
     public static void summonMob(int serialNum, Level level, List<Mob> mobList, List<Vec3> posList, int wave) {
         switch (serialNum) {
             case 0 -> summon1FloorMob(level, mobList, posList, wave);
-            case 1 -> summon2FloorMob(level, mobList, posList);
+            case 1 -> summon2FloorMob(level, mobList, posList, wave);
             case 2 -> summon3FloorMob(level, mobList, posList);
             case 3 -> summon4FloorMob(level, mobList, posList);
             case 4 -> summon5FloorMob(level, mobList, posList);

@@ -55,7 +55,12 @@ public class LakeDrownSpawnController extends MobSpawnController {
 
     @Override
     public Mob setMobItem() {
-        Drowned drowned = new Drowned(EntityType.DROWNED, this.level);
+        return setMobItem(level);
+    }
+
+    @Override
+    protected Mob setMobItem(Level targetLevel) {
+        Drowned drowned = new Drowned(EntityType.DROWNED, targetLevel);
         Random random = new Random();
         int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         Style style = CustomStyle.styleOfWater;

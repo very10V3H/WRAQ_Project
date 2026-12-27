@@ -41,7 +41,7 @@ public class PiglinSpawnController extends MobSpawnController {
                     new Vec3(519, 145, -411),
                     new Vec3(497, 146, -405)
             );
-            instance = new PiglinSpawnController(spawnPos, 569, -389, 481, -483, world, 80);
+            instance = new PiglinSpawnController(spawnPos, 569, -389, 481, -483, world, 40);
         }
         return instance;
     }
@@ -58,7 +58,12 @@ public class PiglinSpawnController extends MobSpawnController {
 
     @Override
     public Mob setMobItem() {
-        Piglin piglin = new Piglin(EntityType.PIGLIN, this.level);
+        return setMobItem(level);
+    }
+
+    @Override
+    protected Mob setMobItem(Level targetLevel) {
+        Piglin piglin = new Piglin(EntityType.PIGLIN, targetLevel);
         Random random = new Random();
         int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         // 设置颜色与名称
@@ -87,6 +92,7 @@ public class PiglinSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.PIGLIN_SOUL.get(), 0.1));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.5));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.04));
+            add(ItemAndRate.ofExp(5, averageLevel));
         }};
     }
 

@@ -39,7 +39,7 @@ public class WitherSkeletonSpawnController extends MobSpawnController {
                     new Vec3(379, 146, -419),
                     new Vec3(382, 147, -406)
             );
-            instance = new WitherSkeletonSpawnController(spawnPos, 398, -390, 318, -484, world, 80);
+            instance = new WitherSkeletonSpawnController(spawnPos, 398, -390, 318, -484, world, 40);
         }
         return instance;
     }
@@ -56,7 +56,12 @@ public class WitherSkeletonSpawnController extends MobSpawnController {
 
     @Override
     public Mob setMobItem() {
-        WitherSkeleton witherSkeleton = new WitherSkeleton(EntityType.WITHER_SKELETON, this.level);
+        return setMobItem(level);
+    }
+
+    @Override
+    protected Mob setMobItem(Level targetLevel) {
+        WitherSkeleton witherSkeleton = new WitherSkeleton(EntityType.WITHER_SKELETON, targetLevel);
         Random random = new Random();
         int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         // 设置颜色与名称
@@ -79,6 +84,7 @@ public class WitherSkeletonSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.WITHER_SKELETON_SOUL.get(), 0.1));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.5));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.04));
+            add(ItemAndRate.ofExp(5, averageLevel));
         }};
     }
 

@@ -38,7 +38,7 @@ public class MagmaSpawnController extends MobSpawnController {
                     new Vec3(536, 142, -374),
                     new Vec3(550, 143, -378)
             );
-            instance = new MagmaSpawnController(spawnPos, 627, -337, 502, -454, world, 80);
+            instance = new MagmaSpawnController(spawnPos, 627, -337, 502, -454, world, 40);
         }
         return instance;
     }
@@ -56,7 +56,12 @@ public class MagmaSpawnController extends MobSpawnController {
 
     @Override
     public Mob setMobItem() {
-        MagmaCube magmaCube = new MagmaCube(EntityType.MAGMA_CUBE, this.level);
+        return setMobItem(level);
+    }
+
+    @Override
+    protected Mob setMobItem(Level targetLevel) {
+        MagmaCube magmaCube = new MagmaCube(EntityType.MAGMA_CUBE, targetLevel);
         Random random = new Random();
         int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         // 设置颜色与名称
@@ -78,6 +83,7 @@ public class MagmaSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.MAGMA_SOUL.get(), 0.4));
             add(new ItemAndRate(ModItems.COPPER_COIN.get(), 3));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
+            add(ItemAndRate.ofExp(5, averageLevel));
         }};
     }
 

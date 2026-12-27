@@ -48,7 +48,11 @@ public class NetherInstance extends NoTeamInstance {
 
     @Override
     public MobAttributes getMainMobAttributes() {
-        double maxHealth = 12000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
+        return attributesFor(players.size());
+    }
+
+    private MobAttributes attributesFor(int playerCount) {
+        double maxHealth = 12000 * (1 + 0.75 * (Math.max(1, playerCount) - 1));
         return new MobAttributes(500, 70, 70, 0, 0, 0.2, 30, 0, maxHealth, 0.3);
     }
 
@@ -57,14 +61,21 @@ public class NetherInstance extends NoTeamInstance {
         return new Element.Unit(Element.fire, 3);
     }
 
-    @Override
-    public void summonModule(Level level) {
+    public Ignited_Revenant_Entity spawnBossAt(Level level, Vec3 position, int playerCount) {
         Ignited_Revenant_Entity entity = new Ignited_Revenant_Entity(ModEntities.IGNITED_REVENANT.get(), level);
         entity.setBaby(true);
         MobSpawn.setMobCustomName(entity, Component.literal("燃魂").withStyle(CustomStyle.styleOfPower), xpLevel);
         MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(entity), xpLevel);
-        applyBossAttributes(entity, "main", getMainMobAttributes());
-        entity.moveTo(pos);
+        applyBossAttributes(entity, "main", attributesFor(playerCount));
+        entity.setHealth(entity.getMaxHealth());
+        entity.moveTo(position);
+        MobSpawn.setCanNotAddSlowDownOrImprison(entity);
+        return entity;
+    }
+
+    @Override
+    public void summonModule(Level level) {
+        Ignited_Revenant_Entity entity = spawnBossAt(level, pos, players.size());
         level.addFreshEntity(entity);
         ServerBossEvent serverBossEvent = (ServerBossEvent) (new ServerBossEvent(entity.getDisplayName(),
                 BossEvent.BossBarColor.RED, BossEvent.BossBarOverlay.PROGRESS)).setDarkenScreen(true);
@@ -73,7 +84,6 @@ public class NetherInstance extends NoTeamInstance {
         });
         bossInfoList.add(serverBossEvent);
         mobList.add(entity);
-        MobSpawn.setCanNotAddSlowDownOrImprison(entity);
     }
 
     @Override
@@ -81,7 +91,11 @@ public class NetherInstance extends NoTeamInstance {
         if (mobList.isEmpty() || !(mobList.get(0) instanceof Ignited_Revenant_Entity boss)
                 || !boss.isAlive() || boss.level().isClientSide || (Tick.get() - spawnTick) % 20 != 0) return;
 
-        for (Player player : players) {
+        fireBones(boss, players);
+    }
+
+    public static void fireBones(Ignited_Revenant_Entity boss, Iterable<Player> targets) {
+        for (Player player : targets) {
             if (!(player instanceof ServerPlayer) || player.level() != boss.level() || !player.isAlive()
                     || player.isSpectator() || player.isCreative() || boss.distanceToSqr(player) <= 36) continue;
             Blazing_Bone_Entity bone = new Blazing_Bone_Entity(boss.level(), boss);
