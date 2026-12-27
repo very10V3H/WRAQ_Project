@@ -201,8 +201,6 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
                 || item instanceof ForgeEnhancePaper
                 || item instanceof ForgePaper
                 || item == GemItems.OPEN_SLOT.get()
-                || item == GemItems.OPEN_SLOT_GOLDEN.get()
-                || item == GemItems.OPEN_SLOT_DIAMOND.get()
                 || item == GemItems.DISMANTLE.get()) {
             return 3;
         }

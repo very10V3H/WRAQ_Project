@@ -206,7 +206,9 @@ public final class ItemSourceInfo {
 
         // 3. 获取途径（material_sources.json）
         for (String source : MaterialSourceData.get(item)) {
-            if (source.equals("在锻造台锻造获得") && !recipe.isEmpty()) {
+            if (!recipe.isEmpty() && (source.equals("在锻造台锻造获得")
+                    || ForgeEquipUtils.itemForgePlaceMap.getOrDefault(item, List.of()).stream()
+                    .anyMatch(place -> source.equals("在「" + place.getString() + "」锻造获得")))) {
                 continue;
             }
             lines.add(new Line(text("· " + source), null));

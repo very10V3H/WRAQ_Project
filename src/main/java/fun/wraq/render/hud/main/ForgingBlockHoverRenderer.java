@@ -59,7 +59,8 @@ public final class ForgingBlockHoverRenderer {
         }
 
         ForgeItem.Zone zone = ForgeEquipUtils.getZoneAt(
-                hitResult.getBlockPos().getX() + 0.5, hitResult.getBlockPos().getZ() + 0.5);
+                hitResult.getBlockPos().getX() + 0.5, hitResult.getBlockPos().getY() + 0.5,
+                hitResult.getBlockPos().getZ() + 0.5);
         Component zoneName = ForgeEquipUtils.getZoneName(zone);
         List<ItemStack> items = ForgeEquipUtils.getZoneItemList(zone);
         if (zone == null && items.isEmpty()) {

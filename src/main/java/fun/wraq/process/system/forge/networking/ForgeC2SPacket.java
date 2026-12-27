@@ -1,6 +1,7 @@
 package fun.wraq.process.system.forge.networking;
 
 import fun.wraq.items.forge.WraqForge;
+import fun.wraq.process.system.forge.ForgeEquipUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
@@ -38,6 +39,8 @@ public class ForgeC2SPacket {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             ServerPlayer serverPlayer = context.getSender();
+            if (serverPlayer == null || ForgeEquipUtils.getPlayerInZoneItemList(serverPlayer).stream()
+                    .noneMatch(stack -> stack.is(itemStack.getItem()))) return;
             try {
                 // 服务端会重新校验该锻造锤是否真的在玩家背包里，不能只信客户端
                 WraqForge.tryToForge(serverPlayer, itemStack.getItem(), hammer);
