@@ -1,5 +1,7 @@
 package fun.wraq.common.attribute;
 
+import fun.wraq.series.gems.EquipmentAmplifier;
+import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.datafixers.util.Either;
 import fun.wraq.common.Compute;
@@ -9,7 +11,6 @@ import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.forge.ForgeRandomEquip;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
-import fun.wraq.common.util.AttributeIcons;
 import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
@@ -21,9 +22,6 @@ import fun.wraq.render.gui.illustrate.Illustrate;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.render.toolTip.NewTooltip;
 import fun.wraq.render.toolTip.TraditionalTooltip;
-import fun.wraq.series.overworld.chapter2.blackForest.HuskSword;
-import fun.wraq.series.overworld.chapter2.sea.Sword.SeaSword;
-import fun.wraq.series.overworld.sakura.SakuraMob.SakuraSword;
 import fun.wraq.series.dragon.SilverDragonBloodWeapon;
 import fun.wraq.series.events.ForgePaper;
 import fun.wraq.series.events._7shade.SevenShadePiece;
@@ -71,29 +69,6 @@ public class BasicAttributeDescription {
         }
         if (event.getTooltipElements().size() < 5) {
             return;
-        }
-        // 被动数值行复用基础属性贴图，避免私用区字形被其他字体替换。
-        if (item instanceof SeaSword || item instanceof HuskSword || item instanceof SakuraSword) {
-            var elements = event.getTooltipElements();
-            for (int i = 0; i < elements.size(); i++) {
-                if (elements.get(i).left().orElse(null) instanceof Component line
-                        && !line.getSiblings().isEmpty()) {
-                    Component icon = line.getSiblings().get(0);
-                    if (!AttributeIcons.FONT.equals(icon.getStyle().getFont())) continue;
-                    ResourceLocation texture = switch (icon.getString()) {
-                        case AttributeIcons.SPEED -> TraditionalTooltip.movementSpeed;
-                        case AttributeIcons.DEFENCE -> TraditionalTooltip.defence;
-                        case AttributeIcons.ATTACK -> item instanceof SakuraSword
-                                ? TraditionalTooltip.commonDamageEnhance : TraditionalTooltip.attackDamage;
-                        case AttributeIcons.MANADAMAGE -> TraditionalTooltip.manaDamage;
-                        default -> null;
-                    };
-                    if (texture == null) continue;
-                    MutableComponent text = line.plainCopy().setStyle(line.getStyle());
-                    line.getSiblings().stream().skip(1).forEach(text::append);
-                    elements.set(i, Either.right(new NewTooltip.MyNewTooltip(text, texture)));
-                }
-            }
         }
         // 只读：没有 vmd tag 时使用临时空 tag，绝不写入物品
         CompoundTag data = ItemNbt.vmd(itemStack);
@@ -167,7 +142,7 @@ public class BasicAttributeDescription {
                         baseDamage = ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, Utils.manaDamage);
                     else if (item instanceof RandomCurios)
                         baseDamage = data.getDouble(StringUtils.RandomAttributes.manaDamage) * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.manaDamage);
-                    else baseDamage = data.getInt(StringUtils.RandomAttributes.manaDamage);
+                    else baseDamage = ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.manaDamage);
                 } else
                     baseDamage = ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.manaDamage);
 
@@ -177,7 +152,7 @@ public class BasicAttributeDescription {
                             append(Component.literal(" " + String.format("%.0f", baseDamage)).withStyle(ChatFormatting.WHITE)));
 
                     handleExBaseAttributeValue(itemStack, mutableComponent, Utils.manaDamage);
-                    handleForge(data, baseDamage, mutableComponent);
+                    handleForge(data, baseDamage, Utils.manaDamage, mutableComponent);
                     handleRandomAttributeRate(itemStack, StringUtils.RandomAttributes.manaDamage, mutableComponent);
 
                     index++;
@@ -202,6 +177,7 @@ public class BasicAttributeDescription {
                 String value = (adaptivePower > 0 ? "+" : "") + getDecimal(adaptivePower, 1);
                 MutableComponent component = Component.literal(" 适应之力 ").withStyle(style)
                         .append(Component.literal(value).withStyle(style));
+                handleForge(data, adaptivePower, Utils.adaptivePower, component);
                 index++;
                 event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(component,
                         spell ? TraditionalTooltip.manaDamage
@@ -250,6 +226,8 @@ public class BasicAttributeDescription {
                 else if (item instanceof RandomCurios)
                     manaDefence = data.getDouble(StringUtils.RandomAttributes.manaDefence) * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.manaDefence);
 
+                if (item instanceof ForgeRandomEquip && !Utils.manaDefence.containsKey(item))
+                    manaDefence = ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.manaDefence);
                 MutableComponent mutableComponent = Component.literal("");
                 if (manaDefence > 0) {
                     mutableComponent.append(Component.literal(" 魔法抗性").withStyle(ChatFormatting.BLUE).
@@ -260,7 +238,8 @@ public class BasicAttributeDescription {
                             "-" + getDecimal(-manaDefence, 1), ChatFormatting.RED));
                 }
 
-                handleForge(data, manaDefence, mutableComponent);
+                mutableComponent.append(EquipmentAmplifier.suffix(itemStack, Utils.manaDefence, Source.BASE, manaDefence, false));
+                handleForge(data, manaDefence, Utils.manaDefence, mutableComponent);
                 handleRandomAttributeRate(itemStack, StringUtils.RandomAttributes.manaDefence, mutableComponent);
 
                 index++;
@@ -715,7 +694,11 @@ public class BasicAttributeDescription {
 
         // 以下为新版宝石内容提示
         List<WraqGem> gemList = WraqGem.getEquipContainGemList(itemStack);
-        if (!gemList.isEmpty() || data.getInt("newSlot") > 0) {
+        int freeSockets = WraqGem.hasFreeSocket(data) ? 1 : 0;
+        if (WraqGem.lastOccupiedSocket(data) > WraqGem.MAX_SOCKETS) {
+            event.getTooltipElements().add(++index, Either.left(Te.s("旧孔宝石已停用，可在锻造台拆回", ChatFormatting.YELLOW)));
+        }
+        if (!gemList.isEmpty() || freeSockets > 0) {
             index ++;
             if (Screen.hasAltDown()) {
                 event.getTooltipElements().add(index++, Either.right(new TraditionalTooltip.MyTooltip(Component.literal("─").withStyle(ChatFormatting.WHITE).
@@ -747,7 +730,7 @@ public class BasicAttributeDescription {
                         index += wraqPassiveGem.getAdditionDescription().size();
                     }
                 }
-                for (int i = 0 ; i < data.getInt("newSlot") ; i ++) {
+                for (int i = 0 ; i < freeSockets ; i ++) {
                     event.getTooltipElements().add(index++, Either.right(new TraditionalTooltip.MyTooltip(Component.literal("「").withStyle(ChatFormatting.AQUA).
                             append(Component.literal(" ")).
                             append(Component.literal("」").withStyle(ChatFormatting.AQUA)).
@@ -760,7 +743,7 @@ public class BasicAttributeDescription {
                             append(Component.literal("◈").withStyle(wraqGem.getHoverStyle())).
                             append(Component.literal("」").withStyle(ChatFormatting.AQUA)));
                 }
-                for (int i = 0 ; i < data.getInt("newSlot") ; i ++) {
+                for (int i = 0 ; i < freeSockets ; i ++) {
                     component.append(Component.literal("「").withStyle(ChatFormatting.AQUA).
                             append(Component.literal(" ")).
                             append(Component.literal("」").withStyle(ChatFormatting.AQUA)));
@@ -900,18 +883,16 @@ public class BasicAttributeDescription {
                                 + getDecimal(value * (isPercent ? 100 : 1), decimalScale) + percent)
                         .withStyle(value > 0 ? ChatFormatting.WHITE : ChatFormatting.RED));
             }
+            mutableComponent.append(EquipmentAmplifier.suffix(itemStack, map, Source.BASE, value, isPercent));
             handleExBaseAttributeValue(itemStack, mutableComponent, map, decimalScale, isPercent);
             if (computeTier && value > 0) {
-                double exForgingValue = 0;
-                if (data.contains(StringUtils.ForgeLevel)) {
-                    exForgingValue = Compute.forgingValue(data, value);
-                }
+                double exForgingValue = Compute.forgingValue(data, value, map);
                 // 移动速度属性强化效能减半
                 if (map.equals(Utils.movementSpeedCommon)) {
                     exForgingValue /= 2;
                 }
                 if (exForgingValue != 0) {
-                    mutableComponent.append(Component.literal(" + " + getDecimal(exForgingValue * (isPercent ? 100 : 1), decimalScale) + percent).withStyle(forgeValueStyle)).
+                    mutableComponent.append(Component.literal(" + " + forgeNumber(exForgingValue * (isPercent ? 100 : 1)) + percent).withStyle(forgeValueStyle)).
                             append(Component.literal("⮅").withStyle(CustomStyle.styleOfPower));
                 }
             }
@@ -965,14 +946,12 @@ public class BasicAttributeDescription {
                                         + (isPercent ? "%" : ""))
                                 .withStyle(totalValue > 0 ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.RED)));
             }
+            mutableComponent.append(EquipmentAmplifier.suffix(itemStack, map, Source.BASE, totalValue, isPercent));
             if (acceptForge) {
-                double exForgingValue = 0;
-                if (data.contains(StringUtils.ForgeLevel)) {
-                    exForgingValue = Compute.forgingValue(data, totalValue);
-                }
+                double exForgingValue = Compute.forgingValue(data, totalValue, map);
 
                 if (exForgingValue != 0) {
-                    mutableComponent.append(Component.literal(" + " + String.format("%.0f", exForgingValue)).withStyle(forgeValueStyle)).
+                    mutableComponent.append(Component.literal(" + " + forgeNumber(exForgingValue * (isPercent ? 100 : 1)) + (isPercent ? "%" : "")).withStyle(forgeValueStyle)).
                             append(Component.literal("⮅").withStyle(CustomStyle.styleOfPower));
                 }
             }
@@ -1056,18 +1035,16 @@ public class BasicAttributeDescription {
         }
     }
 
-    private static void handleForge(CompoundTag data, double baseValue, MutableComponent mutableComponent) {
-        double exDamageForging = 0;
-        if (data.contains(StringUtils.ForgeLevel)) {
-            exDamageForging = Compute.forgingValue(data, baseValue);
+    private static void handleForge(CompoundTag data, double baseValue, Map<Item, Double> map,
+                                    MutableComponent mutableComponent) {
+        double extra = Compute.forgingValue(data, baseValue, map);
+        if (extra > 0) {
+            mutableComponent.append(Te.s(" + " + forgeNumber(extra), ChatFormatting.YELLOW, "⮅", CustomStyle.styleOfPower));
         }
-        if (exDamageForging > 0) {
-            mutableComponent.append(Te.s(" + " + String.format("%.0f", exDamageForging), ChatFormatting.YELLOW,
-                    "(", CustomStyle.styleOfMoon,
-                    String.format("%.0f%%", Compute.getForgingValueRate(data) * 100), ChatFormatting.YELLOW,
-                    ")", CustomStyle.styleOfMoon,
-                    "⮅", CustomStyle.styleOfPower));
-        }
+    }
+
+    private static String forgeNumber(double value) {
+        return BigDecimal.valueOf(value).setScale(3, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
     private static String critTooltipPercent(Item item, CompoundTag data, String key, Double base, String format) {

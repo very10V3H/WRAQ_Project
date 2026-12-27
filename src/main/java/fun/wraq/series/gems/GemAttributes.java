@@ -37,7 +37,7 @@ public class GemAttributes {
 
     public static double getGemsAttributeModifier(CompoundTag data, Map<Item, Double> map) {
         double value = 0;
-        for (int i = 1; i <= 3; i++) {
+        for (int i = 1; i <= WraqGem.MAX_SOCKETS; i++) {
             if (data.contains("newGems" + i)) {
                 String gemName = data.getString("newGems" + i);
                 ItemStack gem = null;

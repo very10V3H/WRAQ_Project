@@ -118,7 +118,7 @@ public abstract class WraqPassiveEquip extends PickaxeItem {
                             if (map.equals(Utils.attackDamage)
                                     || map.equals(Utils.manaDamage)
                                     || map.equals(Utils.maxHealth)) {
-                                computeValue += Compute.forgingValue(equip, baseValue);
+                                computeValue += Compute.forgingValue(equip, baseValue, map);
                             }
                             computeValue *= wraqMainHandOrPassiveEquip.rate();
                             value += computeValue;

@@ -112,6 +112,7 @@ public class NetherInstance extends NoTeamInstance {
                 new ItemAndRate(ModItems.NETHER_QUARTZ.get(), 2),
                 new ItemAndRate(ModItems.NETHER_IMPRINT.get(), 0.25),
                 new ItemAndRate(ModItems.RUBY.get(), 2),
+                new ItemAndRate(ModItems.FADING_EMBER.get(), 0.10),
                 new ItemAndRate(ModItems.REVENANT_GOLDEN_HELMET.get(), 0.02),
                 new ItemAndRate(ModItems.NETHER_HAND.get(), 0.16),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),

@@ -1,11 +1,15 @@
 package fun.wraq.process.func;
 
+import fun.wraq.series.gems.EquipmentAmplifier;
+import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.process.system.buff.BuffSystem;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import fun.wraq.common.util.Utils;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -67,6 +71,19 @@ public record StableAttributesModifier(String tag, double value, int stopTick) {
             modifierMap.put(entity, new ArrayList<>());
         }
         return modifierMap.get(entity);
+    }
+
+    /** Snapshot the source equipment when applying or refreshing a timed passive. */
+    public static void addEquipmentModifier(Player player, ItemStack source,
+                                            Map<LivingEntity, List<StableAttributesModifier>> modifiers,
+                                            String tag, double value, int stopTick) {
+        Map<Item, Double> attribute = null;
+        if (modifiers == playerDefenceModifier) attribute = Utils.defence;
+        if (modifiers == playerManaDefenceModifier) attribute = Utils.manaDefence;
+        if (modifiers == playerPercentDefenceModifier) attribute = Utils.percentDefenceEnhance;
+        if (modifiers == playerPercentManaDefenceModifier) attribute = Utils.percentManaDefenceEnhance;
+        double adjusted = attribute == null ? value : EquipmentAmplifier.apply(source, attribute, Source.PASSIVE, value);
+        addM(player, modifiers, tag, adjusted, stopTick);
     }
 
     public static void addAttributeModifier(LivingEntity entity, Map<LivingEntity, List<StableAttributesModifier>> modifierMap,

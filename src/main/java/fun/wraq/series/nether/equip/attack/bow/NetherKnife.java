@@ -34,7 +34,7 @@ public class NetherKnife extends WraqOffHandItem implements OnShootArrowEquip, A
     private final int tier;
     public NetherKnife(Properties properties, Component type, int tier) {
         super(properties, type);
-        Utils.attackDamage.put(this, 80d);
+        Utils.attackDamage.put(this, 20d);
         Utils.critDamage.put(this, 0.05);
         Utils.expUp.put(this, 0.8);
         Utils.levelRequire.put(this, 40);
@@ -100,7 +100,7 @@ public class NetherKnife extends WraqOffHandItem implements OnShootArrowEquip, A
             );
         }
         return List.of(
-                new ItemStack(ModItems.NETHER_KNIFE.get(), 1),
+                new ItemStack(this, 1),
                 new ItemStack(ModItems.COMPLETE_GEM.get(), 8),
                 new ItemStack(ModItems.REPUTATION_MEDAL.get(), 8)
         );

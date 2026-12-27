@@ -316,16 +316,7 @@ public class InventoryOperation {
     }
 
     public static List<ItemStack> getAllEquipSlotItems(Player player) {
-        List<ItemStack> list = new ArrayList<>(getArmors(player));
-        // AI-Generated, 2026-11-29: 八槽装备新增 3 个独立装备槽
-        list.addAll(EquipBagStorage.getStacks(player));
-        if (Utils.mainHandTag.containsKey(player.getMainHandItem().getItem())) {
-            list.add(player.getMainHandItem());
-        }
-        // AI-Generated, 2026-11-29: 副手槽可放任意 Wraq 装备（含盔甲/武器），非空且为 Wraq 装备即计入属性
-        ItemStack offHandItem = player.getOffhandItem();
-        if (!offHandItem.isEmpty() && EquipBagRules.isWraqEquipment(offHandItem)) list.add(offHandItem);
-        return list;
+        return fun.wraq.common.attribute.PlayerAttributes.getAllEquipSlotItems(player);
     }
 
     /**

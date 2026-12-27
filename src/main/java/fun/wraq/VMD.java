@@ -463,8 +463,6 @@ public class VMD {
             event.accept(GemItems.DISMANTLE.get().getDefaultInstance());
             event.accept(ModItems.FORGE_TEMPLATE.get().getDefaultInstance());
             event.accept(GemItems.OPEN_SLOT.get().getDefaultInstance());
-            event.accept(GemItems.OPEN_SLOT_GOLDEN.get().getDefaultInstance());
-            event.accept(GemItems.OPEN_SLOT_DIAMOND.get().getDefaultInstance());
         }
         if (event.getTabKey().equals(ModCreativeModeTab.MONEYANDMISSION_TAB.getKey())) {
             event.accept(ModItems.PICK_UPGRADE_PAPER.get().getDefaultInstance());

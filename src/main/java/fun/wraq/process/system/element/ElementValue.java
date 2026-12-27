@@ -5,7 +5,6 @@ import fun.wraq.common.equip.WraqCurios;
 import fun.wraq.common.impl.inslot.InCuriosOrEquipSlotAttributesModify;
 import fun.wraq.common.util.Utils;
 import fun.wraq.customized.uniform.element.*;
-import fun.wraq.events.mob.instance.item.RevenantGoldenHelmet;
 import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.process.system.element.equipAndCurios.fireElement.FireElementSword;
 import fun.wraq.process.system.element.equipAndCurios.waterElement.WaterElementSword;
@@ -96,7 +95,6 @@ public class ElementValue {
         value += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerFireElementStrength);
         // 百分比分割线
         double enhanceRate = 0;
-        enhanceRate += RevenantGoldenHelmet.getFireElementValueEnhanceRate(player);
         enhanceRate += FireCurios0.getFireElementValueEnhance(player);
         value *= (1 + enhanceRate);
         value *= (1 + MySeason.getCurrentSeasonElementEffect(Element.fire));

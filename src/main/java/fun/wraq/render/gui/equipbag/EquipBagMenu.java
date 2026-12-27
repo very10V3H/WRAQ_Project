@@ -96,7 +96,7 @@ public class EquipBagMenu extends CuriosContainerV2 {
             return ItemStack.EMPTY;
         }
         Slot slot = this.slots.get(index);
-        if (slot == null || !slot.hasItem()) {
+        if (slot == null || !slot.hasItem() || !slot.mayPickup(playerIn)) {
             return ItemStack.EMPTY;
         }
         ItemStack stack = slot.getItem();
@@ -144,7 +144,7 @@ public class EquipBagMenu extends CuriosContainerV2 {
     }
 
     /**
-     * 玩家背包 Shift 点击：依次尝试对应四甲槽、副手槽、新增三槽、Curios 饰品槽，最后在背包内换位。
+     * 玩家背包 Shift 点击：依次尝试对应四甲槽、副手槽、其余空装备槽、Curios 饰品槽，最后在背包内换位。
      */
     private boolean quickMoveFromInventory(ItemStack stack, int fromIndex) {
         EquipmentSlot equip = LivingEntity.getEquipmentSlotForItem(stack);
@@ -157,13 +157,14 @@ public class EquipBagMenu extends CuriosContainerV2 {
             }
         }
         if (EquipBagRules.isWraqEquipment(stack)) {
+            if (fun.wraq.process.system.equipbag.EquipmentLock.blocked(player)) return false;
             if (equip == EquipmentSlot.OFFHAND && !this.slots.get(45).hasItem()
                     && this.slots.get(45).mayPlace(stack)
                     && this.moveItemStackTo(stack, 45, 46, false)) {
                 return true;
             }
-            for (int i = this.getEquipBagSlotStart(); i < this.slots.size(); i++) {
-                Slot target = this.slots.get(i);
+            for (int i = 0; i < this.slots.size(); i++) {
+                if (!(this.slots.get(i) instanceof EquipBagSlot target)) continue;
                 if (!target.hasItem() && target.mayPlace(stack)
                         && this.moveItemStackTo(stack, i, i + 1, false)) {
                     return true;

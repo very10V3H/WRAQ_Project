@@ -30,7 +30,10 @@ public class HurtEvent {
                     double damage = event.getAmount();
                     double damageAfterComputeShield = Shield.decreasePlayerShield(player, damage);
                     if (damageAfterComputeShield > 0) {
-                        player.setHealth((float) (player.getHealth() - damageAfterComputeShield));
+                        float previousHealth = player.getHealth();
+                        player.setHealth((float) (previousHealth - damageAfterComputeShield));
+                        fun.wraq.series.overworld.chapter2.lavender.LavenderBracelet.recordDamage(
+                                player, previousHealth - player.getHealth());
                     }
                     event.setCanceled(true);
                 }

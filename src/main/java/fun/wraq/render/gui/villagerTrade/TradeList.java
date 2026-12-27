@@ -495,8 +495,6 @@ public class TradeList {
     public static void forgeMaster() {
         ItemStack[] itemStacks = {
                 GemItems.OPEN_SLOT.get().getDefaultInstance(),
-                GemItems.OPEN_SLOT_GOLDEN.get().getDefaultInstance(),
-                GemItems.OPEN_SLOT_DIAMOND.get().getDefaultInstance(),
                 new ItemStack(ModItems.MINE_SOUL_1.get(), 16),
                 ModItems.FORGING_STONE_0.get().getDefaultInstance(),
                 ModItems.FORGING_STONE_1.get().getDefaultInstance(),
@@ -520,56 +518,50 @@ public class TradeList {
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 16));
                 }});
                 case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.REFINED_PIECE.get(), 16));
-                }});
-                case 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.REFINED_PIECE.get(), 64));
-                }});
-                case 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.MINE_SOUL.get(), 16));
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 1));
                 }});
-                case 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 2));
                 }});
-                case 5 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(Items.DIAMOND, 4));
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 4));
                     add(new ItemStack(ModItems.FORGING_STONE_0.get(), 1));
                 }});
-                case 6 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(Items.EMERALD, 4));
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 4));
                     add(new ItemStack(ModItems.FORGING_STONE_0.get(), 1));
                 }});
-                case 7 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 5 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(Items.REDSTONE, 16));
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 4));
                     add(new ItemStack(ModItems.FORGING_STONE_0.get(), 1));
                 }});
-                case 8 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 6 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(Items.LAPIS_LAZULI, 16));
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 4));
                     add(new ItemStack(ModItems.FORGING_STONE_0.get(), 1));
                 }});
-                case 9 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 7 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.NETHER_QUARTZ.get(), 32));
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 8));
                     add(new ItemStack(ModItems.FORGING_STONE_1.get(), 1));
                 }});
-                case 10 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 8 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 8));
                 }});
-                case 11 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 9 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 1));
                 }});
-                case 12 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 10 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 4));
                 }});
-                case 13 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 11 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.WORLD_SOUL_2.get(), 16));
                 }});
-                case 14 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 12 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 4));
                 }});
             }
@@ -876,7 +868,6 @@ public class TradeList {
     public static void NetherBow() {
         ItemStack[] itemStacks = {
                 ModItems.QUARTZ_RUNE.get().getDefaultInstance(),
-                ModItems.NETHER_BOW.get().getDefaultInstance(),
         };
         List<ItemStack> contentList = new ArrayList<>();
         Collections.addAll(contentList, itemStacks);
@@ -887,10 +878,6 @@ public class TradeList {
                 case 0 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.MANA_BALANCE_EMPTY.get(), 25));
                     add(new ItemStack(ModItems.QUARTZ_SOUL.get(), 5));
-                }});
-                case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.NETHER_BOW.get(), 1));
-                    add(new ItemStack(ModItems.QUARTZ_RUNE.get(), 1));
                 }});
             }
         }
@@ -918,11 +905,7 @@ public class TradeList {
     public static void NetherWeapon() {
         ItemStack[] itemStacks = {
                 ModItems.NETHER_RUNE.get().getDefaultInstance(),
-                ModItems.MANA_SWORD.get().getDefaultInstance(),
                 ModItems.QUARTZ_RUNE.get().getDefaultInstance(),
-                ModItems.QUARTZ_SWORD.get().getDefaultInstance(),
-                ModItems.NETHER_POWER.get().getDefaultInstance(),
-                ModItems.QUARTZ_SABRE.get().getDefaultInstance(),
         };
         List<ItemStack> contentList = new ArrayList<>();
         Collections.addAll(contentList, itemStacks);
@@ -935,24 +918,8 @@ public class TradeList {
                     add(new ItemStack(ModItems.NETHER_SOUL.get(), 5));
                 }});
                 case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.NETHER_RUNE.get(), 2));
-                    add(new ItemStack(ModItems.NETHER_SWORD_MODEL.get(), 1));
-                }});
-                case 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.MANA_BALANCE_EMPTY.get(), 25));
                     add(new ItemStack(ModItems.QUARTZ_SOUL.get(), 5));
-                }});
-                case 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.MANA_BALANCE_EMPTY.get(), 10));
-                    add(new ItemStack(ModItems.NETHER_SOUL.get(), 5));
-                }});
-                case 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.QUARTZ_RUNE.get(), 10));
-                    add(new ItemStack(ModItems.NETHER_RUNE.get(), 5));
-                }});
-                case 5 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.QUARTZ_RUNE.get(), 64));
-                    add(new ItemStack(ModItems.NETHER_SABRE_MODEL.get(), 64));
                 }});
 
             }
@@ -1318,7 +1285,6 @@ public class TradeList {
 
     public static void ManaBook() {
         ItemStack[] itemStacks = {
-                new ItemStack(ModItems.WITHER_BOOK.get(), 1),
                 new ItemStack(ModItems.EARTH_BOOK.get(), 1),
                 new ItemStack(ModItems.EARTH_BOOK.get(), 1),
                 new ItemStack(ModItems.EARTH_BOOK.get(), 1),
@@ -1337,46 +1303,42 @@ public class TradeList {
         for (int i = 0; i < itemStacks.length; i++) {
             switch (i) {
                 case 0 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.WITHER_RUNE.get(), 5));
-                    add(new ItemStack(ModItems.EVOKER_BOOK_0.get(), 1));
-                }});
-                case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.EARTH_MANA_RUNE.get(), 12));
                     add(new ItemStack(ModItems.WITHER_BOOK.get(), 1));
                 }});
-                case 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.EARTH_MANA_RUNE.get(), 4));
                     add(new ItemStack(ModItems.ICE_BOOK.get(), 1));
                 }});
-                case 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.EARTH_MANA_RUNE.get(), 4));
                     add(new ItemStack(ModItems.GOLDEN_BOOK.get(), 1));
                 }});
-                case 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.ICE_HEART.get(), 4));
                     add(new ItemStack(ModItems.EVOKER_BOOK_0.get(), 1));
                 }});
-                case 5 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.ICE_HEART.get(), 4));
                     add(new ItemStack(ModItems.WITHER_BOOK.get(), 1));
+                }});
+                case 5 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                    add(new ItemStack(ModItems.ICE_HEART.get(), 4));
+                    add(new ItemStack(ModItems.EARTH_BOOK.get(), 1));
                 }});
                 case 6 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.ICE_HEART.get(), 4));
-                    add(new ItemStack(ModItems.EARTH_BOOK.get(), 1));
-                }});
-                case 7 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.ICE_HEART.get(), 4));
                     add(new ItemStack(ModItems.GOLDEN_BOOK.get(), 1));
                 }});
-                case 8 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 7 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLDEN_SHEET.get(), 4));
                     add(new ItemStack(ModItems.WITHER_BOOK.get(), 1));
                 }});
-                case 9 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 8 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLDEN_SHEET.get(), 1));
                     add(new ItemStack(ModItems.EARTH_BOOK.get(), 1));
                 }});
-                case 10 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 9 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLDEN_SHEET.get(), 1));
                     add(new ItemStack(ModItems.ICE_BOOK.get(), 1));
                 }});

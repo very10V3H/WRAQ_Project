@@ -314,14 +314,19 @@ public class Compute {
         TooltipUtil.DescriptionActive(components, name);
     }
 
-    public static double forgingValue(ItemStack itemStack, double baseValue) {
-        if (itemStack.getTagElement(Utils.MOD_ID) == null) return 0;
-        return forgingValue(itemStack.getOrCreateTagElement(Utils.MOD_ID), baseValue);
+    public static double forgingValue(ItemStack stack, double baseValue, Map<Item, Double> attribute) {
+        return forgingValue(stack.getTagElement(Utils.MOD_ID), baseValue, attribute);
     }
 
-    public static double forgingValue(CompoundTag data, double baseValue) {
-        int forgingLevel = getForgingLevel(data);
-        return baseValue * getForgingValueRate(forgingLevel);
+    /** Only an existing positive base stat receives flat points. Percentage tiers use the original base. */
+    public static double forgingValue(CompoundTag data, double baseValue, Map<Item, Double> attribute) {
+        if (data == null || baseValue <= 0) return 0;
+        int level = Math.max(0, getForgingLevel(data));
+        int points = 0;
+        if (attribute == Utils.maxHealth) points = 20;
+        else if (attribute == Utils.attackDamage || attribute == Utils.manaDamage
+                || attribute == Utils.defence || attribute == Utils.manaDefence) points = 2;
+        return points * Math.min(level, 10) + baseValue * getForgingValueRate(level);
     }
 
     public static double getForgingValueRate(CompoundTag data) {
@@ -339,19 +344,10 @@ public class Compute {
     }
 
     public static double getForgingValueRate(int forgingLevel) {
-        double baseValueUnder10 = 0.01;
-        double baseValueUnder20 = 0.015;
-        double baseValueUnder24 = 0.02;
-        double baseValueUpper24 = 0.03;
-        if (forgingLevel <= 10) {
-            return baseValueUnder10 * forgingLevel;
-        } else if (forgingLevel <= 20) {
-            return baseValueUnder20 * (forgingLevel - 10) + 10 * baseValueUnder10;
-        } else if (forgingLevel <= 24) {
-            return baseValueUnder24 * (forgingLevel - 20) + 10 * baseValueUnder10 + 10 * baseValueUnder20;
-        } else {
-            return baseValueUpper24 * (forgingLevel - 24) + 10 * baseValueUnder10 + 10 * baseValueUnder20 + 4 * baseValueUnder24;
-        }
+        if (forgingLevel <= 10) return 0;
+        if (forgingLevel <= 20) return (forgingLevel - 10) * 0.01;
+        if (forgingLevel <= 24) return 0.10 + (forgingLevel - 20) * 0.015;
+        return 0.16 + (forgingLevel - 24) * 0.02;
     }
 
     public static double EntropyRate(int EntropyLevel) {

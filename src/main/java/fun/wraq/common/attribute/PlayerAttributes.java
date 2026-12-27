@@ -1,5 +1,7 @@
 package fun.wraq.common.attribute;
 
+import fun.wraq.series.gems.EquipmentAmplifier;
+import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.*;
 import fun.wraq.common.fast.Name;
@@ -544,9 +546,6 @@ public class PlayerAttributes {
 
         if (data.getInt(StringUtils.PlainSwordActive.PlainSceptre) > TickCount) exDefence += 1;
 
-        if (Utils.MineShieldEffect.containsKey(player) && Utils.MineShieldEffect.get(player) > TickCount) {
-            exDefence += player.experienceLevel;
-        }
 
         if (Utils.MeteoriteDefenceMap.containsKey(player) && Utils.MeteoriteDefenceTimeMap.get(player) > TickCount) {
             exDefence += Utils.MeteoriteDefenceMap.get(player) * 0.01;
@@ -580,6 +579,7 @@ public class PlayerAttributes {
         exRate += AlchemyPlayerData.getEnhanceRate(player, Utils.defence);
         exRate += InCuriosOrEquipSlotAttributesModify.getAttributes(player, Utils.percentDefenceEnhance);
         exRate += computeAllEquipSlotBaseAttributeValue(player, Utils.percentDefenceEnhance, false);
+        exRate += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.percentDefenceEnhance);
         // 精通：百分比双抗 + 受控时双抗
         exRate += MasteryCombat.percentDefenses(player);
         totalDefence *= (1 + exRate);
@@ -1080,6 +1080,7 @@ public class PlayerAttributes {
 
         // 计算线性等级强度装备数值
         baseDefence += computeAllEquipSlotBaseAttributeValue(player, Utils.manaDefence, true);
+        baseDefence += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.manaDefence);
         baseDefence += computeAllEquipSlotXpLevelAttributeValue(player, Utils.xpLevelManaDefence, false);
         baseDefence += WraqCurios.CuriosAttribute.attributeValue(player, Utils.xpLevelManaDefence,
                 StringUtils.RandomAttributes.xpLevelManaDefence) * player.experienceLevel;
@@ -1122,6 +1123,7 @@ public class PlayerAttributes {
         exRate += AlchemyPlayerData.getEnhanceRate(player, Utils.manaDefence);
         exRate += InCuriosOrEquipSlotAttributesModify.getAttributes(player, Utils.percentManaDefenceEnhance);
         exRate += computeAllEquipSlotBaseAttributeValue(player, Utils.percentManaDefenceEnhance, false);
+        exRate += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.percentManaDefenceEnhance);
         // 精通：百分比双抗 + 受控时双抗
         exRate += MasteryCombat.percentDefenses(player);
 
@@ -1358,80 +1360,32 @@ public class PlayerAttributes {
     }
 
     public static double handleArmorRandomAttribute(Player player, String attributeType) {
-        double value = 0;
-        ItemStack helmet = player.getItemBySlot(EquipmentSlot.HEAD);
-        ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
-        ItemStack leggings = player.getItemBySlot(EquipmentSlot.LEGS);
-        ItemStack boots = player.getItemBySlot(EquipmentSlot.FEET);
-        CompoundTag helmetTag = ItemNbt.vmd(helmet);
-        CompoundTag chestTag = ItemNbt.vmd(chest);
-        CompoundTag leggingsTag = ItemNbt.vmd(leggings);
-        CompoundTag bootsTag = ItemNbt.vmd(boots);
-        if (helmetTag != null && helmetTag.contains(attributeType)) {
-            double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, helmet, attributeType);
-            value += baseValue;
-            if (helmetTag.contains("Forging"))
-                value += Compute.forgingValue(helmet, baseValue);
+        double total = 0;
+        for (ItemStack stack : getAllEquipSlotItems(player)) {
+            if (stack != player.getMainHandItem()) total += randomValue(player, stack, attributeType);
+        }
+        return total;
+    }
 
-        }
-        if (chestTag != null && chestTag.contains(attributeType)) {
-            double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, chest, attributeType);
-            value += baseValue;
-            if (chestTag.contains("Forging"))
-                value += Compute.forgingValue(chest, baseValue);
-        }
-        if (leggingsTag != null && leggingsTag.contains(attributeType)) {
-            double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, leggings, attributeType);
-            value += baseValue;
-            if (leggingsTag.contains("Forging"))
-                value += Compute.forgingValue(leggings, baseValue);
-        }
-        if (bootsTag != null && bootsTag.contains(attributeType)) {
-            double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, boots, attributeType);
-            value += baseValue;
-            if (bootsTag.contains("Forging"))
-                value += Compute.forgingValue(boots, baseValue);
-        }
-        // AI-Generated, 2026-11-29: 八槽装备新增 3 个独立装备槽，随机属性同样生效
-        for (ItemStack stack : EquipBagStorage.getStacks(player)) {
-            if (stack.isEmpty()) {
-                continue;
-            }
-            CompoundTag tag = ItemNbt.vmd(stack);
-            if (tag != null && tag.contains(attributeType)) {
-                double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, stack, attributeType);
-                value += baseValue;
-                if (tag.contains("Forging"))
-                    value += Compute.forgingValue(stack, baseValue);
-            }
-        }
-        // AI-Generated, 2026-11-29: 副手槽改为可放任意 Wraq 装备，其随机属性同样生效
-        ItemStack offHand = player.getItemBySlot(EquipmentSlot.OFFHAND);
-        if (!offHand.isEmpty() && EquipBagRules.isWraqEquipment(offHand)) {
-            CompoundTag offHandTag = offHand.getOrCreateTagElement(Utils.MOD_ID);
-            if (offHandTag.contains(attributeType)) {
-                double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, offHand, attributeType);
-                value += baseValue;
-                if (offHandTag.contains("Forging"))
-                    value += Compute.forgingValue(offHand, baseValue);
-            }
-        }
-        return value;
+    private static double randomValue(Player player, ItemStack stack, String key) {
+        CompoundTag data = ItemNbt.vmd(stack);
+        if (data == null || !data.contains(key)) return 0;
+        double base = ForgeEquipUtils.getRandomEquipBaseValue(player, stack, key);
+        Map<Item, Double> map = null;
+        if (key.equals(StringUtils.RandomAttributes.defence)) map = Utils.defence;
+        if (key.equals(StringUtils.RandomAttributes.manaDefence)) map = Utils.manaDefence;
+        if (key.equals(StringUtils.RandomAttributes.percentDefenceEnhance)) map = Utils.percentDefenceEnhance;
+        if (key.equals(StringUtils.RandomAttributes.percentManaDefenceEnhance)) map = Utils.percentManaDefenceEnhance;
+        if (key.equals(StringUtils.RandomAttributes.attackDamage)) map = Utils.attackDamage;
+        if (key.equals(StringUtils.RandomAttributes.manaDamage)) map = Utils.manaDamage;
+        if (key.equals(StringUtils.RandomAttributes.maxHealth)) map = Utils.maxHealth;
+        double extra = Compute.forgingValue(data, base, map);
+        return extra + (map == null ? base : EquipmentAmplifier.apply(stack, map, Source.BASE, base));
     }
 
     public static double handleMainHandRandomAttribute(Player player, String attributeType) {
-        double value = 0;
-        ItemStack mainHand = player.getItemInHand(InteractionHand.MAIN_HAND);
-        if (mainHand.getItem() instanceof WraqMainHandEquip && mainHand.getTagElement(Utils.MOD_ID) != null) {
-            CompoundTag tag = mainHand.getOrCreateTagElement(Utils.MOD_ID);
-            if (tag.contains(attributeType)) {
-                double baseValue = ForgeEquipUtils.getRandomEquipBaseValue(player, mainHand, attributeType);
-                value += baseValue;
-                if (tag.contains("Forging"))
-                    value += Compute.forgingValue(mainHand, baseValue);
-            }
-        }
-        return value;
+        ItemStack hand = player.getMainHandItem();
+        return hand.getItem() instanceof WraqMainHandEquip ? randomValue(player, hand, attributeType) : 0;
     }
 
     public static double handleAllEquipRandomAttribute(Player player, String attributeType) {
@@ -1468,10 +1422,12 @@ public class PlayerAttributes {
                 player.getItemBySlot(EquipmentSlot.CHEST), player.getItemBySlot(EquipmentSlot.LEGS),
                 player.getItemBySlot(EquipmentSlot.FEET)));
         list.addAll(EquipBagStorage.getStacks(player));
-        if (Utils.mainHandTag.containsKey(player.getMainHandItem().getItem())) list.add(player.getMainHandItem());
+        if (Utils.mainHandTag.containsKey(player.getMainHandItem().getItem())) list.add(0, player.getMainHandItem());
         // AI-Generated, 2026-11-29: 副手槽可放任意 Wraq 装备（含盔甲/武器），非空且为 Wraq 装备即计入属性
         ItemStack offHandItem = player.getOffhandItem();
         if (!offHandItem.isEmpty() && EquipBagRules.isWraqEquipment(offHandItem)) list.add(offHandItem);
+        var taken = new java.util.HashSet<String>();
+        list.removeIf(stack -> !fun.wraq.common.equip.ExclusiveEquipment.claim(stack, taken));
         return list;
     }
 
@@ -1485,9 +1441,9 @@ public class PlayerAttributes {
                 double value = 0;
                 double baseValue = xpLevel * attributeMap.get(item);
                 if (computeForge && equip.getTagElement(Utils.MOD_ID) != null) {
-                    value += Compute.forgingValue(equip, baseValue);
+                    value += Compute.forgingValue(equip, baseValue, attributeMap);
                 }
-                totalValue += baseValue + value;
+                totalValue += EquipmentAmplifier.apply(equip, attributeMap, Source.BASE, baseValue) + value;
             }
         }
         return totalValue;
@@ -1515,13 +1471,13 @@ public class PlayerAttributes {
                     && player.experienceLevel >= Utils.levelRequire.getOrDefault(item, 0)) {
                 double value = 0;
                 if (computeForge && equip.getTagElement(Utils.MOD_ID) != null && traditionalValue > 0) {
-                    value += Compute.forgingValue(equip, traditionalValue);
+                    value += Compute.forgingValue(equip, traditionalValue, attributeMap);
                 }
                 // 移动速度强化效率减半
                 if (attributeMap.equals(Utils.movementSpeedCommon)) {
                     value /= 2;
                 }
-                totalValue += traditionalValue + value;
+                totalValue += EquipmentAmplifier.apply(equip, attributeMap, Source.BASE, traditionalValue) + value;
             }
         }
         // 精通：装备基础数值提升 + 装备被动效果提升（近似）

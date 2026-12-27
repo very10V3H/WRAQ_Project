@@ -21,6 +21,7 @@ import java.util.*;
 
 public class WraqGem extends Item {
 
+    public static final int MAX_SOCKETS = 1;
     public static final String NEW_MAX_SLOT_DATA_KEY = "newMaxSlot";
     public static final String NEW_SLOT_DATA_KEY = "newSlot";
 
@@ -145,11 +146,24 @@ public class WraqGem extends Item {
         return properties;
     }
 
+    /** Older saves can still hold gems in slots 2 and 3. Allow removal, never count or refill them. */
+    public static int lastOccupiedSocket(CompoundTag data) {
+        if (data == null) return 0;
+        for (int i = 3; i >= 1; i--) {
+            if (!data.getString("newGems" + i).isEmpty()) return i;
+        }
+        return 0;
+    }
+
+    public static boolean hasFreeSocket(CompoundTag data) {
+        return data != null && data.getInt(NEW_MAX_SLOT_DATA_KEY) > 0 && lastOccupiedSocket(data) == 0;
+    }
+
     public static List<WraqGem> getEquipContainGemList(ItemStack equip) throws CommandSyntaxException {
         List<WraqGem> gemList = new ArrayList<>();
         if (equip.getTagElement(Utils.MOD_ID) != null) {
             CompoundTag data = equip.getOrCreateTagElement(Utils.MOD_ID);
-            for (int i = 1 ; i <= 3 ; i ++) {
+            for (int i = 1 ; i <= MAX_SOCKETS ; i ++) {
                 if (data.contains("newGems" + i)) {
                     Item gemItem = Compute.getItemFromString(data.getString("newGems" + i)).getItem();
                     if (gemItem instanceof WraqGem wraqGem) gemList.add(wraqGem);

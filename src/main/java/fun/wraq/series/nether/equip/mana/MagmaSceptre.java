@@ -9,7 +9,6 @@ import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -40,11 +39,9 @@ public class MagmaSceptre extends WraqSceptre implements ForgeItem {
     @Override
     public List<ItemStack> forgeRecipe() {
         return List.of(
-                new ItemStack(ModItems.MAGMA_RUNE.get(), 4),
-                new ItemStack(ModItems.RUBY.get(), 128),
-                new ItemStack(ModItems.NETHER_QUARTZ.get(), 32),
-                new ItemStack(Items.RAW_GOLD, 32),
-                new ItemStack(ModItems.GOLD_COIN.get(), 64)
-        );
+                new ItemStack(ModItems.NETHER_QUARTZ.get(), 60),
+                new ItemStack(ModItems.MAGMA_SOUL.get(), 60),
+                new ItemStack(ModItems.FADING_EMBER.get(), 5),
+                new ItemStack(ModItems.GOLD_COIN.get(), 30));
     }
 }

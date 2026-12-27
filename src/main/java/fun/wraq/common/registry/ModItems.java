@@ -105,7 +105,6 @@ import fun.wraq.series.instance.series.taboo.TabooSwiftArmor;
 import fun.wraq.series.nether.equip.attack.NetherArmor;
 import fun.wraq.series.nether.equip.attack.NetherPower;
 import fun.wraq.series.nether.equip.attack.bow.NetherBow;
-import fun.wraq.series.nether.equip.attack.bow.NetherKnife;
 import fun.wraq.series.nether.equip.attack.bow.WitherBow;
 import fun.wraq.series.nether.equip.attack.sword.*;
 import fun.wraq.series.nether.equip.common.PiglinHelmet;
@@ -390,6 +389,9 @@ public class ModItems {
     public static final RegistryObject<Item> VOLCANO_SWORD_0 = ITEMS.register("volcanosword0",
             () -> new VolcanoSword(new Item.Properties().rarity(CustomStyle.VolcanoItalic), 0));
 
+    public static final RegistryObject<Item> BLAZING_HEART = ITEMS.register("volcanosword1",
+            () -> new VolcanoSword(new Item.Properties().rarity(CustomStyle.VolcanoItalic), 1));
+
     public static final RegistryObject<Item> VOLCANO_POWER = ITEMS.register("volcano_power",
             () -> new VolcanoPower(new Item.Properties().rarity(CustomStyle.VolcanoItalic), 0));
     public static final RegistryObject<Item> VOLCANO_POWER_1 = ITEMS.register("volcano_power1",
@@ -564,6 +566,15 @@ public class ModItems {
                     Te.s("能够放置在背包里已经是个奇迹了。", CustomStyle.styleOfPower)
             )));
 
+    public static final RegistryObject<Item> HUSK_SOUL = ITEMS.register("blackforestsoul",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Husk)));
+    public static final RegistryObject<Item> MAGMA_SOUL = ITEMS.register("nethermagmapower",
+            () -> new NetherMagmaPower(new Item.Properties().rarity(CustomStyle.Magma)));
+    public static final RegistryObject<Item> FADING_EMBER = ITEMS.register("fading_ember",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.VolcanoBold)));
+    public static final RegistryObject<Item> NETHER_SKELETON_SOUL = ITEMS.register("netherbonemeal",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Wither)));
+
     public static final RegistryObject<Item> WITHER_SWORD_0 = ITEMS.register("wither_sword_0",
             () -> new WitherSword(new Item.Properties().rarity(CustomStyle.WitherItalic), 0));
 
@@ -591,8 +602,6 @@ public class ModItems {
 
     public static final RegistryObject<Item> PIGLIN_SOUL = ITEMS.register("piglinsoul",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Magma)));
-    public static final RegistryObject<Item> NETHER_SKELETON_SOUL = ITEMS.register("netherbonemeal",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Wither)));
 
     public static final RegistryObject<Item> WITHER_POWER = ITEMS.register("witherbonepower",
             () -> new WitherBonePower(new Item.Properties().rarity(CustomStyle.EvokerItalic)));
@@ -642,10 +651,6 @@ public class ModItems {
     public static final RegistryObject<Item> NETHER_SCEPTRE = ITEMS.register("nether_sceptre",
             () -> new NetherSceptre(new Item.Properties().rarity(CustomStyle.ShipItalic), 0));
 
-    public static final RegistryObject<Item> NETHER_KNIFE = ITEMS.register("nether_knife",
-            () -> new NetherKnife(new Item.Properties().rarity(CustomStyle.NetherBold),
-                    Te.m("朱雀之翎", CustomStyle.styleOfRed), 0));
-
     public static final RegistryObject<Item> PHOENIX_LEATHER = ITEMS.register("phoenix_leather",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.NetherBold), false, (player) -> {
                 BuffSystem.sendEffectLastTimeByItemId(player, "phoenix_leather", 0, true);
@@ -655,16 +660,6 @@ public class ModItems {
                         }));
             }));
 
-    public static final RegistryObject<Item> NETHER_SWORD = ITEMS.register("nether_sword",
-            () -> new NetherSword(new Item.Properties().rarity(CustomStyle.NetherBold), 0));
-
-    public static final RegistryObject<Item> BASALT_ROCK = ITEMS.register("basalt_rock",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.NetherBold), false, (player) -> {
-                player.getCooldowns().removeCooldown(NETHER_SWORD.get());
-            }));
-
-    public static final RegistryObject<Item> NETHER_SHIELD = ITEMS.register("nether_shield",
-            () -> new NetherShield(new Item.Properties().rarity(CustomStyle.NetherItalic).stacksTo(1)));
     public static final RegistryObject<Item> NETHER_SABRE_MODEL = ITEMS.register("nethersabremodel",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Quartz)));
 
@@ -716,8 +711,6 @@ public class ModItems {
     public static final RegistryObject<Item> SKY_SOLIDIFIED_SOUL = ITEMS.register("sky_solidified_soul",
             () -> new SkySolidifiedSoul(new Item.Properties().rarity(CustomStyle.Sky)));
 
-    public static final RegistryObject<Item> HUSK_SOUL = ITEMS.register("blackforestsoul",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Husk)));
     public static final RegistryObject<Item> HUSK_RUNE = ITEMS.register("blackforestrune",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.HuskBold)));
 
@@ -736,8 +729,6 @@ public class ModItems {
     public static final RegistryObject<Item> SUN_POWER = ITEMS.register("sunpower",
             () -> new WraqItem(new Item.Properties().rarity(Rarity.EPIC)));
 
-    public static final RegistryObject<Item> MAGMA_SOUL = ITEMS.register("nethermagmapower",
-            () -> new NetherMagmaPower(new Item.Properties().rarity(CustomStyle.Magma)));
 
     public static final RegistryObject<Item> KAZE_MANA_CORE = ITEMS.register("kaze_mana_core",
             () -> new KazeCore(new Item.Properties().rarity(CustomStyle.KazeBold)));
@@ -1371,6 +1362,8 @@ public class ModItems {
     public static final RegistryObject<Item> CASTLE_CURIOS_POWDER = ITEMS.register("castle_curios_powder",
             () -> new Item(new Item.Properties().rarity(CustomStyle.CastleCrystalBold)));
 
+    public static final RegistryObject<Item> PURPLE_IRON_HAMMER = ITEMS.register("purple_iron_hammer",
+            fun.wraq.series.instance.series.purple.PurpleIronHammer::new);
     public static final RegistryObject<Item> PURPLE_IRON_BUD_1 = ITEMS.register("purple_iron_bud1",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.PurpleIronBold), true, true));
     public static final RegistryObject<Item> PURPLE_IRON_BUD_2 = ITEMS.register("purple_iron_bud2",

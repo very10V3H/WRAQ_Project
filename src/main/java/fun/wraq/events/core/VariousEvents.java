@@ -78,7 +78,6 @@ import net.minecraftforge.fml.common.Mod;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
 import top.theillusivec4.curios.api.event.CurioChangeEvent;
-import top.theillusivec4.curios.api.event.CurioEquipEvent;
 
 import java.util.*;
 
@@ -462,20 +461,6 @@ public class VariousEvents {
     @SubscribeEvent
     public static void livingConversionEvent(LivingConversionEvent event) {
         if (event.getEntity() instanceof Villager) event.setCanceled(true);
-    }
-
-    @SubscribeEvent
-    public static void onCurioEquip(CurioEquipEvent event) {
-        if (event.getEntity() instanceof Player player && !player.level().isClientSide) {
-            ItemStack itemStack = event.getStack();
-            if (WraqCurios.CuriosAttribute.getDistinctCuriosList(player)
-                    .stream().anyMatch(
-                            stack -> stack.is(itemStack.getItem()) && !(stack.getItem() instanceof RepeatableCurios)
-                                    && stack.getItem() instanceof WraqCurios)) {
-                Compute.sendFormatMSG(player, Te.s("饰品", ChatFormatting.LIGHT_PURPLE),
-                        Te.s("该饰品因重复而未生效:", itemStack.getDisplayName()));
-            }
-        }
     }
 
     public static Map<String, Integer> lastRefreshTickMap = new HashMap<>();

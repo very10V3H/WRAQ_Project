@@ -294,6 +294,7 @@ public class ClientUtils {
     public static int ipFlag = -1;
 
     public static boolean isInBattle = false;
+    public static boolean inTower;
 
     public static long tabSwitchLastTime = 0;
 

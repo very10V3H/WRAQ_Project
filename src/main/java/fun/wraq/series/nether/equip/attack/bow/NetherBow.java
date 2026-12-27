@@ -37,7 +37,7 @@ public class NetherBow extends WraqBow {
 
     @Override
     public Style getMainStyle() {
-        return CustomStyle.styleOfNether;
+        return CustomStyle.styleOfQuartz;
     }
 
     @Override

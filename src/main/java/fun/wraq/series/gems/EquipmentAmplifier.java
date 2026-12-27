@@ -1,0 +1,68 @@
+package fun.wraq.series.gems;
+
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import fun.wraq.common.util.Utils;
+import fun.wraq.common.Compute;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Map;
+
+public interface EquipmentAmplifier {
+    enum Source { BASE, PASSIVE }
+
+    double rate(Map<Item, Double> attribute, Source source);
+
+    static double apply(ItemStack stack, Map<Item, Double> attribute, Source source, double value) {
+        return value + bonus(stack, attribute, source, value, false, null);
+    }
+
+    static MutableComponent suffix(ItemStack stack, Map<Item, Double> attribute, Source source,
+                                   double value, boolean percent) {
+        MutableComponent result = Component.empty();
+        bonus(stack, attribute, source, value, percent, result);
+        return result;
+    }
+
+    // Gem sockets store serialized default stacks. Cache the item, never the equipment or its NBT.
+    final class SocketCache {
+        private static final Map<String, Item> ITEMS = new ConcurrentHashMap<>();
+
+        private static Item resolve(String encoded) {
+            if (encoded.isEmpty()) return null;
+            return ITEMS.computeIfAbsent(encoded, key -> {
+                try {
+                    return Compute.getItemFromString(key).getItem();
+                } catch (CommandSyntaxException invalidGem) {
+                    return null;
+                }
+            });
+        }
+    }
+
+    private static double bonus(ItemStack stack, Map<Item, Double> attribute, Source source,
+                                double value, boolean percent, MutableComponent output) {
+        if (value <= 0) return 0;
+        var data = stack.getTagElement(Utils.MOD_ID);
+        if (data == null) return 0;
+        double sum = 0;
+        for (int i = 1; i <= WraqGem.MAX_SOCKETS; i++) {
+            Item item = SocketCache.resolve(data.getString("newGems" + i));
+            if (!(item instanceof WraqGem gem && item instanceof EquipmentAmplifier amplifier)) continue;
+            double extra = value * amplifier.rate(attribute, source);
+            if (extra <= 0) continue;
+            sum += extra;
+            if (output != null) {
+                String amount = BigDecimal.valueOf(extra * (percent ? 100 : 1))
+                        .setScale(4, RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+                output.append(Component.literal(" + " + amount + (percent ? "%" : "")).withStyle(gem.getHoverStyle()));
+            }
+        }
+        return sum;
+    }
+}

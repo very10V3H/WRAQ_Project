@@ -167,6 +167,10 @@ public final class IllustrateData {
         Map<Item, String> familyKeys = computeFamilyKeys(items);
         List<Item> remaining = new ArrayList<>();
         for (Item item : items) {
+            if (item instanceof fun.wraq.series.instance.series.purple.PurpleIronHammer) {
+                groupKeys.put(item, new GroupKey("single:" + pathOf(item), false));
+                continue;
+            }
             String familyKey = familyKeys.get(item);
             if (familyKey != null) {
                 groupKeys.put(item, new GroupKey(familyKey, false));

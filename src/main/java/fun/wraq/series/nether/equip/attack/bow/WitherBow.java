@@ -9,7 +9,6 @@ import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -24,13 +23,11 @@ public class WitherBow extends WraqBow {
         Utils.percentMaxHealthEnhance.put(this, -0.15);
         Utils.levelRequire.put(this, 40);
 
-        ForgeRecipe.recipes.put(this, new ArrayList<>() {{
-            add(new ItemStack(ModItems.NETHER_RUNE.get(), 4));
-            add(new ItemStack(ModItems.RUBY.get(), 128));
-            add(new ItemStack(ModItems.NETHER_QUARTZ.get(), 32));
-            add(new ItemStack(Items.COAL, 192));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 64));
-        }});
+        ForgeRecipe.recipes.put(this, List.of(
+                new ItemStack(ModItems.RUBY.get(), 60),
+                new ItemStack(ModItems.NETHER_SKELETON_SOUL.get(), 60),
+                new ItemStack(ModItems.HUSK_SOUL.get(), 30),
+                new ItemStack(ModItems.GOLD_COIN.get(), 30)));
     }
 
     @Override

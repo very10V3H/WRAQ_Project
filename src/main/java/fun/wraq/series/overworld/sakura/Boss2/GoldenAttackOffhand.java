@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.sakura.Boss2;
 
+import fun.wraq.series.gems.EquipmentAmplifier;
+import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqOffHandItem;
 import fun.wraq.common.fast.Tick;
@@ -67,9 +69,11 @@ public class GoldenAttackOffhand extends WraqOffHandItem implements OnKillEffect
                 append(Component.literal("右键消耗，获得:").withStyle(ChatFormatting.WHITE)));
         if (type == 0) {
             components.add(Component.literal(" 1.").withStyle(style).
-                    append(ComponentUtils.AttributeDescription.defence("25%")));
+                    append(ComponentUtils.AttributeDescription.defence("25%")).append(
+                            EquipmentAmplifier.suffix(stack, Utils.percentDefenceEnhance, Source.PASSIVE, 0.25, true)));
             components.add(Component.literal(" 2.").withStyle(style).
-                    append(ComponentUtils.AttributeDescription.manaDefence("25%")));
+                    append(ComponentUtils.AttributeDescription.manaDefence("25%")).append(
+                            EquipmentAmplifier.suffix(stack, Utils.percentManaDefenceEnhance, Source.PASSIVE, 0.25, true)));
             components.add(Component.literal(" 3.").withStyle(style).
                     append(ComponentUtils.AttributeDescription.healthRecover("1%")));
         } else {
@@ -130,10 +134,10 @@ public class GoldenAttackOffhand extends WraqOffHandItem implements OnKillEffect
                 passiveLastTimeMap.put(player.getName().getString(), tick + 6000);
                 passiveTypeMap.put(player.getName().getString(), type);
                 if (type == 0) {
-                    StableAttributesModifier.addAttributeModifier(player, StableAttributesModifier.playerPercentDefenceModifier,
-                            new StableAttributesModifier(percentDefenceTag, 0.25, tick + 6000));
-                    StableAttributesModifier.addAttributeModifier(player, StableAttributesModifier.playerPercentManaDefenceModifier,
-                            new StableAttributesModifier(percentManaDefenceTag, 0.25, tick + 6000));
+                    StableAttributesModifier.addEquipmentModifier(player, player.getOffhandItem(),
+                            StableAttributesModifier.playerPercentDefenceModifier, percentDefenceTag, 0.25, tick + 6000);
+                    StableAttributesModifier.addEquipmentModifier(player, player.getOffhandItem(),
+                            StableAttributesModifier.playerPercentManaDefenceModifier, percentManaDefenceTag, 0.25, tick + 6000);
                     StableAttributesModifier.addAttributeModifier(player, StableAttributesModifier.playerPercentHealthRecoverModifier,
                             new StableAttributesModifier(percentHealthRecoverTag, 0.01, tick + 6000));
                 } else {

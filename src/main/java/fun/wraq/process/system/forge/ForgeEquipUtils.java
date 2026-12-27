@@ -49,6 +49,8 @@ public class ForgeEquipUtils {
     public static final Component BIRCH_VILLAGE_NAME = Te.s("沙岸村", CustomStyle.styleOfSunIsland);
     public static final ForgeItem.Zone SAKURA_VILLAGE = new ForgeItem.Zone(2445, 1799, 2353, 1719);
     public static final Component SAKURA_VILLAGE_NAME = Te.s("绯樱村", CustomStyle.styleOfSakura);
+    public static final ForgeItem.Zone NETHER_RESEARCH = new ForgeItem.Zone(1004, 40, 983, 18);
+    public static final Component NETHER_RESEARCH_NAME = Te.s("下界研究协会", CustomStyle.styleOfNether);
     public static final ForgeItem.Zone SKY_CITY = new ForgeItem.Zone(982, 41, 971, 29);
     public static final Component SKY_CITY_NAME = Te.s("天空城锻造台", CustomStyle.styleOfSky);
     public static final ForgeItem.Zone ALCHEMIST = new ForgeItem.Zone(979, 14, 961, -3);
@@ -78,6 +80,7 @@ public class ForgeEquipUtils {
         put(SNOW_VILLAGE, SNOW_VILLAGE_NAME);
         put(BIRCH_VILLAGE, BIRCH_VILLAGE_NAME);
         put(SAKURA_VILLAGE, SAKURA_VILLAGE_NAME);
+        put(NETHER_RESEARCH, NETHER_RESEARCH_NAME);
         put(SKY_CITY, SKY_CITY_NAME);
         put(ALCHEMIST, ALCHEMIST_NAME);
         put(XUNNAN_VILLAGE, XUNNAN_VILLAGE_NAME);
@@ -189,19 +192,18 @@ public class ForgeEquipUtils {
             sakura.forEach(item -> add(item.getDefaultInstance()));
         }});
 
-        List<Item> sky = List.of(
-                ModItems.SKY_BOW.get(),
-                ModItems.SKY_SWORD.get(),
-                ModItems.SKY_CHEST.get(),
-                ModItems.SKY_BOOTS.get(),
-                ModItems.NETHER_SHIELD.get(),
+        List<ItemStack> nether = new ArrayList<>();
+        for (Item item : List.of(
+                ModItems.MANA_SWORD.get(),
                 ModItems.WITHER_SWORD_0.get(),
-                ModItems.PIGLIN_HELMET_0.get(),
                 ModItems.WITHER_BOW_0.get(),
+                ModItems.WITHER_BOOK.get(),
                 ModItems.MAGMA_SCEPTRE_0.get(),
-                ModItems.NETHER_SWORD.get(),
+                ModItems.NETHER_POWER.get(),
+                ModItems.NETHER_BOW.get(),
+                ModItems.QUARTZ_SWORD.get(),
+                ModItems.QUARTZ_SABRE.get(),
                 ModItems.NETHER_SCEPTRE.get(),
-                ModItems.NETHER_KNIFE.get(),
                 ModItems.NETHER_HELMET.get(),
                 ModItems.NETHER_CHEST.get(),
                 ModItems.NETHER_LEGGINGS.get(),
@@ -210,6 +212,17 @@ public class ForgeEquipUtils {
                 ModItems.NETHER_MANA_CHEST.get(),
                 ModItems.NETHER_MANA_LEGGINGS.get(),
                 ModItems.NETHER_MANA_BOOTS.get(),
+                ModItems.PIGLIN_HELMET_0.get())) {
+            nether.add(item.getDefaultInstance());
+        }
+        zoneForgeItemListMap.put(NETHER_RESEARCH, nether);
+
+        List<Item> sky = List.of(
+                ModItems.BLAZING_HEART.get(),
+                ModItems.SKY_BOW.get(),
+                ModItems.SKY_SWORD.get(),
+                ModItems.SKY_CHEST.get(),
+                ModItems.SKY_BOOTS.get(),
                 ModItems.STAR_BOTTLE.get(),
                 C7Items.VD_SWORD.get(),
                 C7Items.VD_BOW.get(),
@@ -372,10 +385,19 @@ public class ForgeEquipUtils {
                 });
     }
 
-    public static ForgeItem.Zone getZoneAt(double x, double z) {
+    private static boolean contains(ForgeItem.Zone zone, double x, double y, double z) {
+        if (zone.equals(NETHER_RESEARCH)) {
+            // 两端方块均包含在内。
+            return x >= zone.boundaryX2() && x < zone.boundaryX1() + 1 && y >= 228 && y < 252
+                    && z >= zone.boundaryZ2() && z < zone.boundaryZ1() + 1;
+        }
+        return x < zone.boundaryX1() && x > zone.boundaryX2()
+                && z < zone.boundaryZ1() && z > zone.boundaryZ2();
+    }
+
+    public static ForgeItem.Zone getZoneAt(double x, double y, double z) {
         for (ForgeItem.Zone zone : zoneForgeItemListMap.keySet()) {
-            if (x < zone.boundaryX1() && x > zone.boundaryX2()
-                    && z < zone.boundaryZ1() && z > zone.boundaryZ2()) {
+            if (contains(zone, x, y, z)) {
                 return zone;
             }
         }
@@ -393,8 +415,7 @@ public class ForgeEquipUtils {
     public static List<ItemStack> getPlayerInZoneItemList(Player player) {
         List<ItemStack> itemList = new ArrayList<>();
         zoneForgeItemListMap.forEach((zone, list) -> {
-            if (player.getX() < zone.boundaryX1() && player.getX() > zone.boundaryX2()
-                    && player.getZ() < zone.boundaryZ1() && player.getZ() > zone.boundaryZ2()) {
+            if (contains(zone, player.getX(), player.getY(), player.getZ())) {
                 itemList.addAll(list);
             }
         });

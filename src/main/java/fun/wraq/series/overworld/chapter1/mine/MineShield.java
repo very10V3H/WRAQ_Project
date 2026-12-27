@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.chapter1.mine;
 
+import fun.wraq.series.gems.EquipmentAmplifier;
+import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.equip.WraqOffHandItem;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
@@ -28,7 +30,11 @@ public class MineShield extends WraqOffHandItem {
 
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
-        return List.of();
+        List<Component> lines = new java.util.ArrayList<>();
+        ComponentUtils.descriptionPassive(lines, Te.s("钢铁守护", getMainStyle()));
+        lines.add(Te.s(" 副手持有时，受击后获得", ComponentUtils.AttributeDescription.defence("每级1"),
+                EquipmentAmplifier.suffix(stack, Utils.defence, Source.PASSIVE, 1, false), "，持续5s。"));
+        return lines;
     }
 
     @Override

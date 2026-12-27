@@ -60,7 +60,7 @@ public class ComponentUtils {
         }
 
         public static Component toughness(String content) {
-            return AttributeIcons.line(AttributeIcons.SPEED, " ", content, "韧性")
+            return AttributeIcons.line(AttributeIcons.TOUGHNESS, " ", content, "韧性")
                     .withStyle(CustomStyle.styleOfEnd);
         }
 
@@ -110,7 +110,7 @@ public class ComponentUtils {
         }
 
         public static Component damageDirectDecrease(String content) {
-            return AttributeIcons.line(AttributeIcons.DEFENCE, " ", content, "伤害减免")
+            return AttributeIcons.line(AttributeIcons.DAMAGE_REDUCTION, " ", content, "伤害减免")
                     .withStyle(CustomStyle.styleOfStone);
         }
 
@@ -151,7 +151,7 @@ public class ComponentUtils {
 
         /** 普通伤害（精通等通用伤害加成） */
         public static Component commonDamage(String content) {
-            return AttributeIcons.line(AttributeIcons.ATTACK, " ", content, "普通伤害")
+            return AttributeIcons.line(AttributeIcons.COMMON_DAMAGE, " ", content, "普通伤害")
                     .withStyle(CustomStyle.styleOfPower);
         }
 
@@ -168,7 +168,7 @@ public class ComponentUtils {
         }
 
         public static Component finalDamage(String content) {
-            return AttributeIcons.line(AttributeIcons.ATTACK, " ", content, "最终伤害")
+            return AttributeIcons.line(AttributeIcons.FINAL_DAMAGE, " ", content, "最终伤害")
                     .withStyle(CustomStyle.styleOfPower);
         }
 
@@ -652,15 +652,15 @@ public class ComponentUtils {
     }
 
     public static Component getCommonDamageEnhance(String value) {
-        return Te.m(value + "普通伤害提升", CustomStyle.styleOfMoon);
+        return AttributeIcons.line(AttributeIcons.COMMON_DAMAGE, " ", value, "普通伤害提升").withStyle(CustomStyle.styleOfMoon);
     }
 
     public static Component getAttackDamageEnhance(String value) {
-        return Te.m(value + "物理伤害提升", CustomStyle.styleOfPower);
+        return AttributeIcons.line(AttributeIcons.ATTACK_DAMAGE_ENHANCE, " ", value, "物理伤害提升").withStyle(CustomStyle.styleOfPower);
     }
 
     public static Component getManaDamageEnhance(String value) {
-        return Te.m(value + "魔法伤害提升", CustomStyle.styleOfMana);
+        return AttributeIcons.line(AttributeIcons.MANA_DAMAGE_ENHANCE, " ", value, "魔法伤害提升").withStyle(CustomStyle.styleOfMana);
     }
 
     public static Component getNormalAttackDamageEnhance(String value) {
@@ -820,7 +820,7 @@ public class ComponentUtils {
     }
 
     public static void emojiDescriptionDamageDirectDecrease(List<Component> components, double value) {
-        components.add(AttributeIcons.line(AttributeIcons.DEFENCE, " 伤害削减").withStyle(CustomStyle.styleOfStone).
+        components.add(AttributeIcons.line(AttributeIcons.DAMAGE_REDUCTION, " 伤害削减").withStyle(CustomStyle.styleOfStone).
                 append(Component.literal("+" + String.format("%.0f", value)).withStyle(ChatFormatting.WHITE)));
     }
 
@@ -851,7 +851,7 @@ public class ComponentUtils {
     }
 
     public static void emojiDescriptionToughness(List<Component> components, double toughness) {
-        components.add(AttributeIcons.line(AttributeIcons.SPEED, " 韧性").withStyle(CustomStyle.styleOfEnd)
+        components.add(AttributeIcons.line(AttributeIcons.TOUGHNESS, " 韧性").withStyle(CustomStyle.styleOfEnd)
                 .append(Te.s("+", BasicAttributeDescription.getDecimal(toughness, 1))));
     }
 

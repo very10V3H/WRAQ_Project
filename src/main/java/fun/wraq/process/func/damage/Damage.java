@@ -5,6 +5,7 @@ import fun.wraq.series.overworld.chapter1.mine.IronHelmet;
 import fun.wraq.commands.stable.players.DebugCommand;
 import fun.wraq.commands.stable.players.DpsCommand;
 import fun.wraq.common.Compute;
+import fun.wraq.series.overworld.chapter2.lavender.LavenderBracelet;
 import fun.wraq.common.attribute.DamageInfluence;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
@@ -551,8 +552,13 @@ public class Damage {
                 }
             });
         }
-        player.setHealth((float) (player.getHealth() - damage));
-        if (damage > 0) IronHelmet.onDamage(player);
+        float previousHealth = player.getHealth();
+        player.setHealth((float) (previousHealth - damage));
+        LavenderBracelet.recordDamage(player, previousHealth - player.getHealth());
+        if (damage > 0) {
+            IronHelmet.onDamage(player);
+            fun.wraq.events.mob.instance.item.RevenantGoldenHelmet.onDamage(player);
+        }
     }
 
     public static void causeAttackDamageToPlayer(Mob mob, Player player, double Damage) {
@@ -761,7 +767,9 @@ public class Damage {
             player.setHealth(0);
             playerDeadModule(player);
         } else {
-            player.setHealth((float) (player.getHealth() - value));
+            float previousHealth = player.getHealth();
+            player.setHealth((float) (previousHealth - value));
+            LavenderBracelet.recordDamage(player, previousHealth - player.getHealth());
         }
     }
 

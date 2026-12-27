@@ -1,5 +1,7 @@
 package fun.wraq.networking;
 
+import fun.wraq.series.nether.equip.mana.DeconstructionRayS2CPacket;
+
 import fun.wraq.process.system.compute.ComputePackets;
 
 import fun.wraq.blocks.blocks.inject.InjectC2SPacket;
@@ -1664,6 +1666,11 @@ public class ModNetworking {
                 .decoder(ComputePackets.State::new).encoder(ComputePackets.State::write)
                 .consumerMainThread(ComputePackets.State::handle).add();
         V2_PACKAGE_CLASS.add(ComputePackets.State.class);
+        netV2.messageBuilder(DeconstructionRayS2CPacket.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(DeconstructionRayS2CPacket::new)
+                .encoder(DeconstructionRayS2CPacket::write)
+                .consumerMainThread(DeconstructionRayS2CPacket::handle).add();
+        V2_PACKAGE_CLASS.add(DeconstructionRayS2CPacket.class);
     }
 
     @SuppressWarnings("unchecked")

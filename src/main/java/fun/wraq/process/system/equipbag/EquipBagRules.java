@@ -82,6 +82,7 @@ public final class EquipBagRules {
      */
     public static Object uniquenessKey(ItemStack stack) {
         Item item = stack.getItem();
+        if (item instanceof fun.wraq.common.equip.ExclusiveEquipment group) return group.exclusiveTag();
         if (item instanceof WraqArmor || Utils.armorTag.containsKey(item)) {
             return item;
         }
@@ -108,9 +109,10 @@ public final class EquipBagRules {
         if (!isWraqEquipment(stack)) {
             return false;
         }
+        if (!fun.wraq.common.equip.ExclusiveEquipment.allowed(player, stack, slotIndex, null)) return false;
         Object key = uniquenessKey(stack);
         ItemStack mainHand = player.getMainHandItem();
-        if (isWraqEquipment(mainHand) && key.equals(uniquenessKey(mainHand))) {
+        if (mainHand != stack && isWraqEquipment(mainHand) && key.equals(uniquenessKey(mainHand))) {
             return false;
         }
         List<ItemStack> bagItems = PlayerAttributes.getEquipBagSlotItems(player);
@@ -147,7 +149,7 @@ public final class EquipBagRules {
      */
     public static List<ItemStack> sanitize(Player player) {
         List<ItemStack> returned = new ArrayList<>();
-        if (player.level().isClientSide) {
+        if (player.level().isClientSide || EquipmentLock.active(player)) {
             return returned;
         }
         Set<Object> claimed = new HashSet<>();

@@ -233,6 +233,60 @@
       "chars": [
         ""
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/toughness.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/common_damage_enhance.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/final_damage_enhance.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/attack_damage_enhance.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/mana_damage_enhance.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/damage_reduction.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": [
+        ""
+      ]
     }
   ]
 }

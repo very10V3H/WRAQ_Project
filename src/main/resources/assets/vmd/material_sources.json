@@ -1287,7 +1287,7 @@
     "在每周商店兑换"
   ],
   "vmd:magma_sceptre_0": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:magma_sceptre_1": [
     "在锻造台锻造获得",
@@ -1359,7 +1359,7 @@
     "在「唤魔系列打造」处获取"
   ],
   "vmd:manasword": [
-    "在「下界武器制作师」处获取"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:manasword1": [
     "通过灌注台灌注获得"
@@ -1599,23 +1599,20 @@
   "vmd:nether_kanata": [
     "通过灌注台灌注获得"
   ],
-  "vmd:nether_knife": [
-    "在锻造台锻造获得"
-  ],
   "vmd:nether_knife_e": [
     "在锻造台锻造获得"
   ],
   "vmd:nether_mana_boots": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:nether_mana_chest": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:nether_mana_helmet": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:nether_mana_leggings": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:nether_mushroom_new": [
     "挑战「菌菇灵统领」获得",
@@ -1629,7 +1626,7 @@
     "在每周商店兑换"
   ],
   "vmd:nether_sceptre": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:nether_sceptre_e": [
     "在锻造台锻造获得"
@@ -1640,39 +1637,32 @@
   "vmd:nether_sceptre_ex_soul": [
     "在每周商店兑换"
   ],
-  "vmd:nether_shield": [
-    "在锻造台锻造获得"
-  ],
   "vmd:nether_skeleton_gem": [
     "在「下界骷髅系列打造」处获取"
   ],
   "vmd:nether_skeleton_gem_d": [
     "通过灌注台灌注获得"
   ],
-  "vmd:nether_sword": [
-    "在锻造台锻造获得"
-  ],
   "vmd:nether_sword_e": [
     "在锻造台锻造获得"
   ],
   "vmd:netherarmorboots": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:netherarmorchest": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:netherarmorhelmet": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:netherarmorleggings": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:netherbonemeal": [
     "击杀「下界骷髅」概率掉落"
   ],
   "vmd:netherbow": [
-    "在「夸塔兹长弓展示」处获取",
-    "通过灌注台灌注获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:netherite_pickaxe_0": [
     "通过灌注台灌注获得"
@@ -1693,7 +1683,7 @@
     "击杀「熔岩聚合物」概率掉落"
   ],
   "vmd:netherpower": [
-    "在「下界武器制作师」处获取"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:netherquartz": [
     "击杀「熔岩聚合物、下界骷髅、猪灵、凋零骷髅」概率掉落",
@@ -1732,12 +1722,6 @@
     "在「中秋活动商店」兑换"
   ],
   "vmd:open_slot": [
-    "在「锻造大师」处获取"
-  ],
-  "vmd:open_slot_diamond": [
-    "在「锻造大师」处获取"
-  ],
-  "vmd:open_slot_golden": [
     "在「锻造大师」处获取"
   ],
   "vmd:ore_supply": [
@@ -1779,7 +1763,7 @@
     "通过灌注台灌注获得"
   ],
   "vmd:piglin_helmet_0": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:piglin_helmet_1": [
     "在锻造台锻造获得",
@@ -2029,14 +2013,14 @@
     "在「夸塔兹长弓展示、下界武器制作师」处获取"
   ],
   "vmd:quartzsabre": [
-    "在「下界武器制作师」处获取"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:quartzsoul": [
     "在「下界能量提取师」处获取",
     "在每周商店兑换"
   ],
   "vmd:quartzsword": [
-    "在「下界武器制作师」处获取"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:rainbow_crystal": [
     "在每周商店兑换"
@@ -2743,8 +2727,11 @@
   "vmd:wind_sword_3": [
     "在锻造台锻造获得"
   ],
+  "vmd:wither_bow_0": [
+    "在「下界研究协会」锻造获得"
+  ],
   "vmd:wither_book": [
-    "在「魔导书制作师」处获取"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:wither_bow_1": [
     "通过灌注台灌注获得"
@@ -2766,7 +2753,7 @@
     "在每周商店兑换"
   ],
   "vmd:wither_sword_0": [
-    "在锻造台锻造获得"
+    "在「下界研究协会」锻造获得"
   ],
   "vmd:wither_sword_1": [
     "在锻造台锻造获得",

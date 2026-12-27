@@ -182,7 +182,9 @@ public class MonsterAttackEvent {
 
     public static void mineShield(Player player) {
         if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MINE_SHIELD.get())) {
-            Utils.MineShieldEffect.put(player, Tick.get() + 100);
+            fun.wraq.process.func.StableAttributesModifier.addEquipmentModifier(player, player.getOffhandItem(),
+                    fun.wraq.process.func.StableAttributesModifier.playerDefenceModifier,
+                    "mineShield", player.experienceLevel, Tick.get() + 100);
             BuffSystem.sendEffectLastTime(player, ModItems.ORE_RUNE.get().getDefaultInstance(), 100);
         }
     }

@@ -612,7 +612,6 @@ public class Utils {
         add(volcanoRecall);
     }};
 
-    public static WeakHashMap<Player, Integer> MineShieldEffect = new WeakHashMap<>();
 
     public static WeakHashMap<Player, Integer> DingCoolDown = new WeakHashMap<>();
     public static WeakHashMap<Player, Integer> DingDingCoolDown = new WeakHashMap<>();
@@ -704,6 +703,12 @@ public class Utils {
         if (!wind.isEmpty()) {
             reordered.addAll(lastIce + 1, wind);
         }
+
+        // 紫晶之锤独立展示，紧随矿区武器。
+        Item hammer = ModItems.PURPLE_IRON_HAMMER.get();
+        reordered.removeIf(item -> item == hammer);
+        int mine = indexOfLast(reordered, key -> key.startsWith("minesword") || key.startsWith("minebow"));
+        reordered.add(mine + 1, hammer);
 
         List<Item> special = new ArrayList<>();
         special.addAll(extractWeapons(reordered, key ->

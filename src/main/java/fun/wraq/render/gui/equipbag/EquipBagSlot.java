@@ -1,6 +1,7 @@
 package fun.wraq.render.gui.equipbag;
 
 import com.mojang.datafixers.util.Pair;
+import fun.wraq.process.system.equipbag.EquipmentLock;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.system.equipbag.EquipBagRules;
 import net.minecraft.resources.ResourceLocation;
@@ -72,7 +73,7 @@ public class EquipBagSlot extends Slot {
         }
         // 八槽语义一致：只允许 Wraq 装备（饰品除外），且八槽 + 主手内同类不能重复。
         // 不再按原版 EquipmentSlot 额外限制，武器/防具可放入任意八槽。
-        return EquipBagRules.canPlaceInSlot(this.player, stack, this.logicalIndex);
+        return EquipBagRules.canPlaceInSlot(this.player, stack, this.logicalIndex) && !EquipmentLock.blocked(player);
     }
 
     @Override
@@ -91,6 +92,7 @@ public class EquipBagSlot extends Slot {
 
     @Override
     public boolean mayPickup(Player player) {
+        if (EquipmentLock.blocked(player)) return false;
         ItemStack stack = this.getItem();
         if (this.equipmentSlot != null && !stack.isEmpty() && !player.isCreative()
                 && EnchantmentHelper.hasBindingCurse(stack)) {

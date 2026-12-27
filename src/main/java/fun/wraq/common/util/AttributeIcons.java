@@ -50,6 +50,14 @@ public final class AttributeIcons {
     public static final String MANACOST = "\uE118";
     public static final String DODGE = "\uE119";
 
+    public static final String TOUGHNESS = "\uE11A";
+    public static final String COMMON_DAMAGE = "\uE11B";
+    public static final String FINAL_DAMAGE = "\uE11C";
+
+    public static final String ATTACK_DAMAGE_ENHANCE = "\uE11D";
+    public static final String MANA_DAMAGE_ENHANCE = "\uE11E";
+    public static final String DAMAGE_REDUCTION = "\uE11F";
+
     private AttributeIcons() {
     }
 

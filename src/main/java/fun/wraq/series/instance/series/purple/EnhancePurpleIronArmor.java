@@ -24,7 +24,7 @@ public class EnhancePurpleIronArmor extends WraqArmor implements Decomposable {
 
     public EnhancePurpleIronArmor(ArmorMaterial armorMaterial, Type type, Properties properties) {
         super(armorMaterial, type, properties);
-        Utils.defence.put(this, 45d);
+        Utils.defence.put(this, 30d);
         Utils.levelRequire.put(this, 30);
     }
 

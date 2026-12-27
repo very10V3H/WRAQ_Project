@@ -13,6 +13,7 @@ public class SameTypeModule {
         // type : 0 - attack 1 - mana
         LightningNewRune.onHit(player, mob);
         KazeNewRune.onHit(player);
+        fun.wraq.series.instance.series.purple.PurpleIronHammer.onNormalHit(player, mob);
         GemOnNormalAttackHit.hit(player, mob, damage);
         BlazePowerSpawnController.onPlayerHitMob(player, mob);
         Compute.onPlayerMainAttack(player, mob);

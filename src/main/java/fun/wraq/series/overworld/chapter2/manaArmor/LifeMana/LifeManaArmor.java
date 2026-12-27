@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.chapter2.manaArmor.LifeMana;
 
+import fun.wraq.series.gems.EquipmentAmplifier;
+import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.display.ForgeItem;
@@ -51,9 +53,9 @@ public class LifeManaArmor extends WraqArmor implements ForgeItem {
             ComponentUtils.descriptionPassive(components,
                     Component.literal("生机庇护").withStyle(CustomStyle.styleOfLife));
             components.add(Component.literal(" 生命值低于50%时，获得").withStyle(ChatFormatting.WHITE)
-                    .append(ComponentUtils.AttributeDescription.defence("20"))
+                    .append(ComponentUtils.AttributeDescription.defence("20")).append(EquipmentAmplifier.suffix(stack, Utils.defence, Source.PASSIVE, 20, false))
                     .append(Component.literal("和").withStyle(ChatFormatting.WHITE))
-                    .append(ComponentUtils.AttributeDescription.manaDefence("20")));
+                    .append(ComponentUtils.AttributeDescription.manaDefence("20")).append(EquipmentAmplifier.suffix(stack, Utils.manaDefence, Source.PASSIVE, 20, false)));
         }
         if (type.equals(Type.LEGGINGS)) {
             ComponentUtils.descriptionPassive(components,
@@ -113,14 +115,16 @@ public class LifeManaArmor extends WraqArmor implements ForgeItem {
         if (!(player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof LifeManaArmor)) {
             return 0;
         }
-        return player.getHealth() / player.getMaxHealth() < 0.5 ? 20 : 0;
+        return player.getHealth() / player.getMaxHealth() < 0.5
+                ? EquipmentAmplifier.apply(player.getItemBySlot(EquipmentSlot.CHEST), Utils.defence, Source.PASSIVE, 20) : 0;
     }
 
     public static double getLowHealthManaDefence(Player player) {
         if (!(player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof LifeManaArmor)) {
             return 0;
         }
-        return player.getHealth() / player.getMaxHealth() < 0.5 ? 20 : 0;
+        return player.getHealth() / player.getMaxHealth() < 0.5
+                ? EquipmentAmplifier.apply(player.getItemBySlot(EquipmentSlot.CHEST), Utils.manaDefence, Source.PASSIVE, 20) : 0;
     }
 
     public static double getMissingHealthMovementSpeed(Player player) {

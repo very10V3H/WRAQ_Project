@@ -260,13 +260,14 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
         if (hasRecipeOfDismantle(blockEntity)) {
             ItemStack sword = blockEntity.itemStackHandler.getStackInSlot(4);
             CompoundTag data = sword.getOrCreateTagElement(Utils.MOD_ID);
-            int index = data.getInt("newMaxSlot") - data.getInt("newSlot");
+            int index = WraqGem.lastOccupiedSocket(data);
 
             String gemName = data.getString("newGems" + index);
             ItemStack gem = Compute.getItemFromString(gemName);
 
             data.remove("newGems" + index);
-            data.putInt("newSlot", data.getInt("newSlot") + 1);
+            data.putInt("newMaxSlot", WraqGem.MAX_SOCKETS);
+            data.putInt("newSlot", WraqGem.hasFreeSocket(data) ? 1 : 0);
             blockEntity.itemStackHandler.setStackInSlot(2, sword);
             blockEntity.itemStackHandler.extractItem(4, 1, false);
             blockEntity.itemStackHandler.setStackInSlot(0, gem);
@@ -278,16 +279,9 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
             ItemStack gem = blockEntity.itemStackHandler.getStackInSlot(0);
             ItemStack sword = blockEntity.itemStackHandler.getStackInSlot(1);
             CompoundTag data = sword.getOrCreateTagElement(Utils.MOD_ID);
-            data.putInt("newSlot", data.getInt("newSlot") - 1);
-
-            if (gem.getItem() instanceof WraqGem) {
-                for (int i = 1; i <= 3; i++) {
-                    if (!data.contains("newGems" + i)) {
-                        data.putString("newGems" + i, Compute.getItemStackString(gem.getItem().getDefaultInstance()));
-                        break;
-                    }
-                }
-            }
+            data.putInt("newMaxSlot", WraqGem.MAX_SOCKETS);
+            data.putInt("newSlot", 0);
+            data.putString("newGems1", Compute.getItemStackString(gem.getItem().getDefaultInstance()));
 
             blockEntity.itemStackHandler.setStackInSlot(2, sword);
             blockEntity.itemStackHandler.extractItem(0, 1, false);
@@ -303,53 +297,19 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
             CompoundTag data = equip.getOrCreateTagElement(Utils.MOD_ID);
 
             Random r = new Random();
-            if (!data.contains("newMaxSlot")) {
-                if (r.nextDouble() < 0.9) {
-                    data.putInt("newSlot", 1);
-                    data.putInt("newMaxSlot", 1);
-                    if (player != null) {
-                        Compute.sendFormatMSG(player, Component.literal("开孔").withStyle(ChatFormatting.AQUA),
-                                Component.literal("开孔成功。").withStyle(ChatFormatting.WHITE));
-                        MySound.soundToPlayer(player, SoundEvents.ANVIL_USE, blockEntity.getBlockPos().getCenter());
-                    }
-                } else {
-                    if (player != null) {
-                        Compute.sendFormatMSG(player, Component.literal("开孔").withStyle(ChatFormatting.AQUA),
-                                Component.literal("开孔失败。").withStyle(ChatFormatting.WHITE));
-                        MySound.soundToPlayer(player, SoundEvents.ANVIL_DESTROY, blockEntity.getBlockPos().getCenter());
-                    }
+            if (r.nextDouble() < 0.9) {
+                data.putInt("newSlot", 1);
+                data.putInt("newMaxSlot", 1);
+                if (player != null) {
+                    Compute.sendFormatMSG(player, Component.literal("开孔").withStyle(ChatFormatting.AQUA),
+                            Component.literal("开孔成功。").withStyle(ChatFormatting.WHITE));
+                    MySound.soundToPlayer(player, SoundEvents.ANVIL_USE, blockEntity.getBlockPos().getCenter());
                 }
-            } else if (data.getInt("newMaxSlot") == 1) {
-                if (r.nextDouble() < 0.6) {
-                    data.putInt("newSlot", data.getInt("newSlot") + 1);
-                    data.putInt("newMaxSlot", 2);
-                    if (player != null) {
-                        Compute.sendFormatMSG(player, Component.literal("开孔").withStyle(ChatFormatting.AQUA),
-                                Component.literal("开孔成功。").withStyle(ChatFormatting.WHITE));
-                        MySound.soundToPlayer(player, SoundEvents.ANVIL_USE, blockEntity.getBlockPos().getCenter());
-                    }
-                } else {
-                    if (player != null) {
-                        Compute.sendFormatMSG(player, Component.literal("开孔").withStyle(ChatFormatting.AQUA),
-                                Component.literal("开孔失败。").withStyle(ChatFormatting.WHITE));
-                        MySound.soundToPlayer(player, SoundEvents.ANVIL_DESTROY, blockEntity.getBlockPos().getCenter());
-                    }
-                }
-            } else if (data.getInt("newMaxSlot") == 2) {
-                if (r.nextDouble() < 0.3) {
-                    data.putInt("newSlot", data.getInt("newSlot") + 1);
-                    data.putInt("newMaxSlot", 3);
-                    if (player != null) {
-                        Compute.sendFormatMSG(player, Component.literal("开孔").withStyle(ChatFormatting.AQUA),
-                                Component.literal("开孔成功。").withStyle(ChatFormatting.WHITE));
-                        MySound.soundToPlayer(player, SoundEvents.ANVIL_USE, blockEntity.getBlockPos().getCenter());
-                    }
-                } else {
-                    if (player != null) {
-                        Compute.sendFormatMSG(player, Component.literal("开孔").withStyle(ChatFormatting.AQUA),
-                                Component.literal("开孔失败。").withStyle(ChatFormatting.WHITE));
-                        MySound.soundToPlayer(player, SoundEvents.ANVIL_DESTROY, blockEntity.getBlockPos().getCenter());
-                    }
+            } else {
+                if (player != null) {
+                    Compute.sendFormatMSG(player, Component.literal("开孔").withStyle(ChatFormatting.AQUA),
+                            Component.literal("开孔失败。").withStyle(ChatFormatting.WHITE));
+                    MySound.soundToPlayer(player, SoundEvents.ANVIL_DESTROY, blockEntity.getBlockPos().getCenter());
                 }
             }
 
@@ -568,8 +528,7 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
         if (sword.getTagElement(Utils.MOD_ID) == null) return false;
 
         CompoundTag data = sword.getOrCreateTagElement(Utils.MOD_ID);
-        if (data.getInt("newMaxSlot") == 0
-                || data.getInt("newMaxSlot") == data.getInt("newSlot")) return false;
+        if (WraqGem.lastOccupiedSocket(data) == 0) return false;
         return hasDismantleInFirstSlot && gem.is(Items.AIR)
                 && blockEntity.itemStackHandler.getStackInSlot(2).is(Items.AIR);
     }
@@ -585,10 +544,7 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
         boolean hasSwordBowSceptreInSecondSlot = Utils.mainHandTag.containsKey(equip.getItem()) ||
                 Utils.armorTag.containsKey(equip.getItem()) || Utils.offHandTag.containsKey(equip.getItem());
 
-        if (equip.getTagElement(Utils.MOD_ID) != null) {
-            CompoundTag data = equip.getOrCreateTagElement(Utils.MOD_ID);
-            if (data.getInt("newSlot") == 0) return false;
-        }
+        if (!WraqGem.hasFreeSocket(equip.getTagElement(Utils.MOD_ID))) return false;
 
         boolean correctType = (!gem.getItem().equals(GemItems.CASTLE_WEAPON_GEM.get()) || Utils.mainHandTag.containsKey(equip.getItem()))
                 && (!gem.getItem().equals(GemItems.CASTLE_ARMOR_GEM.get()) || Utils.armorTag.containsKey(equip.getItem()));
@@ -608,22 +564,11 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
         if (equip.getTagElement(Utils.MOD_ID) != null) {
             data = equip.getOrCreateTagElement(Utils.MOD_ID);
         }
-        boolean isOpenSlotApplied = openSlot.is(GemItems.OPEN_SLOT.get())
-                && (Utils.mainHandTag.containsKey(equip.getItem())
-                || Utils.armorTag.containsKey(equip.getItem()))
-                && data.getInt(WraqGem.NEW_MAX_SLOT_DATA_KEY) < 1;
-
-        boolean isOpenSlotGoldenApplied = openSlot.is(GemItems.OPEN_SLOT_GOLDEN.get())
-                && ((Utils.mainHandTag.containsKey(equip.getItem())
-                && data.getInt(WraqGem.NEW_MAX_SLOT_DATA_KEY) == 1) || (Utils.offHandTag.containsKey(equip.getItem())
-                && data.getInt(WraqGem.NEW_MAX_SLOT_DATA_KEY) < 1));
-
-        boolean isOpenSlotDiamondApplied = openSlot.is(GemItems.OPEN_SLOT_DIAMOND.get())
-                && ((Utils.mainHandTag.containsKey(equip.getItem()) && data.getInt(WraqGem.NEW_MAX_SLOT_DATA_KEY) == 2)
-                || (Utils.armorTag.containsKey(equip.getItem()) && data.getInt(WraqGem.NEW_MAX_SLOT_DATA_KEY) == 1));
-
+        boolean supported = Utils.mainHandTag.containsKey(equip.getItem())
+                || Utils.armorTag.containsKey(equip.getItem()) || Utils.offHandTag.containsKey(equip.getItem());
         return canInsertItemIntoOutPutSlot(inventory)
-                && (isOpenSlotApplied || isOpenSlotGoldenApplied || isOpenSlotDiamondApplied)
+                && supported && openSlot.is(GemItems.OPEN_SLOT.get())
+                && data.getInt(WraqGem.NEW_MAX_SLOT_DATA_KEY) == 0 && WraqGem.lastOccupiedSocket(data) == 0
                 && inventory.getItem(2).isEmpty()
                 && !Compute.IsSoulEquip(equip);
     }   //开孔

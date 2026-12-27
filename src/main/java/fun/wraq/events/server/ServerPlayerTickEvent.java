@@ -108,10 +108,15 @@ import net.minecraftforge.fml.common.Mod;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.Calendar;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.List;
 
 @Mod.EventBusSubscriber
 public class ServerPlayerTickEvent {
+    private static final Set<ServerPlayer> IN_BATTLE = Collections.newSetFromMap(new WeakHashMap<>());
+
 
     @SubscribeEvent
     public static void ServerPlayerTick(TickEvent.PlayerTickEvent event) {
@@ -198,13 +203,14 @@ public class ServerPlayerTickEvent {
             if (player.tickCount % 10 == 0
                     && (player.isOnFire()
                     || (player.getBlockStateOn().is(Blocks.MAGMA_BLOCK) && !player.isShiftKeyDown()))) {
-                if (!player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.REVENANT_GOLDEN_HELMET.get())) {
-                    Damage.decreasePlayerHealth(player, player.getHealth() * 0.03,
-                            Te.s("被火焰吞没了", CustomStyle.styleOfPower));
-                }
+                Damage.decreasePlayerHealth(player, player.getHealth() * 0.03,
+                        Te.s("被火焰吞没了", CustomStyle.styleOfPower));
             }
-            if (player.tickCount % 20 == 0) {
-                ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(Damage.playerIsInBattle(player)), serverPlayer);
+            boolean inBattle = Damage.playerIsInBattle(player);
+            boolean changed = inBattle ? IN_BATTLE.add(serverPlayer) : IN_BATTLE.remove(serverPlayer);
+            if (changed || player.tickCount % 20 == 0) {
+                ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(inBattle,
+                        fun.wraq.process.system.tower.Tower.playerIsChallengingTower(player) != -1), serverPlayer);
             }
             if (player.tickCount % 6000 == 0) {
                 Smelt.checkIfAnyProgressFinished(player);

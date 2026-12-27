@@ -23,10 +23,19 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import top.theillusivec4.curios.api.event.CurioChangeEvent;
+
 import java.math.BigDecimal;
+import java.util.WeakHashMap;
 import java.util.ArrayList;
 import java.util.List;
 
+@Mod.EventBusSubscriber
 public class LavenderBracelet extends WraqCurios implements RandomCurios, UsageOrGetWayDescriptionItem, Decomposable {
 
     public LavenderBracelet(Properties properties) {
@@ -46,7 +55,7 @@ public class LavenderBracelet extends WraqCurios implements RandomCurios, UsageO
         List<Component> components = new ArrayList<>();
         Style style = hoverMainStyle();
         ComponentUtils.descriptionPassive(components, Component.literal("纳德斯膜").withStyle(style));
-        components.add(Component.literal(" 每3秒为你提供持续1.5s的").withStyle(ChatFormatting.WHITE).
+        components.add(Component.literal(" 受伤累计每损失20%最大生命值，获得持续10秒的").withStyle(ChatFormatting.WHITE).
                 append(Component.literal("5%").withStyle(style)).
                 append(ComponentUtils.AttributeDescription.maxHealth("")).
                 append(Component.literal("的").withStyle(ChatFormatting.WHITE)).
@@ -83,11 +92,31 @@ public class LavenderBracelet extends WraqCurios implements RandomCurios, UsageO
         return components;
     }
 
-    @Override
-    public void tick(Player player) {
-        if (player.tickCount % 60 == 0 && WraqCurios.hasCurios(player, ModItems.LAVENDER_BRACELET.get())) {
-            Shield.providePlayerShield(player, 30, PlayerAttributes.maxHealth(player) * 0.05);
+    private static final WeakHashMap<Player, Double> accumulatedLoss = new WeakHashMap<>();
+
+    @SubscribeEvent
+    public static void onUnequip(CurioChangeEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getFrom().getItem() instanceof LavenderBracelet
+                && !(event.getTo().getItem() instanceof LavenderBracelet)) accumulatedLoss.remove(player);
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onVanillaDamage(LivingDamageEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getAmount() < player.getHealth()) {
+            recordDamage(player, event.getAmount());
         }
+    }
+
+    public static void recordDamage(Player player, double lost) {
+        if (!(player instanceof ServerPlayer) || !player.isAlive() || lost <= 0
+                || !WraqCurios.hasCurios(player, ModItems.LAVENDER_BRACELET.get())) return;
+        double max = PlayerAttributes.maxHealth(player);
+        if (max <= 0) return;
+        double total = accumulatedLoss.getOrDefault(player, 0d) + lost;
+        double threshold = max / 5;
+        int triggers = (int) (total / threshold);
+        accumulatedLoss.put(player, total - triggers * threshold);
+        if (triggers > 0) Shield.providePlayerShield(player, 200, triggers * max * 0.05);
     }
 
     @Override

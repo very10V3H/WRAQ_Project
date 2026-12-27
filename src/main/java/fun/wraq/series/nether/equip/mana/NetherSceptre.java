@@ -13,18 +13,13 @@ import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModEntityType;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
-import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.core.ManaAttackModule;
-import fun.wraq.process.func.particle.ParticleProvider;
-import fun.wraq.process.system.element.Element;
-import fun.wraq.process.system.ore.PickaxeItems;
+import fun.wraq.networking.ModNetworking;
 import fun.wraq.projectiles.mana.ManaArrow;
 import fun.wraq.render.hud.Mana;
-import fun.wraq.render.particles.ModParticles;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.InteractionHand;
@@ -48,21 +43,25 @@ public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem,
         this.tier = tier;
     }
 
-    public static void TargetLocationLaser(Player player, Vec3 location, ParticleOptions particleOptions, double rate, int tickCoolDown) {
+    public static int range(int tier) {
+        return tier >= 2 ? 40 : 24;
+    }
+
+    private void fireRay(Player player, Vec3 location, double rate, int tickCoolDown) {
         Level level = player.level();
-        int TickCount = Tick.get();
-        Vec3 targetPos = location;
+        int tick = Tick.get();
         Vec3 startPos = Compute.getPlayerHandItemPos(player, true);
-        double distance = targetPos.distanceTo(startPos);
-        ParticleProvider.createLineParticle(level, (int) distance * 5, startPos, targetPos, particleOptions);
+        double distance = location.distanceTo(startPos);
+        List<Vec3> impacts = new ArrayList<>();
         if (!Utils.playerLaserCoolDown.containsKey(Name.get(player))) {
             Utils.playerLaserCoolDown.put(Name.get(player), new HashMap<>());
         }
         Map<Mob, Integer> laserCoolDownMap = Utils.playerLaserCoolDown.get(Name.get(player));
 
         Compute.getPlayerRayMobList(player, 0.5, 0.5, distance).forEach(mob -> {
-            if (!laserCoolDownMap.containsKey(mob) || laserCoolDownMap.get(mob) <= TickCount) {
-                laserCoolDownMap.put(mob, TickCount + tickCoolDown);
+            if (!laserCoolDownMap.containsKey(mob) || laserCoolDownMap.get(mob) <= tick) {
+                laserCoolDownMap.put(mob, tick + tickCoolDown);
+                impacts.add(mob.getBoundingBox().getCenter());
                 ManaArrow newArrow = new ManaArrow(ModEntityType.NEW_ARROW_MAGMA.get(), player, level,
                         rate, PlayerAttributes.manaPenetration(player),
                         PlayerAttributes.manaPenetration0(player), 0xFFFF6600);
@@ -70,6 +69,9 @@ public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem,
                         PlayerAttributes.manaPenetration0(player), level, newArrow, true);
             }
         });
+        var packet = new DeconstructionRayS2CPacket(player.getId(), tier, impacts);
+        ModNetworking.sendToClient(packet, player);
+        ModNetworking.sendToClientsTrackingEntity(packet, player);
     }
 
     @Override
@@ -126,13 +128,13 @@ public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem,
 
     @Override
     public void tick(Player player) {
+        if (player.level().isClientSide) return;
         if (passiveLastTickMap.getOrDefault(player, 0) > Tick.get()
                 && (tier >= 2 || Mana.getPlayerCurrentManaNum(player) > 45)) {
             if (tier < 2 && Tick.get() % 10 == 0) {
                 Mana.addOrCostPlayerMana(player, -45);
             }
-            TargetLocationLaser(player, Compute.getPickLocationIgnoreBlock(player, tier >= 2 ? 40 : 24),
-                    ModParticles.YSR1.get(), 1, 10);
+            fireRay(player, Compute.getPickLocationIgnoreBlock(player, range(tier)), 1, 10);
         }
     }
 
@@ -140,11 +142,10 @@ public class NetherSceptre extends WraqSceptre implements Laser, ForgeItem,
     public List<ItemStack> forgeRecipe() {
         if (tier == 0) {
             return List.of(
-                    new ItemStack(ModItems.NETHER_RUNE.get(), 2),
-                    new ItemStack(ModItems.QUARTZ_RUNE.get(), 1),
-                    new ItemStack(ModItems.GOLD_COIN.get(), 192),
-                    new ItemStack(PickaxeItems.TINKER_GOLD.get(), 4)
-            );
+                    new ItemStack(ModItems.NETHER_SKELETON_SOUL.get(), 120),
+                    new ItemStack(ModItems.MAGMA_SOUL.get(), 120),
+                    new ItemStack(ModItems.FADING_EMBER.get(), 20),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 60));
         } else if (tier == 1) {
             return List.of(
                     new ItemStack(ModItems.NETHER_SCEPTRE.get()),

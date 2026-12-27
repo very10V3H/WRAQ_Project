@@ -14,9 +14,56 @@ import java.util.Map;
 public class ForgeRecipe {
     public static Map<Item, List<ItemStack>> recipes = new HashMap<>();
 
+    public static List<ItemStack> netherArmor(net.minecraft.world.item.ArmorItem.Type type) {
+        Item material = switch (type) {
+            case HELMET -> ModItems.WITHER_SKELETON_SOUL.get();
+            case CHESTPLATE -> ModItems.NETHER_SKELETON_SOUL.get();
+            case LEGGINGS -> ModItems.MAGMA_SOUL.get();
+            case BOOTS -> ModItems.PIGLIN_SOUL.get();
+        };
+        return List.of(new ItemStack(ModItems.RUBY.get(), 30), new ItemStack(material, 30),
+                new ItemStack(ModItems.GOLD_COIN.get(), 10));
+    }
+
     public static void forgeDrawRecipeInit() {
+        recipes.put(ModItems.MANA_SWORD.get(), List.of(
+                new ItemStack(ModItems.RUBY.get(), 60),
+                new ItemStack(ModItems.NETHER_QUARTZ.get(), 60),
+                new ItemStack(ModItems.EVOKER_SOUL.get(), 30),
+                new ItemStack(ModItems.GOLD_COIN.get(), 30)));
+        recipes.put(ModItems.WITHER_BOOK.get(), List.of(
+                new ItemStack(ModItems.NETHER_QUARTZ.get(), 60),
+                new ItemStack(ModItems.WITHER_SKELETON_SOUL.get(), 60),
+                new ItemStack(ModItems.HUSK_SOUL.get(), 30),
+                new ItemStack(ModItems.GOLD_COIN.get(), 30)));
+        recipes.put(ModItems.NETHER_POWER.get(), List.of(
+                new ItemStack(ModItems.RUBY.get(), 44),
+                new ItemStack(ModItems.NETHER_QUARTZ.get(), 44),
+                new ItemStack(ModItems.WITHER_SKELETON_SOUL.get(), 44),
+                new ItemStack(ModItems.NETHER_SKELETON_SOUL.get(), 44),
+                new ItemStack(ModItems.MAGMA_SOUL.get(), 44),
+                new ItemStack(ModItems.PIGLIN_SOUL.get(), 44)));
+        recipes.put(ModItems.NETHER_BOW.get(), List.of(
+                new ItemStack(ModItems.NETHER_QUARTZ.get(), 120),
+                new ItemStack(ModItems.RUBY.get(), 120),
+                new ItemStack(ModItems.GOLD_COIN.get(), 60)));
+        recipes.put(ModItems.QUARTZ_SWORD.get(), List.of(
+                new ItemStack(ModItems.NETHER_QUARTZ.get(), 120),
+                new ItemStack(ModItems.RUBY.get(), 120),
+                new ItemStack(ModItems.GOLD_COIN.get(), 60)));
+        recipes.put(ModItems.QUARTZ_SABRE.get(), List.of(
+                new ItemStack(ModItems.NETHER_QUARTZ.get(), 120),
+                new ItemStack(ModItems.RUBY.get(), 120),
+                new ItemStack(ModItems.GOLD_COIN.get(), 60)));
+
         recipes.put(ModItems.PLAIN_BOOTS.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.PLAIN_SOUL.get(), 20));
+        }});
+
+        recipes.put(ModItems.BLAZING_HEART.get(), new ArrayList<>() {{
+            add(new ItemStack(ModItems.VOLCANO_SWORD_0.get(), 1));
+            add(new ItemStack(ModItems.FADING_EMBER.get(), 8));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 32));
         }});
 
         recipes.put(ModItems.PLAIN_SWORD_0.get(), new ArrayList<>() {{

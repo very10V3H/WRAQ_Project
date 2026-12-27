@@ -153,6 +153,7 @@ public abstract class WraqCurios extends Item implements ICurioItem {
     @Override
     public void curioTick(SlotContext slotContext, ItemStack stack) {
         Player player = (Player) slotContext.entity();
+        if (this instanceof ExclusiveEquipment && !CuriosAttribute.getDistinctCuriosList(player).contains(stack)) return;
         if (player.level().isClientSide) {
             clientTick(player);
         }
@@ -207,6 +208,12 @@ public abstract class WraqCurios extends Item implements ICurioItem {
                         }
                     }
                 });
+                if (curiosList.stream().anyMatch(stack -> stack.getItem() instanceof ExclusiveEquipment)) {
+                    Set<String> taken = new HashSet<>();
+                    fun.wraq.common.attribute.PlayerAttributes.getAllEquipSlotItems(player)
+                            .forEach(stack -> ExclusiveEquipment.claim(stack, taken));
+                    curiosList.removeIf(stack -> !ExclusiveEquipment.claim(stack, taken));
+                }
                 curiosListCache.put(player, curiosList);
             }
             return curiosListCache.get(player);

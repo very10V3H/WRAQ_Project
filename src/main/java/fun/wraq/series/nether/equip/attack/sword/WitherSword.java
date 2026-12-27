@@ -9,7 +9,6 @@ import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -21,8 +20,8 @@ public class WitherSword extends WraqSword implements ForgeItem {
     public WitherSword(Properties properties, int tier) {
         super(properties);
         this.tier = tier;
-        Utils.defencePenetration.put(this, 0.2);
-        Utils.percentMaxHealthEnhance.put(this, -0.2);
+        Utils.defencePenetration0.put(this, 10d);
+        Utils.percentMaxHealthEnhance.put(this, -0.1);
         Utils.levelRequire.put(this, 40);
     }
 
@@ -43,12 +42,10 @@ public class WitherSword extends WraqSword implements ForgeItem {
 
     @Override
     public List<ItemStack> forgeRecipe() {
-        return new ArrayList<>() {{
-            add(new ItemStack(ModItems.WITHER_RUNE.get(), 4));
-            add(new ItemStack(ModItems.RUBY.get(), 128));
-            add(new ItemStack(ModItems.NETHER_QUARTZ.get(), 32));
-            add(new ItemStack(Items.COAL, 192));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 64));
-        }};
+        return List.of(
+                new ItemStack(ModItems.RUBY.get(), 60),
+                new ItemStack(ModItems.WITHER_SKELETON_SOUL.get(), 60),
+                new ItemStack(ModItems.HUSK_SOUL.get(), 30),
+                new ItemStack(ModItems.GOLD_COIN.get(), 30));
     }
 }

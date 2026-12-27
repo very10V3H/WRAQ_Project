@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.chapter1.forest;
 
+import fun.wraq.series.gems.EquipmentAmplifier;
+import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
@@ -51,7 +53,7 @@ public class ForestArmor extends WraqArmor implements IgnoreForgeQuality {
             ComponentUtils.descriptionPassive(components,
                     Component.literal("森之壁垒").withStyle(CustomStyle.styleOfForest));
             components.add(Component.literal(" 生命值低于50%时，获得").withStyle(ChatFormatting.WHITE).
-                    append(ComponentUtils.AttributeDescription.defence("20")));
+                    append(ComponentUtils.AttributeDescription.defence("20")).append(EquipmentAmplifier.suffix(stack, Utils.defence, Source.PASSIVE, 20, false)));
         }
         if (type.equals(Type.LEGGINGS)) {
             ComponentUtils.descriptionPassive(components,
@@ -80,6 +82,7 @@ public class ForestArmor extends WraqArmor implements IgnoreForgeQuality {
         if (!(player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ForestArmor)) {
             return 0;
         }
-        return player.getHealth() / player.getMaxHealth() < 0.5 ? 20 : 0;
+        return player.getHealth() / player.getMaxHealth() < 0.5
+                ? EquipmentAmplifier.apply(player.getItemBySlot(EquipmentSlot.CHEST), Utils.defence, Source.PASSIVE, 20) : 0;
     }
 }
