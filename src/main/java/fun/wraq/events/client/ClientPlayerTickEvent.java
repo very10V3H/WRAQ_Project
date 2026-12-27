@@ -369,7 +369,9 @@ public class ClientPlayerTickEvent {
             if (ClientUtils.RollingFlag) {
                 float yaw = Float.isFinite(ClientUtils.rollingYaw) ? ClientUtils.rollingYaw : player.getYRot();
                 Vec3 impulse = Vec3.directionFromRotation(0, yaw).scale(1 + ClientUtils.RollingRate);
-                player.setDeltaMovement(player.getDeltaMovement().add(impulse).add(0, 0.35, 0));
+                impulse = impulse.add(0, 0.35, 0);
+                if (ClientUtils.rollingAirborne) impulse = impulse.scale(0.67);
+                if (!player.isFallFlying()) player.setDeltaMovement(player.getDeltaMovement().add(impulse));
                 ClientUtils.RollingTick = player.tickCount;
                 ClientUtils.RollingFlag = false;
             }

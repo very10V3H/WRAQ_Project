@@ -52,7 +52,15 @@ public class RollingRequestC2SPacket {
                 ModNetworking.sendToClient(new AnimationTickResetS2CPacket(), serverPlayer);
             } else {
                 CompoundTag data = serverPlayer.getPersistentData();
-                if (serverPlayer.onGround() && data.getDouble(StringUtils.Swift) >= 100.0 / 3) {
+                if (serverPlayer.isFallFlying()) return;
+                boolean airborne = !serverPlayer.onGround();
+                if (airborne) {
+                    var feet = serverPlayer.getBoundingBox();
+                    var below = new net.minecraft.world.phys.AABB(feet.minX, feet.minY - 1.500001, feet.minZ,
+                            feet.maxX, feet.minY, feet.maxZ);
+                    if (!serverPlayer.level().getBlockCollisions(serverPlayer, below).iterator().hasNext()) return;
+                }
+                if (data.getDouble(StringUtils.Swift) >= 100.0 / 3) {
                     DelayOperationWithAnimation.remove(serverPlayer);
 
                     DelayOperationWithAnimation.addToQueue(new DelayOperationWithAnimation(
@@ -68,7 +76,7 @@ public class RollingRequestC2SPacket {
                     });
 
                     ModNetworking.sendToClient(new RollingS2CPacket(PlayerAttributes.extraSwiftness(serverPlayer) / 10.0,
-                            facing + direction.yawOffset), serverPlayer);
+                            facing + direction.yawOffset, airborne), serverPlayer);
                     if (!serverPlayer.isCreative()) SwiftData.changePlayerSwift(serverPlayer, -100.0 / 3);
                     Utils.rollingTickMap.put(serverPlayer.getName().getString(), Tick.get() + 10);
                     MySound.soundToNearPlayer(serverPlayer, ModSounds.Rolling.get());

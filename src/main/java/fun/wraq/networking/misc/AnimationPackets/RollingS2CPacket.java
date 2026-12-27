@@ -11,18 +11,22 @@ public class RollingS2CPacket {
 
     private final float movementYaw;
 
-    public RollingS2CPacket(double rate, float movementYaw) {
+    private final boolean airborne;
+
+    public RollingS2CPacket(double rate, float movementYaw, boolean airborne) {
+        this.airborne = airborne;
         this.Rate = rate;
         this.movementYaw = movementYaw;
     }
 
     public RollingS2CPacket(FriendlyByteBuf buf) {
-        this(buf.readDouble(), buf.isReadable() ? buf.readFloat() : Float.NaN);
+        this(buf.readDouble(), buf.readFloat(), buf.isReadable() && buf.readBoolean());
     }
 
     public void toBytes(FriendlyByteBuf buf) {
         buf.writeDouble(this.Rate);
         buf.writeFloat(movementYaw);
+        buf.writeBoolean(airborne);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
@@ -30,6 +34,7 @@ public class RollingS2CPacket {
         context.enqueueWork(() -> {
             ClientUtils.RollingFlag = true;
             ClientUtils.RollingRate = Rate;
+            ClientUtils.rollingAirborne = airborne;
             ClientUtils.rollingYaw = movementYaw;
         });
         return true;

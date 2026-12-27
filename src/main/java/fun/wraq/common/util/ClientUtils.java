@@ -180,6 +180,7 @@ public class ClientUtils {
     }
 
     public static boolean RollingFlag = false;
+    public static boolean rollingAirborne;
     public static double RollingRate = 0;
     public static float rollingYaw = Float.NaN;
 
