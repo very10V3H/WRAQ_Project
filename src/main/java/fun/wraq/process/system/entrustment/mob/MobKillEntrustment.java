@@ -637,6 +637,7 @@ public class MobKillEntrustment {
                 incrementTotalFinishedTimes(player, 1);
                 onFinished(player, costTick);
                 fun.wraq.process.system.missions.mainline.MainQuestHelper.recordEntrustment(player);
+                fun.wraq.process.system.compute.OriginCompute.commission(player);
                 playerCurrentEntrustmentMap.remove(name);
                 playerKillProcessMap.remove(name);
                 // 完成委托后保留 1min 显示

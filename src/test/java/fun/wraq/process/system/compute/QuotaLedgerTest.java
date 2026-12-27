@@ -1,0 +1,83 @@
+package fun.wraq.process.system.compute;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+
+/** Run with java -ea. No Minecraft runtime required. */
+public final class QuotaLedgerTest {
+    public static void main(String[] args) {
+        ZoneId zone = ZoneId.of("Asia/Shanghai");
+        long saturday = LocalDate.of(2026, 12, 19).toEpochDay();
+        long start = QuotaLedger.resetAt(saturday, zone);
+        long minute = QuotaLedger.MINUTE;
+        var ledger = new QuotaLedger(4, saturday);
+        var job = ledger.jobs[0];
+        assert ledger.slots() == 4 && ledger.quota == 100_000;
+        for (var j : ledger.jobs) assert j.add(1, start);
+        assert !job.add(0, start) && !job.add(999, start);
+        ledger.advance(start + 4 * minute, zone);
+        assert ledger.quota == 98_400 && job.paid == 400 && job.stored == 0;
+        assert job.add(1, start + 4 * minute);
+        ledger.advance(start + 5 * minute, zone);
+        assert job.stored == 1 && job.remaining == 1 && ledger.quota == 98_000;
+        ledger.advance(start + 9 * minute, zone);
+        job.cancel();
+        assert job.stored == 1 && job.paid == 0 && job.remaining == 0 && ledger.quota == 97_600;
+        ledger.replenish(500);
+        assert ledger.quota == 98_100;
+        ledger.score(20);
+        long sunday = QuotaLedger.resetAt(saturday + 1, zone);
+        ledger.advance(sunday - 1, zone);
+        assert ledger.quota == 98_100 && ledger.day == saturday;
+        ledger.advance(sunday, zone);
+        assert ledger.previousBest == 20 && ledger.today == 0 && ledger.quota == 100_000;
+        assert ledger.price() == 400;
+        long monday = QuotaLedger.resetAt(saturday + 2, zone);
+        ledger.advance(monday, zone);
+        assert ledger.quota == 120_000;
+        ledger.replenish(10_000);
+        assert ledger.quota == 125_000;
+        ledger.score(21);
+        assert job.add(1, monday);
+        ledger.advance(monday + 4 * minute, zone);
+        assert ledger.quota == 124_605 && job.stored == 2;
+        ledger.quota = 0;
+        assert job.add(100, monday + 4 * minute);
+        ledger.advance(monday + 20 * minute, zone);
+        assert job.paid == 0 && job.remaining == 100;
+        ledger.advance(QuotaLedger.resetAt(saturday + 9, zone), zone);
+        assert ledger.slots() == 5 && job.stored == 102 && ledger.previousBest == 21;
+        ledger.advance(QuotaLedger.resetAt(saturday + 16, zone), zone);
+        assert ledger.previousBest == 0 && ledger.price() == 500;
+        var boundary = new QuotaLedger(1, saturday);
+        boundary.score(1);
+        assert boundary.jobs[0].add(2, sunday - minute * 4);
+        boundary.advance(sunday, zone);
+        assert boundary.quota == 99_900 && boundary.jobs[0].paid == 400;
+        boundary.score(20);
+        boundary.advance(sunday + minute, zone);
+        assert boundary.quota == 99_805 && boundary.jobs[0].stored == 1;
+        boundary.advance(sunday + 5 * minute, zone);
+        assert boundary.quota == 99_405 && boundary.jobs[0].stored == 2;
+        var adjusted = new QuotaLedger(1, saturday);
+        var queue = adjusted.jobs[0];
+        assert !queue.adjust(1);
+        assert queue.add(6, start);
+        adjusted.advance(start + 4 * minute, zone);
+        long next = queue.next;
+        assert queue.adjust(-5) && queue.remaining == 1;
+        assert !queue.adjust(-1) && !queue.adjust(Integer.MIN_VALUE);
+        assert queue.adjust(998) && !queue.adjust(1);
+        assert queue.adjust(-997) && queue.paid == 400 && queue.next == next;
+        adjusted.score(12);
+        adjusted.efficiencyOverride = 20;
+        assert adjusted.price() == 400 && queue.price == 500;
+        adjusted.advance(start + 9 * minute, zone);
+        assert queue.stored == 2 && queue.remaining == 0 && adjusted.quota == 99_100;
+        adjusted.efficiencyOverride = 0;
+        assert adjusted.price() == 500;
+        adjusted.efficiencyOverride = -1;
+        assert adjusted.price() == 440;
+        System.out.println("QuotaLedger tests passed");
+    }
+}

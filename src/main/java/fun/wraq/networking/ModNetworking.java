@@ -1,5 +1,7 @@
 package fun.wraq.networking;
 
+import fun.wraq.process.system.compute.ComputePackets;
+
 import fun.wraq.blocks.blocks.inject.InjectC2SPacket;
 import fun.wraq.common.Compute;
 import fun.wraq.common.util.ClientUtils;
@@ -1654,6 +1656,14 @@ public class ModNetworking {
                 .consumerMainThread(ForgeBagS2CPacket::handle)
                 .add();
         V2_PACKAGE_CLASS.add(ForgeBagS2CPacket.class);
+        netV2.messageBuilder(ComputePackets.Request.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(ComputePackets.Request::new).encoder(ComputePackets.Request::write)
+                .consumerMainThread(ComputePackets.Request::handle).add();
+        V2_PACKAGE_CLASS.add(ComputePackets.Request.class);
+        netV2.messageBuilder(ComputePackets.State.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(ComputePackets.State::new).encoder(ComputePackets.State::write)
+                .consumerMainThread(ComputePackets.State::handle).add();
+        V2_PACKAGE_CLASS.add(ComputePackets.State.class);
     }
 
     @SuppressWarnings("unchecked")

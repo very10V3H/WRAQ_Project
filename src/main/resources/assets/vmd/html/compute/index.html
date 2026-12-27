@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>本源计算</title>
+<style>
+*{box-sizing:border-box}
+:root{--world:#9ef7ff;--dim:#375677;--edge:#99c5dc;--gold:#9b401a;--accent:#00648b}
+body{margin:0;display:grid;place-items:center;height:100vh;color:#143451;font:14px "Microsoft YaHei",sans-serif;user-select:none;background:#17355436}
+main{width:min(1450px,96vw);max-height:96vh;overflow:auto;background:linear-gradient(#ffffff38,#ffffff20),url("../../textures/gui/illustrate_ambient.png") center/100% 100% no-repeat,#bceaff;border:1px solid #d9f7ff;border-radius:16px;box-shadow:0 20px 65px #17345240;padding:clamp(12px,2vw,30px)}
+header,.line,nav,.controls,.name{display:flex;align-items:center;gap:8px}
+header{margin-bottom:18px;gap:12px}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:3px}h2{font-size:17px}small,footer,p{color:var(--dim);font-size:13px}
+svg{color:var(--accent)}
+button{border:1px solid #96bfd7;background:#edf9ff;color:#124465;font:inherit;padding:6px 10px;border-radius:6px;cursor:pointer;white-space:nowrap}
+button:hover:enabled{border-color:var(--accent);color:var(--accent);background:#d1f2ff}
+button:disabled{opacity:.42;cursor:default}
+button.primary{background:var(--accent);color:#fff;border-color:transparent;font-weight:bold}
+button.danger,.warn{color:var(--gold)}
+#close,.right{margin-left:auto}
+.summary{display:grid;grid-template-columns:1.3fr 1fr 1fr;border:1px solid #ffffffce;border-radius:10px;padding:18px 0;background:linear-gradient(110deg,#ffffffcf,#effaffb5)}
+.summary>div{padding:0 20px;display:grid;gap:7px;align-content:center}
+.summary>div+div{border-left:1px solid #aacddd}
+b,time{font-variant-numeric:tabular-nums}
+.summary b{font-size:23px;color:var(--accent)}
+meter{display:block;width:100%;height:12px}
+.track{height:6px;border-radius:4px;background:#c3ddec;overflow:hidden}
+.track i{display:block;height:100%;background:linear-gradient(90deg,#39a8be,var(--accent))}
+.workspace{display:grid;grid-template-columns:2.2fr 1fr;gap:20px}
+nav{margin:20px 0 12px}
+nav button{padding:1px 8px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:10px}
+article,.empty{background:#ffffffdf;border:1px solid var(--edge);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:12px;min-width:0}
+article.running{background:linear-gradient(135deg,#e0ffff,#ffffffdf);border-color:#4ea7c1}
+img{width:37px;height:37px;image-rendering:pixelated;background:#c6edff88;border-radius:7px;padding:3px}
+.name{font-weight:600;font-size:15px}
+.discount{color:var(--world);background:#175172;padding:1px 5px;border-radius:4px}
+.cost{color:var(--accent);font-size:13px;margin-top:4px;font-weight:400}
+s{color:#59718b;margin-right:5px}
+.line{justify-content:space-between}
+.line button{font-size:13px;padding:3px 9px}
+.controls{margin-top:auto;gap:4px;min-height:33px}
+.controls button{flex:1;padding:6px 4px;font-size:13px}
+.controls strong{min-width:26px;text-align:center;color:var(--accent)}
+.lock{width:100%;text-align:center;color:var(--gold);font-size:13px}
+aside{padding-left:18px;border-left:1px solid var(--edge);margin-top:18px}
+aside nav{margin-top:2px}
+.empty{grid-column:1/-1;align-items:center;justify-content:center;min-height:150px;border-style:dashed;background:#f3faff96;color:var(--dim)}
+.empty span{color:#247b99;font-size:30px}
+footer{border-top:1px solid var(--edge);margin-top:20px;padding-top:13px;line-height:1.7}
+#shade{position:fixed;inset:0;display:grid;place-items:center;background:#16375275}
+#shade[hidden],#toast[hidden]{display:none}
+#shade article{width:min(410px,90vw);padding:24px;background:#f7fcff;box-shadow:0 18px 60px #17345245}
+#toast{position:fixed;bottom:8vh;padding:12px 20px;background:#fff4e5;border:1px solid var(--gold);border-radius:8px;color:var(--gold)}
+@media(max-width:1040px){.workspace{grid-template-columns:1.9fr 1fr;gap:12px}aside{padding-left:12px}.summary>div{padding:0 12px}.summary b{font-size:19px}}
+@media(max-width:720px){.workspace{display:block}aside{border:0;padding:0}.summary{grid-template-columns:1fr 1fr;row-gap:14px}.summary>div:last-child{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;border:0}header small{display:none}}
+@media(max-height:600px){main{padding:12px}header{margin-bottom:8px}.summary{padding:8px 0}nav{margin:10px 0}article{gap:7px}footer{margin-top:10px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg width="34" height="36" viewBox="0 0 36 38" stroke="currentColor" fill="none" stroke-width="1.6"><path d="M18 2 33 11V28L18 36 3 28V11Z M3 11 18 20 33 11M18 20V36"/><path d="m18 9 9 5-9 6-9-6Z" fill="currentColor"/></svg>
+<h1>本源计算</h1><small>材料解码</small><button id="close" aria-label="关闭" data-op="exit">✕</button>
+</header>
+<div id="summary" class="summary">正在同步算力配额…</div>
+<div class="workspace">
+<section><nav id="materialsNav"></nav><div class="grid" id="materials"></div></section>
+<aside><nav id="jobsNav"></nav><div class="grid" id="jobs"></div></aside>
+</div>
+<footer id="help"></footer>
+</main>
+<div id="shade" hidden><article role="alertdialog" aria-modal="true">
+<h2 id="cancelTitle"></h2><div class="warn" id="loss"></div><p>剩余任务将清空，已存材料会保留。</p>
+<div class="controls"><button data-op="back">取消</button><button class="danger" data-op="confirm">确定</button></div>
+</article></div>
+<div hidden id="toast"></div>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const percent = n => n / 1000 + '%';
+const bar = n => '<div class="track"><i style="width:'+n+'%"></i></div>';
+let state, icons=[], received, serial=0, editing=-1, quantity=1, pending=null, timer;
+let pages={materials:0,jobs:0}, sizes={}, lastView='';
+// Java 每 tick 读取一次 URL。收到确认后才发布下一条，避免快速点击覆盖指令。
+const commands=[];
+function send(action,id=0,amount=0){
+    commands.push([++serial,action,id,amount]);
+    if(commands.length===1) location.hash='compute:'+commands[0].join(':');
+}
+window.ack=seq=>{
+    if(commands[0]?.[0]!==seq) return;
+    commands.shift();
+    if(commands.length) location.hash='compute:'+commands[0].join(':');
+};
+function toast(text){
+    el('toast').textContent=text;
+    el('toast').hidden=false;
+    clearTimeout(timer);
+    timer=setTimeout(()=>el('toast').hidden=true,3200);
+}
+window.setIcons=values=>{ icons=values; draw(); };
+window.setState=value=>{
+    if(editing>=0 && state.rows[editing].job.remaining!==value.rows[editing].job.remaining){
+        editing=-1;
+        toast('剩余数量已更新，请重新调整');
+    }
+    state=value;
+    received=Date.now();
+    if(value.message) toast(value.message);
+    const view=JSON.stringify({...value,now:0,message:''});
+    if(view!==lastView) draw();
+    lastView=view;
+    clocks();
+};
+function clocks(){
+    if(!state) return;
+    document.querySelectorAll('time').forEach(t=>{
+        let n=Math.max(0,Math.ceil((Number(t.dataset.end)-state.now-Date.now()+received)/1000));
+        t.textContent=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':');
+    });
+}
+function btn(op,label,id=0,style='',disabled=false){
+    return '<button data-op="'+op+'" data-id="'+id+'" class="'+style+'" '+(disabled?'disabled':'')+'>'+label+'</button>';
+}
+function grid(key,title,ids,render){
+    const box=el(key);
+    const cols=Math.max(1,Math.min(key==='jobs'?2:4,Math.floor((box.clientWidth+10)/186)));
+    box.style.setProperty('--cols',cols);
+    const size=sizes[key]=cols*Math.min(4,Math.max(1,Math.floor((innerHeight-300)/155)));
+    const total=Math.max(1,Math.ceil(ids.length/size));
+    const page=pages[key]=Math.min(total-1,Math.max(0,pages[key]));
+    el(key+'Nav').innerHTML='<h2>'+title+'</h2>'+btn(key,'‹',-1,'right',!page)+
+        '<small>'+(page+1)+' / '+total+'</small>'+btn(key,'›',1,'',page===total-1);
+    box.innerHTML=ids.slice(page*size,page*size+size).map(render).join('') ||
+        '<div class="empty"><span>◇</span>暂无计算任务<small>选择已解锁的材料开始计算</small></div>';
+}
+function card(id,task=false){
+    const {title,mob,kills,job:j}=state.rows[id];
+    const price=j.price||state.price, progress=Math.floor(j.paid*100/price);
+    const cost=price===500?'0.5%':'<s>0.5%</s><span class="discount">'+percent(price)+'</span>';
+    const header='<div class="name"><img alt="" src="'+(icons[id]||'')+'"><div>'+title+'<div class="cost">'+cost+' / 个</div></div></div>';
+    let content;
+    if(task){
+        const next=state.quota<Math.min(100,price-j.paid)?'<span class="warn">配额不足 · 已暂停</span>':'下次扣费 <time data-end="'+j.next+'"></time>';
+        content='<div class="line">剩余 '+j.remaining+' 个<b>'+progress+'%</b></div>'+bar(progress)+
+            '<small>'+next+'</small>'+btn('locate','查看材料',id);
+    } else {
+        let controls;
+        if(kills<state.required) controls='<div class="lock">'+mob+' '+kills+' / '+state.required+' 解锁</div>';
+        else if(editing===id) controls=btn('minus','−',id,'',quantity===1)+'<strong>'+quantity+'</strong>'+
+            btn('plus','+',id,'',quantity>=999)+btn('start',j.remaining?'确定':'开始',id,'primary')+btn('back','×');
+        else if(j.remaining) controls='<strong>'+progress+'%</strong>'+btn('edit','调整',id)+btn('cancel','取消',id,'danger');
+        else controls=btn('edit','开始计算',id,'primary');
+        content='<div class="line"><small>已存 '+j.stored+'</small>'+btn('claim','领取',id,'',!j.stored)+'</div>'+
+            '<div class="controls">'+controls+'</div>';
+    }
+    return '<article class="'+(j.remaining?'running':'')+'">'+header+content+'</article>';
+}
+function draw(){
+    if(!state) return;
+    const s=state, ids=s.rows.map((_,i)=>i), active=ids.filter(i=>s.rows[i].job.remaining);
+    document.documentElement.style.setProperty('--world',s.color);
+    el('summary').innerHTML='<div><small>算力配额</small><div><b>'+percent(s.quota)+'</b> / 125%</div>'+bar(s.quota/1250)+'</div>'+
+        '<div><small>下次补充 · '+(s.sunday?'重置至 100%':'+20%')+'</small><b><time data-end="'+s.reset+'"></time></b><small>每日 04:00 补充，周日重置</small></div>'+
+        '<div><small>配额利用率加成'+(s.manual?' · 管理员指定':'')+'</small><b>+'+(s.efficiency??Math.max(s.today,s.previous))+'%</b><small>上周最高 '+s.previous+' ★　今日 '+s.today+' ★</small></div>';
+    grid('materials','解码材料',ids,id=>card(id));
+    grid('jobs','当前任务 '+active.length+'/'+s.slots,active,id=>card(id,true));
+    el('help').textContent=editing>=0?'数量包含正在解码的 1 个，调整保留当前进度。按住 Shift 每次调整 10 个，上限 999 个。':
+        '每项每分钟消耗 0.1% · 每日补充 20% · 每次委托补充 0.5% · 每解码 100 个增加 1 个并行位，还差 '+(100-s.completed%100)+' 个';
+    clocks();
+}
+function back(){
+    if(pending){ pending=null; el('shade').hidden=true; }
+    else editing=-1;
+    draw();
+}
+window.escapePanel=()=>pending||editing>=0?back():send(-1);
+document.addEventListener('click',event=>{
+    const button=event.target.closest('button');
+    if(!button||button.disabled) return;
+    const op=button.dataset.op, id=Number(button.dataset.id);
+    if(pending && !['confirm','back'].includes(op)) return;
+    if(op==='exit') return send(-1);
+    const job=state.rows[id]?.job;
+    switch(op){
+        case 'materials': case 'jobs': pages[op]+=id; break;
+        case 'locate': pages.materials=Math.floor(id/sizes.materials); editing=-1; break;
+        case 'edit': editing=id; quantity=Math.max(1,job.remaining); break;
+        case 'plus': case 'minus':
+            quantity=Math.max(1,Math.min(999,quantity+(op==='plus'?1:-1)*(event.shiftKey?10:1))); break;
+        case 'back': return back();
+        case 'start': send(job.remaining?4:1,id,quantity-job.remaining); editing=-1; break;
+        case 'claim': send(3,id); break;
+        case 'cancel':
+            if(!job.paid){ send(2,id); break; }
+            pending={id,paid:job.paid};
+            el('cancelTitle').textContent='取消计算 · '+state.rows[id].title;
+            el('loss').textContent='当前材料尚未完成，取消将浪费 '+percent(job.paid)+' 算力配额。';
+            el('shade').hidden=false;
+            return;
+        case 'confirm': send(2,pending.id,pending.paid); return back();
+    }
+    draw();
+});
+window.addEventListener('resize',draw);
+setInterval(clocks,500);
+send(0);
+</script>
+</body>
+</html>

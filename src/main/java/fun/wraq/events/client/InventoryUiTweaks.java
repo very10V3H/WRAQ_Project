@@ -1,5 +1,7 @@
 package fun.wraq.events.client;
 
+import fun.wraq.process.system.compute.ComputeScreen;
+
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
@@ -166,6 +168,8 @@ public final class InventoryUiTweaks {
                 ChatFormatting.AQUA, b -> IdCardActions.openVpStore());
         addButton(event, barX + 4 + BUTTON_STEP * 3, barTopY + 2, BUTTON_WIDTH, "声望商店",
                 ChatFormatting.YELLOW, b -> IdCardActions.openReputation());
+        addButton(event, barX + 4 + BUTTON_STEP * 4, barTopY + 2, BUTTON_WIDTH, "本源计算",
+                CustomStyle.styleOfWorld, b -> ComputeScreen.open());
 
         // 右侧：精通 + 每日补给
         addButton(event, panelX + 4, panelY + 102, 92, "精通",
@@ -210,6 +214,8 @@ public final class InventoryUiTweaks {
 
     /** 极高 GUI Scale 下放不下完整布局：保留一个「身份卡」入口，打开旧界面。 */
     private static void addFallbackButton(AbstractContainerScreen<?> screen, ScreenEvent.Init.Post event) {
+        addButton(event, Math.max(4, screen.width - 52), 22, 48, "本源计算",
+                CustomStyle.styleOfWorld, b -> ComputeScreen.open());
         event.addListener(Button.builder(Te.s("身份卡", Style.EMPTY.withColor(CARD_TEXT)),
                         b -> Minecraft.getInstance().setScreen(new IdCardGui(true)))
                 .pos(Math.max(4, screen.width - 52), 4)
