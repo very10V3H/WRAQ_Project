@@ -6,6 +6,7 @@ import fun.wraq.commands.stable.players.DebugCommand;
 import fun.wraq.commands.stable.players.DpsCommand;
 import fun.wraq.common.Compute;
 import fun.wraq.series.overworld.chapter2.lavender.LavenderBracelet;
+import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_0;
 import fun.wraq.common.attribute.DamageInfluence;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
@@ -644,6 +645,7 @@ public class Damage {
                     MobKillEntrustment.onKill(player, mob);
                     AllayPet.onKillMob(player, mob);
                     SwordNewSkillBase3_0.onKillMob(player);
+                    BowNewSkillBase2_0.onKillMob(player);
                     DivineUtils.onPlayerKillMob(player, mob);
                     Summer2025.onKill(player, mob);
                     MidAutumnUtil.onKillMob(player);

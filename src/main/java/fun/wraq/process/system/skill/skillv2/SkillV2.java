@@ -156,7 +156,7 @@ public abstract class SkillV2 {
             bowSkillV2.add(new BowNewSkillBase1_0(Te.s("重矢", style),
                     Tick.s(3), 0, 1, 1, 0));
             bowSkillV2.add(new BowNewSkillBase2_0(Te.s("烈矢", style),
-                    Tick.s(8), 40, 1, 2, 0));
+                    Tick.s(10), 40, 1, 2, 0));
             bowSkillV2.add(new BowNewSkillBase2_1(Te.s("焰矢", style),
                     0, 0, 1, 2, 1));
             bowSkillV2.add(new BowNewSkillBase3_0(Te.s("附风", style),

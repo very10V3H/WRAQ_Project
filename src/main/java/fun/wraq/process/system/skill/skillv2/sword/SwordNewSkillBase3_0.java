@@ -7,7 +7,6 @@ import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModSounds;
 import fun.wraq.common.registry.MySound;
-import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
@@ -61,8 +60,8 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
                     .stream().toList();
             mobList.stream().filter(mob -> !set.contains(mob))
                     .forEach(mob -> {
-                        Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob,
-                                (1.0 + skillLevel * 0.10) * (1 + skillV2.getEnhanceRate(player)));
+                        Damage.causeAttackDamageToMonster_RateAdDamage(player, mob,
+                                (1.5 + skillLevel * 0.15) * (1 + skillV2.getEnhanceRate(player)));
                     });
             set.addAll(mobList);
         }
@@ -93,8 +92,8 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
                 Compute.getNearEntity(player, Mob.class, 6)
                         .stream().map(entity -> (Mob) entity)
                         .forEach(mob -> {
-                            Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob,
-                                    (1.0 + skillLevel * 0.10) * (1 + getEnhanceRate(player)));
+                            Damage.causeAttackDamageToMonster_RateAdDamage(player, mob,
+                                    (1.5 + skillLevel * 0.15) * (1 + getEnhanceRate(player)));
                         });
             }
         });
@@ -111,8 +110,8 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
         components.add(Te.s("向前突进，对沿途及终点附近敌人造成",
-                getRateDescription(1.0, 0.10, level, CustomStyle.styleOfPower), "伤害。"));
-        components.add(ComponentUtils.getCritDamageInfluenceDescription());
+                getRateDescription(1.5, 0.15, level, CustomStyle.styleOfPower), "伤害。"));
+        components.add(Te.s("该伤害不受暴击几率和暴击伤害影响。"));
         components.add(Te.s("击杀", CustomStyle.styleOfRed, "任意敌人后，会",
                 "刷新", ChatFormatting.AQUA, "这个技能。"));
         components.add(Te.s("突进过程中免疫伤害", ChatFormatting.ITALIC, ChatFormatting.GRAY));
