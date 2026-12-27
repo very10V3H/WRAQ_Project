@@ -322,6 +322,7 @@ public class VMD {
     @SubscribeEvent
     public static void comps(RenderTooltipEvent.GatherComponents event) throws CommandSyntaxException {
         BasicAttributeDescription.NewAttributeDescription(event);
+        fun.wraq.render.toolTip.AttributeTooltip.convert(event);
     }
 
     private void AddItemToTab(BuildCreativeModeTabContentsEvent event) {

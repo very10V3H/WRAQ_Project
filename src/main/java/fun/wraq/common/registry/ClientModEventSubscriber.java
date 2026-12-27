@@ -27,6 +27,7 @@ import fun.wraq.render.entity.FrostIcicleRenderer;
 import fun.wraq.render.entity.SkinMobMoBends;
 import fun.wraq.render.entity.VmdStandingNpcRenderer;
 import fun.wraq.render.particles.*;
+import fun.wraq.render.toolTip.AttributeTooltip;
 import fun.wraq.render.toolTip.NewTooltip;
 import fun.wraq.render.toolTip.TraditionalTooltip;
 import net.minecraft.client.renderer.entity.EntityRenderers;
@@ -218,5 +219,6 @@ public class ClientModEventSubscriber {
     public static void tooltipComps(RegisterClientTooltipComponentFactoriesEvent e) {
         e.register(TraditionalTooltip.MyTooltip.class, TraditionalTooltip::new);
         e.register(NewTooltip.MyNewTooltip.class, NewTooltip::new);
+        e.register(AttributeTooltip.Line.class, AttributeTooltip::new);
     }
 }

@@ -11,6 +11,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -60,11 +61,11 @@ public class Illustrate extends Screen {
     private static final int SUB_SPACING = 30;
     private static final int SUB_ROWS_MAX = 6;
 
-    private static final int PANEL_BG_TOP = 0xFF00CAFF;
-    private static final int PANEL_BG_BOTTOM = 0xFF00CAFF;
+    private static final ResourceLocation PANEL_AMBIENT =
+            new ResourceLocation(Utils.MOD_ID, "textures/gui/illustrate_ambient.png");
     private static final int PANEL_BORDER = 0xFF2E9BD6;
     private static final int TEXT = 0xFF1E2D44;
-    private static final int DIM = 0xFF5A6B80;
+    private static final int DIM = 0xFF284567;
     private static final int CARD = 0xFF4E69AA;
     private static final int CARD_HOVER = 0xFF5A78BC;
     private static final int CARD_TEXT = 0xFFF2F7FF;
@@ -140,30 +141,26 @@ public class Illustrate extends Screen {
             this.type = 2;
             this.page = 0;
         }).pos(rightX, topY + 13 + 20 * 2).size(28, 16).build());
-        this.addRenderableWidget(Button.builder(Component.literal("符石"), (p_280814_) -> {
-            this.type = 7;
-            this.page = 0;
-        }).pos(rightX, topY + 13 + 20 * 3).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Component.literal("宝石"), (p_280814_) -> {
             this.type = 6;
             this.page = 0;
-        }).pos(rightX, topY + 13 + 20 * 4).size(28, 16).build());
+        }).pos(rightX, topY + 13 + 20 * 3).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Component.literal("制式"), (p_280814_) -> {
             this.type = 3;
             this.page = 0;
-        }).pos(rightX, topY + 13 + 20 * 5).size(28, 16).build());
+        }).pos(rightX, topY + 13 + 20 * 4).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Component.literal("酿造"), (p_280814_) -> {
             this.type = 4;
             this.page = 0;
-        }).pos(rightX, topY + 13 + 20 * 6).size(28, 16).build());
+        }).pos(rightX, topY + 13 + 20 * 5).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Component.literal("材料"), (p_280814_) -> {
             this.type = 5;
             this.page = 0;
-        }).pos(rightX, topY + 13 + 20 * 7).size(28, 16).build());
+        }).pos(rightX, topY + 13 + 20 * 6).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Component.literal("镐子"), (p_280814_) -> {
             this.type = 17;
             this.page = 0;
-        }).pos(rightX, topY + 13 + 20 * 8).size(28, 16).build());
+        }).pos(rightX, topY + 13 + 20 * 7).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Te.s("近战", CustomStyle.styleOfPower), (p_280814_) -> {
             this.type = 8;
             this.page = 0;
@@ -176,38 +173,34 @@ public class Illustrate extends Screen {
             this.type = 10;
             this.page = 0;
         }).pos(leftX, topY + 13 + 20 * 2).size(28, 16).build());
-        this.addRenderableWidget(Button.builder(Te.s("法术", CustomStyle.styleOfMana), (p_280814_) -> {
-            this.type = 16;
-            this.page = 0;
-        }).pos(leftX, topY + 13 + 20 * 3).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Te.s("副手", CustomStyle.styleOfGold), (p_280814_) -> {
             this.type = 11;
             this.page = 0;
-        }).pos(leftX, topY + 13 + 20 * 4).size(28, 16).build());
+        }).pos(leftX, topY + 13 + 20 * 3).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Te.s("头盔", CustomStyle.styleOfStone), (p_280814_) -> {
             this.type = 12;
             this.page = 0;
-        }).pos(leftX, topY + 13 + 20 * 5).size(28, 16).build());
+        }).pos(leftX, topY + 13 + 20 * 4).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Te.s("胸甲", CustomStyle.styleOfStone), (p_280814_) -> {
             this.type = 13;
             this.page = 0;
-        }).pos(leftX, topY + 13 + 20 * 6).size(28, 16).build());
+        }).pos(leftX, topY + 13 + 20 * 5).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Te.s("护腿", CustomStyle.styleOfStone), (p_280814_) -> {
             this.type = 14;
             this.page = 0;
-        }).pos(leftX, topY + 13 + 20 * 7).size(28, 16).build());
+        }).pos(leftX, topY + 13 + 20 * 6).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Te.s("靴子", CustomStyle.styleOfStone), (p_280814_) -> {
             this.type = 15;
             this.page = 0;
-        }).pos(leftX, topY + 13 + 20 * 8).size(28, 16).build());
+        }).pos(leftX, topY + 13 + 20 * 7).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Te.s("纪念", CustomStyle.styleOfGold), (p_280814_) -> {
             this.type = 18;
             this.page = 0;
-        }).pos(leftX, topY + 13 + 20 * 9).size(28, 16).build());
+        }).pos(leftX, topY + 13 + 20 * 8).size(28, 16).build());
         this.addRenderableWidget(Button.builder(Te.s("新品", CustomStyle.styleOfRed), (p_280814_) -> {
             this.type = 19;
             this.page = 0;
-        }).pos(rightX, topY + 13 + 20 * 9).size(28, 16).build());
+        }).pos(rightX, topY + 13 + 20 * 8).size(28, 16).build());
     }
 
     public void tick() {
@@ -226,7 +219,7 @@ public class Illustrate extends Screen {
         int centerY = this.height / 2;
         int panelX = centerX - PANEL_WIDTH / 2;
         int panelY = centerY - PANEL_HEIGHT / 2;
-        this.renderPanelBackground(guiGraphics, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
+        renderPanelBackground(guiGraphics, panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
 
         List<IllustrateData.Entry> entryList = currentEntries();
         drawCenteredNoShadow(guiGraphics, Component.literal(categoryName()),
@@ -278,8 +271,10 @@ public class Illustrate extends Screen {
         }
     }
 
-    private void renderPanelBackground(GuiGraphics guiGraphics, int x, int y, int width, int height) {
-        guiGraphics.fillGradient(x, y, x + width, y + height, PANEL_BG_TOP, PANEL_BG_BOTTOM);
+    public static void renderPanelBackground(GuiGraphics guiGraphics, int x, int y, int width, int height) {
+        // 多层径向光晕预合成，按当前面板尺寸缩放。
+        guiGraphics.flush();
+        guiGraphics.blit(PANEL_AMBIENT, x, y, width, height, 0, 0, 848, 452, 848, 452);
         border(guiGraphics, x, y, x + width, y + height, PANEL_BORDER);
     }
 
@@ -433,13 +428,11 @@ public class Illustrate extends Screen {
         int x = centerX - width / 2;
         int y = centerY - height / 2;
 
-        // 子窗口只绘制自己的浅色面板，不额外填充/压暗边框外背景
-        guiGraphics.fillGradient(x, y, x + width, y + height, PANEL_BG_TOP, PANEL_BG_BOTTOM);
-        border(guiGraphics, x, y, x + width, y + height, PANEL_BORDER);
+        renderPanelBackground(guiGraphics, x, y, width, height);
         // 背景批次提交后再绘制文字与物品
         guiGraphics.flush();
 
-        drawCenteredNoShadow(guiGraphics, subPanel.title(), centerX, y + 8, PANEL_BORDER);
+        drawCenteredNoShadow(guiGraphics, subPanel.title(), centerX, y + 8, TEXT);
         drawCenteredNoShadow(guiGraphics, Component.literal("点击任意位置关闭"),
                 centerX, y + height - 13, DIM);
 
@@ -517,12 +510,10 @@ public class Illustrate extends Screen {
         int height = layout.height();
         int centerX = this.width / 2;
 
-        // 子窗口只绘制自己的浅色面板，不额外填充/压暗边框外背景
-        guiGraphics.fillGradient(x, y, x + width, y + height, PANEL_BG_TOP, PANEL_BG_BOTTOM);
-        border(guiGraphics, x, y, x + width, y + height, PANEL_BORDER);
+        renderPanelBackground(guiGraphics, x, y, width, height);
         guiGraphics.flush();
 
-        drawCenteredNoShadow(guiGraphics, subPanel.title(), centerX, y + 8, PANEL_BORDER);
+        drawCenteredNoShadow(guiGraphics, subPanel.title(), centerX, y + 8, TEXT);
         String hint = layout.maxScroll() > 0 ? "滚轮浏览 · 点击任意位置关闭" : "点击任意位置关闭";
         drawCenteredNoShadow(guiGraphics, Component.literal(hint), centerX, y + height - 12, DIM);
 
@@ -684,7 +675,6 @@ public class Illustrate extends Screen {
             case 4 -> "酿造";
             case 5 -> "材料";
             case 6 -> "宝石";
-            case 7 -> "符石";
             case 8 -> "近战";
             case 9 -> "弓";
             case 10 -> "法杖";
@@ -693,7 +683,6 @@ public class Illustrate extends Screen {
             case 13 -> "胸甲";
             case 14 -> "护腿";
             case 15 -> "靴子";
-            case 16 -> "法术";
             case 17 -> "镐子";
             case 18 -> "纪念";
             case 19 -> "新品";
@@ -711,7 +700,6 @@ public class Illustrate extends Screen {
             case 4 -> list = Display.getBrewingList();
             case 5 -> list = Display.materialList;
             case 6 -> list = Display.gemList;
-            case 7 -> list = Display.runeList;
             case 8 -> list = Display.swordList;
             case 9 -> list = Display.bowList;
             case 10 -> list = Display.sceptreList;
@@ -720,7 +708,6 @@ public class Illustrate extends Screen {
             case 13 -> list = Display.chestList;
             case 14 -> list = Display.leggingsList;
             case 15 -> list = Display.bootsList;
-            case 16 -> list = Display.powerList;
             case 17 -> list = Display.pickAxeList;
             case 18 -> list = Display.getSouvenirsList();
             case 19 -> list = Display.getNewItemList();
