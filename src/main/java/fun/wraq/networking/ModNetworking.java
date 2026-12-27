@@ -114,6 +114,7 @@ import fun.wraq.process.system.tp.networking.WaypointTeleportS2CPacket;
 import fun.wraq.process.system.vp.networking.VpStoreBuyC2SPacket;
 import fun.wraq.process.system.vp.networking.VpValueS2CPacket;
 import fun.wraq.process.system.wayPoints.networking.ClientWayPointS2CPacket;
+import fun.wraq.process.system.wayPoints.networking.SpawnWaypointsS2CPacket;
 import fun.wraq.process.system.wayPoints.networking.SpecificWayPointAddS2CPacket;
 import fun.wraq.process.system.wayPoints.networking.SpecificWayPointRemoveS2CPacket;
 import fun.wraq.process.system.wayPoints.networking.TempWayPointToFileS2CPacket;
@@ -1671,6 +1672,11 @@ public class ModNetworking {
                 .encoder(DeconstructionRayS2CPacket::write)
                 .consumerMainThread(DeconstructionRayS2CPacket::handle).add();
         V2_PACKAGE_CLASS.add(DeconstructionRayS2CPacket.class);
+        netV2.messageBuilder(SpawnWaypointsS2CPacket.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(SpawnWaypointsS2CPacket::new)
+                .encoder(SpawnWaypointsS2CPacket::write)
+                .consumerMainThread(SpawnWaypointsS2CPacket::handle).add();
+        V2_PACKAGE_CLASS.add(SpawnWaypointsS2CPacket.class);
     }
 
     @SuppressWarnings("unchecked")

@@ -18,6 +18,7 @@ import fun.wraq.events.core.BlockEvent;
 import fun.wraq.events.mob.instance.NoTeamInstanceModule;
 import fun.wraq.events.mob.instance.instances.tower.ManaTowerData;
 import fun.wraq.networking.ModNetworking;
+import fun.wraq.process.system.wayPoints.networking.SpawnWaypointsS2CPacket;
 import fun.wraq.networking.VersionCheckS2CPacket;
 import fun.wraq.networking.dailyMission.DailyMissionContentS2CPacket;
 import fun.wraq.networking.dailyMission.DailyMissionFinishedTimeS2CPacket;
@@ -109,6 +110,7 @@ public class LoginInEvent {
             // 登录时主动校正当前维度的世界文字缓存；无条目也必须发空列表，
             // 否则玩家客户端可能继续渲染上次会话留下的文字。
             WorldTextDataManager.syncToPlayer(serverPlayer);
+            ModNetworking.sendToClient(SpawnWaypointsS2CPacket.snapshot(), serverPlayer);
             // 预加载背包数据
             BackpackFileManager.get(player.getUUID());
             // 同步玩家个人成就数据
