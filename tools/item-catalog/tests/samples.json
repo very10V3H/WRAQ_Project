@@ -53,6 +53,18 @@
     "source": "普莱尼",
     "edit": "level"
   },
+  "purple_iron_hammer": {
+    "name": "紫晶之锤",
+    "stats": {"percentDefenceEnhance": 0.08, "percentManaDefenceEnhance": 0.08},
+    "effect": "真实伤害",
+    "source": "紫水晶巨蟹"
+  },
+  "volcanosword1": {
+    "name": "炽然之心",
+    "stats": {"adaptivePower": 20, "critDamage": 0.1},
+    "effect": "10%暴击几率",
+    "zone": "天空城锻造台"
+  },
   "lavender_bracelet": {
     "name": "薰衣草水晶手环",
     "options": 5,
@@ -61,41 +73,25 @@
   },
   "purple_iron_heart": {
     "name": "紫晶之心",
-    "stats": {
-      "defence": 20,
-      "manaDefence": 20
-    },
-    "effect": "真实伤害",
+    "effect": "15%",
     "source": "紫水晶巨蟹",
     "lock": "stats.defence.raw"
   },
   "purple_iron_heart1": {
     "name": "紫晶之心¹",
-    "stats": {
-      "defence": 20,
-      "manaDefence": 20
-    },
-    "effect": "真实伤害",
+    "effect": "15%",
     "source": "purple_iron_heart",
     "lock": "stats.defence.raw"
   },
   "purple_iron_heart2": {
     "name": "紫晶之心²",
-    "stats": {
-      "defence": 20,
-      "manaDefence": 20
-    },
-    "effect": "真实伤害",
+    "effect": "15%",
     "source": "purple_iron_heart",
     "lock": "stats.defence.raw"
   },
   "purple_iron_heart3": {
     "name": "紫晶之心³",
-    "stats": {
-      "defence": 20,
-      "manaDefence": 20
-    },
-    "effect": "真实伤害",
+    "effect": "15%",
     "source": "purple_iron_heart",
     "lock": "stats.defence.raw"
   }

@@ -16,7 +16,7 @@ node tools/item-catalog/tests/transactions.mjs
 
 - export 重新生成 build/item-catalog/current/。browse 打开最近成功生成的 catalog.html，首次会自动导出。单文件内嵌图片与数据，可以复制到离线环境。
 - edit 重新导出并在 127.0.0.1 随机端口启动编辑服务。加 --no-open 可仅打印地址。服务运行时不要再启动第二个写入进程。
-- check 额外核对 tests/samples.json 中 11 个固定样本。调整游戏平衡后，旧基准可能不再匹配，核实差异再维护样本。日常重新导出用 export。
+- check 额外核对 tests/samples.json 中 13 个固定样本。调整游戏平衡后，旧基准可能不再匹配，核实差异再维护样本。日常重新导出用 export。
 - transactions.mjs 在临时副本中验证多文件保存、同步倍率、撤销、外部修改冲突、中断恢复与 HTTP 接口。用例依赖灵魂救赎者的基准数值。
 
 ## 浏览与编辑

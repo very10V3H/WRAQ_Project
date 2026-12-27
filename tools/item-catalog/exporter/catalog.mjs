@@ -50,7 +50,9 @@ function effects(cls,reg,item,refs,src){
  let block;
  for(const m of code.matchAll(/(?:\b(?:ComponentUtils|Compute)\.[dD]escription(Passive|Active)|\bcomponents\.add)\s*\(([\s\S]*?)\);/g)){
    if(!applicable(cls.src,{start:body.start+m.index},item.slot,reg.variant))continue;
-   const line=m[2],spans=[];
+   const tierCheck=code.slice(0,m.index).match(/if\s*\(tier\s*==\s*(\d+)\)\s*\{?\s*$/);
+   if(tierCheck && reg.variant!=null && tierCheck[1]!==reg.variant)continue;
+   const line=m[2].replace(/ComponentUtils\.getAutoAdaptDamageDescription\("([^"]+)"\)/g, '"$1自适应伤害"'),spans=[];
    for(const part of line.matchAll(/AttributeDescription\.(\w+)\("([^"]*)"\)|"((?:\\.|[^"\\])*)"|(\w+Items\.\w+)\.get\(\)|AttributeIcons\.(\w+)/g)){
      if(part[1]){
        const key=alias[part[1]]||part[1],stat=stats[key];
@@ -240,7 +242,7 @@ export function build(base='build/item-catalog',changes=new Map()){
    const fields=bindings[id]??={};
    if(langKeys[nameKey])fields.name=[langKeys[nameKey]];
    const single=regs.filter(r=>r.cls===cls).length===1;
-   const params=reg.n.args[3]?.split('§§')||[];
+   const params=reg.n.args[3] ? reg.n.args[3].split('§§') : [];
    const values=new Map();
    for(const c of [...chain].reverse()){
      const ctors=c.nodes.filter(n=>n.kind==='M'&&n.args[0]==='<init>');

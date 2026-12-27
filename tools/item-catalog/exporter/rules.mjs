@@ -1,5 +1,6 @@
 export const stats={};
 for(const row of [
+'adaptivePower 适应之力 element 1 #55ffff',
 'attackDamage 物理攻击 attack0 1 #55ffff','manaDamage 魔法攻击 manadamage0 1 #ff80ee','defence 护甲 defence0 1 #c6cdda','manaDefence 魔法抗性 manadefence0 1 #9898ff',
 'maxHealth 最大生命值 maxhealth 1 #69ed78','maxMana 最大法力值 maxmana 1 #ff80ee','healthRecover 生命回复 healthrecover 1 #69ed78','manaRecover 法力回复 manareply 1 #ff80ee',
 'critRate 暴击几率 critrate0 % #ff80ee','critDamage 暴击伤害 critdamage0 % #9898ff','coolDownDecrease 技能急速 cooldown0 100 #55ffff',
