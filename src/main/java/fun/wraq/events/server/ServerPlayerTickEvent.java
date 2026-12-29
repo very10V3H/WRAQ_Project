@@ -127,11 +127,26 @@ public class ServerPlayerTickEvent {
         }
     }
 
+    private static void ensureReturnScroll(Inventory inventory) {
+        if (inventory.getFreeSlot() < 0) {
+            return;
+        }
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (inventory.getItem(slot).is(ModItems.BACK_SPAWN_TICKET.get())) {
+                return;
+            }
+        }
+        inventory.add(ModItems.BACK_SPAWN_TICKET.get().getDefaultInstance());
+    }
+
     public static void module(TickEvent.PlayerTickEvent event) throws IOException, ParseException {
         if (event.side.isServer() && event.phase == TickEvent.Phase.START) {
             Player player = event.player;
             ServerPlayer serverPlayer = (ServerPlayer) player;
             serverPlayer.setPortalCooldown(100);
+            if (player.level().dimension() == Level.NETHER && player.isAlive() && !player.isSpectator()) {
+                ensureReturnScroll(player.getInventory());
+            }
             int TickCount = Tick.get();
             Customize.CustomizeTickEvent(player);
             /*Parkour.Tick(player);*/ // 跑酷
