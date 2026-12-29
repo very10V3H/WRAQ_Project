@@ -38,9 +38,23 @@ public class EvokerSpawnController extends MobSpawnController {
                     new Vec3(1552, 69, -306),
                     new Vec3(1514, 72, -313),
                     new Vec3(1473, 69, -318),
-                    new Vec3(1433, 69, -309)
+                    new Vec3(1433, 69, -309),
+                    new Vec3(1580, 66, -269),
+                    new Vec3(1579, 65, -242),
+                    new Vec3(1580, 66, -209),
+                    new Vec3(1567, 65, -221),
+                    new Vec3(1546, 63, -211),
+                    new Vec3(1542, 68, -186),
+                    new Vec3(1523, 67, -190),
+                    new Vec3(1507, 69, -180),
+                    new Vec3(1489, 67, -178),
+                    new Vec3(1489, 69, -157),
+                    new Vec3(1484, 72, -143),
+                    new Vec3(1493, 74, -125)
             );
-            instance = new EvokerSpawnController(spawnPos, 1649, -137, 1374, -381, world, 1, 25);
+            // 边界上界Z由-137扩大至-120：新增生成点z最大为-125，原上界-137会使z=-125处的怪物
+            // 被judgeOverBoundary判定越界并拉回随机生成点；留5格余量，其余三个边界不变。
+            instance = new EvokerSpawnController(spawnPos, 1649, -120, 1374, -381, world, 1, 25);
         }
         return instance;
     }
