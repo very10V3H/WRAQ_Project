@@ -38,7 +38,7 @@ public class PurpleIronHammer extends WraqSword {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         ComponentUtils.descriptionPassive(components, Te.s("紫晶之心", getMainStyle()));
-        components.add(Te.s(" 普攻命中时，附加相当于", "（护甲 + 魔抗）÷ 2", getMainStyle(),
+        components.add(Te.s(" 普攻命中时，附加相当于", "（护甲 + 魔抗）* 25%", getMainStyle(),
                 " 的", "真实伤害", CustomStyle.styleOfSea, "。"));
         return components;
     }
@@ -51,7 +51,9 @@ public class PurpleIronHammer extends WraqSword {
     public static void onNormalHit(Player player, Mob mob) {
         if (!mob.isAlive() || PlayerAttributes.getAllEquipSlotItems(player).stream()
                 .noneMatch(stack -> stack.getItem() instanceof PurpleIronHammer)) return;
-        double bonus = (PlayerAttributes.defence(player) + PlayerAttributes.manaDefence(player)) / 2;
-        if (bonus > 0) Damage.causeTrueDamageToMonster(player, mob, bonus);
+        double bonus = (PlayerAttributes.defence(player) + PlayerAttributes.manaDefence(player)) * 0.25;
+        if (bonus > 0) {
+            Damage.causeTrueDamageToMonster(player, mob, bonus);
+        }
     }
 }

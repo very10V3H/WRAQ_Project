@@ -162,7 +162,6 @@ public class PurpleIronInstance extends NoTeamInstance {
                 new ItemAndRate(GemItems.PURPLE_IRON_HEART.get(), 0.02),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
                 new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
-                new ItemAndRate(ModItems.PURPLE_IRON_PIECE.get(), 20),
                 new ItemAndRate(ModItems.LAVENDER_BRACELET.get(), 0.1)
         );
     }
