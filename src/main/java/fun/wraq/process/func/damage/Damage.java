@@ -1,7 +1,5 @@
 package fun.wraq.process.func.damage;
 
-import fun.wraq.series.overworld.chapter1.mine.IronHelmet;
-
 import fun.wraq.commands.stable.players.DebugCommand;
 import fun.wraq.commands.stable.players.DpsCommand;
 import fun.wraq.common.Compute;
@@ -557,7 +555,6 @@ public class Damage {
         player.setHealth((float) (previousHealth - damage));
         LavenderBracelet.recordDamage(player, previousHealth - player.getHealth());
         if (damage > 0) {
-            IronHelmet.onDamage(player);
             fun.wraq.events.mob.instance.item.RevenantGoldenHelmet.onDamage(player);
         }
     }

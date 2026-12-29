@@ -6,6 +6,7 @@ import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.damage.OnWithStandDamageCurios;
+import fun.wraq.common.impl.damage.OnWithStandDamageEquip;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.StringUtils;
@@ -108,6 +109,7 @@ public class MonsterAttackEvent {
                     player.hurtTime = 10;
                     mob.heal((float) (finalDamage * MobAttributes.healthSteal(mob)));
                     OnWithStandDamageCurios.withStandDamage(player, mob, finalDamage);
+                    OnWithStandDamageEquip.withStandDamage(player, mob, finalDamage);
                 }
                 ModNetworking.sendToClient(new SoundsS2CPacket(2), (ServerPlayer) player);
             }
