@@ -19,6 +19,7 @@ public class NetherPower extends Item {
     public NetherPower(Properties p_41383_) {
         super(p_41383_);
         Utils.adaptivePower.put(this, 14d);
+        Utils.critRate.put(this, 0.04);
         Utils.defencePenetration.put(this, 0.04);
         Utils.defencePenetration0.put(this, 4d);
         Utils.manaPenetration.put(this, 0.04);

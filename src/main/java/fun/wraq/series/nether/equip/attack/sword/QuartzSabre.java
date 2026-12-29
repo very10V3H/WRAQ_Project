@@ -37,7 +37,7 @@ public class QuartzSabre extends WraqSword implements OnHitEffectEquip {
         List<Component> components = new ArrayList<>();
         ComponentUtils.descriptionPassive(components, Te.s("电涌", getMainStyle()));
         components.add(Component.literal("物理攻击附带等同于").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.manaDamage("100%")).
+                append(ComponentUtils.AttributeDescription.manaDamage("50%")).
                 append(Component.literal("的魔法伤害。").withStyle(ChatFormatting.WHITE)));
         return components;
     }
@@ -49,6 +49,6 @@ public class QuartzSabre extends WraqSword implements OnHitEffectEquip {
 
     @Override
     public void onHit(Player player, Mob mob) {
-        Damage.causeManaDamageToMonster(player, mob, PlayerAttributes.manaDamage(player));
+        Damage.causeManaDamageToMonster(player, mob, PlayerAttributes.manaDamage(player) * 0.5);
     }
 }

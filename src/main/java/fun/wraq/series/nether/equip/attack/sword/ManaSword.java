@@ -38,7 +38,7 @@ public class ManaSword extends WraqSword implements AttackEffectEquip {
         ComponentUtils.descriptionPassive(components, Te.s("魔力灌注", style));
         components.add(Te.s(" 拥有超过", ComponentUtils.AttributeDescription.maxMana("40%"),
                 "时，每次普攻会消耗", ComponentUtils.AttributeDescription.manaValue("10"),
-                "，使普攻附带", ComponentUtils.AttributeDescription.manaDamageValue("10%攻击力"), "。"));
+                "，使普攻附带", ComponentUtils.AttributeDescription.manaDamageValue("20%攻击力"), "。"));
         ComponentUtils.descriptionPassive(components, Te.s("魔力渴望", style));
         components.add(Te.s(" 当生命值满时，每次普攻都会获得",
                 ComponentUtils.AttributeDescription.manaRecover("3"), "。"));
@@ -58,7 +58,7 @@ public class ManaSword extends WraqSword implements AttackEffectEquip {
     @Override
     public double attackEffectDamage(Player player, LivingEntity target) {
         if (canInfuse(player)) {
-            return PlayerAttributes.attackDamage(player) * 0.1;
+            return PlayerAttributes.attackDamage(player) * 0.2;
         }
         return 0;
     }
