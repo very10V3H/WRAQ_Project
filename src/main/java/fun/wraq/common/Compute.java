@@ -324,7 +324,7 @@ public class Compute {
         int level = Math.max(0, getForgingLevel(data));
         int points = 0;
         if (attribute == Utils.maxHealth) points = 20;
-        else if (attribute == Utils.attackDamage || attribute == Utils.manaDamage
+        else if (attribute == Utils.attackDamage || attribute == Utils.manaDamage || attribute == Utils.adaptivePower
                 || attribute == Utils.defence || attribute == Utils.manaDefence) points = 2;
         return points * Math.min(level, 10) + baseValue * getForgingValueRate(level);
     }
