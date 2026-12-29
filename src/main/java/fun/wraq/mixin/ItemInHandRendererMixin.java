@@ -30,7 +30,9 @@ public class ItemInHandRendererMixin {
                 ? ItemDisplayContext.THIRD_PERSON_LEFT_HAND : ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
         if (context == mainHand) {
             // 原版和 Mo' Bends 都在调用前压栈并设置握持位置，绘制后恢复矩阵。
-            EquipRotateAnimation.apply(player, poseStack, Minecraft.getInstance().getFrameTime());
+            if (!fun.wraq.render.entity.IaijutsuRenderer.captureGrip(player, poseStack)) {
+                EquipRotateAnimation.apply(player, poseStack, Minecraft.getInstance().getFrameTime());
+            }
         }
     }
 }

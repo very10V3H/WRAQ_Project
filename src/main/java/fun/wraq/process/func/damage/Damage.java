@@ -518,6 +518,7 @@ public class Damage {
     }
 
     public static void causeDirectDamageToPlayer(Mob mob, Player player, double damage) {
+        if (fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.active(player)) return;
         if (player.isDeadOrDying()) {
             return;
         }

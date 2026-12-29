@@ -53,7 +53,7 @@ import fun.wraq.process.system.randomevent.impl.special.SpringMobEvent;
 import fun.wraq.process.system.reason.Reason;
 import fun.wraq.process.system.respawn.MyRespawnRule;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
-import fun.wraq.process.system.skill.skillv2.mana.ManaNewSkillFinal0;
+
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0;
 import fun.wraq.process.system.smelt.Smelt;
 import fun.wraq.process.system.spur.events.FishEvent;
@@ -187,7 +187,7 @@ public class ServerPlayerTickEvent {
             SkillV2.tryReleasePending(player);
             WraqQuiver.handleServerPlayerTick(player);
             WraqMixture.handleServerPlayerTick(player);
-            ManaNewSkillFinal0.handleServerPlayerTickEvent(serverPlayer);
+
             MissionV2.handlePlayerTick(player);
             MainQuestHelper.handlePlayerTick(player);
             AchievementManager.tick(player);

@@ -131,7 +131,7 @@ public class KeyInput {
                         ClientUtils.PowerQueue.add(1);
                     } else ClientUtils.PowerQueue.add(1);
                 } else {
-                    ModNetworking.sendToServer(new SkillV2PlayerTryToReleaseSkillC2SPacket(1));
+                    fun.wraq.render.entity.IaijutsuClient.press();
                     SkillV2.clientLastReleaseTick = ClientUtils.serverTick;
                 }
             }

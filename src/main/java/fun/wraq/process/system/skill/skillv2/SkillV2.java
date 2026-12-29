@@ -144,6 +144,8 @@ public abstract class SkillV2 {
                     Tick.s(8), 20, 0, 3, 0));
             swordSkillV2.add(new SwordNewSkillFinal0(Te.s("注魔之刃", style),
                     Tick.s(30), 100, 0, 4, 0));
+            swordSkillV2.add(new SwordNewSkillFinal1(Te.s("刀光剑影", style),
+                    Tick.s(30), 100, 0, 4, 1));
         }
         return swordSkillV2;
     }
@@ -480,7 +482,7 @@ public abstract class SkillV2 {
             return;
         }
         SkillV2 skillV2 = getSkillMapBySkillType(skillType).get(name);
-        skillV2.onPlayerTryToRelease(player, movementYaw);
+        if (!SkillCharge.active(player)) skillV2.onPlayerTryToRelease(player, movementYaw, 0);
     }
 
     public static void onPlayerTryToEquipSkill(Player player, int professionType, int skillType, int serial) {
@@ -549,8 +551,8 @@ public abstract class SkillV2 {
         sendMSG(player, Te.s("升级成功!"));
     }
 
-    private void onPlayerTryToRelease(Player player, float movementYaw) {
-        if (SpecialEffectOnPlayer.inSilent(player)) {
+    protected void onPlayerTryToRelease(Player player, float movementYaw, int heldTicks) {
+        if (SwordNewSkillFinal1.active(player) || SpecialEffectOnPlayer.inSilent(player)) {
             return;
         }
         String name = player.getName().getString();
@@ -563,6 +565,9 @@ public abstract class SkillV2 {
         }
         int skillLevel = getPlayerSkillLevel(player);
         double manaCostValue = manaCost + skillLevel * getEachLevelExManaCost();
+        if (this instanceof SkillCharge.Chargeable charge) {
+            manaCostValue = Math.round(manaCostValue * charge.manaScale(heldTicks));
+        }
         if (professionType == 2) {
             manaCostValue = ManaNewSkill.modifyManaCost(player, manaCostValue);
         }
@@ -582,13 +587,13 @@ public abstract class SkillV2 {
         boolean animationSlotFree = instant || !DelayOperationWithAnimation.hasActiveOperation(player);
         if (!animationSlotFree) {
             // 预输入：只差动画槽（冷却已过、蓝够）时登记最后一次按键，槽空闲后由 tryReleasePending 自动补发
-            if (Mana.getPlayerCurrentManaNum(player) > manaCostValue) {
+            if (Mana.getPlayerCurrentManaNum(player) >= manaCostValue) {
                 setPendingCast(player, skillType, movementYaw);
             }
             return;
         }
         if ((this instanceof SkillV2AllowReleaseAnyTime || canRelease(player))
-                && Mana.getPlayerCurrentManaNum(player) > manaCostValue) {
+                && Mana.getPlayerCurrentManaNum(player) >= manaCostValue) {
             Mana.addOrCostPlayerMana(player, -manaCostValue);
             int cooldownAfterModify = cooldownTick;
             if (professionType == 2) {
@@ -604,7 +609,8 @@ public abstract class SkillV2 {
             skillV2AllowReleaseTickMap.put(this, Tick.get() + afterDecreaseCooldownTick);
             ModNetworking.sendToClient(new SkillV2CooldownS2CPacket(skillType, afterDecreaseCooldownTick,
                     afterDecreaseCooldownTick), player);
-            releaseOperation(player, movementYaw);
+            if (this instanceof SkillCharge.Chargeable charged) charged.releaseCharged(player, heldTicks);
+            else releaseOperation(player, movementYaw);
             // 精通：技能释放后的叠层/冷却/蓝耗/终极判定
             MasteryCombat.onSkillRelease(player, skillType, afterDecreaseCooldownTick, manaCostValue);
             // 引导系统：检测剑术技能释放

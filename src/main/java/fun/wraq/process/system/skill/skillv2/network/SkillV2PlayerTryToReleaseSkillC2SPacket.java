@@ -1,6 +1,7 @@
 package fun.wraq.process.system.skill.skillv2.network;
 
 import fun.wraq.process.system.skill.skillv2.SkillV2;
+import fun.wraq.process.system.skill.skillv2.SkillCharge;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -38,6 +39,11 @@ public class SkillV2PlayerTryToReleaseSkillC2SPacket {
             if (player == null) {
                 return;
             }
+            if (skillType == SkillCharge.RELEASE || skillType == SkillCharge.CANCEL) {
+                SkillCharge.end(player, skillType == SkillCharge.RELEASE);
+                return;
+            }
+            if (skillType == 1 && SkillCharge.begin(player, skillType)) return;
             float yaw = Float.isFinite(movementYaw) ? movementYaw % 360 : player.getYRot();
             SkillV2.onPlayerTryToReleaseSkillBySkillType(player, skillType, yaw);
         });

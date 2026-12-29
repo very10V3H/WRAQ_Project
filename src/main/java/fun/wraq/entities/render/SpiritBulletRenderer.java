@@ -49,7 +49,7 @@ public class SpiritBulletRenderer extends EntityRenderer<SpiritBullet> {
         for (int layer = 0; layer < INTENSITIES.length; layer++) {
             poseStack.pushPose();
             poseStack.translate(0, entity.getBbHeight() / 2, 0);
-            float scale = BASE_SCALE * SCALES[layer] * pulse;
+            float scale = BASE_SCALE * SCALES[layer] * pulse * entity.visualScale();
             poseStack.scale(scale, scale, scale);
 
             Matrix4f mat = poseStack.last().pose();

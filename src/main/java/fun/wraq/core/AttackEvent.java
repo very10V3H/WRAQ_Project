@@ -97,10 +97,13 @@ public class AttackEvent {
     }
 
     public static List<Mob> getPlayerNormalAttackRangeMobList(Player player, double exDistanceRate) {
-        double rangeEnhanceRate = AttackCurios3.getAttackRangeEnhanceRate(player);
-        return Compute.getPlayerRayMobList(player, 0.25, 1.25 * (1 + rangeEnhanceRate),
-                        (4 + PlayerAttributes.attackRangeUp(player))
-                                * (1 + rangeEnhanceRate) * (1 + exDistanceRate))
+        return getPlayerNormalAttackRangeMobList(player, exDistanceRate, 1);
+    }
+
+    public static List<Mob> getPlayerNormalAttackRangeMobList(Player player, double exDistanceRate, double scale) {
+        double reach = (1 + AttackCurios3.getAttackRangeEnhanceRate(player)) * scale;
+        return Compute.getPlayerRayMobList(player, 0.25, 1.25 * reach,
+                        (4 + PlayerAttributes.attackRangeUp(player)) * reach * (1 + exDistanceRate))
                 .stream().filter(mob -> {
                     return mob.isAlive() && Compute.isWraqMob(mob);
                 }).toList();
@@ -182,6 +185,11 @@ public class AttackEvent {
 
     public static void attackToMonsterWithCritRateJudge(Mob mob, Player player, double rate, boolean mainAttack) {
         attackToMonster(mob, player, rate, mainAttack, judgeCrit(player, mob, false), 1.0);
+    }
+
+    public static void attackToMonsterWithCritRateJudge(Mob mob, Player player, double rate,
+                                                         boolean mainAttack, double effectRate) {
+        attackToMonster(mob, player, rate, mainAttack, judgeCrit(player, mob, false), effectRate);
     }
 
     public static void attackToMonster(Mob mob, Player player, double rate, boolean mainAttack, boolean crit) {

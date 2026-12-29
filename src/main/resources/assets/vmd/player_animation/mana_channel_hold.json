@@ -1,0 +1,27 @@
+{
+  "name": "mana_channel_hold",
+  "author": "VMD",
+  "description": "mana_channel_hold",
+  "emote": {
+    "isLoop": "true",
+    "returnTick": 30,
+    "beginTick": 0,
+    "endTick": 42,
+    "stopTick": 45,
+    "degrees": false,
+    "moves": [
+      {"tick":5,"easing":"EASEINOUTQUAD","turn":0,"torso":{"bend":-0.17941}},
+      {"tick":5,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"x":-5,"z":0,"y":2,"pitch":-2.08048,"roll":-0.03991,"yaw":0.104,"bend":-0.47439}},
+      {"tick":5,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-2.04724,"roll":0.03374,"yaw":-0.17014,"x":5,"z":0,"y":2,"bend":-0.56005}},
+      {"tick":30,"easing":"EASEINOUTQUAD","turn":0,"torso":{"bend":-0.17941}},
+      {"tick":30,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"x":-5,"z":0,"y":2,"pitch":-2.48,"roll":-0.03991,"yaw":0.104,"bend":-0.47439}},
+      {"tick":30,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-1.5,"roll":0.03374,"yaw":0.29,"x":5,"z":0,"y":2,"bend":-0.56005}},
+      {"tick":36,"easing":"EASEINOUTQUAD","turn":0,"torso":{"bend":-0.17941}},
+      {"tick":36,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"x":-5,"z":0,"y":2,"pitch":-2.08048,"roll":-0.03991,"yaw":0.104,"bend":-0.47439}},
+      {"tick":36,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-2.04724,"roll":0.03374,"yaw":-0.17014,"x":5,"z":0,"y":2,"bend":-0.56005}},
+      {"tick":42,"easing":"EASEINOUTQUAD","turn":0,"torso":{"bend":-0.17941}},
+      {"tick":42,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"x":-5,"z":0,"y":2,"pitch":-2.48,"roll":-0.03991,"yaw":0.104,"bend":-0.47439}},
+      {"tick":42,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-1.5,"roll":0.03374,"yaw":0.29,"x":5,"z":0,"y":2,"bend":-0.56005}}
+    ]
+  }
+}

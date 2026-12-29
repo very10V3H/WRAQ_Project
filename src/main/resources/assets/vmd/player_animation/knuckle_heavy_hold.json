@@ -1,0 +1,27 @@
+{
+  "name": "knuckle_heavy_hold",
+  "author": "VMD",
+  "description": "knuckle_heavy_hold",
+  "emote": {
+    "isLoop": "true",
+    "returnTick": 30,
+    "beginTick": 0,
+    "endTick": 33,
+    "stopTick": 36,
+    "degrees": false,
+    "moves": [
+      {"tick":3,"easing":"EASEINOUTQUAD","turn":0,"torso":{"pitch":0,"roll":-0.06,"yaw":-0.25,"bend":-0.03}},
+      {"tick":3,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"pitch":-1,"roll":0,"yaw":0.5,"bend":-1.2}},
+      {"tick":3,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-0.9,"roll":0,"yaw":0.05,"bend":-1.58}},
+      {"tick":10,"easing":"EASEINOUTQUAD","turn":0,"torso":{"pitch":0,"roll":-0.12,"yaw":-0.58,"bend":-0.04}},
+      {"tick":10,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"pitch":-1.8,"roll":0,"yaw":0.65,"bend":-0.95}},
+      {"tick":10,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-0.55,"roll":0,"yaw":1.1,"bend":-1.75}},
+      {"tick":30,"easing":"EASEINOUTQUAD","turn":0,"torso":{"pitch":0,"roll":-0.12,"yaw":-0.75,"bend":0.14}},
+      {"tick":30,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"pitch":-1.8,"roll":0,"yaw":0.91,"bend":-1.27}},
+      {"tick":30,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-0.55,"roll":0,"yaw":1.1,"bend":-1.75}},
+      {"tick":33,"easing":"EASEINOUTQUAD","turn":0,"torso":{"pitch":0,"roll":-0.12,"yaw":-0.75,"bend":0.14}},
+      {"tick":33,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"pitch":-1.8,"roll":0,"yaw":0.91,"bend":-1.27}},
+      {"tick":33,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-0.55,"roll":0,"yaw":1.1,"bend":-1.75}}
+    ]
+  }
+}

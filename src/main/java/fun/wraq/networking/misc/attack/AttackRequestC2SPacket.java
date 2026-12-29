@@ -37,7 +37,7 @@ public class AttackRequestC2SPacket {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             ServerPlayer player = context.getSender();
-            if (player == null) return;
+            if (player == null || fun.wraq.process.system.skill.skillv2.SkillCharge.active(player)) return;
             // 拳术「腾空」窗口内的左键：改为位移/落地结算，本次不进行普攻
             if (FistCombat.isInLeapWindow(player)) {
                 FistNewSkillBase3_0.handleLeapAttack(player);

@@ -1677,6 +1677,14 @@ public class ModNetworking {
                 .encoder(SpawnWaypointsS2CPacket::write)
                 .consumerMainThread(SpawnWaypointsS2CPacket::handle).add();
         V2_PACKAGE_CLASS.add(SpawnWaypointsS2CPacket.class);
+        netV2.messageBuilder(IaijutsuS2CPacket.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(IaijutsuS2CPacket::new).encoder(IaijutsuS2CPacket::write)
+                .consumerMainThread(IaijutsuS2CPacket::handle).add();
+        V2_PACKAGE_CLASS.add(IaijutsuS2CPacket.class);
+        netV2.messageBuilder(SkillVisualS2CPacket.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(SkillVisualS2CPacket::new).encoder(SkillVisualS2CPacket::write)
+                .consumerMainThread(SkillVisualS2CPacket::handle).add();
+        V2_PACKAGE_CLASS.add(SkillVisualS2CPacket.class);
     }
 
     @SuppressWarnings("unchecked")

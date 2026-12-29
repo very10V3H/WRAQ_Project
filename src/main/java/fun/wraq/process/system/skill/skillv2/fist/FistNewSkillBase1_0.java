@@ -6,6 +6,9 @@ import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.core.AttackEvent;
 import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.system.skill.skillv2.SkillV2BaseSkill;
+import fun.wraq.process.system.skill.skillv2.SkillCharge;
+import fun.wraq.projectiles.fist.SpiritBullet;
+import net.minecraft.world.item.ItemStack;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
@@ -26,7 +29,9 @@ import java.util.List;
  * <p>
  * 使用 {@link SkillV2BaseSkill} 的默认释放条件：只要还有技能/普攻动画在施放（含自身）就不施放、不结算、不入队。
  */
-public class FistNewSkillBase1_0 extends SkillV2BaseSkill {
+public class FistNewSkillBase1_0 extends SkillV2BaseSkill implements SkillCharge.Chargeable {
+    private static final int BULLET_THRESHOLD = 15;
+    private static final int MAX_CHARGE = 30;
 
     /** 攻击判定范围的额外距离倍率：近战普攻基础约 4 格 * 1.5 ≈ 6 格（与剑术「居合」一致） */
     public static final double RANGE_EX_DISTANCE_RATE = 0.5;
@@ -45,11 +50,35 @@ public class FistNewSkillBase1_0 extends SkillV2BaseSkill {
 
     @Override
     protected void releaseOperation(Player player) {
+        releaseCharged(player, 0);
+    }
+
+    @Override
+    public boolean accepts(ItemStack stack) {
+        // 沿用原重击的职业判定，允许空手。
+        return true;
+    }
+
+    @Override
+    public void releaseCharged(Player player, int heldTicks) {
+        int ticks = Math.min(MAX_CHARGE, heldTicks);
+        boolean charged = ticks >= SkillCharge.HOLD_TICKS;
         DelayOperationWithAnimation.addToQueue(new DelayOperationWithAnimation(
-                DelayOperationWithAnimation.Animation.fistNewSkillBase1_0, 10, 14, player, 1, 0) {
+                charged ? "knuckle_heavy_release" : DelayOperationWithAnimation.Animation.fistNewSkillBase1_0,
+                charged ? 4 : 10, charged ? 8 : 14, player, 1, 0) {
             @Override
             public void trig() {
-                resolveDamage(player);
+                if (!player.isAlive() || !FistCombat.isFistPlayer(player)) return;
+                int level = getPlayerSkillLevel(player);
+                double enhance = 1 + getEnhanceRate(player);
+                resolveDamage(player, level, enhance, SkillCharge.scale(ticks));
+                // 即使没有近战目标，也按出拳方向发射。先消耗旧标记，再由灵弹施加新标记。
+                if (ticks > BULLET_THRESHOLD) {
+                    double scale = 1 + (ticks - BULLET_THRESHOLD) / (double) (MAX_CHARGE - BULLET_THRESHOLD);
+                    double rate = FistNewSkillBase2_0.BASE_RATE + FistNewSkillBase2_0.EACH_LEVEL_RATE * level;
+                    SpiritBullet.shootCharged(player, rate * enhance * scale, scale);
+                    MySound.soundToNearPlayer(player, SoundEvents.PARROT_IMITATE_EVOKER);
+                }
             }
         });
     }
@@ -58,14 +87,9 @@ public class FistNewSkillBase1_0 extends SkillV2BaseSkill {
      * 重击的实际结算：在近战普攻判定范围内选出**最近的一名**敌人，走普通攻击管道结算
      * （{@code mainAttack = true}，会触发攻击特效）。只由动画 {@code trig()} 调用。
      */
-    private void resolveDamage(Player player) {
-        // 拳术职业实时判断（不做释放时快照）
-        if (!FistCombat.isFistPlayer(player)) {
-            return;
-        }
+    private void resolveDamage(Player player, int skillLevel, double enhance, double scale) {
         MySound.soundToNearPlayer(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK);
-        int skillLevel = getPlayerSkillLevel(player);
-        List<Mob> mobs = AttackEvent.getPlayerNormalAttackRangeMobList(player, RANGE_EX_DISTANCE_RATE);
+        List<Mob> mobs = AttackEvent.getPlayerNormalAttackRangeMobList(player, RANGE_EX_DISTANCE_RATE, scale);
         Mob nearest = null;
         double nearestDistance = Double.MAX_VALUE;
         for (Mob mob : mobs) {
@@ -78,7 +102,7 @@ public class FistNewSkillBase1_0 extends SkillV2BaseSkill {
         if (nearest == null) {
             return;
         }
-        double rate = (BASE_RATE + EACH_LEVEL_RATE * skillLevel) * (1 + getEnhanceRate(player));
+        double rate = (BASE_RATE + EACH_LEVEL_RATE * skillLevel) * enhance * scale;
         boolean marked = FistCombat.hasMark(nearest);
         if (marked) {
             // 灵弹标记：必定暴击 + 基础倍率提高 20% + 1% * 技能等级，仍然消耗标记
@@ -98,6 +122,11 @@ public class FistNewSkillBase1_0 extends SkillV2BaseSkill {
         components.add(Te.s("对前方较大范围内最近的一名敌人造成",
                 getRateDescription(BASE_RATE, EACH_LEVEL_RATE, level, CustomStyle.styleOfPower), "伤害。"));
         components.add(Te.s("附带", ComponentUtils.getAttackEffectDescription(), "。"));
+        components.add(Te.s("蓄力0.25～1.5秒，重击伤害、距离和判定宽度线性提升至2倍。"));
+        components.add(Te.s("蓄力超过0.75秒，额外发射一枚可穿透的", "灵弹", CustomStyle.styleOfFist, "。"));
+        components.add(Te.s("灵弹基础伤害为", getRateDescription(FistNewSkillBase2_0.BASE_RATE,
+                FistNewSkillBase2_0.EACH_LEVEL_RATE, level, CustomStyle.styleOfPower), "，命中施加5秒灵弹标记。"));
+        components.add(Te.s("继续蓄力，灵弹伤害、射程和判定宽度线性提升至2倍。"));
         components.add(Te.s("若目标带有", "灵弹标记", CustomStyle.styleOfFist, "，本次伤害",
                 "必定暴击", CustomStyle.styleOfPower, "，基础倍率提高",
                 getRateDescription(MARK_ENHANCE_BASE, MARK_ENHANCE_PER_LEVEL, level, CustomStyle.styleOfPower),

@@ -57,18 +57,28 @@ public abstract class WraqBow extends WraqMainHandEquip implements BowAttribute 
             noGravity = true;
         }
         myArrow.setNoGravity(noGravity);
-        if (mainShoot) {
-            OnShootArrowCurios.shoot(player);
-            OnShootArrowEquip.shoot(player);
-            Damage.onPlayerReleaseNormalAttack(player);
-            WraqQuiver.shootQuiverExArrow(player);
-            MyArrowHitBlock myArrowHit
-                    = BowNewSkillBase2_0.nextHitEffectMap.getOrDefault(Name.get(player), null);
-            if (myArrowHit != null) {
-                myArrow.myArrowHitBlock = myArrowHit;
-                myArrow.myArrowHitBlockEntity = myArrowHit;
-                BowNewSkillBase2_0.nextHitEffectMap.remove(Name.get(player));
-            }
+        if (mainShoot) prepareMainShot(player, myArrow);
+    }
+
+    public void shootCrystal(Player player, double rate, double scale) {
+        MyArrow arrow = new MyArrow(player, true, rate, true);
+        arrow.setNoGravity(true);
+        prepareMainShot(player, arrow);
+        MySound.soundToNearPlayer(player, SoundEvents.ARROW_SHOOT);
+        fun.wraq.process.system.skill.skillv2.SkillFlight.arrow(player, arrow, scale);
+    }
+
+    private void prepareMainShot(Player player, MyArrow myArrow) {
+        OnShootArrowCurios.shoot(player);
+        OnShootArrowEquip.shoot(player);
+        Damage.onPlayerReleaseNormalAttack(player);
+        WraqQuiver.shootQuiverExArrow(player);
+        MyArrowHitBlock myArrowHit
+                = BowNewSkillBase2_0.nextHitEffectMap.getOrDefault(Name.get(player), null);
+        if (myArrowHit != null) {
+            myArrow.myArrowHitBlock = myArrowHit;
+            myArrow.myArrowHitBlockEntity = myArrowHit;
+            BowNewSkillBase2_0.nextHitEffectMap.remove(Name.get(player));
         }
     }
 

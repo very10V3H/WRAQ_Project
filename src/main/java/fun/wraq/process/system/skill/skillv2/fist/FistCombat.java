@@ -744,7 +744,8 @@ public class FistCombat {
             idleLevel.remove(playerId);
             return;
         }
-        if (DelayOperationWithAnimation.hasActiveOperation(player)) {
+        if (DelayOperationWithAnimation.hasActiveOperation(player)
+                || fun.wraq.process.system.skill.skillv2.SkillCharge.active(player)) {
             // 有动作播放中：动画已由动作包替换，等它结束后再补待机
             idleSent.remove(playerId);
             idleEntityId.remove(playerId);

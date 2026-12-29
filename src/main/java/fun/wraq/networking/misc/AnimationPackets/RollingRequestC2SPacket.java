@@ -46,7 +46,8 @@ public class RollingRequestC2SPacket {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             ServerPlayer serverPlayer = context.getSender();
-            if (serverPlayer == null || !serverPlayer.isAlive()) return;
+            if (serverPlayer == null || !serverPlayer.isAlive()
+                    || fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.active(serverPlayer)) return;
             float facing = Float.isFinite(yaw) ? yaw % 360 : serverPlayer.getYRot();
             if (SpecialEffectOnPlayer.inVertigo(serverPlayer)) {
                 ModNetworking.sendToClient(new AnimationTickResetS2CPacket(), serverPlayer);
@@ -61,6 +62,7 @@ public class RollingRequestC2SPacket {
                     if (!serverPlayer.level().getBlockCollisions(serverPlayer, below).iterator().hasNext()) return;
                 }
                 if (data.getDouble(StringUtils.Swift) >= 100.0 / 3) {
+                    fun.wraq.process.system.skill.skillv2.SkillCharge.end(serverPlayer, false);
                     DelayOperationWithAnimation.remove(serverPlayer);
 
                     DelayOperationWithAnimation.addToQueue(new DelayOperationWithAnimation(

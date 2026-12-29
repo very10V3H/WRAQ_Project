@@ -51,6 +51,7 @@ import java.util.Random;
 public class MonsterAttackEvent {
 
     public static void mobAttack(Mob mob, Player player, double damage) {
+        if (fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.active(player)) return;
         if (damage > 0 && fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_0.blockMob(player, mob)) return;
         CompoundTag data = player.getPersistentData();
         damage *= DamageInfluence.modifyPlayerWithstandDamageRate(player, mob, damage);

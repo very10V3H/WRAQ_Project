@@ -84,7 +84,8 @@ public final class PlayerActionAnimation {
         }
         var incoming = new ModifierLayer<IAnimation>(action);
         incoming.addModifierLast(new SpeedModifier(speed));
-        if (rapidBow && player.getMainArm() == HumanoidArm.LEFT) {
+        if ((rapidBow || animationId.startsWith("heavy_arrow_") || animationId.equals("mana_channel_hold")
+                || animationId.equals("sword_guard")) && player.getMainArm() == HumanoidArm.LEFT) {
             incoming.addModifierBefore(new MirrorModifier(true));
         }
         if (isNormalAttackTransition(outgoing, animationId, data)
