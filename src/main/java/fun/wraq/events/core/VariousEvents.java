@@ -496,6 +496,15 @@ public class VariousEvents {
 
     @SubscribeEvent
     public static void fixProjectileErrorDamageToPlayer(ProjectileImpactEvent event) {
+        var shot = event.getProjectile();
+        if (!shot.level().isClientSide && shot.getOwner() instanceof net.minecraft.world.entity.Mob
+                && event.getRayTraceResult() instanceof net.minecraft.world.phys.EntityHitResult hit
+                && hit.getEntity() instanceof Player target
+                && fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_0.block(target, shot.getDeltaMovement().reverse(), true)) {
+            event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT);
+            shot.discard();
+            return;
+        }
         if (BossProjectiles.handleImpact(event)) return;
         Projectile projectile = event.getProjectile();
         if (!(projectile instanceof MyArrow)

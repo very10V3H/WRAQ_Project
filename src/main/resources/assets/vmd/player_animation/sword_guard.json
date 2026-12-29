@@ -1,0 +1,33 @@
+{
+  "name": "sword_guard",
+  "author": "VMD",
+  "description": "sword_guard",
+  "emote": {
+    "isLoop": "false",
+    "returnTick": 0,
+    "beginTick": 0,
+    "endTick": 15,
+    "stopTick": 18,
+    "degrees": false,
+    "moves": [
+      {"tick":1,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"pitch":-1.98,"roll":1.18,"yaw":0.14,"bend":-0.46,"x":-6,"y":0,"z":-1}},
+      {"tick":1,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-1.85,"roll":-0.25,"yaw":0.46,"bend":-0.53,"y":1}},
+      {"tick":1,"easing":"EASEINOUTQUAD","turn":0,"torso":{"pitch":0.09,"yaw":0.12,"bend":0.1}},
+      {"tick":1,"easing":"EASEINOUTQUAD","turn":0,"rightLeg":{"pitch":0.2,"roll":0.18}},
+      {"tick":1,"easing":"EASEINOUTQUAD","turn":0,"leftLeg":{"pitch":-0.32,"roll":-0.12}},
+      {"tick":1,"easing":"EASEINOUTQUAD","turn":0,"rightItem":{"roll":0.16}},
+      {"tick":14,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"pitch":-1.98,"roll":1.18,"yaw":0.14,"bend":-0.46,"x":-6,"y":0,"z":-1}},
+      {"tick":14,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-1.85,"roll":-0.25,"yaw":0.46,"bend":-0.53,"y":1}},
+      {"tick":14,"easing":"EASEINOUTQUAD","turn":0,"torso":{"pitch":0.09,"yaw":0.12,"bend":0.1}},
+      {"tick":14,"easing":"EASEINOUTQUAD","turn":0,"rightLeg":{"pitch":0.2,"roll":0.18}},
+      {"tick":14,"easing":"EASEINOUTQUAD","turn":0,"leftLeg":{"pitch":-0.32,"roll":-0.12}},
+      {"tick":14,"easing":"EASEINOUTQUAD","turn":0,"rightItem":{"roll":0.16}},
+      {"tick":15,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"pitch":-1.98,"roll":1.18,"yaw":0.14,"bend":-0.46,"x":-6,"y":0,"z":-1}},
+      {"tick":15,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"pitch":-1.85,"roll":-0.25,"yaw":0.46,"bend":-0.53,"y":1}},
+      {"tick":15,"easing":"EASEINOUTQUAD","turn":0,"torso":{"pitch":0.09,"yaw":0.12,"bend":0.1}},
+      {"tick":15,"easing":"EASEINOUTQUAD","turn":0,"rightLeg":{"pitch":0.2,"roll":0.18}},
+      {"tick":15,"easing":"EASEINOUTQUAD","turn":0,"leftLeg":{"pitch":-0.32,"roll":-0.12}},
+      {"tick":15,"easing":"EASEINOUTQUAD","turn":0,"rightItem":{"roll":0.16}}
+    ]
+  }
+}

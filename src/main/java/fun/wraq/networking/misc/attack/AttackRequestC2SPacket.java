@@ -109,7 +109,7 @@ public class AttackRequestC2SPacket {
                             FistCombat.onNormalAttackHit(player, target);
                         }
                     } else {
-                        AttackEvent.module(player, rate);
+                        AttackEvent.module(player, rate + fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_0.takeCounter(player));
                     }
                     MySound.soundToNearPlayer(player,
                             rate == 0.8 ? SoundEvents.PLAYER_ATTACK_WEAK : SoundEvents.PLAYER_ATTACK_STRONG);
