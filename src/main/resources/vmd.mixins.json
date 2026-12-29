@@ -5,8 +5,8 @@
   "compatibilityLevel": "JAVA_17",
   "refmap": "vmd.refmap.json",
   "mixins": ["EntityGlowColorMixin", "SereneSeasonsSnowAndIceMixin", "BlazingBoneGravityMixin", "EquipmentMenuMixin", "CreativeEquipmentMixin"],
-  "client": ["ItemInHandRendererMixin", "MoBendsPlayerActionMixin", "PlayerRollingRendererMixin", "PlayerHeadLayerMixin", "SpawnWaypointRenderMixin",
-    "InventorySlotBorderMixin", "BackpackSlotBorderMixin"],
+  "client": ["ClientLevelTimeMixin", "ItemInHandRendererMixin", "MoBendsPlayerActionMixin", "PlayerRollingRendererMixin", "PlayerHeadLayerMixin", "SpawnWaypointRenderMixin",
+    "InventorySlotBorderMixin", "BackpackSlotBorderMixin", "MusicChannelMixin"],
   "injectors": {
     "defaultRequire": 1
   }
