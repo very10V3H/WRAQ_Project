@@ -3,23 +3,27 @@ package fun.wraq.common.util;
 
 import fun.wraq.common.fast.PlayerHashMap;
 import fun.wraq.common.fast.Tick;
-import fun.wraq.events.mob.MobSpawn;
 import net.mcreator.borninchaosv.init.BornInChaosV1ModEntities;
-import net.minecraft.server.level.ServerLevel;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.allay.Allay;
 import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.monster.Shulker;
+import net.minecraft.world.entity.monster.Vex;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-import java.util.*;
+import java.util.Comparator;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @SuppressWarnings({"deprecation", "unchecked"})
@@ -197,12 +201,16 @@ public class EntityQueryUtil {
         if (mob == null) {
             return false;
         }
-        boolean isAllay = mob instanceof Allay;
+        if (mob instanceof Allay) {
+            return false;
+        }
         boolean isBornInChaosMob = getBornInChaosMobType().contains(mob.getType());
         boolean isVanillaMob = mob instanceof Blaze || mob instanceof Shulker;
-        return !isAllay && (mob.getDisplayName().getString().contains("Lv.")
-                || mob.getDisplayName().getString().contains("木桩")
-                || isBornInChaosMob || isVanillaMob);
+        if (mob instanceof Vex) {
+            return true;
+        }
+        return mob.getDisplayName().getString().contains("Lv.")
+                || mob.getDisplayName().getString().contains("木桩") || isBornInChaosMob || isVanillaMob;
     }
 
     public static Set<EntityType<?>> getBornInChaosMobType() {
