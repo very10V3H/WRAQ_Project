@@ -18,7 +18,7 @@ public class IceBook extends WraqOffHandItem {
         Utils.maxMana.put(this, 250d);
         Utils.manaRecover.put(this, 10d);
         Utils.coolDownDecrease.put(this, 0.2);
-        Utils.levelRequire.put(this, 135);
+        Utils.levelRequire.put(this, 60);
     }
 
     @Override

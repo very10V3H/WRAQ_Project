@@ -24,7 +24,7 @@ public class IceBelt extends WraqCurios implements RandomCurios, UsageOrGetWayDe
     public IceBelt(Properties properties) {
         super(properties);
         Element.iceElementValue.put(this, 0.5);
-        Utils.levelRequire.put(this, 135);
+        Utils.levelRequire.put(this, 60);
     }
 
     @Override

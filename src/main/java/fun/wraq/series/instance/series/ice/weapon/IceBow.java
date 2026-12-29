@@ -27,7 +27,7 @@ public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffect
         Utils.critRate.put(this, 0.15);
         Utils.defencePenetration.put(this, 0.15);
         Utils.coolDownDecrease.put(this, 0.15);
-        Utils.levelRequire.put(this, 135);
+        Utils.levelRequire.put(this, 60);
         this.tier = tier;
     }
 

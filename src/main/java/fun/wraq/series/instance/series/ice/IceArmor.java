@@ -21,7 +21,7 @@ public class IceArmor extends WraqArmor implements ForgeItem {
         Utils.maxHealth.put(this, 500d);
         Utils.defence.put(this, 45d);
         Utils.manaDefence.put(this, 45d);
-        Utils.levelRequire.put(this, 135);
+        Utils.levelRequire.put(this, 60);
     }
 
     @Override

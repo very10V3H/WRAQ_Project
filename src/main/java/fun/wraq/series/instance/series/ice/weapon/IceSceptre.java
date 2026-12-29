@@ -30,7 +30,7 @@ public class IceSceptre extends WraqSceptre implements OnPowerCauseDamageEquip, 
         Utils.manaRecover.put(this, 8d);
         Utils.manaPenetration.put(this, 0.15);
         Utils.coolDownDecrease.put(this, 0.15);
-        Utils.levelRequire.put(this, 135);
+        Utils.levelRequire.put(this, 60);
         this.tier = tier;
     }
 
