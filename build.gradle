@@ -48,6 +48,8 @@ minecraft {
     // These can be tweaked, removed, or duplicated as needed.
     runs {
         client {
+            // Mount the local soundtrack only in the development client.
+            property 'wraq.musicPack', project.findProperty('wraqMusicPack') ?: 'E:/wraq2Sound/build/resources/main'
             workingDirectory project.file('run')
 
             // JVM heap for the dev client. Pick ~1/3 of your physical RAM, leave room for the OS/IDEA.

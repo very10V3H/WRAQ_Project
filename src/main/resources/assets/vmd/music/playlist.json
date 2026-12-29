@@ -1,0 +1,19 @@
+[
+  {"id":"wraq_sound:sky_city_1","title":"风居住的街道（Piano ver）","artist":"饭碗的彼岸","group":"天空城","durationMs":286277},
+  {"id":"wraq_sound:sky_city_2","title":"Windy Hill","artist":"羽肿","group":"天空城","durationMs":308919},
+  {"id":"wraq_sound:sky_city_3","title":"天空を駆ける風の都","artist":"狐の工作室","group":"天空城","durationMs":289160},
+  {"id":"wraq_sound:living_area_1","title":"Cry for the moon","artist":"出羽良彰","group":"生活区","durationMs":179520},
+  {"id":"wraq_sound:living_area_2","title":"鳥の詩","artist":"水月陵","group":"生活区","durationMs":251373},
+  {"id":"wraq_sound:living_area_3","title":"花火が瞬く夜に","artist":"羽肿","group":"生活区","durationMs":270857},
+  {"id":"wraq_sound:town_1","title":"Town of Windmill","artist":"a_hisa","group":"城镇","durationMs":141637},
+  {"id":"wraq_sound:town_2","title":"白露","artist":"羽肿","group":"城镇","durationMs":296424},
+  {"id":"wraq_sound:town_3","title":"打ち上げ花火","artist":"fox capture plan","group":"城镇","durationMs":108013},
+  {"id":"wraq_sound:sakura_1","title":"勿念他归","artist":"V.A.","group":"樱花村","durationMs":356800},
+  {"id":"wraq_sound:sakura_2","title":"夏祭り、夢花火。","artist":"妹尾武","group":"樱花村","durationMs":243960},
+  {"id":"wraq_sound:sakura_3","title":"夜桜街道 (instrumental)","artist":"舞風","group":"樱花村","durationMs":290493},
+  {"id":"wraq_sound:jungle_1","title":"雲流れ","artist":"みかん箱/Foxtail-Grass Studio","group":"丛林","durationMs":252640},
+  {"id":"wraq_sound:jungle_2","title":"Somnambulating","artist":"羽肿","group":"丛林","durationMs":320488},
+  {"id":"wraq_sound:jungle_3","title":"日陰と帽子と風鈴と","artist":"Foxtail-Grass Studio","group":"丛林","durationMs":329143},
+  {"id":"wraq_sound:rain_1","title":"Rain after Summer","artist":"羽肿","group":"雨天","durationMs":345000},
+  {"id":"wraq_sound:special_1","title":"Alpha","artist":"C418","group":"特别曲目","durationMs":603000}
+]

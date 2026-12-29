@@ -363,7 +363,7 @@ public final class InventoryUiTweaks {
      * 只处理原版物品栏、自定义八槽装备界面与 Curios 的两个界面；Curios 界面按类名匹配，
      * 避免直接依赖其客户端实现。
      */
-    private static boolean isTargetScreen(AbstractContainerScreen<?> screen) {
+    public static boolean isTargetScreen(AbstractContainerScreen<?> screen) {
         if (screen instanceof InventoryScreen
                 || screen instanceof CreativeModeInventoryScreen
                 || screen instanceof EquipBagScreen) {
