@@ -1,12 +1,15 @@
 package fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana;
 
 import fun.wraq.common.equip.WraqArmor;
+import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
+import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
+import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -22,12 +25,13 @@ import java.util.WeakHashMap;
 
 public class ObsiManaArmor extends WraqArmor implements ForgeItem {
 
+    private static final Map<Player, Integer> LAST_ULTIMATE_ALLOW_TICK = new WeakHashMap<>();
+
     public ObsiManaArmor(ModArmorMaterials material, Type type) {
         super(material, type, new Properties().rarity(CustomStyle.EvokerItalic));
         if (type.equals(Type.HELMET)) {
+            Utils.adaptivePower.put(this, 15d);
             Utils.coolDownDecrease.put(this, 0.2d);
-            Utils.attackDamage.put(this, 45d);
-            Utils.manaDamage.put(this, 45d);
         }
     }
 
@@ -54,7 +58,21 @@ public class ObsiManaArmor extends WraqArmor implements ForgeItem {
 
     @Override
     public void tick(Player player) {
-        super.tick(player);
+        SkillV2 ultimateSkill = SkillV2.getPlayerCurrentSkillByType(player, 4);
+        if (ultimateSkill == null) {
+            return;
+        }
+        Map<SkillV2, Integer> allowReleaseTickMap =
+                SkillV2.playerSkillV2AllowReleaseTickMap.get(player.getName().getString());
+        if (allowReleaseTickMap == null) {
+            return;
+        }
+        int allowReleaseTick = allowReleaseTickMap.getOrDefault(ultimateSkill, 0);
+        Integer lastAllowReleaseTick = LAST_ULTIMATE_ALLOW_TICK.put(player, allowReleaseTick);
+        if (lastAllowReleaseTick != null && allowReleaseTick > lastAllowReleaseTick) {
+            StableAttributesModifier.addM(player, StableAttributesModifier.playerCooldownModifier,
+                    "lakeArmorLiquidCooling", 0.2, Tick.get() + 200);
+        }
     }
 
     @Override
