@@ -86,6 +86,7 @@ public enum MissionV2 {
     MAIN_10_XUNXI_VISIT(MainQuestData.MAIN_10),
     MAIN_10A_ENTRUSTMENT(MainQuestData.MAIN_10A),
     MAIN_11_NETHER_I(MainQuestData.MAIN_11),
+    MAIN_11A_SKY_VEX(MainQuestData.MAIN_11A),
     MAIN_12_BEIFU_CHIEF(MainQuestData.MAIN_12),
     MAIN_13_WIND_HIGHLAND(MainQuestData.MAIN_13),
     MAIN_14_DARK_CASTLE(MainQuestData.MAIN_14),

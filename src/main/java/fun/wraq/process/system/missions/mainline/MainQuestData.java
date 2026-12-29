@@ -3,6 +3,7 @@ package fun.wraq.process.system.missions.mainline;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.events.mob.chapter1.LakeDrownSpawnController;
+import fun.wraq.events.mob.chapter2.SkyVexSpawnController;
 import fun.wraq.events.mob.instance.instances.element.PlainInstance;
 import fun.wraq.events.mob.instance.instances.element.PurpleIronInstance;
 import fun.wraq.process.system.missions.mainline.MainQuestStage.*;
@@ -587,10 +588,32 @@ public final class MainQuestData {
                             Te.s("完成后回来找我。")),
                     List.of(
                             Te.s("材料收到。下界II 的通道还需要时间准备。"),
-                            Te.s("北洋村的夫夫在等你，那边的寒气越来越重了。")),
+                            Te.s("去北洋村之前，能先帮我处理一下高塔附近的不速之客吗？")),
                     "「我去一趟」", "「交付」",
                     null,
                     "下界的研究不能急。"));
+
+    public static final Stage MAIN_11A = new Stage(
+            "main_11a_sky_vex", "MAIN_11A_SKY_VEX",
+            NpcIds.MAIN_SINGID, null, Kind.OBJECTIVE,
+            Te.s("天空城的不速之客", CustomStyle.styleOfSky),
+            Te.s("击败天空城高塔附近的 10 只不速之客"),
+            Te.s("天空城 · 辛Gi德"),
+            Te.s("需完成 下界I"),
+            List.of(new Objective.Kill(SkyVexSpawnController.mobName, 10)),
+            List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
+            wp("主线 · 天空城炼金区", 967, 230, 5),
+            wp("主线 · 天空城高塔", 941, 292, -34),
+            Dialogue.byLine(
+                    List.of(
+                            Te.s("刚才有几只恼鬼从高塔上飞下来，差点把我的试剂架撞翻。"),
+                            Te.s("去高塔附近击败 10 只「天空城的不速之客」，再回来找我。")),
+                    List.of(
+                            Te.s("这下可以安心配制试剂了。"),
+                            Te.s("北洋村的夫夫在等你，那边的寒气越来越重了。")),
+                    "「我去高塔看看」", "「交付」",
+                    "前往天空城高塔，击败 10 只「天空城的不速之客」。",
+                    "高塔在炼金区西北边，留意空中的恼鬼。"));
 
     // =================================================================
     // 第八章 · 北洋
@@ -602,7 +625,7 @@ public final class MainQuestData {
             Te.s("北洋村的严寒", CustomStyle.styleOfSnow),
             Te.s("清理北洋怪物"),
             Te.s("北洋村 · 夫夫"),
-            Te.s("需完成 下界I"),
+            Te.s("需完成 天空城的不速之客"),
             List.of(
                     new Objective.Kill("冰川流浪者", 10),
                     new Objective.Instance("冰霜骑士", "冰霜骑士", 1)),
@@ -1107,7 +1130,7 @@ public final class MainQuestData {
     public static final List<Stage> STAGES = List.of(
             MAIN_01, MAIN_02, MAIN_03, MAIN_04, MAIN_04A, MAIN_04B, MAIN_04C,
             MAIN_05, MAIN_05A, MAIN_06, MAIN_07, MAIN_07A, MAIN_08, MAIN_08A, MAIN_08B, MAIN_09, MAIN_10, MAIN_10A,
-            MAIN_11, MAIN_12, MAIN_13, MAIN_14, MAIN_15, MAIN_16, MAIN_17, MAIN_18, MAIN_19, MAIN_20,
+            MAIN_11, MAIN_11A, MAIN_12, MAIN_13, MAIN_14, MAIN_15, MAIN_16, MAIN_17, MAIN_18, MAIN_19, MAIN_20,
             MAIN_21, MAIN_22, MAIN_23, MAIN_24, MAIN_25, MAIN_26, MAIN_27, MAIN_28, MAIN_29);
 
     /** 主线涉及的 NPC dialogId（去重），供交互/对话注册与可见性表使用。 */
