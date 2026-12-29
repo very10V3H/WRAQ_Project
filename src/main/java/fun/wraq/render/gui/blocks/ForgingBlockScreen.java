@@ -16,6 +16,7 @@ import fun.wraq.process.system.forge.networking.OpenForgeScreenC2SPacket;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.process.system.forge.networking.CraftC2SPacket;
 import fun.wraq.process.system.forge.networking.DecomposeC2SPacket;
+import fun.wraq.render.gui.InventorySlotBorder;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.events.ForgePaper;
 import fun.wraq.series.gems.GemItems;
@@ -52,7 +53,7 @@ public class ForgingBlockScreen extends AbstractContainerScreen<ForgingBlockMenu
     private static final int[] SLOT_X = {33, 33, 83, 135, 135};
     private static final int[] SLOT_Y = {15, 43, 43, 15, 43};
     private static final int[] SLOT_COLORS = {
-            0xFFFF5555, 0xFFFFB84D, 0xFF66DD66, 0xFF55AAFF, 0xFFFFB84D
+            0xFFFF5555, InventorySlotBorder.EQUIPMENT_COLOR, 0xFF66DD66, 0xFF55AAFF, InventorySlotBorder.EQUIPMENT_COLOR
     };
 
     public ForgingBlockScreen(ForgingBlockMenu menu, Inventory inventory, Component component) {

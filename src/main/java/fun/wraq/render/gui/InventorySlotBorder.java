@@ -3,7 +3,6 @@ package fun.wraq.render.gui;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.system.equipbag.EquipBagRules;
 import fun.wraq.render.toolTip.CustomStyle;
-import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.Slot;
@@ -11,6 +10,8 @@ import net.minecraft.world.item.ItemStack;
 import top.theillusivec4.curios.api.type.capability.ICurioItem;
 
 public final class InventorySlotBorder {
+    public static final int EQUIPMENT_COLOR = 0xFFFFB84D;
+
     private InventorySlotBorder() {}
 
     public static boolean isPlayerStorage(Slot slot) {
@@ -26,7 +27,7 @@ public final class InventorySlotBorder {
         if (stack.getItem() instanceof ICurioItem || Utils.curiosList.contains(stack.getItem())) {
             color = CustomStyle.styleOfLife.getColor().getValue();
         } else if (EquipBagRules.isWraqEquipment(stack)) {
-            color = ChatFormatting.AQUA.getColor();
+            color = EQUIPMENT_COLOR;
         } else {
             return;
         }
