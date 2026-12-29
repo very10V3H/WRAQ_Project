@@ -22,12 +22,10 @@ import java.util.List;
 public class SlimeBoots extends WraqArmor implements ForgeItem {
     public SlimeBoots(ModArmorMaterials modArmorMaterials, Type Slots) {
         super(modArmorMaterials, Slots, new Properties().rarity(CustomStyle.LifeItalic));
-        Utils.attackDamage.put(this, 45d);
-        Utils.manaDamage.put(this, 125d);
         if (type.equals(Type.BOOTS)) {
             Utils.movementSpeedCommon.put(this, 0.1);
         }
-        Utils.levelRequire.put(this, 76);
+        Utils.levelRequire.put(this, 40);
     }
 
     @Override
