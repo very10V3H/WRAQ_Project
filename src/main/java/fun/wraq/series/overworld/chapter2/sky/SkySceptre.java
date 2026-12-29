@@ -33,6 +33,7 @@ public class SkySceptre extends WraqSceptre implements OnHitEffectEquip, IgnoreF
 
     public SkySceptre(Properties properties) {
         super(properties);
+        Utils.levelRequire.put(this, 50);
         Utils.manaDamage.put(this, 30d);
         Utils.manaRecover.put(this, 5d);
     }

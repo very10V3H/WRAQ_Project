@@ -28,6 +28,7 @@ public class SkySword extends WraqSword implements OnHitEffectEquip, IgnoreForge
 
     public SkySword(Properties properties) {
         super(properties);
+        Utils.levelRequire.put(this, 50);
         Utils.attackDamage.put(this, 30d);
         Utils.critRate.put(this, 0.1);
     }

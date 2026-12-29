@@ -44,6 +44,7 @@ public class SkyLineOffhand extends WraqOffHandItem implements GeoItem {
 
     public SkyLineOffhand(Properties properties) {
         super(properties.stacksTo(1), Component.literal("手环"));
+        Utils.levelRequire.put(this, 50);
         Utils.adaptivePower.put(this, 5d);
         Utils.expUp.put(this, 0.05d);
         Utils.movementSpeedCommon.put(this, 0.05d);

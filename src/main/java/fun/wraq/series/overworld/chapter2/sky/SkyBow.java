@@ -19,6 +19,7 @@ public class SkyBow extends WraqBow implements IgnoreForgeQuality {
 
     public SkyBow(Properties p_40524_) {
         super(p_40524_);
+        Utils.levelRequire.put(this, 50);
         Utils.attackSpeedEnhance.put(this, 0.12);
         Utils.critRate.put(this, 0.12);
     }

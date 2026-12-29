@@ -20,6 +20,7 @@ public class SkyCrest extends WraqCurios implements RepeatableCurios {
 
     public SkyCrest(Properties properties, int tier) {
         super(properties, 16);
+        Utils.levelRequire.put(this, 50);
         Utils.critDamage.put(this, new double[]{0.01, 0.02, 0.03, 0.04, 0.06}[tier]);
         Utils.manaPenetration0.put(this, new double[]{1, 2, 3, 4, 8}[tier]);
         Element.windElementValue.put(this, new double[]{0.05, 0.12, 0.2, 0.32, 0.5}[tier]);

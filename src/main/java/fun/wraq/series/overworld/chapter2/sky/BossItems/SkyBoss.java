@@ -24,6 +24,7 @@ public class SkyBoss {
 
         public SkyBossBow(Properties properties) {
             super(properties);
+            Utils.levelRequire.put(this, 50);
             Utils.attackDamage.put(this, this.BaseDamage);
             Utils.defencePenetration.put(this, this.BreakDefence);
             Utils.critRate.put(this, this.CriticalHitRate);

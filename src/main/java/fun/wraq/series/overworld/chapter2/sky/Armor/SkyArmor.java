@@ -42,7 +42,7 @@ public class SkyArmor extends WraqArmor implements ForgeItem {
         if (type.equals(Type.HELMET) || type.equals(Type.LEGGINGS)) {
             Utils.attackDamage.put(this, 50d);
         }
-        Utils.levelRequire.put(this, 72);
+        Utils.levelRequire.put(this, 50);
     }
 
     @Override
