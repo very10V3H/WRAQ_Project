@@ -130,22 +130,9 @@ public class NoTeamInstanceModule {
     private static void tickInstancesInDimension(ServerLevel level,
                                                   List<NoTeamInstance> instances, int tick) {
         for (NoTeamInstance noTeamInstance : instances) {
-            if (noTeamInstance.allowAutoStart()
-                    && !noTeamInstance.inChallenge && !noTeamInstance.ready && tick > noTeamInstance.summonTick) {
-                for (ServerPlayer serverPlayer : level.getServer().getPlayerList().getPlayers()) {
-                    if (serverPlayer.isAlive()
-                            && Compute.getHorizonDistance(serverPlayer.position(), noTeamInstance.pos) < 25
-                            && noTeamInstance.allowSummon(serverPlayer)) {
-                        noTeamInstance.ready = true;
-                        break;
-                    }
-                }
-            }
             if (hasPlayerNearInstance(level, noTeamInstance)) {
-                for (ServerPlayer serverPlayer : level.getServer().getPlayerList().getPlayers()) {
-                    if (serverPlayer.isAlive()
-                            && Compute.getHorizonDistance(serverPlayer.position(), noTeamInstance.pos)
-                            < noTeamInstance.range) {
+                for (ServerPlayer serverPlayer : level.players()) {
+                    if (noTeamInstance.isInRange(serverPlayer)) {
                         lastInstanceForPlayer.put(serverPlayer, noTeamInstance);
                     }
                 }
@@ -154,7 +141,12 @@ public class NoTeamInstanceModule {
                     noTeamInstance.summonLeftSecondsArmorStand(level);
                 }
             } else {
-                noTeamInstance.reset(tick, true);
+                if (noTeamInstance.inChallenge) {
+                    noTeamInstance.reset(tick, true);
+                } else {
+                    noTeamInstance.clearMarker();
+                    noTeamInstance.ready = false;
+                }
                 noTeamInstance.clearWorldText(level);
             }
             noTeamInstance.bossInfoSet(level);
@@ -175,15 +167,7 @@ public class NoTeamInstanceModule {
     }
 
     public static boolean hasPlayerNearInstance(ServerLevel serverLevel, NoTeamInstance noTeamInstance) {
-        List<ServerPlayer> playerList = serverLevel.getServer().getPlayerList().getPlayers();
-        boolean hasPlayerNearby = false;
-        for (ServerPlayer serverPlayer : playerList) {
-            if (serverPlayer.isAlive()
-                    && Compute.getHorizonDistance(serverPlayer.position(), noTeamInstance.pos) < noTeamInstance.range) {
-                hasPlayerNearby = true;
-            }
-        }
-        return hasPlayerNearby;
+        return serverLevel.players().stream().anyMatch(noTeamInstance::isInRange);
     }
 
     public static Map<ResourceKey<Level>, List<NoTeamInstance>> map = new HashMap<>();
@@ -203,7 +187,7 @@ public class NoTeamInstanceModule {
         Item item = player.getMainHandItem().getItem();
         getMap().forEach((k, v) -> {
             if (player.level().dimension().equals(k)) {
-                v.stream().filter(instance -> instance.getSummonNeedItem().equals(item))
+                v.stream().filter(instance -> !instance.allowAutoStart() && instance.getSummonNeedItem().equals(item))
                         .forEach(instance -> {
                             int playerNum = instance.getNearPlayers(player.level()).size();
                             if (playerNum > instance.getMaxPlayerNum()) {

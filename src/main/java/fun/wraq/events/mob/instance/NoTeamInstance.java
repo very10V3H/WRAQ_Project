@@ -25,6 +25,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -55,7 +56,11 @@ public abstract class NoTeamInstance {
     public boolean inChallenge;
     public final Vec3 armorStandPos;
     public final MutableComponent name;
-    public boolean ready;
+    private static final int MARKER_RADIUS = 16;
+    private static final int MARKER_DELAY = 60;
+    private BossSummonMarker marker;
+    private int markerSummonTick = -1;
+    boolean ready;
     public final int level;
     public Set<Player> players = new CopyOnWriteArraySet<>();
     public int spawnTick = 0;
@@ -98,17 +103,70 @@ public abstract class NoTeamInstance {
         });
     }
 
-    public void detectAndSummonThenHandleTick(Level level) {
-        int tick = Tick.get();
-        boolean allMobIsNull = true;
-        for (Mob mob : mobList) {
-            if (mob != null) {
-                allMobIsNull = false;
-                break;
+    private boolean canSummon(ServerLevel level, int tick) {
+        if (markerSummonTick >= 0) {
+            if (tick < markerSummonTick) {
+                return false;
             }
+            markerSummonTick = -1;
+            return level.players().stream().anyMatch(player -> isInRange(player) && allowSummon(player));
         }
-        if (!inChallenge && tick > summonTick && (allMobIsNull || !anyMobAlive())
-                && !getNearPlayers(level).isEmpty() && ready) {
+        if (!allowAutoStart()) {
+            return ready;
+        }
+        if (level.players().stream().anyMatch(this::isNearMarker)) {
+            if (marker == null || !marker.isActive()) {
+                clearMarker();
+                marker = new BossSummonMarker(level, pos);
+            }
+            return false;
+        }
+        clearMarker();
+        return level.players().stream().anyMatch(player -> isInRange(player) && allowSummon(player));
+    }
+
+    boolean isInRange(Player player) {
+        return player.isAlive() && !player.isSpectator()
+                && Compute.getHorizonDistance(player.position(), pos) < range;
+    }
+
+    private boolean isNearMarker(Player player) {
+        return player.isAlive() && !player.isSpectator()
+                && player.position().distanceToSqr(pos) <= MARKER_RADIUS * MARKER_RADIUS;
+    }
+
+    boolean clickMarker(ServerLevel level, Player player, Entity target) {
+        if (marker == null || !marker.matches(target)) {
+            return false;
+        }
+        int tick = Tick.get();
+        if (inChallenge || tick <= summonTick || !isNearMarker(player) || target.level() != level) {
+            return true;
+        }
+        if (!allowSummon(player)) {
+            if (disallowReason(player) != null) {
+                Compute.sendFormatMSG(player, prefix(), disallowReason(player));
+            }
+            return true;
+        }
+        marker.dissolve(level);
+        marker = null;
+        markerSummonTick = tick + MARKER_DELAY;
+        ready = false;
+        return true;
+    }
+
+    void clearMarker() {
+        if (marker != null) {
+            marker.discard();
+            marker = null;
+        }
+        markerSummonTick = -1;
+    }
+
+    public void detectAndSummonThenHandleTick(ServerLevel level) {
+        int tick = Tick.get();
+        if (!inChallenge && tick > summonTick && !anyMobAlive() && canSummon(level, tick)) {
             mobList.clear();
             bossInfoList.clear();
             mainBossRecorded = false;
@@ -118,7 +176,7 @@ public abstract class NoTeamInstance {
             summonModule(level);
             startTime = System.currentTimeMillis();
         }
-        if (getNearPlayers (level).isEmpty()
+        if (inChallenge && getNearPlayers(level).isEmpty()
                 && (players.isEmpty() || players.stream().allMatch(LivingEntity::isDeadOrDying))) {
             reset(tick, true);
             clearWorldText(level);
@@ -269,7 +327,14 @@ public abstract class NoTeamInstance {
             int tick = Tick.get();
             int count = 2;
             if (tick > summonTick) {
-                if (getSummonNeedItem().equals(ModItems.REASON.get())) {
+                if (markerSummonTick >= 0) {
+                    int seconds = (markerSummonTick - tick + 19) / 20;
+                    summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("领主将在 ", seconds + " 秒后出现", ChatFormatting.AQUA));
+                } else if (marker != null) {
+                    summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("点击玉泽，3秒后召唤领主", ChatFormatting.AQUA));
+                } else if (allowAutoStart()) {
+                    summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("领主即将出现", ChatFormatting.AQUA));
+                } else if (getSummonNeedItem().equals(ModItems.REASON.get())) {
                     summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("手持",
                             ModItems.NOTE_PAPER.get(), "右键以召唤", ChatFormatting.AQUA));
                 } else {
@@ -352,6 +417,7 @@ public abstract class NoTeamInstance {
     public abstract Component allowRewardCondition();
 
     public void reset(int tick, boolean removeMob) {
+        clearMarker();
         summonTick = tick + delayTick;
         inChallenge = false;
         mainBossRecorded = false;
