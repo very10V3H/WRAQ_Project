@@ -28,16 +28,18 @@ public class IceInstance extends NoTeamInstance {
 
     public static String mobName = "冰霜骑士";
 
+    private static final int xpLevel = 60;
+
     public static IceInstance getInstance() {
         if (instance == null) {
-            instance = new IceInstance(new Vec3(1565, 63, -2924), 50, 60, new Vec3(1565, 63, -2924),
+            instance = new IceInstance(new Vec3(1577, 63, -2139), 50, 60, new Vec3(1577, 63, -2139),
                     Component.literal(mobName).withStyle(CustomStyle.styleOfIce));
         }
         return instance;
     }
 
     public IceInstance(Vec3 pos, double range, int delayTick, Vec3 armorStandPos, MutableComponent name) {
-        super(pos, range, delayTick, armorStandPos, name, 135);
+        super(pos, range, delayTick, armorStandPos, name, xpLevel);
     }
 
     @Override
@@ -55,8 +57,8 @@ public class IceInstance extends NoTeamInstance {
     @Override
     public void summonModule(Level level) {
         IceKnight knight = new IceKnight(ModEntityType.ICE_KNIGHT.get(), level);
-        MobSpawn.setMobCustomName(knight, Component.literal(mobName).withStyle(CustomStyle.styleOfIce), 135);
-        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(knight), 135);
+        MobSpawn.setMobCustomName(knight, Component.literal(mobName).withStyle(CustomStyle.styleOfIce), xpLevel);
+        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(knight), xpLevel);
         applyBossAttributes(knight, "main", getMainMobAttributes());
         knight.setHealth(knight.getMaxHealth());
         knight.moveTo(pos);
@@ -88,7 +90,8 @@ public class IceInstance extends NoTeamInstance {
     }
 
     public List<ItemAndRate> getRewardList() {
-        return List.of(new ItemAndRate(ModItems.ICE_LOOT.get(), 2),
+        return List.of(
+                new ItemAndRate(ModItems.ICE_LOOT.get(), 2),
                 new ItemAndRate(ModItems.ICE_HEART.get(), 0.1),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
                 new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
