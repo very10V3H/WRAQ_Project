@@ -136,7 +136,7 @@ public abstract class SkillV2 {
                     0, 0, 0, 0, 0));
             swordSkillV2.add(new SwordNewSkillBase1_0(Te.s("居合", style),
                     Tick.s(3), 0, 0, 1, 0));
-            swordSkillV2.add(new SwordNewSkillBase2_0(Te.s("践踏", style),
+            swordSkillV2.add(new SwordNewSkillBase2_0(Te.s("招架", style),
                     Tick.s(12), 40, 0, 2, 0));
             swordSkillV2.add(new SwordNewSkillBase2_1(Te.s("决斗", style),
                     Tick.s(12), 80, 0, 2, 1));

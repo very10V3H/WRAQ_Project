@@ -2,12 +2,15 @@ package fun.wraq.process.system.skill.skillv2.sword;
 
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
+import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.struct.Shield;
 import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.process.system.skill.skillv2.SkillV2AllowInterruptNormalAttack;
 import fun.wraq.process.system.skill.skillv2.SkillV2BaseSkill;
+import fun.wraq.render.hud.SwiftData;
 import fun.wraq.render.toolTip.CustomStyle;
+import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,6 +23,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class SwordNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2AllowInterruptNormalAttack {
+    private static final double RANGED_BLOCK_SWIFT_RESTORE = 0.33;
     private static final Map<Player, Double> counters = new WeakHashMap<>();
 
     public SwordNewSkillBase2_0(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
@@ -55,8 +59,11 @@ public class SwordNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2All
             DelayOperationWithAnimation.sendAnimation(player, DelayOperationWithAnimation.ANIMATION_NONE, 0, 1);
             StableAttributesModifier.addM(player, StableAttributesModifier.playerMovementSpeedModifier,
                     "swordGuard", .20 + .01 * g.level, Tick.get() + 40, g.skill.getTexture1Url());
-            counters.put(player, 1 + .1 * g.level);
+            counters.put(player, 2 + .2 * g.level);
             decreaseSkillCooldownTick(player, g.skill, g.cooldown / 2);
+            SwiftData.changePlayerSwift(player, player.getPersistentData().getDouble(StringUtils.MaxSwift)
+                    * RANGED_BLOCK_SWIFT_RESTORE);
+            SwordNewSkillBase3_0.refreshCooldown(player);
         } else {
             Shield.providePlayerShield(player, 100, player.getMaxHealth() * (.05 + .005 * g.level));
         }
@@ -80,7 +87,9 @@ public class SwordNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2All
         return List.of(Te.s("举剑格挡正面攻击，持续0.75秒。"),
                 Te.s("格挡远程攻击：立即收剑，冷却时间减半，获得2秒",
                         getRateDescription(.2, .01, level, CustomStyle.styleOfFlexible), "移动速度加成。"),
-                Te.s("下一次普攻基础倍率提升", getRateDescription(1, .1, level, CustomStyle.styleOfPower), "。"),
+                Te.s("立即回复", Math.round(RANGED_BLOCK_SWIFT_RESTORE * 100) + "%最大敏捷值",
+                        CustomStyle.styleOfFlexible, "，并", "刷新踏前斩", ChatFormatting.AQUA, "。"),
+                Te.s("下一次普攻基础倍率提升", getRateDescription(2, .2, level, CustomStyle.styleOfPower), "。"),
                 Te.s("每格挡一次近战攻击，获得相当于",
                         getRateDescription(.05, .005, level, CustomStyle.styleOfLife), "最大生命值的护盾，持续5秒，可叠加。"));
     }

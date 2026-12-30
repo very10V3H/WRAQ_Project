@@ -100,9 +100,17 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
     }
 
     public static void onKillMob(Player player) {
-        SkillV2 skillV2 = getPlayerCurrentSkillByType(player, 3);
-        if (skillV2 instanceof SwordNewSkillBase3_0) {
-            SkillV2.decreaseSkillCooldownTick(player, skillV2, skillV2.cooldownTick);
+        refreshCooldown(player);
+    }
+
+    static void refreshCooldown(Player player) {
+        SkillV2 skill = getPlayerCurrentSkillByType(player, 3);
+        if (skill instanceof SwordNewSkillBase3_0) {
+            int remaining = playerSkillV2AllowReleaseTickMap.getOrDefault(Name.get(player), Map.of())
+                    .getOrDefault(skill, Tick.get()) - Tick.get();
+            if (remaining > 0) {
+                decreaseSkillCooldownTick(player, skill, remaining);
+            }
         }
     }
 
