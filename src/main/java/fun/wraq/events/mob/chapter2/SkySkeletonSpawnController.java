@@ -43,7 +43,7 @@ public class SkySkeletonSpawnController extends MobSpawnController {
                     new Vec3(941, 289, 9)
             );
             instance = new SkySkeletonSpawnController(spawnPos, spawnPos.size() * 3, 954, 293, 18, 925, 279, -29, 0, 40,
-                    world, 2, 60);
+                    world, 2, 50);
         }
         return instance;
     }
@@ -55,7 +55,7 @@ public class SkySkeletonSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(200, 45, 45, 0.3, 3, 0.1, 3, 10, 8000, 0.3);
+        return new MobAttributes(450, 50, 50, 0.2, 1, 0, 20, 1, 1500, 0.3);
     }
 
     @Override
@@ -90,10 +90,10 @@ public class SkySkeletonSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.SKY_SOUL.get(), 0.8));
-            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.375));
-            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
-            add(new ItemAndRate(ModItems.WIND_ELEMENT_PIECE_0.get(), 0.2));
+            add(new ItemAndRate(ModItems.SKY_RUNE.get(), 0.1));
+            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.6));
+            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.025));
+            add(ItemAndRate.ofExp(7, averageLevel));
         }};
     }
 

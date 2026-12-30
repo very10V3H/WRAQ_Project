@@ -155,15 +155,15 @@ public class ForgeRecipe {
         }});
 
         recipes.put(ModItems.SKY_BOW.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SKY_RUNE.get(), 8));
-            add(new ItemStack(ModItems.WIND_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.DIAMOND, 10));
+            add(new ItemStack(ModItems.SKY_RUNE.get(), 20));
+            add(new ItemStack(Items.DIAMOND, 20));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 32));
         }});
 
         recipes.put(ModItems.SKY_SWORD.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SKY_RUNE.get(), 8));
-            add(new ItemStack(ModItems.WIND_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.DIAMOND, 10));
+            add(new ItemStack(ModItems.SKY_RUNE.get(), 20));
+            add(new ItemStack(Items.DIAMOND, 20));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 32));
         }});
 
         recipes.put(ModItems.SAKURA_SWORD.get(), new ArrayList<>() {{

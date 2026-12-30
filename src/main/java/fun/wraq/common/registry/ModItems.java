@@ -447,15 +447,6 @@ public class ModItems {
     public static final RegistryObject<Item> SNOW_POWER_3 = ITEMS.register("snow_power3",
             () -> new SnowPower(new Item.Properties().rarity(CustomStyle.SnowItalic), 3));
 
-
-    public static final RegistryObject<Item> SKY_BOW = ITEMS.register("skybow",
-            () -> new SkyBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.SkyItalic)));
-    public static final RegistryObject<Item> SKY_SWORD = ITEMS.register("sky_sword",
-            () -> new SkySword(new Item.Properties().rarity(CustomStyle.SkyItalic)));
-    public static final RegistryObject<Item> SKY_SOUL = ITEMS.register("skysoul",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Sky)));
-    public static final RegistryObject<Item> SKY_RUNE = ITEMS.register("skyrune",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.SkyBold)));
     public static final RegistryObject<Item> GRAVITY_BYPASS_DEVICE = ITEMS.register("gravity_bypass_device",
             () -> new GravityBypassDevice(new Item.Properties().rarity(CustomStyle.SkyItalic)));
     public static final RegistryObject<Item> EVOKER_SOUL = ITEMS.register("evokersoul",
@@ -489,6 +480,11 @@ public class ModItems {
             () -> new ObsiManaPower(new Item.Properties().rarity(CustomStyle.EvokerBold), 2));
     public static final RegistryObject<Item> OBSI_MANA_POWER_3 = ITEMS.register("obsi_mana_power_3",
             () -> new ObsiManaPower(new Item.Properties().rarity(CustomStyle.EvokerBold), 3));
+
+    public static final RegistryObject<Item> ENHANCE_PURPLE_IRON_CHEST =
+            ITEMS.register("enhance_purple_iron_chest",
+                    () -> new EnhancePurpleIronArmor(ModArmorMaterials.FANVER_IRON, ArmorItem.Type.CHESTPLATE,
+                            new Item.Properties().rarity(CustomStyle.PurpleIronItalic)));
 
     public static final RegistryObject<Item> EVOKER_BOOK_0 = ITEMS.register("evokerbook0",
             () -> new ManaNote(new Item.Properties().rarity(CustomStyle.EvokerItalic)));
@@ -651,6 +647,15 @@ public class ModItems {
     public static final RegistryObject<Item> NETHER_SCEPTRE = ITEMS.register("nether_sceptre",
             () -> new NetherSceptre(new Item.Properties().rarity(CustomStyle.ShipItalic), 0));
 
+    public static final RegistryObject<Item> SKY_BOW = ITEMS.register("skybow",
+            () -> new SkyBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.SkyItalic)));
+    public static final RegistryObject<Item> SKY_SWORD = ITEMS.register("sky_sword",
+            () -> new SkySword(new Item.Properties().rarity(CustomStyle.SkyItalic)));
+    public static final RegistryObject<Item> SKY_SOUL = ITEMS.register("skysoul",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Sky)));
+    public static final RegistryObject<Item> SKY_RUNE = ITEMS.register("skyrune",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.SkyBold)));
+
     public static final RegistryObject<Item> PHOENIX_LEATHER = ITEMS.register("phoenix_leather",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.NetherBold), false, (player) -> {
                 BuffSystem.sendEffectLastTimeByItemId(player, "phoenix_leather", 0, true);
@@ -681,13 +686,6 @@ public class ModItems {
 
     public static final RegistryObject<Item> DAILY_MISSION = ITEMS.register("dailymission",
             () -> new Daily(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1)));
-
-    public static final RegistryObject<Item> SKY_CHEST = ITEMS.register("skyarmorchest",
-            () -> new SkyArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().rarity(CustomStyle.SkyBold)));
-    public static final RegistryObject<Item> SKY_BOOTS = ITEMS.register("skyarmorboots",
-            () -> new SkyArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(CustomStyle.SkyBold)));
 
     public static final RegistryObject<Item> GOLD_COIN_BAG = ITEMS.register("goldcoinbag",
             () -> new GoldCoinBag(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -885,16 +883,6 @@ public class ModItems {
     public static final RegistryObject<Item> MINE_PANTS = ITEMS.register("mine_pants",
             () -> new MinePants(ModArmorMaterials.LakeMaterialChest, ArmorItem.Type.LEGGINGS));
 
-    public static final RegistryObject<Item> SNOW_HELMET = ITEMS.register("snowarmorhelmet",
-            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.HELMET));
-    public static final RegistryObject<Item> SNOW_CHEST = ITEMS.register("snowarmorchest",
-            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.CHESTPLATE));
-    public static final RegistryObject<Item> SNOW_LEGGINGS = ITEMS.register("snowarmorleggings",
-            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.LEGGINGS));
-    public static final RegistryObject<Item> SNOW_BOOTS = ITEMS.register("snowarmorboots",
-            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.BOOTS));
-
-
     public static final RegistryObject<Item> NETHER_HELMET = ITEMS.register("netherarmorhelmet",
             () -> new NetherArmor(ModArmorMaterials.NetherAll, ArmorItem.Type.HELMET,
                     new Item.Properties().rarity(CustomStyle.NetherItalic)));
@@ -917,6 +905,21 @@ public class ModItems {
     public static final RegistryObject<Item> NETHER_MANA_BOOTS = ITEMS.register("nether_mana_boots",
             () -> new NetherManaArmor(ModArmorMaterials.NetherMana, ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.NetherItalic)));
 
+    public static final RegistryObject<Item> SKY_CHEST = ITEMS.register("skyarmorchest",
+            () -> new SkyArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.CHESTPLATE,
+                    new Item.Properties().rarity(CustomStyle.SkyBold)));
+    public static final RegistryObject<Item> SKY_BOOTS = ITEMS.register("skyarmorboots",
+            () -> new SkyArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.BOOTS,
+                    new Item.Properties().rarity(CustomStyle.SkyBold)));
+
+    public static final RegistryObject<Item> SNOW_HELMET = ITEMS.register("snowarmorhelmet",
+            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.HELMET));
+    public static final RegistryObject<Item> SNOW_CHEST = ITEMS.register("snowarmorchest",
+            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.CHESTPLATE));
+    public static final RegistryObject<Item> SNOW_LEGGINGS = ITEMS.register("snowarmorleggings",
+            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.LEGGINGS));
+    public static final RegistryObject<Item> SNOW_BOOTS = ITEMS.register("snowarmorboots",
+            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.BOOTS));
 
     public static final RegistryObject<Item> RAILWAY_PILLAR_SET_TOOL = ITEMS.register("railway_pillar_set_tool",
             () -> new RailwayPillarSetTool(new Item.Properties().rarity(Rarity.EPIC)));
@@ -1022,11 +1025,6 @@ public class ModItems {
             () -> new Item(new Item.Properties().rarity(CustomStyle.PurpleIron)));
     public static final RegistryObject<Item> PURPLE_IRON_PIECE = ITEMS.register("purpleiron_piece",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.PurpleIron)));
-
-    public static final RegistryObject<Item> ENHANCE_PURPLE_IRON_CHEST =
-            ITEMS.register("enhance_purple_iron_chest",
-                    () -> new EnhancePurpleIronArmor(ModArmorMaterials.FANVER_IRON, ArmorItem.Type.CHESTPLATE,
-                            new Item.Properties().rarity(CustomStyle.PurpleIronItalic)));
 
     public static final RegistryObject<Item> ICE_BOSS_SOUL = ITEMS.register("ice_soul",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.IceBold)));

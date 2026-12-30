@@ -58,8 +58,9 @@ public class SkyArmor extends WraqArmor implements ForgeItem {
     @Override
     public List<ItemStack> forgeRecipe() {
         return List.of(
-                new ItemStack(ModItems.SKY_RUNE.get(), 5),
-                new ItemStack(Items.DIAMOND, 16)
+                new ItemStack(ModItems.SKY_RUNE.get(), 20),
+                new ItemStack(Items.DIAMOND, 20),
+                new ItemStack(ModItems.GOLD_COIN.get(), 30)
         );
     }
 }

@@ -32,7 +32,7 @@ public class SkyVexSpawnController extends MobSpawnController {
                     new Vec3(941, 292, -34)
             );
             instance = new SkyVexSpawnController(spawnPos, spawnPos.size() * 10, 967, 320, -2, 909, 265, -53, 20, 60,
-                    world, 10, 60);
+                    world, 10, 50);
         }
         return instance;
     }
@@ -44,7 +44,7 @@ public class SkyVexSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(200, 45, 45, 0.3, 3, 0.1, 3, 10, 6000, 0.3);
+        return new MobAttributes(450, 100, 100, 0.2, 1, 0, 20, 1, 3000, 0.3);
     }
 
     @Override
@@ -70,10 +70,10 @@ public class SkyVexSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.SKY_SOUL.get(), 0.8));
-            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.375));
-            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
-            add(new ItemAndRate(ModItems.WIND_ELEMENT_PIECE_0.get(), 0.2));
+            add(new ItemAndRate(ModItems.SKY_RUNE.get(), 0.1));
+            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.6));
+            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.025));
+            add(ItemAndRate.ofExp(7, averageLevel));
         }};
     }
 
