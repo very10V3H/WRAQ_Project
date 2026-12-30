@@ -303,21 +303,20 @@ public class AttackEvent {
         trueDamage += BoneImpKnife.exTrueDamage(player, mob) * damage;
 
         // 元素
-        double ElementDamageEnhance = 0;
-        double ElementDamageEffect = 1;
+        double elementDamageEnhance = 0;
+        double elementDamageEffect = 1;
         String elementType = "";
 
         Element.Unit playerUnit = Element.entityElementUnit.getOrDefault(player, new Element.Unit(Element.life, 0));
         elementType = playerUnit.type();
         if (playerUnit.value() > 0) {
-            ElementDamageEffect = Element.ElementEffectAddToEntity(player, mob, playerUnit.type(),
+            elementDamageEffect = Element.ElementEffectAddToEntity(player, mob, playerUnit.type(),
                     playerUnit.value(), true, damage + trueDamage);
         }
+        double elementDamage = (damage + trueDamage) * ((1 + elementDamageEnhance) * elementDamageEffect - 1);
 
-        double elementDamage = (damage + trueDamage) * ((1 + ElementDamageEnhance) * ElementDamageEffect - 1);
-
-        damage *= ((1 + ElementDamageEnhance) * ElementDamageEffect);
-        trueDamage *= ((1 + ElementDamageEnhance) * ElementDamageEffect);
+        damage *= ((1 + elementDamageEnhance) * elementDamageEffect);
+        trueDamage *= ((1 + elementDamageEnhance) * elementDamageEffect);
         // Final damage cause
         Damage.beforeCauseDamage(player, mob, damage + trueDamage);
         Damage.causeDirectDamageToMob(player, mob, damage + trueDamage);
@@ -326,16 +325,8 @@ public class AttackEvent {
         // Health steal
         Compute.healByHealthSteal(player, mob, damage);
         // Display
-        if (crit) {
-            Compute.summonValue(player, mob, damage + trueDamage, CustomStyle.styleOfPower, 0);
-        }
-        else {
-            Compute.summonValue(player, mob, damage + trueDamage, Style.EMPTY.applyFormat(ChatFormatting.YELLOW), 0);
-        }
+        Compute.summonValue(player, mob, damage + trueDamage, crit ? CustomStyle.styleOfPower : Style.EMPTY.applyFormat(ChatFormatting.YELLOW), 0);
         if (mainAttack) {
-            if (elementDamage != 0 && !elementType.isEmpty())
-                fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, false, crit, elementType, elementDamage);
-            else fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, false, crit);
             SameTypeModule.onNormalAttackHitMob(player, mob, 0, damage + trueDamage);
             OnHitEffectEquip.hit(player, mob);
             // AI-Generated, 2026-12-05: 攻击特效（额外伤害/非数值效果），内部独立结算，不会再次触发普通攻击或 OnHitEffectEquip
@@ -356,8 +347,8 @@ public class AttackEvent {
                     + DamageInfluence.getPlayerFinalDamageEnhance(player, mob)));
             player.sendSystemMessage(Component.literal("Damage.defenceDamageDecreaseRate(Defence, DefencePenetration, DefencePenetration0) : "
                     + Damage.defenceDamageDecreaseRate(player, mob, defence, defencePenetration, defencePenetration0)));
-            player.sendSystemMessage(Component.literal("ElementDamageEffect : " + ElementDamageEffect));
-            player.sendSystemMessage(Component.literal("ElementDamageEnhance : " + ElementDamageEnhance));
+            player.sendSystemMessage(Component.literal("ElementDamageEffect : " + elementDamageEffect));
+            player.sendSystemMessage(Component.literal("ElementDamageEnhance : " + elementDamageEnhance));
             player.sendSystemMessage(Component.literal("MonsterControl : " + DamageInfluence.getMonsterControlDamageEffect(player, mob)));
             player.sendSystemMessage(Component.literal("Damage + DamageIgnoreDefence : " + (damage + trueDamage)));
             player.sendSystemMessage(Component.literal("——————————————————————————————————————————"));

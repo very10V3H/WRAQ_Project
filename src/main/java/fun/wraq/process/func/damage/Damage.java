@@ -3,8 +3,6 @@ package fun.wraq.process.func.damage;
 import fun.wraq.commands.stable.players.DebugCommand;
 import fun.wraq.commands.stable.players.DpsCommand;
 import fun.wraq.common.Compute;
-import fun.wraq.series.overworld.chapter2.lavender.LavenderBracelet;
-import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_0;
 import fun.wraq.common.attribute.DamageInfluence;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
@@ -23,20 +21,19 @@ import fun.wraq.common.impl.onkill.OnKillEffectCurios;
 import fun.wraq.common.impl.onkill.OnKillEffectEquip;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.MySound;
-import fun.wraq.entities.entities.skinmob.PlainieMob;
 import fun.wraq.common.util.HudUtil;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.struct.MobShield;
 import fun.wraq.customized.uniform.mana.normal.ManaCurios1;
 import fun.wraq.customized.uniform.mana.normal.ManaCurios4;
 import fun.wraq.entities.entities.Civil.Civil;
+import fun.wraq.entities.entities.skinmob.PlainieMob;
 import fun.wraq.events.fight.MonsterAttackEvent;
 import fun.wraq.events.mob.MobDeadModule;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.instance.InstanceDeathHintHandler;
 import fun.wraq.events.mob.instance.NoTeamInstanceModule;
 import fun.wraq.events.mob.instance.instances.dimension.CitadelGuardianInstance;
-import fun.wraq.events.mob.instance.instances.element.IceInstance;
 import fun.wraq.events.mob.instance.instances.element.MoonInstance;
 import fun.wraq.events.mob.instance.instances.element.WardenInstance;
 import fun.wraq.events.mob.instance.instances.moontain.MoontainBoss3Instance;
@@ -54,6 +51,7 @@ import fun.wraq.process.system.profession.pet.allay.AllayPet;
 import fun.wraq.process.system.randomevent.RandomEventsHandler;
 import fun.wraq.process.system.randomevent.impl.killmob.SlimeKingEvent;
 import fun.wraq.process.system.randomevent.impl.special.SpringMobEvent;
+import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_0;
 import fun.wraq.process.system.skill.skillv2.mana.ManaNewSkillPassive0;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_1;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0;
@@ -72,6 +70,7 @@ import fun.wraq.series.instance.series.harbinger.weapon.HarbingerMainHand;
 import fun.wraq.series.instance.series.warden.gem.AncientEchoGem;
 import fun.wraq.series.newrunes.chapter2.HuskNewRune;
 import fun.wraq.series.newrunes.chapter3.NetherNewRune;
+import fun.wraq.series.overworld.chapter2.lavender.LavenderBracelet;
 import fun.wraq.series.overworld.chapter7.star.StarBottle;
 import fun.wraq.series.overworld.cold.sc4.SuperColdIronGolemSpawnController;
 import fun.wraq.series.overworld.cold.sc5.dragon.IceDragonSpawnController;
@@ -307,9 +306,6 @@ public class Damage {
         totalDamage *= (1 + elementDamageEnhance) * elementDamageEffect;
         totalDamage *= (1 + DamageInfluence.getAdjustManaDamageRate(player, mob));
         Compute.summonValue(player, mob, totalDamage, Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE), 1);
-        if (isPower) {
-            HudUtil.damageActionBarPacketSend(player, totalDamage, 0, true, false);
-        }
         beforeCauseDamage(player, mob, totalDamage);
         causeDirectDamageToMob(player, mob, totalDamage);
         Compute.manaDamageExEffect(player, mob, totalDamage);
@@ -364,14 +360,6 @@ public class Damage {
         totalDamage *= (1 + ElementDamageEnhance) * ElementDamageEffect;
         totalDamage *= (1 + DamageInfluence.getAdjustManaDamageRate(player, mob));
         Compute.summonValue(player, mob, totalDamage, Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE), 1);
-        if (isPower) {
-            if (elementDamage != 0 && !elementType.isEmpty() && elementValue != 0) {
-                HudUtil.damageActionBarPacketSend(player, totalDamage, 0, true, false, elementType, elementDamage);
-            }
-            else {
-                HudUtil.damageActionBarPacketSend(player, totalDamage, 0, true, false);
-            }
-        }
         beforeCauseDamage(player, mob, totalDamage);
         causeDirectDamageToMob(player, mob, totalDamage);
         Compute.healByHealthSteal(player, mob, totalDamage * PlayerAttributes.manaHealthSteal(player) * 0.33);
@@ -611,9 +599,6 @@ public class Damage {
             damage *= MasteryCombat.firstStrikeMultiplier(player, mob);
 
             double finalDamage = damage;
-            if (finalDamage == 0) {
-                HudUtil.damageActionBarPacketSend(player, 0, 0, false, false);
-            }
             finalDamage *= getAfterScornAdjustRate(player, mob);
             finalDamage *= SpringMobEvent.onMobWithStandDamage(mob);
             finalDamage *= HarbingerMainHand.onMobWithstand(mob, player);
@@ -735,18 +720,6 @@ public class Damage {
 
     public static void onPlayerReleaseNormalAttack(Player player) {
         WardenInstance.onPlayerNormalAttackOrReleasePower(player);
-    }
-
-    @Deprecated
-    public static void damageActionBarPacketSend(Player player, double baseDamage, double ignoreDefenceDamage,
-                                                 boolean isMana, boolean isCrit) {
-        HudUtil.damageActionBarPacketSend(player, baseDamage, ignoreDefenceDamage, isMana, isCrit);
-    }
-
-    @Deprecated
-    public static void damageActionBarPacketSend(Player player, double baseDamage, double ignoreDefenceDamage,
-                                                 boolean isMana, boolean isCrit, String elementType, double elementDamageValue) {
-        HudUtil.damageActionBarPacketSend(player, baseDamage, ignoreDefenceDamage, isMana, isCrit, elementType, elementDamageValue);
     }
 
     public static void decreasePlayerHealth(Player player, double value, Component component) {

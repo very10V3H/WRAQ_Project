@@ -255,9 +255,6 @@ public class MyArrow extends AbstractArrow {
             Compute.summonValue(player, mob, damage + trueDamage, CustomStyle.styleOfPower, 0);
         else
             Compute.summonValue(player, mob, damage + trueDamage, Style.EMPTY.applyFormat(ChatFormatting.YELLOW), 0);
-        if (elementDamage != 0 && !elementType.isEmpty())
-            fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, false, critFlag, elementType, elementDamage);
-        else fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, false, critFlag);
         // Health steal
         Compute.healByHealthSteal(player, mob, damage);
         if (shootByPlayer) {

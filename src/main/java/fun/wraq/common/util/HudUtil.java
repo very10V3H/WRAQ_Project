@@ -8,11 +8,7 @@ import fun.wraq.networking.hud.DebuffTimeS2CPacket;
 import fun.wraq.networking.hud.EffectLastTimeS2CPacket;
 import fun.wraq.networking.misc.RemoveEffectLastTimeByItemIdS2CPacket;
 import fun.wraq.networking.misc.RemoveEffectLastTimeS2CPacket;
-import fun.wraq.process.system.element.Element;
-import fun.wraq.render.toolTip.CustomStyle;
-import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -110,52 +106,6 @@ public class HudUtil {
 
     public static void removeDebuffTime(Player player, Item item) {
         ModNetworking.sendToClient(new fun.wraq.networking.hud.RemoveDebuffTimeS2CPacket("item/" + item), (ServerPlayer) player);
-    }
-
-    // ---- Action Bar (damage display at bottom of screen) ----
-
-    public static void damageActionBarPacketSend(Player player, double baseDamage, double ignoreDefenceDamage,
-                                                  boolean isMana, boolean isCrit) {
-        if ((baseDamage + ignoreDefenceDamage - 0) < 1E-6) {
-            return;
-        }
-        String string = "";
-        String crit = " ";
-        if (isCrit) crit = Utils.Emoji.CritRate;
-        if (ignoreDefenceDamage > 0) {
-            string = "+ [" + String.format("%.0f", ignoreDefenceDamage) + "]";
-        }
-        Style critStyle = isMana ? CustomStyle.styleOfEntropy : CustomStyle.styleOfPower;
-        ChatFormatting damageStyle = isMana ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.YELLOW;
-        ClientboundSetActionBarTextPacket clientboundSetActionBarTextPacket =
-                new ClientboundSetActionBarTextPacket(Component.literal(crit).withStyle(critStyle).
-                        append(Component.literal(String.format("%.0f", baseDamage) + " ").withStyle(damageStyle)).
-                        append(Component.literal(string).withStyle(CustomStyle.styleOfSea)));
-        ServerPlayer serverPlayer = (ServerPlayer) player;
-        serverPlayer.connection.send(clientboundSetActionBarTextPacket);
-    }
-
-    public static void damageActionBarPacketSend(Player player, double baseDamage, double ignoreDefenceDamage,
-                                                  boolean isMana, boolean isCrit, String elementType, double elementDamageValue) {
-        String string = "";
-        String crit = " ";
-        if (isCrit) crit = Utils.Emoji.CritRate;
-        if (ignoreDefenceDamage > 0) {
-            string = "+ [" + String.format("%.0f", ignoreDefenceDamage) + "] ";
-        }
-        String elementDamageValueString = " ";
-        if (elementDamageValue != 0) {
-            elementDamageValueString = "「" + String.format("%.0f", elementDamageValue) + "」";
-        }
-        Style critStyle = isMana ? CustomStyle.styleOfEntropy : CustomStyle.styleOfPower;
-        ChatFormatting damageStyle = isMana ? ChatFormatting.LIGHT_PURPLE : ChatFormatting.YELLOW;
-        ClientboundSetActionBarTextPacket clientboundSetActionBarTextPacket =
-                new ClientboundSetActionBarTextPacket(Component.literal(crit).withStyle(critStyle).
-                        append(Component.literal(String.format("%.0f", baseDamage) + " ").withStyle(damageStyle)).
-                        append(Component.literal(string).withStyle(CustomStyle.styleOfSea)).
-                        append(Component.literal(elementDamageValueString).withStyle(Element.styleMap.get(elementType))));
-        ServerPlayer serverPlayer = (ServerPlayer) player;
-        serverPlayer.connection.send(clientboundSetActionBarTextPacket);
     }
 
     public static void sendActionBarTextContentToPlayer(Player player, Component content) {

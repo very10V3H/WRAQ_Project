@@ -145,10 +145,6 @@ public class ManaAttackModule {
         else
             Compute.summonValue(player, mob, damage + trueDamage, CustomStyle.styleOfMana, 1);
 
-        if (elementDamage != 0 && !elementType.isEmpty())
-            fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, true, isCrit, elementType, elementDamage);
-        else fun.wraq.common.util.HudUtil.damageActionBarPacketSend(player, damage, trueDamage, true, isCrit);
-
         // effect
         SakuraCore(player); // 樱妖魔核
 
