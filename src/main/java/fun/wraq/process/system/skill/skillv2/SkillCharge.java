@@ -44,7 +44,7 @@ public final class SkillCharge {
     public static boolean active(Player p) { return holds.containsKey(p); }
 
     public static boolean begin(ServerPlayer p, int slot) {
-        if (fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.active(p)) return true;
+        if (fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.locksActions(p)) return true;
         String name = p.getName().getString();
         SkillV2 skill = SkillV2.getSkillMapBySkillType(slot).get(name);
         if (!(skill instanceof Chargeable)) return false;

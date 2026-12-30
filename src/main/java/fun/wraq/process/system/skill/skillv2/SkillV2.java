@@ -552,7 +552,7 @@ public abstract class SkillV2 {
     }
 
     protected void onPlayerTryToRelease(Player player, float movementYaw, int heldTicks) {
-        if (SwordNewSkillFinal1.active(player) || SpecialEffectOnPlayer.inSilent(player)) {
+        if (SwordNewSkillFinal1.locksActions(player) || SpecialEffectOnPlayer.inSilent(player)) {
             return;
         }
         String name = player.getName().getString();

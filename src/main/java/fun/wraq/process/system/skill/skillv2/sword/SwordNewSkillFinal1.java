@@ -31,7 +31,10 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 import static fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket.Kind.*;
 
@@ -46,6 +49,8 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
         return 1 - t*t*(3 - 2*t);
     }
     private static final int REACH = 12, RADIUS = 5;
+    // 回位后释放操作槽，保留独立的挥剑引爆和原有保护时间。
+    private static final Map<UUID, Dance> finishing = new HashMap<>();
 
     public SwordNewSkillFinal1(Component name, int cooldown, int mana, int profession, int type, int serial) {
         super(name, cooldown, mana, profession, type, serial);
@@ -91,7 +96,13 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
 
     public static boolean active(Player p) {
         Dance d = current(p);
-        return d != null && Tick.get() - d.start < END;
+        if (d == null && !p.level().isClientSide) d = finishing.get(p.getUUID());
+        return d != null && d.owner == p && Tick.get() - d.start < END;
+    }
+
+    public static boolean locksActions(Player p) {
+        Dance d = current(p);
+        return d != null && Tick.get() - d.start < RETURNED;
     }
 
     private static final class Dance extends DelayOperationWithAnimation {
@@ -106,7 +117,7 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
         int next;
 
         Dance(Player p, Mob mob, double multiplier, int start) {
-            super("blade_dance", start + END, start + END, p);
+            super("blade_dance", start + RETURNED, start + RETURNED, p);
             owner = p;
             anchor = p.position();
             weapon = p.getMainHandItem();
@@ -117,7 +128,9 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
             this.multiplier = multiplier;
         }
 
-        @Override public void trig() {} // 动画槽占用到右侧停剑结束，多次命中由玩家 tick 驱动。
+        @Override public void trig() {
+            finishing.put(owner.getUUID(), this);
+        }
 
         void sync(SkillVisualS2CPacket.Kind kind, int index) {
             new SkillVisualS2CPacket(kind, owner.getId(), anchor, center, RADIUS, index).send(owner);
@@ -129,12 +142,15 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
 
         void update(ServerPlayer p) {
             int age = Tick.get() - start;
+            boolean returning = age < RETURNED;
             if (!p.isAlive() || world != p.level() || p.getMainHandItem() != weapon || p.isPassenger()
-                    || p.position().distanceToSqr(anchor) > 4) {
-                DelayOperationWithAnimation.remove(p);
-                animationList.remove(this);
+                    || returning && p.position().distanceToSqr(anchor) > 4) {
+                finishing.remove(p.getUUID(), this);
+                if (playerCurrentOperationMap.remove(Name.get(p), this)) {
+                    animationList.remove(this);
+                    sendAnimation(p, ANIMATION_NONE, 0, 1);
+                }
                 sync(BLADE_END, 0);
-                sendAnimation(p, ANIMATION_NONE, 0, 1);
                 return;
             }
             // 起势时跟随玩家实际移动，第一刀才锁定回位点，避免每 tick 传送拉回。
@@ -144,9 +160,11 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
                 p.setDeltaMovement(p.getDeltaMovement().multiply(factor, 1, factor));
                 return;
             }
-            p.setDeltaMovement(Vec3.ZERO);
-            if (p.position().distanceToSqr(anchor) > .0025)
-                p.connection.teleport(anchor.x, anchor.y, anchor.z, p.getYRot(), p.getXRot());
+            if (returning) {
+                p.setDeltaMovement(Vec3.ZERO);
+                if (p.position().distanceToSqr(anchor) > .0025)
+                    p.connection.teleport(anchor.x, anchor.y, anchor.z, p.getYRot(), p.getXRot());
+            }
             if (next > COUNT || age < (next == COUNT ? FINISH : FIRST + next * INTERVAL)) return;
 
             if (target != null && visible(p, target)) center = target.getBoundingBox().getCenter();
@@ -175,6 +193,11 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
         Dance d = current(p);
+        if (d == null) d = finishing.get(p.getUUID());
+        if (d != null && (d.owner != p || Tick.get() - d.start >= END)) {
+            finishing.remove(p.getUUID(), d);
+            return;
+        }
         if (d != null) d.update(p);
     }
 
@@ -185,6 +208,7 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
+        finishing.remove(event.getEntity().getUUID());
         if (current(event.getEntity()) != null) DelayOperationWithAnimation.remove(event.getEntity());
     }
 
@@ -195,6 +219,6 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
                 Te.s("回位后向右挥剑引爆剑痕，造成", getRateDescription(3.6, .36, level, CustomStyle.styleOfPower),
                         "伤害，附带完整攻击特效。"),
                 Te.s("每段独立判定暴击。目标死亡时优先转向附近的敌人。"),
-                Te.s("施法期间无敌，起势时逐渐停下，期间无法普攻或释放其他技能。"));
+                Te.s("施法期间无敌，起势时逐渐停下，回位后即可移动、普攻或释放其他技能。"));
     }
 }

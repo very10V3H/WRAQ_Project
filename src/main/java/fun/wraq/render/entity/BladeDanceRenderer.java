@@ -25,6 +25,7 @@ public final class BladeDanceRenderer {
     private static final Map<Integer, Cast> casts = new HashMap<>();
     private static final Vec3 X = new Vec3(1,0,0), Y = new Vec3(0,1,0), Z = new Vec3(0,0,1);
     private static final int[] ANGLES = {45, -45, 90, 180, 225, 135, -90, 0};
+    private static final int RETURN_TICKS = RETURNED - RETURN_START;
 
     private record Cut(Vec3 center, int index, long start, Vec3 axis, Vec3 normal) {}
 
@@ -36,10 +37,12 @@ public final class BladeDanceRenderer {
         Vec3 center;
         long finish = -1;
         BladeShadow shadow;
+        long returnStart;
 
         Cast(AbstractClientPlayer player, SkillVisualS2CPacket fx, long start) {
             this.player = player;
             this.start = start;
+            this.returnStart = start + RETURN_START;
             this.anchor = fx.from();
             this.center = fx.to();
         }
@@ -48,6 +51,7 @@ public final class BladeDanceRenderer {
             center = fx.to();
             anchor = fx.from();
             int i = fx.duration();
+            if (i == COUNT - 1) returnStart = time + INTERVAL;
             if (i == COUNT) {
                 finish = time;
                 return;
@@ -77,8 +81,7 @@ public final class BladeDanceRenderer {
     private static boolean hidden(int id) {
         Cast cast = casts.get(id);
         if (cast == null) return false;
-        long age = cast.player.level().getGameTime() - cast.start;
-        return cast.finish < 0 && age < RETURNED;
+        return cast.finish < 0 && cast.player.level().getGameTime() < cast.returnStart + RETURN_TICKS;
     }
 
     @SubscribeEvent public static void player(RenderPlayerEvent.Pre e) {
@@ -123,7 +126,7 @@ public final class BladeDanceRenderer {
         Cast c = casts.get(e.getEntity().getId());
         if (c == null) return;
         int age = (int) (c.player.level().getGameTime() - c.start);
-        if (age >= END) return;
+        if (!hidden(e.getEntity().getId())) return;
         var input = e.getInput();
         float factor = movementFactor(age);
         input.leftImpulse *= factor;
@@ -149,8 +152,11 @@ public final class BladeDanceRenderer {
             boolean firstPerson = c.player == e.getCamera().getEntity() && !e.getCamera().isDetached();
             if (!firstPerson && age < FIRST) {
                 float t = Mth.clamp(age / FIRST, 0, 1);
-                transition(pose, c, c.player.getPosition(e.getPartialTick()).subtract(camera),
-                        t, -1, 1 - t*t*(3-2*t));
+                // 每两刻换一次影位，沿玩家横向错开，始终保持等身。
+                float shift = age < 1 ? 0 : age < 3 ? -.17f : .15f;
+                Vec3 side = Vec3.directionFromRotation(0, c.player.yBodyRot + 90);
+                Vec3 offset = c.player.getPosition(e.getPartialTick()).subtract(camera).add(side.scale(shift));
+                transition(pose, c, offset, t, null, openingFlash(age));
             }
             for (Cut cut : c.cuts) {
                 boolean last = cut.index == COUNT-1;
@@ -159,12 +165,11 @@ public final class BladeDanceRenderer {
                 if (t < 0) continue;
                 if (t >= 1) {
                     if (last && hidden(c.player.getId())) {
-                        float f = Mth.clamp((age - RETURN_START)/(RETURNED - RETURN_START), 0, 1);
-                        float ease = f*f*(3-2*f);
-                        Vec3 end = cut.center.subtract(cut.axis.scale(3.8)).subtract(0,.96,0);
-                        Vec3 offset = end.lerp(c.anchor, ease).subtract(camera);
-                        if (!firstPerson || offset.lengthSqr() > 4)
-                            transition(pose, c, offset, ease, -2, .78f+.22f*ease);
+                        float f = Mth.clamp((elapsed - INTERVAL) / RETURN_TICKS, 0, 1);
+                        Vec3 offset = returnPosition(c, cut, f).subtract(camera);
+                        float alpha = .78f + .22f * f;
+                        if (firstPerson) alpha *= Mth.clamp((float) offset.length() - 1.8f, 0, 1);
+                        transition(pose, c, offset, f*f*(3-2*f), cut, alpha);
                     }
                     continue;
                 }
@@ -183,12 +188,33 @@ public final class BladeDanceRenderer {
         }
     }
 
-    private static void transition(PoseStack pose, Cast c, Vec3 offset, float t, int index, float alpha) {
+    private static float openingFlash(float age) {
+        float wave = (float) Math.cos(age * Math.PI * .5);
+        return (.1f + .78f * wave * wave) * Mth.clamp(FIRST - 1 - age, 0, 1);
+    }
+
+    // 延续最后一刀的切线速度，沿弧线折返，在原位减速至零。
+    private static Vec3 returnPosition(Cast c, Cut cut, double f) {
+        Vec3 end = cut.center.subtract(cut.axis.scale(3.8)).subtract(0, .96, 0);
+        double tangent = f * (1-f) * (1-f) * RETURN_TICKS / INTERVAL;
+        double lift = Math.sin(Math.PI * f);
+        return end.lerp(c.anchor, f*f*(3-2*f)).subtract(cut.axis.scale(7.6 * tangent))
+                .add(0, .58 * lift * lift - .27 * Math.PI * tangent, 0);
+    }
+
+    private static void transition(PoseStack pose, Cast c, Vec3 offset, float t, Cut last, float alpha) {
         pose.pushPose();
         try {
             pose.translate(offset.x, offset.y, offset.z);
-            pose.mulPose(Axis.YP.rotationDegrees(-c.player.yBodyRot));
-            c.shadow.draw(pose, c.player, t, index, alpha);
+            float yaw = Mth.rotLerp(Minecraft.getInstance().getFrameTime(), c.player.yBodyRotO, c.player.yBodyRot);
+            float facing = 180 - yaw;
+            if (last != null) {
+                float slash = (float) Math.toDegrees(Math.atan2(-last.axis.x, -last.axis.z));
+                facing = Mth.rotLerp(t, slash, facing);
+            }
+            pose.mulPose(Axis.YP.rotationDegrees(facing));
+            if (last != null) pose.mulPose(Axis.ZP.rotation((last.index%4-1.5f)*.23f*(1-t)));
+            c.shadow.draw(pose, c.player, t, last == null ? -1 : -2, alpha);
         } finally {
             pose.popPose();
         }
@@ -200,7 +226,7 @@ public final class BladeDanceRenderer {
             double age = now - cast.start + partial;
             if (age < FIRST) {
                 double f = age/FIRST;
-                ring(mesh, cast.player.getPosition(partial).add(0,.07,0), 2.1-1.7*f, .19, fire, 1);
+                ring(mesh, cast.player.getPosition(partial).add(0,.07,0), 1.1, .08, fire, openingFlash((float) age));
                 for (int i = 0; i < 4; i++) {
                     Vec3 a = x.scale(i%2 == 0 ? 1 : -1), b = y.scale(i<2 ? 1 : -1);
                     Vec3 p = cast.center.add(a.add(b).scale(1.15-.4*f));
@@ -209,6 +235,22 @@ public final class BladeDanceRenderer {
                 }
             }
             if (cast.finish >= 0) continue;
+            double progress = (now - cast.returnStart + partial) / RETURN_TICKS;
+            if (progress > 0 && progress < 1 && !cast.cuts.isEmpty()) {
+                Cut last = cast.cuts.get(cast.cuts.size()-1);
+                if (last.index == COUNT-1) {
+                    Vec3 head = returnPosition(cast, last, progress).add(0, 1, 0);
+                    for (int i = 1; i <= 8; i++) {
+                        Vec3 tail = returnPosition(cast, last, Math.max(0, progress - i*.04)).add(0, 1, 0);
+                        Vec3 n = tail.subtract(head).cross(mesh.camera().subtract(head)).normalize();
+                        double fade = Math.sin(Math.PI * progress) * (1-i/9d)
+                                * Mth.clamp(head.distanceTo(mesh.camera()) - 1, 0, 1);
+                        mesh.strip(head, tail, n.scale(.18), n.scale(.18), fire, fade, 0);
+                        mesh.strip(head, tail, n.scale(-.04), n.scale(-.04), 0xffefc9, fade, 0);
+                        head = tail;
+                    }
+                }
+            }
             double white = Mth.clamp((age-RETURNED)/(FINISH-RETURNED), 0, 1);
             for (Cut cut : cast.cuts) {
                 double t = now - cut.start + partial;

@@ -47,7 +47,7 @@ public class RollingRequestC2SPacket {
         context.enqueueWork(() -> {
             ServerPlayer serverPlayer = context.getSender();
             if (serverPlayer == null || !serverPlayer.isAlive()
-                    || fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.active(serverPlayer)) return;
+                    || fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.locksActions(serverPlayer)) return;
             float facing = Float.isFinite(yaw) ? yaw % 360 : serverPlayer.getYRot();
             if (SpecialEffectOnPlayer.inVertigo(serverPlayer)) {
                 ModNetworking.sendToClient(new AnimationTickResetS2CPacket(), serverPlayer);
