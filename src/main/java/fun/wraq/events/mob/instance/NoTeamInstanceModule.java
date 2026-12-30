@@ -137,7 +137,7 @@ public class NoTeamInstanceModule {
                     }
                 }
                 noTeamInstance.detectAndSummonThenHandleTick(level);
-                if (tick % 20 == 0) {
+                if (noTeamInstance.shouldUpdateWorldText(tick)) {
                     noTeamInstance.summonLeftSecondsArmorStand(level);
                 }
             } else {
@@ -205,7 +205,7 @@ public class NoTeamInstanceModule {
                                 return;
                             }
 
-                            if (player.position().distanceTo(instance.pos) < 12 && Tick.get() > instance.summonTick) {
+                            if (player.position().distanceTo(instance.pos) < 12 && Tick.get() >= instance.summonTick) {
                                 instance.ready = true;
                             }
                         });

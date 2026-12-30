@@ -118,6 +118,7 @@ public abstract class NoTeamInstance {
             if (marker == null || !marker.isActive()) {
                 clearMarker();
                 marker = new BossSummonMarker(level, pos);
+                summonLeftSecondsArmorStand(level);
             }
             return false;
         }
@@ -140,7 +141,7 @@ public abstract class NoTeamInstance {
             return false;
         }
         int tick = Tick.get();
-        if (inChallenge || tick <= summonTick || !isNearMarker(player) || target.level() != level) {
+        if (inChallenge || tick < summonTick || !isNearMarker(player) || target.level() != level) {
             return true;
         }
         if (!allowSummon(player)) {
@@ -153,6 +154,7 @@ public abstract class NoTeamInstance {
         marker = null;
         markerSummonTick = tick + MARKER_DELAY;
         ready = false;
+        summonLeftSecondsArmorStand(level);
         return true;
     }
 
@@ -166,13 +168,14 @@ public abstract class NoTeamInstance {
 
     public void detectAndSummonThenHandleTick(ServerLevel level) {
         int tick = Tick.get();
-        if (!inChallenge && tick > summonTick && !anyMobAlive() && canSummon(level, tick)) {
+        if (!inChallenge && tick >= summonTick && !anyMobAlive() && canSummon(level, tick)) {
             mobList.clear();
             bossInfoList.clear();
             mainBossRecorded = false;
             inChallenge = true;
             spawnTick = Tick.get();
             players.addAll(getNearPlayers(level));
+            clearWorldText(level);
             summonModule(level);
             startTime = System.currentTimeMillis();
         }
@@ -319,6 +322,14 @@ public abstract class NoTeamInstance {
         return null;
     }
 
+    boolean shouldUpdateWorldText(int tick) {
+        if (inChallenge) {
+            return false;
+        }
+        int deadline = markerSummonTick >= 0 ? markerSummonTick : summonTick;
+        return tick <= deadline ? (deadline - tick) % Tick.s(1) == 0 : tick % Tick.s(1) == 0;
+    }
+
     public void summonLeftSecondsArmorStand(Level level) {
         if (!getNearPlayers(level).isEmpty() && !inChallenge) {
             List<ArmorStand> armorStandList = level.getEntitiesOfClass(ArmorStand.class, AABB.ofSize(armorStandPos,
@@ -326,9 +337,9 @@ public abstract class NoTeamInstance {
             armorStandList.forEach(armorStand -> armorStand.remove(Entity.RemovalReason.KILLED));
             int tick = Tick.get();
             int count = 2;
-            if (tick > summonTick) {
+            if (tick >= summonTick) {
                 if (markerSummonTick >= 0) {
-                    int seconds = (markerSummonTick - tick + 19) / 20;
+                    int seconds = remainingSeconds(markerSummonTick, tick);
                     summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("领主将在 ", seconds + " 秒后出现", ChatFormatting.AQUA));
                 } else if (marker != null) {
                     summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("点击玉泽，3秒后召唤领主", ChatFormatting.AQUA));
@@ -353,7 +364,7 @@ public abstract class NoTeamInstance {
                 }
             } else {
                 summonArmorStand(level, new Vec3(0, -0.25, 0), Component.literal("剩余:").withStyle(ChatFormatting.WHITE).
-                        append(Component.literal(String.valueOf((summonTick - tick) / 20)).withStyle(ChatFormatting.WHITE)).
+                        append(Component.literal(String.valueOf(remainingSeconds(summonTick, tick))).withStyle(ChatFormatting.WHITE)).
                         append(Component.literal("秒").withStyle(ChatFormatting.WHITE)));
             }
             summonArmorStand(level, new Vec3(0, 0, 0), Te.s(prefix(), ":", name));
@@ -365,8 +376,14 @@ public abstract class NoTeamInstance {
         }
     }
 
+    private static int remainingSeconds(int deadline, int tick) {
+        return (Math.max(0, deadline - tick) + Tick.s(1) - 1) / Tick.s(1);
+    }
+
     public void summonArmorStand(Level level, Vec3 offset, Component name) {
-        Compute.renderTextInLevel(level, armorStandPos.add(offset), name);
+        // 世界文字会额外上移 1.5 格。把领主的整组文字放在玉泽上方。
+        Vec3 anchor = allowAutoStart() ? new Vec3(armorStandPos.x, Math.max(armorStandPos.y, pos.y + 1.65), armorStandPos.z) : armorStandPos;
+        Compute.renderTextInLevel(level, anchor.add(offset), name);
     }
 
     public void exReward(Player player) {
