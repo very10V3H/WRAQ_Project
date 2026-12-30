@@ -90,6 +90,12 @@ public class EntityQueryUtil {
     // ---- Ray-based queries ----
 
     public static Set<Mob> getPlayerRayMobList(Player player, double detectStep, double detectRange, double maxDistance) {
+        return tracePlayerMobs(player, detectStep, detectRange, maxDistance).mobs();
+    }
+
+    public record MobRay(Vec3 origin, Vec3 direction, double distance, Set<Mob> mobs) {}
+
+    public static MobRay tracePlayerMobs(Player player, double detectStep, double detectRange, double maxDistance) {
         Level level = player.level();
         Vec3 eyePos = player.getEyePosition(1.0f);
         Vec3 lookVec = player.getViewVector(1.0f);
@@ -114,7 +120,7 @@ public class EntityQueryUtil {
                     .stream().filter(EntityQueryUtil::isWraqMob).toList();
             mobs.addAll(mobList);
         }
-        return mobs;
+        return new MobRay(eyePos, lookVec, effectiveDistance, mobs);
     }
 
     public static Mob detectPlayerPickMob(Player player) {

@@ -92,10 +92,12 @@ public final class IaijutsuRenderer {
             var tess = Tesselator.getInstance();
             var b = tess.getBuilder();
             Mesh mesh = new Mesh(b, e.getPoseStack().last().pose(), camera.getPosition());
-            if (BladeDanceRenderer.hasRifts(now)) {
+            boolean manaRifts = SkillVisualRenderer.prepareFrame(now);
+            if (manaRifts || BladeDanceRenderer.hasRifts(now)) {
                 RenderSystem.defaultBlendFunc();
                 b.begin(VertexFormat.Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
                 BladeDanceRenderer.drawRifts(mesh, now, partial);
+                if (manaRifts) SkillVisualRenderer.drawRifts(mesh, x, y, now, partial);
                 tess.end();
                 RenderSystem.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE);
             }

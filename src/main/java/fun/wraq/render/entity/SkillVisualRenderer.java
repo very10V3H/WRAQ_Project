@@ -10,6 +10,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 import static fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket.Kind.*;
 import static fun.wraq.render.entity.IaijutsuRenderer.radial;
@@ -36,8 +37,26 @@ public final class SkillVisualRenderer {
     static boolean active() { return !effects.isEmpty(); }
     static void clear() { effects.clear(); }
 
-    static void draw(Mesh m, Vec3 x, Vec3 y, long now, float partial) {
+    static boolean prepareFrame(long now) {
         effects.removeIf(e -> now < e.start || now - e.start >= e.fx.duration());
+        for (Effect e : effects) if (e.fx.kind() == RIFT) return true;
+        return false;
+    }
+
+    static void drawRifts(Mesh m, Vec3 x, Vec3 y, long now, float partial) {
+        for (Effect e : effects) {
+            if (e.fx.kind() != RIFT) continue;
+            double pulse = 0;
+            for (Effect hit : effects) {
+                if (hit.fx.kind() == RIFT_PULSE && hit.fx.from().equals(e.fx.from())) {
+                    pulse = Math.max(pulse, 1 - (now - hit.start + partial) / hit.fx.duration());
+                }
+            }
+            ManaSpaceRenderer.slit(m, e.fx, x, y, now - e.start + partial, pulse);
+        }
+    }
+
+    static void draw(Mesh m, Vec3 x, Vec3 y, long now, float partial) {
         int mana = CustomStyle.styleOfMana.getColor().getValue();
         for (Effect e : effects) {
             var fx = e.fx;
@@ -79,7 +98,10 @@ public final class SkillVisualRenderer {
                         ribbon(m, tip, tail, x, y, .12*f, 0xff95fa, f);
                     }
                 }
-                case BEAM -> beam(m, fx, d, side, up, t, mana);
+                case BEAM -> beam(m, fx, d, side, up, Math.max(0, age), mana);
+                case FRACTURE -> ManaSpaceRenderer.fracture(m, fx, d, side, up, age, mana);
+                case RIFT -> ManaSpaceRenderer.field(m, fx, age, mana);
+                case RIFT_PULSE -> ManaSpaceRenderer.pulse(m, fx, x, y, t, e.start, mana);
                 case ARROW -> crystalArrow(m, fx, p, d, side, up);
                 default -> {}
             }
@@ -87,57 +109,54 @@ public final class SkillVisualRenderer {
     }
 
     private static void beam(Mesh m, SkillVisualS2CPacket fx, Vec3 d, Vec3 side, Vec3 up,
-                             double t, int mana) {
-        Vec3 origin = fx.from(), end = fx.to();
-        double length = origin.distanceTo(end);
-        if (length < .3) return;
-        double along = m.camera().subtract(origin).dot(d);
-        double cameraGap = origin.add(d.scale(along)).distanceTo(m.camera());
-        double pulse = Math.sin(Math.PI * Math.pow(t, .62));
-        double fade = 1 - t;
-        // 轴向视角下，亮芯沿光轴两侧汇聚，宽度垂直于屏幕上的光轨。
-        // 近距离也保留一段光束，避免起点越过落点后整条消失。
-        if (cameraGap < fx.size() + .8 && along > -3 && along < length + 1) {
-            double near = Math.min(length * .36, Math.max(.12, along + 1.35));
-            double far = length - Math.min(.35, length * .12);
-            double scale = Math.min(1, Math.max(.1, far - along) / 4);
-            double strength = Math.sqrt(fade);
-            double spread = Math.min(.58, .24 + .09 * fx.size()) * scale;
-            for (int sign : new int[]{-1, 1}) {
-                Vec3 start = origin.add(d.scale(near)).add(side.scale(sign*spread)).subtract(up.scale(.22*scale));
-                Vec3 tip = origin.add(d.scale(far)).add(side.scale(sign*spread*.65));
-                Vec3 normal = tip.subtract(start).cross(m.camera().subtract(start)).normalize();
-                if (normal.lengthSqr() < .5) normal = up;
-                double width = scale * (.035 + .075*pulse);
-                Vec3 core = normal.scale(width*.18);
-                Vec3 halo = normal.scale(width);
-                m.strip(start.subtract(core), tip.subtract(core), core.scale(2), core.scale(2),
-                        0xffceff, .83*strength, .83*strength);
-                m.strip(start, tip, halo, halo, mana, .72*strength, 0);
-                m.strip(start, tip, halo.reverse(), halo.reverse(), mana, .72*strength, 0);
-                m.glow(tip, side.scale(spread*.45), up.scale(spread*.8), 0xff95fc, .78*strength);
-            }
-            return;
+                             double age, int mana) {
+        Vec3 start = fx.from(), end = fx.to();
+        double length = start.distanceTo(end);
+        if (length < .01) return;
+        double charge = fx.size();
+        double fade = Math.max(0, Math.min(1, (fx.duration() - age) / 3));
+        double radius = (.05 + .05 * charge) * fade;
+        double opacity = (.35 + .20 * charge) * fade;
+
+        // 让光束的横截面始终朝向镜头，第一人称与旁观者看到同一条腰部到落点的直线。
+        Vec3 normal = d.cross(m.camera().subtract(start)).normalize();
+        if (normal.lengthSqr() < .5) normal = side;
+        // 贴墙释放时收窄近端，避免光束铺满准星。
+        Vec3 base = normal.scale(Math.min(radius, .12 * start.distanceTo(m.camera())));
+        Vec3 tip = normal.scale(Math.min(radius, .09 * end.distanceTo(m.camera())));
+        for (int sign = -1; sign <= 1; sign += 2) {
+            Vec3 a = base.scale(sign), b = tip.scale(sign);
+            m.strip(start, end, a, b, mana, .65 * opacity, .42 * opacity);
+            m.strip(start, end, a, b, 0xffdfff, .35 * opacity, 0);
+            m.strip(start.add(a), end.add(b), a, b, mana, .16 * opacity, 0);
         }
 
-        // 侧视保留亮芯和辉光；随镜头接近光轴降低亮度。
-        double opacity = fade * Math.min(1, .45 + cameraGap / (fx.size()*2 + 1));
-        double width = fx.size() * (.06 + .94*pulse);
-        Vec3 start = origin.subtract(up.scale(.24));
-        Vec3 span = end.subtract(start);
-        for (int i = 0; i < 16; i++) {
-            Vec3 a = radial(side, up, TURN*i/16);
-            Vec3 b = radial(side, up, TURN*(i+1)/16);
-            for (int layer = 1; layer <= 3; layer++) {
-                double radius = width * (layer == 1 ? .095 : layer == 2 ? .32 : .62);
-                double alpha = opacity * (layer == 1 ? .58 : layer == 2 ? .18 : .06);
-                m.strip(start.add(a.scale(radius)), start.add(b.scale(radius)), span, span,
-                        layer == 1 ? 0xffedff : mana, alpha, alpha);
+        // 每两刻更换折线，帧间只沿光束前进和旋转，避免闪电随帧率抖动。
+        int strands = 2 + (int) Math.round(2 * charge);
+        int sections = (int) Math.ceil(length / 10);
+        double spacing = length / (sections * strands);
+        double orbit = Math.min(.12 + .13 * charge, spacing * .32) * fade;
+        double span = Math.min(2.8, spacing * .66);
+        Random jitter = new Random((long) (age / 2));
+        for (int i = 0; i < sections * strands; i++) {
+            double offset = spacing * (i + .06 + .24 * age / fx.duration());
+            double phase = TURN * i / strands + age * .52;
+            Vec3 prev = start.add(d.scale(offset));
+            for (int j = 1; j <= 10; j++) {
+                double u = j / 10.0;
+                double angle = phase + u * Math.PI * 1.5 + jitter.nextDouble() - .5;
+                double r = orbit * Math.sin(Math.PI * u) * (.55 + .45 * jitter.nextDouble());
+                Vec3 next = start.add(d.scale(offset + span * u)).add(radial(side, up, angle).scale(r));
+                Vec3 across = next.subtract(prev).cross(m.camera().subtract(prev)).normalize();
+                double width = Math.min(.012, prev.distanceTo(m.camera()) * .006) * fade;
+                Vec3 core = across.scale(width);
+                Vec3 halo = core.scale(3);
+                m.strip(prev, next, halo, halo, mana, .44 * fade, 0);
+                m.strip(prev, next, halo.reverse(), halo.reverse(), mana, .44 * fade, 0);
+                m.strip(prev.subtract(core), next.subtract(core), core.scale(2), core.scale(2),
+                        0xefdfff, .92 * fade, .92 * fade);
+                prev = next;
             }
-        }
-        for (int i = 0; i < 3; i++) {
-            Vec3 pos = start.lerp(end, (i+t)/3);
-            ring(m, pos, side, up, width*.74, .035, 0xffccff, opacity*.48);
         }
     }
 
@@ -145,12 +164,10 @@ public final class SkillVisualRenderer {
         double distance = tip.distanceTo(m.camera());
         if (distance < .7 || d.lengthSqr() < .5) return;
         int color = CustomStyle.styleOfFlexible.getColor().getValue();
-        // 斜向展示细长的菱形晶簇，尾部随视角下压，箭尖仍在真实碰撞位置。
-        double axial = Math.abs(tip.subtract(m.camera()).normalize().dot(d));
-        double tilt = .56 * Math.pow(axial, 5);
-        Vec3 back = d.reverse().add(side.scale(.42*tilt)).subtract(up.scale(tilt)).normalize();
-        Vec3 across = back.cross(up).normalize();
-        Vec3 vertical = across.cross(back).normalize();
+        // 箭尖、箭杆、尾迹共用发射轨迹。镜头仅影响近处的尺寸。
+        Vec3 back = d.reverse();
+        Vec3 across = side;
+        Vec3 vertical = up;
         double size = Math.min(fx.size(), Math.min(distance / 10, tip.distanceTo(fx.from()) / 6));
         Vec3 shoulder = tip.add(back.scale(2.25*size));
         Vec3 neck = tip.add(back.scale(2.94*size));
@@ -167,8 +184,14 @@ public final class SkillVisualRenderer {
             facet(m, edge, neck, bottom, 0x4598dc, .22);
             Vec3 bevel = axis.scale(-.033);
             m.strip(tip, edge, bevel, bevel, 0xe1ffff, .98, .32);
-            Vec3 fin = tail.add(axis.scale(.23)).add(back.scale(.33*size));
-            facet(m, tail.subtract(back.scale(1.05*size)), tail, fin, color, .72);
+            // 箭羽有独立的厚度，从正后方也能看到四片羽翼。
+            for (Vec3 wing : List.of(axis, vertical.scale(sign*size))) {
+                Vec3 fin = tail.add(wing.scale(.29)).add(back.scale(.33*size));
+                Vec3 bevelAxis = d.cross(wing).scale(.052);
+                Vec3 root = tail.subtract(back.scale(1.05*size));
+                facet(m, root, tail.add(bevelAxis), fin, color, .72);
+                facet(m, root, tail.subtract(bevelAxis), fin, 0xd7fff1, .58);
+            }
             ribbon(m, edge, edge.add(back.scale(2*size)), across, vertical, .042*size, color, .64);
         }
         ribbon(m, tip, ridge, across, vertical, .056*size, 0xeaffff, .92);

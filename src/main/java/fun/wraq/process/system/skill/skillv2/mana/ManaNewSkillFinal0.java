@@ -18,6 +18,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
@@ -33,8 +34,13 @@ public class ManaNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2Allo
     protected void releaseOperation(Player player) {
         double rate = ManaNewSkill.modifyDamage(player,
                 2.0 + getPlayerSkillLevel(player) * .10) * (1 + getEnhanceRate(player));
-        Mob lock = Compute.detectPlayerPickMob(player);
-        Vec3 target = lock == null ? player.pick(15, 1, false).getLocation() : lock.getBoundingBox().getCenter();
+        double reach = 15;
+        Mob lock = Compute.getDefaultTarget(player, reach);
+        // 未锁定生物时也按法球的碰撞形状选落点，忽略高草等只有选取框的植物。
+        Vec3 eye = player.getEyePosition();
+        Vec3 target = lock != null ? lock.getBoundingBox().getCenter()
+                : player.level().clip(new ClipContext(eye, eye.add(player.getLookAngle().scale(reach)),
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)).getLocation();
         Vec3 side = IaijutsuWave.side(player.getLookAngle());
         double diameter = 10 * (1 + ManaCurios5.getExSkillRangeRate(player));
         for (int i = 0; i < 3; i++) {

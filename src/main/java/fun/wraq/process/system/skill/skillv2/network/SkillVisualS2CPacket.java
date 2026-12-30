@@ -6,10 +6,17 @@ import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkEvent;
+import java.util.List;
 import java.util.function.Supplier;
 
-public record SkillVisualS2CPacket(Kind kind, int id, Vec3 from, Vec3 to, double size, int duration) {
-    public enum Kind { ORB, FLIGHT, IMPACT, BEAM, ARROW, STOP, BLADE_START, BLADE_HIT, BLADE_END }
+public record SkillVisualS2CPacket(Kind kind, int id, Vec3 from, Vec3 to, double size, int duration,
+                                   List<Vec3> hits) {
+    public enum Kind { ORB, FLIGHT, IMPACT, BEAM, ARROW, STOP, BLADE_START, BLADE_HIT, BLADE_END,
+        FRACTURE, RIFT, RIFT_PULSE }
+
+    public SkillVisualS2CPacket(Kind kind, int id, Vec3 from, Vec3 to, double size, int duration) {
+        this(kind, id, from, to, size, duration, List.of());
+    }
 
     public void send(Player player) {
         ModNetworking.sendToClientsTrackingEntity(this, player);
@@ -17,7 +24,12 @@ public record SkillVisualS2CPacket(Kind kind, int id, Vec3 from, Vec3 to, double
     }
 
     public SkillVisualS2CPacket(FriendlyByteBuf buf) {
-        this(buf.readEnum(Kind.class), buf.readInt(), read(buf), read(buf), buf.readFloat(), buf.readVarInt());
+        this(buf.readEnum(Kind.class), buf);
+    }
+
+    private SkillVisualS2CPacket(Kind kind, FriendlyByteBuf buf) {
+        this(kind, buf.readInt(), read(buf), read(buf), buf.readFloat(), buf.readVarInt(),
+                kind == Kind.RIFT_PULSE ? buf.readList(SkillVisualS2CPacket::read) : List.of());
     }
 
     private static Vec3 read(FriendlyByteBuf b) {
@@ -30,6 +42,9 @@ public record SkillVisualS2CPacket(Kind kind, int id, Vec3 from, Vec3 to, double
         b.writeDouble(to.x).writeDouble(to.y).writeDouble(to.z);
         b.writeFloat((float) size);
         b.writeVarInt(duration);
+        if (kind == Kind.RIFT_PULSE) {
+            b.writeCollection(hits, (out, pos) -> out.writeDouble(pos.x).writeDouble(pos.y).writeDouble(pos.z));
+        }
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> context) {

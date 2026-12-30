@@ -8,7 +8,7 @@ import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.PersistentRangeEffect;
 import fun.wraq.process.func.PersistentRangeEffectOperation;
 import fun.wraq.process.func.damage.Damage;
-import fun.wraq.process.func.particle.ParticleProvider;
+import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import fun.wraq.process.func.power.WraqPower;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.skill.skillv2.SkillV2BaseSkill;
@@ -17,6 +17,7 @@ import fun.wraq.process.system.skill.skillv2.SkillV2AllowInterruptNormalAttack;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.overworld.cold.sc5.dragon.weapon.SuperColdDragonWeaponCommon;
 import fun.wraq.series.overworld.sun.TabooPaper;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -50,27 +51,34 @@ public class ManaNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2Elem
                 radius += exRange;
                 radius *= (1 + ManaCurios5.getExSkillRangeRate(player));
                 double finalRadius = radius;
+                int duration = Tick.s(3 + (enhanced ? 1 : 0));
+                // 瞄准地面时让裂口立在地表，范围圆心仍为真实落点。
+                BlockPos below = BlockPos.containing(targetPos.subtract(0, .1, 0));
+                boolean ground = !player.level().getBlockState(below).getCollisionShape(player.level(), below).isEmpty();
+                Vec3 slit = ground ? targetPos.add(0, 1.98, 0) : targetPos;
+                new SkillVisualS2CPacket(SkillVisualS2CPacket.Kind.RIFT, 0, targetPos, slit,
+                        finalRadius, duration).send(player);
                 PersistentRangeEffect.addEffect(player, targetPos, radius, new PersistentRangeEffectOperation() {
                     @Override
                     public void operation(PersistentRangeEffect effect) {
+                        List<Vec3> hits = new ArrayList<>();
                         Compute.getNearEntity(effect.level, effect.center, Mob.class, finalRadius)
                                 .stream().map(mob -> (Mob) mob)
                                 .forEach(mob -> {
+                                    hits.add(mob.getBoundingBox().getCenter());
                                     Damage.causeRateApDamageWithElement(player, mob,
                                             damage * (1 + ManaCurios5.getExBaseDamageRate(player, mob)), true);
                                     Compute.addSlowDownEffect(mob, Tick.s(1), 2);
                                     SuperColdDragonWeaponCommon.addImprisonEffectToMob(player, mob);
                                 });
-                        ParticleProvider.dustParticle(player, effect.center,
-                                finalRadius, 120, Element.getManaSkillParticleStyle(player).getColor().getValue());
+                        // 与实际结算同步，单个包携带这一轮所有命中位置。
+                        if (!player.isRemoved() && player.level() == effect.level) {
+                            new SkillVisualS2CPacket(SkillVisualS2CPacket.Kind.RIFT_PULSE, 0, effect.center,
+                                    effect.center, finalRadius, 3, hits).send(player);
+                        }
                         Element.giveResonanceElement(player);
                     }
-                }, 10, Tick.s(3 + (enhanced ? 1 : 0)));
-                ParticleProvider.createLastVerticalCircleParticles(player,
-                        targetPos.add(0, 0.5, 0), radius, 200,
-                        Element.getManaSkillParticleStyle(player).getColor().getValue(), Tick.s(3 + (enhanced ? 1 : 0)));
-                ParticleProvider.createLineDustParticleFromRightHand(player, targetPos,
-                        Element.getManaSkillParticleStyle(player));
+                }, 10, duration);
             }
         });
     }
