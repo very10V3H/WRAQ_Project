@@ -113,6 +113,11 @@ public final class IaijutsuClient {
         e.getInput().leftImpulse *= 0.4f;
     }
 
+    public static boolean isChargingRangedSkill(Player player) {
+        int profession = professions.getOrDefault(player, -1);
+        return holds.containsKey(player) && (profession == 1 || profession == 2);
+    }
+
     static boolean isSword(Player p) {
         return holds.containsKey(p) && professions.getOrDefault(p, -1) == 0;
     }

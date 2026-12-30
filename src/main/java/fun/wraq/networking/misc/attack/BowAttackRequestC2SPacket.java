@@ -1,6 +1,7 @@
 package fun.wraq.networking.misc.attack;
 
 import fun.wraq.common.equip.WraqBow;
+import fun.wraq.process.system.skill.skillv2.SkillCharge;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
@@ -22,7 +23,7 @@ public class BowAttackRequestC2SPacket {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
             ServerPlayer serverPlayer = context.getSender();
-            if (serverPlayer == null) return;
+            if (serverPlayer == null || SkillCharge.active(serverPlayer)) return;
             WraqBow.playShootAnimationAndHandleTrig(serverPlayer);
         });
         return true;

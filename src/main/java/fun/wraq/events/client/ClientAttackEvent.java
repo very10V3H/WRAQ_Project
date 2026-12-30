@@ -10,6 +10,7 @@ import fun.wraq.networking.bowAndSceptreActive.CommonActiveC2SPacket;
 import fun.wraq.networking.misc.attack.AttackRequestC2SPacket;
 import fun.wraq.networking.misc.attack.BowAttackRequestC2SPacket;
 import fun.wraq.networking.misc.attack.ManaAttackRequestC2SPacket;
+import fun.wraq.render.entity.IaijutsuClient;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
@@ -34,6 +35,7 @@ public class ClientAttackEvent {
                 || event instanceof PlayerInteractEvent.LeftClickEmpty) return;
         if (event.getSide().isClient()) {
             Player player = event.getEntity();
+            if (IaijutsuClient.isChargingRangedSkill(player)) return;
             Item item = player.getMainHandItem().getItem();
             if (item instanceof WraqBow || item instanceof WraqSceptre) {
                 if (item instanceof WraqBow) {
@@ -139,6 +141,7 @@ public class ClientAttackEvent {
 
     // 客户端侧左键发包
     public static void leftClick(Player player) {
+        if (IaijutsuClient.isChargingRangedSkill(player)) return;
         Item item = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         if (lastAttackTick == player.tickCount) return;
         if (!(item instanceof WraqSword || item instanceof WraqBow || item instanceof WraqSceptre)) return;
@@ -156,6 +159,7 @@ public class ClientAttackEvent {
     }
 
     public static void activeBowAndSceptre(Player player) {
+        if (IaijutsuClient.isChargingRangedSkill(player)) return;
         Item item = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         if ((item instanceof WraqSceptre || item instanceof WraqBow) && item instanceof ActiveItem) {
             ModNetworking.sendToServer(new CommonActiveC2SPacket(item.getDefaultInstance()));
