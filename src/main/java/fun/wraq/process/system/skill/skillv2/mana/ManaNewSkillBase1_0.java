@@ -1,7 +1,8 @@
 package fun.wraq.process.system.skill.skillv2.mana;
 
-import fun.wraq.common.Compute;
+import fun.wraq.common.util.EntityQueryUtil;
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.fast.Tick;
 import fun.wraq.process.system.skill.skillv2.SkillCharge;
 import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import net.minecraft.world.item.ItemStack;
@@ -33,6 +34,11 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
     }
 
     @Override
+    protected int getBaseCooldownTicks(int heldTicks) {
+        return heldTicks >= SkillCharge.HOLD_TICKS ? Tick.s(6) : super.getBaseCooldownTicks(heldTicks);
+    }
+
+    @Override
     protected void releaseOperation(Player player) {
         releaseCharged(player, 0);
     }
@@ -55,21 +61,20 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
                 maxDistance *= (1 + ManaCurios5.getExSkillRangeRate(player));
                 double range = 3 * scale;
                 range *= (1 + ManaCurios5.getExSkillRangeRate(player));
-                Vec3 eyePosition = player.getEyePosition();
-                Vec3 lookVec = player.getViewVector(1.0f);
-                // 沿视线计算有效距离——只被完整固体方块阻挡，草/树叶/花等非固体方块不阻挡
-                double effectiveDistance = maxDistance;
-                for (double i = 0.5; i <= maxDistance; i += 0.5) {
-                    Vec3 checkPos = eyePosition.add(lookVec.scale(i));
-                    if (player.level().getBlockState(net.minecraft.core.BlockPos.containing(checkPos)).isSolid()) {
-                        effectiveDistance = i;
-                        break;
-                    }
+                var ray = EntityQueryUtil.tracePlayerMobs(player, 1, range, maxDistance);
+                Vec3 pickLocation = ray.origin().add(ray.direction().scale(ray.distance()));
+                // 腰前细束只表示方向。裂纹使用命中检测的视线、最后一个采样点和判定框全宽。
+                Vec3 waist = player.position().add(0, player.getBbHeight() * .52, 0)
+                        .add(Vec3.directionFromRotation(0, player.getYRot()).scale(player.getBbWidth() * .55));
+                double charge = scale - 1;
+                new SkillVisualS2CPacket(SkillVisualS2CPacket.Kind.BEAM, 0, waist, pickLocation,
+                        charge, 9 + (int) Math.round(3 * charge)).send(player);
+                if (ray.distance() >= 1) {
+                    Vec3 last = ray.origin().add(ray.direction().scale(Math.floor(ray.distance())));
+                    new SkillVisualS2CPacket(SkillVisualS2CPacket.Kind.FRACTURE, 0, ray.origin(), last,
+                            range, 7).send(player);
                 }
-                Vec3 pickLocation = eyePosition.add(lookVec.scale(effectiveDistance));
-                new SkillVisualS2CPacket(SkillVisualS2CPacket.Kind.BEAM, 0, eyePosition, pickLocation,
-                        range / 2, 9).send(player);
-                Set<Mob> mobs = Compute.getPlayerRayMobList(player, 1, range, maxDistance);
+                Set<Mob> mobs = ray.mobs();
                 mobs.forEach(mob -> {
                     Damage.causeRateApDamageWithElement(player, mob,
                             damage * scale * (1 + ManaCurios5.getExBaseDamageRate(player, mob))
@@ -84,13 +89,17 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
     @Override
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
+        components.add(Te.s("点按", CustomStyle.styleOfPower));
         components.add(Te.s("对前方矩形范围的敌人造成",
                 getRateDescription(1.5, 0.10, level, CustomStyle.styleOfMana), "伤害"));
         components.add(Te.s("并额外施加2层", " 渗", CustomStyle.styleOfMana));
         components.add(Te.s("若范围内仅有一名敌人，则造成",
                 getRateDescription(3.0, 0.20, level, CustomStyle.styleOfMana), "伤害"));
-        components.add(Te.s("按住蓄力，松开后释放贯穿光束。"));
-        components.add(Te.s("0.25～1.5秒内，伤害、距离、范围和法力消耗线性提升至2倍。"));
+        components.add(SkillCharge.baseCooldownLine(getBaseCooldownTicks(0)));
+        components.add(Te.s("蓄力", CustomStyle.styleOfPower));
+        components.add(Te.s("0.25 - 1.5s", CustomStyle.styleOfMoon, "：松开时释放贯穿光束。"));
+        components.add(Te.s("伤害、距离、范围和法力消耗", "至多提升100%", CustomStyle.styleOfPower));
+        components.add(SkillCharge.baseCooldownLine(getBaseCooldownTicks(SkillCharge.HOLD_TICKS)));
         return components;
     }
 

@@ -3,6 +3,7 @@ package fun.wraq.process.system.skill.skillv2;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ClientUtils;
+import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase1_0;
 import fun.wraq.render.hud.Mana;
 import fun.wraq.render.hud.main.QuickUseHud;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -49,7 +50,7 @@ public class SkillV2Hud {
                 guiGraphics.blit(skillTexture, xOffset, iconY, 0, 0, 24, 24, 24, 24);
                 if (left > 0) {
                     int total = SkillV2.clientOriginCooldownTick.getOrDefault(skillType, 0);
-                    drawCooldown(guiGraphics, xOffset, iconY, left, total);
+                    drawCooldown(guiGraphics, xOffset, iconY, left, total, skillV2 instanceof SwordNewSkillBase1_0);
                 }
 
                 if (!(skillV2 instanceof SkillV2PassiveSkill)) {
@@ -86,14 +87,15 @@ public class SkillV2Hud {
         graphics.fillGradient(x - 1, y - 1, x + 25, y + 25, 0xFF476789, 0xFF182C47);
     }
 
-    private static void drawCooldown(GuiGraphics graphics, int x, int y, int left, int total) {
+    private static void drawCooldown(GuiGraphics graphics, int x, int y, int left, int total, boolean showTenths) {
         if (total > 0) {
             int height = (int) Math.ceil(24.0 * Math.min(left, total) / total);
             graphics.fill(x, y + 24 - height, x + 24, y + 24, 0x8208172C);
         }
         // 向上取整，避免技能尚未就绪时显示 0。
         int tenths = (left + 1) / 2;
-        String time = left <= 60 ? tenths / 10 + "." + tenths % 10 : Integer.toString((left + 19) / 20);
+        String time = showTenths || left <= 60
+                ? tenths / 10 + "." + tenths % 10 : Integer.toString((left + 19) / 20);
         int halfWidth = (font.width(time) + 1) / 2 + 1;
         int textY = y + (24 - font.lineHeight + 1) / 2;
         graphics.fill(x + 12 - halfWidth, textY - 1, x + 12 + halfWidth, textY + font.lineHeight, 0xA0000814);

@@ -1,9 +1,12 @@
 package fun.wraq.process.system.skill.skillv2;
 
+import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.effect.SpecialEffectOnPlayer;
 import fun.wraq.process.system.skill.skillv2.network.IaijutsuS2CPacket;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -23,6 +26,11 @@ public final class SkillCharge {
     public static final int HOLD_TICKS = 5;
     public static double scale(int ticks) {
         return 1 + Math.min(25, Math.max(0, ticks - 5)) / 25.0;
+    }
+
+    public static Component baseCooldownLine(int ticks) {
+        return Te.s("基础冷却时间 ", ticks / Tick.s(1) + "s",
+                ChatFormatting.AQUA);
     }
 
     public interface Chargeable {

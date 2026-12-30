@@ -1,6 +1,7 @@
 package fun.wraq.process.system.skill.skillv2.fist;
 
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.core.AttackEvent;
@@ -46,6 +47,11 @@ public class FistNewSkillBase1_0 extends SkillV2BaseSkill implements SkillCharge
 
     public FistNewSkillBase1_0(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
         super(name, cooldownTick, manaCost, professionType, skillType, serial);
+    }
+
+    @Override
+    protected int getBaseCooldownTicks(int heldTicks) {
+        return heldTicks >= SkillCharge.HOLD_TICKS ? Tick.s(3) : super.getBaseCooldownTicks(heldTicks);
     }
 
     @Override
@@ -119,14 +125,20 @@ public class FistNewSkillBase1_0 extends SkillV2BaseSkill implements SkillCharge
     @Override
     protected List<Component> getSkillDescription(int level) {
         List<Component> components = new ArrayList<>();
+        components.add(Te.s("点按", CustomStyle.styleOfPower));
         components.add(Te.s("对前方较大范围内最近的一名敌人造成",
                 getRateDescription(BASE_RATE, EACH_LEVEL_RATE, level, CustomStyle.styleOfPower), "伤害。"));
         components.add(Te.s("附带", ComponentUtils.getAttackEffectDescription(), "。"));
-        components.add(Te.s("蓄力0.25～1.5秒，重击伤害、距离和判定宽度线性提升至2倍。"));
-        components.add(Te.s("蓄力超过0.75秒，额外发射一枚可穿透的", "灵弹", CustomStyle.styleOfFist, "。"));
+        components.add(SkillCharge.baseCooldownLine(getBaseCooldownTicks(0)));
+        components.add(Te.s("蓄力", CustomStyle.styleOfPower));
+        components.add(Te.s("0.25 - 1.5s", CustomStyle.styleOfMoon, "：重击伤害、距离和判定宽度",
+                "至多提升100%", CustomStyle.styleOfPower));
+        components.add(SkillCharge.baseCooldownLine(getBaseCooldownTicks(SkillCharge.HOLD_TICKS)));
+        components.add(Te.s("0.75 - 1.5s", CustomStyle.styleOfMoon, "：超过0.75s额外发射一枚可穿透的",
+                "灵弹", CustomStyle.styleOfPower, "。"));
         components.add(Te.s("灵弹基础伤害为", getRateDescription(FistNewSkillBase2_0.BASE_RATE,
                 FistNewSkillBase2_0.EACH_LEVEL_RATE, level, CustomStyle.styleOfPower), "，命中施加5秒灵弹标记。"));
-        components.add(Te.s("继续蓄力，灵弹伤害、射程和判定宽度线性提升至2倍。"));
+        components.add(Te.s("继续蓄力，灵弹伤害、射程和判定宽度", "至多提升100%", CustomStyle.styleOfPower));
         components.add(Te.s("若目标带有", "灵弹标记", CustomStyle.styleOfFist, "，本次伤害",
                 "必定暴击", CustomStyle.styleOfPower, "，基础倍率提高",
                 getRateDescription(MARK_ENHANCE_BASE, MARK_ENHANCE_PER_LEVEL, level, CustomStyle.styleOfPower),

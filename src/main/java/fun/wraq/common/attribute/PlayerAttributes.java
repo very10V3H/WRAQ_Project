@@ -709,7 +709,11 @@ public class PlayerAttributes {
     }
 
     public static double coolDownDecrease(Player player) {
-        return 1 - (2 / (2 + (powerReleaseSpeed(player))));
+        return cooldownReductionFromHaste(powerReleaseSpeed(player));
+    }
+
+    public static double cooldownReductionFromHaste(double haste) {
+        return 1 - 2 / (2 + haste);
     }
 
     public static double defencePenetration(Player player) {

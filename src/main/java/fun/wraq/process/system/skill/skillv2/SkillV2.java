@@ -551,6 +551,21 @@ public abstract class SkillV2 {
         sendMSG(player, Te.s("升级成功!"));
     }
 
+    protected int getBaseCooldownTicks(int heldTicks) {
+        return cooldownTick;
+    }
+
+    protected Component getBaseCooldownDescription() {
+        int tapTicks = getBaseCooldownTicks(0);
+        int chargedTicks = getBaseCooldownTicks(SkillCharge.HOLD_TICKS);
+        if (tapTicks != chargedTicks) {
+            return Te.s(" 冷却时间:", tapTicks / Tick.s(1) + "s/" + chargedTicks / Tick.s(1) + "s",
+                    ChatFormatting.AQUA);
+        }
+        return tapTicks == 0 ? Te.s("无冷却时间", CustomStyle.styleOfStone)
+                : ComponentUtils.getCooldownTimeDescription(tapTicks / Tick.s(1));
+    }
+
     protected void onPlayerTryToRelease(Player player, float movementYaw, int heldTicks) {
         if (SwordNewSkillFinal1.locksActions(player) || SpecialEffectOnPlayer.inSilent(player)) {
             return;
@@ -595,9 +610,9 @@ public abstract class SkillV2 {
         if ((this instanceof SkillV2AllowReleaseAnyTime || canRelease(player))
                 && Mana.getPlayerCurrentManaNum(player) >= manaCostValue) {
             Mana.addOrCostPlayerMana(player, -manaCostValue);
-            int cooldownAfterModify = cooldownTick;
+            int cooldownAfterModify = getBaseCooldownTicks(heldTicks);
             if (professionType == 2) {
-                cooldownAfterModify = ManaNewSkill.modifyCooldown(player, cooldownTick);
+                cooldownAfterModify = ManaNewSkill.modifyCooldown(player, cooldownAfterModify);
             }
             int afterDecreaseCooldownTick
                     = (int) ((cooldownAfterModify - getCooldownDecrease(player))
@@ -713,10 +728,9 @@ public abstract class SkillV2 {
         components.add(Te.s(name, " ".repeat(8),
                 skillLevel > -1 ? Te.s("等级" + skillLevel, ChatFormatting.AQUA)
                         : Te.s("暂未习得", CustomStyle.styleOfStone)));
-        components.add(Te.s(getTypeName(skillType), " ".repeat(10),
-                cooldownTick == 0 ? Te.s("无冷却时间", CustomStyle.styleOfStone)
-                        : ComponentUtils.getCooldownTimeDescription(cooldownTick / 20),
-                " ".repeat(10), manaCost == 0 ? Te.s("无法力消耗", CustomStyle.styleOfStone)
+        components.add(Te.s(getTypeName(skillType), " ".repeat(8),
+                getBaseCooldownDescription(),
+                " ".repeat(8), manaCost == 0 ? Te.s("无法力消耗", CustomStyle.styleOfStone)
                         : Te.s("法力消耗:", manaCost + skillLevel * getEachLevelExManaCost(),
                         ChatFormatting.LIGHT_PURPLE)));
         ComponentUtils.descriptionDash(components, CustomStyle.styleOfStone);

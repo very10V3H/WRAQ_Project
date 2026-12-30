@@ -46,7 +46,7 @@ public final class IaijutsuWave {
         return dir.cross(left).scale(.5).subtract(left.scale(Math.sqrt(3) / 2)).normalize();
     }
 
-    private IaijutsuWave(Player p, IaijutsuS2CPacket fx, double enhance) {
+    private IaijutsuWave(Player p, IaijutsuS2CPacket fx, double damage) {
         owner = p;
         level = p.level();
         start = fx.origin();
@@ -56,10 +56,10 @@ public final class IaijutsuWave {
         width = halfWidth(fx.ticks());
         speed = speed(fx.ticks());
         limit = fx.travel();
-        damage = enhance * (1 + (fx.ticks() - 15) * 0.05);
+        this.damage = damage;
     }
 
-    public static void launch(Player p, int ticks, double distance, double radius, double enhance) {
+    public static void launch(Player p, int ticks, double distance, double radius, double baseDamage, double enhance) {
         Vec3 start = p.getEyePosition();
         Vec3 dir = p.getLookAngle();
         double travel = ticks < 15 ? 0 : 16 + (ticks - 15) * 0.8;
@@ -69,7 +69,11 @@ public final class IaijutsuWave {
         var fx = new IaijutsuS2CPacket(p.getId(), ticks, start, dir,
                 Math.min(distance, wall), radius, Math.min(travel, wall));
         fx.send(p);
-        if (fx.travel() > 0) waves.add(new IaijutsuWave(p, fx, enhance));
+        if (fx.travel() > 0) {
+            double progress = (ticks - 15) / 15.0;
+            double damage = (1 + (baseDamage * 2 - 1) * progress) * enhance;
+            waves.add(new IaijutsuWave(p, fx, damage));
+        }
     }
 
     private boolean finished() {
