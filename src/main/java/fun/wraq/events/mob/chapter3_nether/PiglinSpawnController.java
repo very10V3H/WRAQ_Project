@@ -91,7 +91,7 @@ public class PiglinSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.RUBY.get(), 0.1));
             add(new ItemAndRate(ModItems.PIGLIN_SOUL.get(), 0.1));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.5));
-            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.04));
+            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.025));
             add(ItemAndRate.ofExp(5, averageLevel));
         }};
     }

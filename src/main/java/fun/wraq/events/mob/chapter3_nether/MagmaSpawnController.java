@@ -82,7 +82,7 @@ public class MagmaSpawnController extends MobSpawnController {
             add(new ItemAndRate(ModItems.RUBY.get(), 0.1));
             add(new ItemAndRate(ModItems.MAGMA_SOUL.get(), 0.4));
             add(new ItemAndRate(ModItems.COPPER_COIN.get(), 3));
-            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
+            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.025));
             add(ItemAndRate.ofExp(5, averageLevel));
         }};
     }
