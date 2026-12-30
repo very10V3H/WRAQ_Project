@@ -15,7 +15,6 @@
       {"tick":0,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"x":5,"z":0,"y":2,"pitch":0.78357,"roll":0,"yaw":0,"bend":-0.30752}},
       {"tick":0,"easing":"EASEINOUTQUAD","turn":0,"rightLeg":{"x":-1.9,"z":0.1,"y":12,"pitch":-0.50967,"roll":0.18018,"yaw":0}},
       {"tick":0,"easing":"EASEINOUTQUAD","turn":0,"leftLeg":{"x":1.9,"z":-0.1,"y":12,"pitch":0.36527,"roll":-0.35627,"yaw":0.14281}},
-      {"tick":0,"easing":"EASEINOUTQUAD","turn":0,"head":{"pitch":-0.2}},
       {"tick":2,"easing":"EASEINOUTQUAD","turn":0,"torso":{"x":0,"z":0,"y":0,"pitch":0,"roll":0,"yaw":-0.44468}},
       {"tick":2,"easing":"EASEINOUTQUAD","turn":0,"rightArm":{"x":-5,"z":0,"y":2,"pitch":-0.41856,"roll":1.79006,"yaw":0.13495}},
       {"tick":2,"easing":"EASEINOUTQUAD","turn":0,"leftArm":{"x":5,"z":0,"y":2,"pitch":0.78357,"roll":-0.32657,"yaw":0}},

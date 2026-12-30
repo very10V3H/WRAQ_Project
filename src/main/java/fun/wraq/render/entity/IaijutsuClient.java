@@ -1,5 +1,6 @@
 package fun.wraq.render.entity;
 
+import com.mojang.blaze3d.vertex.VertexConsumer;
 import fun.wraq.common.registry.KeyBoradInput;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.system.skill.skillv2.SkillCharge;
@@ -9,6 +10,7 @@ import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.renderer.RenderType;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -20,6 +22,7 @@ import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
+import org.joml.Matrix4f;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -136,21 +139,59 @@ public final class IaijutsuClient {
         float age = since == null ? lastCharge : mc.player.tickCount - since + e.getPartialTick();
         if (age < 5) return;
         GuiGraphics g = e.getGuiGraphics();
-        int x = g.guiWidth() / 2, y = g.guiHeight() / 2;
-        for (int i = 0; i < 4; i++) {
-            float t = i < 2 ? (age - 5) / 10 : (age - 15) / 15;
-            if (t < 0) continue;
-            int dx = i % 2 == 0 ? 1 : -1, dy = i < 2 ? -dx : dx;
-            int d = Math.round(22 - 14 * Math.min(t, 1) + 9 * fade);
-            float alpha = Math.min(1, .2f + .8f * t);
-            if (age > 33) alpha *= .9f + .1f * Mth.cos(age * .4f);
-            int rgb = indicatorColor();
-            if (age >= 30 && age < 33 || i < 2 && age >= 15 && age < 17)
-                rgb = localProfession == 0 ? 0xffdf76 : (rgb | 0xaaaaaa);
-            int color = rgb | (int) (255 * alpha * (1 - fade)) << 24;
-            int u = x + dx * d, v = y + dy * d;
-            g.fill(u, v, u - dx * 7, v - dy * 2, color);
-            g.fill(u, v, u - dx * 2, v - dy * 7, color);
+        int scale = Math.max(1, (int) mc.getWindow().getGuiScale());
+        g.pose().pushPose();
+        try {
+            g.pose().translate(g.guiWidth() / 2, g.guiHeight() / 2, 0);
+            g.pose().scale(1f / scale, 1f / scale, 1);
+            Matrix4f pose = g.pose().last().pose();
+            VertexConsumer buffer = g.bufferSource().getBuffer(RenderType.gui());
+            drawCornerPair(buffer, pose, scale, age, fade, true);
+            if (age >= 15) drawCornerPair(buffer, pose, scale, age, fade, false);
+            g.flush();
+        } finally {
+            g.pose().popPose();
         }
+    }
+
+    private static void drawCornerPair(VertexConsumer buffer, Matrix4f pose, int scale, float age, float fade, boolean first) {
+        float t = first ? (age - 5) / 10 : (age - 15) / 15;
+        float distance = (22 - 14 * Math.min(t, 1) + 9 * fade) * scale;
+        float alpha = Math.min(1, .2f + .8f * t) * (1 - fade);
+        if (age > 33) alpha *= .9f + .1f * Mth.cos(age * .4f);
+        int rgb = indicatorColor();
+        if (age >= 30 && age < 33 || first && age >= 15 && age < 17)
+            rgb = localProfession == 0 ? 0xffdf76 : (rgb | 0xaaaaaa);
+
+        // 在物理像素上计算 7×1 GUI 单位的两条线。首尾像素分摊小数位移，拐角只混合一次。
+        int outer = Mth.ceil(distance);
+        float edge = distance - (outer - 1);
+        int[] cuts = {0, 1, scale, scale + 1, 7 * scale, 7 * scale + 1};
+        float[] along = {edge, 1, 1, 1, 1 - edge};
+        float[] across = {edge, 1, 1 - edge, 0, 0};
+        int dy = first ? -1 : 1;
+        for (int i = 0; i < along.length; i++) {
+            if (cuts[i] == cuts[i + 1]) continue;
+            for (int j = 0; j < along.length; j++) {
+                if (cuts[j] == cuts[j + 1]) continue;
+                float coverage = along[i] * across[j] + across[i] * (along[j] - across[j]);
+                int opacity = Math.round(255 * alpha * coverage);
+                if (opacity == 0) continue;
+                int color = rgb | (opacity << 24);
+                int x0 = outer - cuts[i], x1 = outer - cuts[i + 1];
+                int y0 = dy * (outer - cuts[j]), y1 = dy * (outer - cuts[j + 1]);
+                fill(buffer, pose, x0, y0, x1, y1, color);
+                fill(buffer, pose, -x0, -y0, -x1, -y1, color);
+            }
+        }
+    }
+
+    private static void fill(VertexConsumer buffer, Matrix4f pose, int x0, int y0, int x1, int y1, int color) {
+        int left = Math.min(x0, x1), right = Math.max(x0, x1);
+        int top = Math.min(y0, y1), bottom = Math.max(y0, y1);
+        buffer.vertex(pose, left, top, 0).color(color).endVertex();
+        buffer.vertex(pose, left, bottom, 0).color(color).endVertex();
+        buffer.vertex(pose, right, bottom, 0).color(color).endVertex();
+        buffer.vertex(pose, right, top, 0).color(color).endVertex();
     }
 }
