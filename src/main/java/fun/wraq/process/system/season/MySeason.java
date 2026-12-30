@@ -192,13 +192,6 @@ public class MySeason {
         return map.getOrDefault(elementType, 0d);
     }
 
-    public static double playerTotalDamageRate() {
-        if (currentSeason.contains(spring) || currentSeason.contains(autumn)) {
-            return 0.15;
-        }
-        return -0.15;
-    }
-
     public static void tick(TickEvent.LevelTickEvent event) {
         if (event.side.isServer() && event.phase.equals(TickEvent.Phase.START)
                 && event.level.equals(event.level.getServer().getLevel(Level.OVERWORLD))) {

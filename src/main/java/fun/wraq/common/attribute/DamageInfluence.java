@@ -31,7 +31,6 @@ import fun.wraq.process.system.estate.EstateUtil;
 import fun.wraq.process.system.mastery.MasteryBonusCache;
 import fun.wraq.process.system.mastery.MasteryCombat;
 import fun.wraq.process.system.randomevent.impl.special.SpringMobEvent;
-import fun.wraq.process.system.season.MySeason;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_1;
 import fun.wraq.process.system.tower.Tower;
 import fun.wraq.process.system.tower.TowerMob;
@@ -189,7 +188,6 @@ public class DamageInfluence {
 
     public static double getPlayerTotalDamageRate(Player player) {
         double rate = 1;
-        rate += MySeason.playerTotalDamageRate();
         rate += ColdSystem.getMovementSpeedAndDamageEffectRate(player);
         return rate;
     }
