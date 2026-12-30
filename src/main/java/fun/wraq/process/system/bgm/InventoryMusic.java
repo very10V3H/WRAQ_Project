@@ -62,7 +62,8 @@ public final class InventoryMusic {
             tick();
         }
 
-        @Override public void tick() { volume = InventoryMusic.volume / 100f; }
+        // The library's sounds.json applies 0.1 gain. At 100% the resulting gain is 0.2.
+        @Override public void tick() { volume = 2f * InventoryMusic.volume / 100f; }
         @Override public boolean canStartSilent() { return true; }
     }
 
