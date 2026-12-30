@@ -20,7 +20,6 @@ public abstract class MusicChannelMixin {
     // SoundManager.pause() pauses every channel. Only control the inventory player's channel.
     @Inject(method = "tick", at = @At("TAIL"))
     private void wraq$musicTick(boolean paused, CallbackInfo ci) {
-        SoundInstance sound = InventoryMusic.currentSound();
-        if (sound != null) InventoryMusic.tick(instanceToChannel.get(sound), paused);
+        InventoryMusic.tick(instanceToChannel, paused);
     }
 }

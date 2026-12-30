@@ -1,0 +1,20 @@
+{
+  "loginMs": 3000, "battleMs": 8000, "peaceMs": 15000,
+  "enterMs": 5000, "leaveMs": 10000, "excludeRecent": 5,
+  "gapsSeconds": {"world":[30,90], "village":[15,45], "region":[15,30], "battle":[0,2]},
+  "fadeMs": {"login":3000, "battle":2000, "manual":500, "environment":5000, "off":1000},
+  "weights": {
+    "world":10, "time":30, "rain":40, "region":60, "village":50,
+    "battle":30, "mage":85, "nightBattle":60, "rainBattle":60, "islandBattle":90
+  },
+  "hours": {"morning":[5,8], "day":[8,11], "noon":[11,13], "afternoon":[13,17], "evening":[17,19], "night":[19,5]},
+  "milestones":["MAIN_03_MAYOR_BRIEFING","MAIN_19_SAKURA_ISLAND","MAIN_24_END","MAIN_28_HOLY_ISLAND","MAIN_29_POLAR"],
+  "zones":[
+    {"scene":"sakuraVillage","x":2381,"z":1752,"radius":100},
+    {"scene":"island","x":2310,"z":1586,"radius":400},
+    {"scene":"community","x":1036,"z":-1288,"radius":100},
+    {"scene":"moon","x":1054,"z":626,"radius":120},
+    {"scene":"moon","x":1761,"z":-463,"radius":110},
+    {"scene":"wind","x":1908,"z":-1596,"radius":100}
+  ]
+}

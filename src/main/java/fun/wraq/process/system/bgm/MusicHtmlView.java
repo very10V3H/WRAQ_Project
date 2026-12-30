@@ -66,7 +66,8 @@ final class MusicHtmlView {
         nextSync = now + 50;
         String state = JSON.toJson(new Object[]{InventoryMusic.track(), InventoryMusic.stripTitle(),
                 InventoryMusic.status(), InventoryMusic.position(), InventoryMusic.playing(),
-                InventoryMusic.enabled(), InventoryMusic.volume(), InventoryMusic.elapsed()});
+                InventoryMusic.enabled(), InventoryMusic.volume(), InventoryMusic.elapsed(),
+                InventoryMusic.modeName(), MusicPanel.TABS.state()});
         if (!state.equals(lastState)) {
             browser.executeJavaScript("window.updateMusic(..." + state + ")", "", 0);
             lastState = state;

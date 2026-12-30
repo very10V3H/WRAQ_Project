@@ -17,6 +17,7 @@ import static fun.wraq.process.system.bgm.MusicHtmlView.*;
 
 @Mod.EventBusSubscriber(modid = Utils.MOD_ID, value = Dist.CLIENT)
 public final class MusicPanel {
+    static final PlayerTabs TABS = new PlayerTabs();
     private static MusicHtmlView view;
     private static boolean expanded;
     private static boolean adjustingVolume;
@@ -58,6 +59,7 @@ public final class MusicPanel {
     }
 
     private static void reset() {
+        TABS.reset();
         if (adjustingVolume) InventoryMusic.save();
         adjustingVolume = false;
         capturedButton = -1;
@@ -103,9 +105,15 @@ public final class MusicPanel {
         if (event.getButton() != 0) return;
         double x = b.localX(event.getMouseX()), y = b.localY(event.getMouseY(), expanded);
         if (!expanded) {
-            if (x >= WIDTH - STRIP) InventoryMusic.toggle();
+            if (x >= 752) {
+                TABS.openTime();
+                expanded = true;
+            } else if (x >= 680) InventoryMusic.toggle();
             else expanded = true;
-        } else if (!inside || CLOSE.contains(x, y)) expanded = false;
+        } else if (!inside || CLOSE.contains(x, y)) {
+            TABS.reset();
+            expanded = false;
+        } else if (TABS.click(x, y)) return;
         else if (ENABLE.contains(x, y)) InventoryMusic.toggleEnabled();
         else if (x >= VOLUME.x - 12 && x <= VOLUME.x + VOLUME.w + 12 && y >= 390 && y < 444) {
             adjustingVolume = true;
@@ -125,11 +133,13 @@ public final class MusicPanel {
         Box b = bounds(event.getScreen());
         if (b == null || (!expanded && capturedButton < 0)) return;
         event.setCanceled(true);
+        TABS.drag(b.localX(event.getMouseX()), b.localY(event.getMouseY(), expanded));
         if (adjustingVolume && expanded) updateVolume(b.localX(event.getMouseX()));
     }
 
     @SubscribeEvent
     public static void release(ScreenEvent.MouseButtonReleased.Pre event) {
+        TABS.release();
         if (bounds(event.getScreen()) == null || capturedButton != event.getButton()) return;
         event.setCanceled(true);
         capturedButton = -1;
@@ -139,14 +149,27 @@ public final class MusicPanel {
 
     @SubscribeEvent
     public static void scroll(ScreenEvent.MouseScrolled.Pre event) {
-        if (expanded && bounds(event.getScreen()) != null) event.setCanceled(true);
+        if (expanded && bounds(event.getScreen()) != null) {
+            TABS.scroll(event.getScrollDelta() > 0 ? 1 : -1);
+            event.setCanceled(true);
+        }
+    }
+
+    @SubscribeEvent
+    public static void typed(ScreenEvent.CharacterTyped.Pre event) {
+        if (expanded && bounds(event.getScreen()) != null && TABS.type(event.getCodePoint())) event.setCanceled(true);
     }
 
     @SubscribeEvent
     public static void key(ScreenEvent.KeyPressed.Pre event) {
         if (!expanded || bounds(event.getScreen()) == null) return;
+        if (TABS.key(event.getKeyCode())) {
+            event.setCanceled(true);
+            return;
+        }
         if (event.getKeyCode() == GLFW.GLFW_KEY_ESCAPE ||
                 Minecraft.getInstance().options.keyInventory.matches(event.getKeyCode(), event.getScanCode())) {
+            TABS.reset();
             expanded = false;
         }
         event.setCanceled(true);

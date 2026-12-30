@@ -57,6 +57,12 @@ public final class ClientTimeCommand {
         return 1;
     }
 
+    public static boolean isFixed() { return fixedTime != FOLLOW_SERVER; }
+
+    public static void setDisplayMinutes(int minutes) {
+        fixedTime = minutes < 0 ? FOLLOW_SERVER : Math.floorMod((minutes * 1000 + 59) / 60 - 6000, DAY_LENGTH);
+    }
+
     public static long displayTime(ClientLevel level) {
         return fixedTime != FOLLOW_SERVER && level.dimension().equals(Level.OVERWORLD)
                 ? fixedTime : level.getDayTime();

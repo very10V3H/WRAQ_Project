@@ -15,8 +15,11 @@ import net.minecraftforge.fml.loading.FMLPaths;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
+import java.util.concurrent.*;
+import net.minecraft.client.sounds.AudioStream;
+import net.minecraft.client.sounds.SoundBufferLibrary;
+import net.minecraft.client.resources.sounds.Sound;
 
 public final class InventoryMusic {
     private static final List<MusicLibrary.Track> TRACKS = MusicLibrary.load();
@@ -30,12 +33,15 @@ public final class InventoryMusic {
     private static long elapsed, lastTick;
     private static String error = "";
 
+    private static int mode;
+
     static {
         if (Files.isRegularFile(SETTINGS)) {
             try (var in = Files.newInputStream(SETTINGS)) {
                 var p = new Properties();
                 p.load(in);
                 enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
+                mode = Math.floorMod(Integer.parseInt(p.getProperty("mode", "0")), 4);
                 volume = Math.max(0, Math.min(100, Integer.parseInt(p.getProperty("volume", "80"))));
             } catch (IOException | IllegalArgumentException e) {
                 LogUtils.getLogger().warn("Cannot read music settings", e);
@@ -46,6 +52,7 @@ public final class InventoryMusic {
     static void save() {
         var p = new Properties();
         p.setProperty("enabled", Boolean.toString(enabled));
+        p.setProperty("mode", Integer.toString(mode));
         p.setProperty("volume", Integer.toString(volume));
         try (var out = Files.newOutputStream(SETTINGS)) {
             p.store(out, "Wraq music");
@@ -54,20 +61,6 @@ public final class InventoryMusic {
         }
     }
 
-    private static class Song extends AbstractTickableSoundInstance {
-        Song(ResourceLocation id) {
-            super(SoundEvent.createVariableRangeEvent(id), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
-            relative = true;
-            attenuation = Attenuation.NONE;
-            tick();
-        }
-
-        // The library's sounds.json applies 0.1 gain. At 100% the resulting gain is 0.2.
-        @Override public void tick() { volume = 2f * InventoryMusic.volume / 100f; }
-        @Override public boolean canStartSilent() { return true; }
-    }
-
-    public static SoundInstance currentSound() { return sound; }
     static MusicLibrary.Track track() { return TRACKS.isEmpty() ? null : TRACKS.get(index); }
     static boolean playing() { return sound != null && !paused; }
     static boolean enabled() { return enabled; }
@@ -79,7 +72,7 @@ public final class InventoryMusic {
         if (!enabled) return "音乐已关闭";
         if (track() == null) return "曲库为空";
         if (!error.isEmpty()) return error;
-        return playing() ? "正在播放" : paused ? "已暂停" : "待播放";
+        return playing() ? "正在播放" : paused ? "已暂停" : nextSong > clock ? "间奏" : "待播放";
     }
 
     static String stripTitle() {
@@ -90,69 +83,326 @@ public final class InventoryMusic {
         volume = Math.max(0, Math.min(100, value));
     }
 
+    private static final MusicRules RULES = MusicRules.load();
+    private static final List<Integer> recent = new ArrayList<>();
+    private static final String[] MODES = {"自动播放", "随机播放", "顺序播放", "单曲循环"};
+    private static MusicScene scene;
+    private static long clock, nextSample, nextSong;
+    private static boolean login, manual, fighting, milestone;
+    private static boolean battleTrack;
+    private static String lastArea = "";
+    private static Song fading;
+    private static int resumeIndex = -1;
+    private static long resumeAt;
+
+    private static final class Song extends AbstractTickableSoundInstance {
+        final long offset;
+        final long fadeMs;
+        float gain;
+        volatile boolean loaded;
+
+        Song(ResourceLocation id, long offset, long fadeMs) {
+            super(SoundEvent.createVariableRangeEvent(id), SoundSource.RECORDS, SoundInstance.createUnseededRandom());
+            this.offset = offset;
+            this.fadeMs = fadeMs;
+            relative = true;
+            attenuation = Attenuation.NONE;
+            tick();
+        }
+
+        @Override public void tick() { volume = 2f * InventoryMusic.volume / 100f * gain; }
+        @Override public boolean canStartSilent() { return true; }
+
+        // Decode on the sound loader's worker. Keep the original OGG intact for manual playback.
+        @Override
+        public CompletableFuture<AudioStream> getStream(SoundBufferLibrary library, Sound file, boolean loop) {
+            return library.getStream(file.getPath(), false).thenApplyAsync(stream -> {
+                try {
+                    var format = stream.getFormat();
+                    long bytes = Math.round(offset * (double) format.getFrameRate() / 1000) * format.getFrameSize();
+                    while (bytes > 0) {
+                        int read = stream.read((int) Math.min(bytes, 262144)).remaining();
+                        if (read == 0) throw new IOException("Unexpected end of music stream");
+                        bytes -= read;
+                    }
+                    loaded = true;
+                    return stream;
+                } catch (IOException e) {
+                    try { stream.close(); } catch (IOException ignored) {}
+                    throw new CompletionException(e);
+                }
+            }, Util.backgroundExecutor());
+        }
+    }
+
+    static String modeName() { return MODES[mode]; }
+    static List<MusicLibrary.Track> tracks() { return TRACKS; }
+    static int selected() { return index; }
+
+    static void cycleMode() {
+        mode = (mode + 1) % MODES.length;
+        if (mode == 0 && RULES != null) {
+            scene = new MusicScene(RULES);
+            lastArea = "";
+        }
+        manual = fighting = milestone = login = false;
+        resumeIndex = -1;
+        nextSong = clock;
+        save();
+    }
+
+    private static int fade(String key) {
+        return RULES == null ? 500 : RULES.fadeMs().get(key);
+    }
+
+    private static long fadeOutMs;
+    private static void retire(int ms) {
+        var manager = Minecraft.getInstance().getSoundManager();
+        if (fading != null) manager.stop(fading);
+        fading = null;
+        if (sound != null) {
+            if (paused || ms <= 0) manager.stop(sound);
+            else {
+                fading = sound;
+                fadeOutMs = ms;
+            }
+        }
+        sound = null;
+        battleTrack = false;
+        elapsed = 0;
+        paused = resumeRequested = false;
+        error = "";
+    }
+
     static void toggleEnabled() {
         enabled = !enabled;
-        if (!enabled) stop();
+        if (!enabled) {
+            if (RULES != null) scene = new MusicScene(RULES);
+            retire(fade("off"));
+            manual = fighting = milestone = login = false;
+            resumeIndex = -1;
+        }
+        nextSong = clock;
         save();
     }
 
     static void toggle() {
         if (!enabled) toggleEnabled();
-        if (sound == null) play(0);
-        else {
+        if (sound == null) {
+            if (mode == 0 && RULES != null && scene != null) {
+                login = false;
+                nextSong = clock;
+                automatic();
+            } else play(0);
+        } else {
             paused = !paused;
             resumeRequested = !paused;
-            lastTick = Util.getMillis();
+            if (paused && fading != null) {
+                Minecraft.getInstance().getSoundManager().stop(fading);
+                fading = null;
+            }
         }
     }
 
-    private static void stop() {
-        if (sound != null) Minecraft.getInstance().getSoundManager().stop(sound);
-        sound = null;
-        paused = false;
-        resumeRequested = false;
-        elapsed = 0;
-        error = "";
+    private static boolean available(int i) {
+        var mc = Minecraft.getInstance();
+        var id = new ResourceLocation(TRACKS.get(i).id());
+        return mc.getSoundManager().getSoundEvent(id) != null && mc.getResourceManager().getResource(
+                new ResourceLocation(id.getNamespace(), "sounds/" + id.getPath() + ".ogg")).isPresent();
+    }
+
+    private static void start(int i, long offset, String transition) {
+        int ms = fade(transition);
+        retire(ms);
+        index = i;
+        battleTrack = transition.equals("battle");
+        elapsed = offset;
+        sound = new Song(new ResourceLocation(track().id()), offset, ms);
+        Minecraft.getInstance().getSoundManager().play(sound);
+        recent.add(0, index);
+        if (recent.size() > 10) recent.remove(10);
+        nextSong = clock;
+    }
+
+    static void select(int i) {
+        if (i < 0 || i >= TRACKS.size() || !available(i)) return;
+        if (!enabled) toggleEnabled();
+        manual = true;
+        login = milestone = fighting = false;
+        resumeIndex = -1;
+        start(i, 0, "manual");
     }
 
     static void play(int step) {
         if (!enabled || TRACKS.isEmpty()) return;
-        stop();
-        var mc = Minecraft.getInstance();
-        var manager = mc.getSoundManager();
-        for (int n = 0; n < TRACKS.size(); n++) {
-            index = Math.floorMod(index + (n == 0 ? step : step < 0 ? -1 : 1), TRACKS.size());
-            var id = new ResourceLocation(track().id());
-            if (manager.getSoundEvent(id) == null || mc.getResourceManager().getResource(
-                    new ResourceLocation(id.getNamespace(), "sounds/" + id.getPath() + ".ogg")).isEmpty()) continue;
-            sound = new Song(id);
-            manager.play(sound);
-            lastTick = Util.getMillis();
+        if (mode == 1 && step > 0) {
+            var pool = new ArrayList<Integer>();
+            for (int i = 0; i < TRACKS.size(); i++) {
+                int age = recent.indexOf(i);
+                if ((age < 0 || age >= (RULES == null ? 5 : RULES.excludeRecent())) && available(i)) pool.add(i);
+            }
+            if (!pool.isEmpty()) {
+                select(pool.get(ThreadLocalRandom.current().nextInt(pool.size())));
+                return;
+            }
+            error = "暂无可播放的新曲目";
+            nextSong = clock + 5000;
             return;
         }
+        for (int n = 0; n < TRACKS.size(); n++) {
+            int i = Math.floorMod(index + step + (step < 0 ? -n : n), TRACKS.size());
+            if (available(i)) {
+                select(i);
+                return;
+            }
+        }
         error = "未加载音乐资源";
+        nextSong = clock + 5000;
     }
 
-    public static void tick(ChannelAccess.ChannelHandle channel, boolean gamePaused) {
+    private static int choose(Map<String,Integer> weights) {
+        return RULES.choose(TRACKS, recent, weights, InventoryMusic::available);
+    }
+
+    private static void automatic() {
+        if (manual || milestone) return;
+        if (login && clock < nextSong) return;
+        if (scene.event.equals("milestone")) {
+            scene.event = "";
+            int i = choose(Map.of("milestone", 1));
+            if (i >= 0) {
+                milestone = true;
+                login = false;
+                start(i, 0, "environment");
+                return;
+            }
+        }
+        if (scene.battle != fighting) {
+            fighting = scene.battle;
+            nextSong = clock;
+            login = false;
+            if (fighting) {
+                if (sound != null) {
+                    resumeIndex = index;
+                    resumeAt = elapsed;
+                }
+            } else {
+                int restore = resumeIndex;
+                resumeIndex = -1;
+                if (restore >= 0 && available(restore)) {
+                    start(restore, resumeAt, "environment");
+                    return;
+                }
+                retire(fade("environment"));
+            }
+        }
+        if (fighting) {
+            scene.event = "";
+            if (sound != null && battleTrack) return;
+            if (clock < nextSong) return;
+            int i = choose(scene.weights());
+            if (i >= 0) start(i, TRACKS.get(i).battleStartMs(), "battle");
+            else nextSong = clock + 5000;
+            return;
+        }
+        if (login && clock >= nextSong) {
+            login = false;
+            int i = choose(Map.of("login", 1));
+            if (i >= 0) {
+                start(i, 0, "login");
+                return;
+            }
+        }
+        if (scene.event.equals("fireworks")) {
+            scene.event = "";
+            int i = choose(Map.of("fireworks", 1));
+            if (i >= 0) {
+                start(i, 0, "environment");
+                return;
+            }
+        }
+        if (sound != null && track().scenes().contains("login")) return;
+        if (!lastArea.equals(scene.area)) {
+            lastArea = scene.area;
+            if (!lastArea.isEmpty() && scene.visited.add(lastArea)) {
+                int i = choose(Map.of(lastArea, 1));
+                if (i >= 0) {
+                    start(i, 0, "environment");
+                    return;
+                }
+            }
+        }
+        if (sound != null || clock < nextSong) return;
+        int i = choose(scene.weights());
+        if (i >= 0) start(i, 0, "environment");
+        else {
+            if (java.util.stream.IntStream.range(0, TRACKS.size()).noneMatch(InventoryMusic::available)) error = "未加载音乐资源";
+            nextSong = clock + 5000;
+        }
+    }
+
+    private static void finish(boolean natural) {
+        retire(0);
+        manual = milestone = false;
+        if (!natural) {
+            error = "播放中断，检查唱片音量";
+            nextSong = clock + 5000;
+        } else if (mode == 0 && RULES != null) {
+            nextSong = clock + RULES.gap(fighting, scene.area);
+        } else nextSong = clock;
+    }
+
+    public static void tick(Map<SoundInstance, ChannelAccess.ChannelHandle> channels, boolean gamePaused) {
+        var mc = Minecraft.getInstance();
         long now = Util.getMillis();
-        long delta = now - lastTick;
+        long delta = Math.max(0, now - lastTick);
         lastTick = now;
-        if (Minecraft.getInstance().level == null) {
-            stop();
-        } else if (channel == null || channel.isStopped()) {
-            boolean finished = elapsed >= track().durationMs() - 1500;
-            stop();
-            if (finished) play(1);
-            else error = "播放中断，请检查唱片音量";
-        } else if (!gamePaused) {
-            if (paused) channel.execute(Channel::pause);
-            else {
+        if (mc.level == null || mc.player == null) {
+            if (scene != null) {
+                retire(0);
+                scene = null;
+                recent.clear();
+            }
+            return;
+        }
+        if (scene == null) {
+            scene = new MusicScene(RULES);
+            clock = nextSample = 0;
+            lastArea = "";
+            manual = fighting = milestone = false;
+            resumeIndex = -1;
+            login = mode == 0 && RULES != null && enabled;
+            nextSong = login ? RULES.loginMs() : 3000;
+            delta = 0;
+        }
+        if (gamePaused) return;
+        clock += delta;
+        if (fading != null) {
+            fading.gain = Math.max(0, fading.gain - (float) delta / fadeOutMs);
+            if (fading.gain == 0) {
+                mc.getSoundManager().stop(fading);
+                fading = null;
+            }
+        }
+        if (sound != null) {
+            var channel = channels.get(sound);
+            if (channel == null || channel.isStopped()) finish(elapsed >= track().durationMs() - 1500);
+            else if (paused) channel.execute(Channel::pause);
+            else if (sound.loaded) {
                 if (resumeRequested) {
                     channel.execute(Channel::unpause);
                     resumeRequested = false;
                 }
                 elapsed = Math.min(track().durationMs(), elapsed + delta);
+                sound.gain = Math.min(1, sound.gain + (float) delta / Math.max(1, sound.fadeMs));
             }
         }
+        if (clock < nextSample || TRACKS.isEmpty()) return;
+        nextSample = clock + 200;
+        if (RULES != null && mode == 0 && enabled) scene.sample(clock);
+        if (!enabled || paused || manual || mode != 0 || login) scene.event = "";
+        if (!enabled || paused) return;
+        if (mode == 0 && RULES != null) automatic();
+        else if (sound == null && clock >= nextSong) play(mode == 3 || recent.isEmpty() ? 0 : 1);
     }
 }

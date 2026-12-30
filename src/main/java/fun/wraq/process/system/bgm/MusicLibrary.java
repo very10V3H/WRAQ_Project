@@ -21,7 +21,8 @@ import java.util.List;
 
 @Mod.EventBusSubscriber(modid = Utils.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class MusicLibrary {
-    record Track(String id, String title, String artist, String group, int durationMs) {}
+    record Track(String id, String title, String artist, String group, int durationMs,
+                 List<String> scenes, int battleStartMs) {}
 
     static List<Track> load() {
         try (var reader = new InputStreamReader(MusicLibrary.class.getResourceAsStream(
