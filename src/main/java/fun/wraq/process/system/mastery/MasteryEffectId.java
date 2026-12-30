@@ -254,7 +254,7 @@ public enum MasteryEffectId {
                     ComponentUtils.AttributeDescription.manaDamage(
                             "+" + pct(level * 0.01) + "（每级 +1%）"));
             case D_DASH -> list(
-                    line("位移技能冷却 -" + pct(0.10 + 0.02 * level), ChatFormatting.AQUA),
+                    attribute(AttributeIcons.COOLDOWN, "位移技能冷却 -" + pct(0.10 + 0.02 * level), ChatFormatting.AQUA),
                     ComponentUtils.AttributeDescription.defencePenetration(
                             "位移后固定 +" + (5 + 2 * level)),
                     condition("位移后 3 秒内获得固定穿透"));
@@ -278,8 +278,10 @@ public enum MasteryEffectId {
                     ComponentUtils.AttributeDescription.skillDamage(
                             "首次终极 +" + pct(2.0 + 0.2 * level) + "（总倍率 "
                                     + pct(3.0 + 0.2 * level) + "）"),
-                    line("随后 60 秒：攻击力/法术强度/移速 +"
-                            + pct(0.10 + 0.01 * level), ChatFormatting.GREEN),
+                    condition("随后 60 秒获得以下加成"),
+                    ComponentUtils.AttributeDescription.attackDamage("+" + pct(0.10 + 0.01 * level)),
+                    ComponentUtils.AttributeDescription.manaDamage("+" + pct(0.10 + 0.01 * level)),
+                    ComponentUtils.AttributeDescription.movementSpeed("+" + pct(0.10 + 0.01 * level)),
                     condition("脱离战斗 30 秒后首次释放终极触发"));
             case D_TEN_HITS -> list(
                     ComponentUtils.AttributeDescription.commonDamage(
@@ -310,14 +312,14 @@ public enum MasteryEffectId {
                             "每层 +0.5% 法术强度"),
                     condition("释放技能 +1 层，最多 " + (10 + 2 * level)
                             + " 层，持续 5 秒"));
-            case S_CD1 -> one(line("技能1 冷却 -" + pct(level * 0.01)
+            case S_CD1 -> one(attribute(AttributeIcons.COOLDOWN, "技能1 冷却 -" + pct(level * 0.01)
                     + "（每级 +1%）", ChatFormatting.AQUA));
-            case S_CD2 -> one(line("技能2 冷却 -" + pct(level * 0.01)
+            case S_CD2 -> one(attribute(AttributeIcons.COOLDOWN, "技能2 冷却 -" + pct(level * 0.01)
                     + "（每级 +1%）", ChatFormatting.AQUA));
-            case S_CD3 -> one(line("技能3 冷却 -" + pct(level * 0.01)
+            case S_CD3 -> one(attribute(AttributeIcons.COOLDOWN, "技能3 冷却 -" + pct(level * 0.01)
                     + "（每级 +1%）", ChatFormatting.AQUA));
             case S_MANA_COST_DAMAGE -> list(
-                    line("技能法力消耗 +" + pct(level * 0.10)
+                    attribute(AttributeIcons.MANACOST, "技能法力消耗 +" + pct(level * 0.10)
                             + "（每级 +10%）", ChatFormatting.AQUA),
                     ComponentUtils.AttributeDescription.skillDamage(
                             "+" + pct(level * 0.05) + "（每级 +5%）"));
@@ -355,7 +357,7 @@ public enum MasteryEffectId {
                     "+" + level + "（每级 +1）"));
             case R_HEALTH -> one(ComponentUtils.AttributeDescription.maxHealth(
                     "+" + (level * 50) + " + " + pct(level * 0.005)));
-            case R_DAMAGE_REDUCTION -> one(line("伤害减免 +"
+            case R_DAMAGE_REDUCTION -> one(attribute(AttributeIcons.DAMAGE_REDUCTION, "伤害减免 +"
                     + pct(level * 0.02) + "（每级 +2%）", ChatFormatting.GREEN));
             case R_THORNS -> list(
                     ComponentUtils.AttributeDescription.thorns(
@@ -396,8 +398,9 @@ public enum MasteryEffectId {
                     ComponentUtils.AttributeDescription.healthRecover(
                             "每秒回复 " + pct(0.005 + 0.0005 * level) + " 已损失生命"));
             case R_UNDYING -> list(
-                    line("致命伤害时回复 50% 最大生命与 50% 最大法力",
-                            ChatFormatting.GREEN),
+                    condition("受到致命伤害时触发"),
+                    attribute(AttributeIcons.HEALTHRECOVER, "回复 50% 最大生命", ChatFormatting.GREEN),
+                    attribute(AttributeIcons.MANAREPLY, "回复 50% 最大法力", ChatFormatting.AQUA),
                     condition("冷却 " + (200 - 10 * level) + " 秒，每级 -10 秒"));
 
             // 启迪
@@ -412,7 +415,7 @@ public enum MasteryEffectId {
             case I_WATER_AFFINITY -> list(
                     ComponentUtils.AttributeDescription.commonDamage(
                             "水下 +" + pct(level * 0.02)),
-                    line("水下游泳速度 +" + pct(level * 0.10), ChatFormatting.AQUA));
+                    attribute(AttributeIcons.SPEED, "水下游泳速度 +" + pct(level * 0.10), ChatFormatting.AQUA));
             case I_MINING_SPEED -> one(ComponentUtils.AttributeDescription.miningSpeed(
                     "+" + pct(level * 0.02) + "（每级 +2%）"));
             case I_ELEMENT_STRENGTH -> one(ComponentUtils.AttributeDescription.getElementStrength(
@@ -425,7 +428,7 @@ public enum MasteryEffectId {
                     + " 概率额外获得铜币", ChatFormatting.GOLD));
             case I_EQUIP_PASSIVE -> one(ComponentUtils.AttributeDescription.equipmentPower(
                     "+" + pct(level * 0.01) + "（每级 +1%）"));
-            case I_EQUIP_HASTE -> one(line("装备被动/主动冷却 -"
+            case I_EQUIP_HASTE -> one(attribute(AttributeIcons.COOLDOWN, "装备被动/主动冷却 -"
                     + pct(level * 0.02) + "（每级 +2%）", ChatFormatting.AQUA));
             case I_EQUIP_STATS -> one(ComponentUtils.AttributeDescription.equipmentPower(
                     "基础数值 +" + pct(level * 0.01) + "（每级 +1%）"));
@@ -446,6 +449,10 @@ public enum MasteryEffectId {
 
     private static List<Component> list(Component... components) {
         return List.of(components);
+    }
+
+    private static Component attribute(String glyph, String text, ChatFormatting color) {
+        return AttributeIcons.line(glyph, " ", text).withStyle(color);
     }
 
     private static Component line(String text, ChatFormatting color) {
