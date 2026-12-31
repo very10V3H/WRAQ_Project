@@ -39,9 +39,11 @@ public class ClientAttackEvent {
             Item item = player.getMainHandItem().getItem();
             if (item instanceof WraqBow || item instanceof WraqSceptre) {
                 if (item instanceof WraqBow) {
+                    lastCombatInputTick = player.tickCount;
                     ModNetworking.sendToServer(new BowAttackRequestC2SPacket());
                 }
                 if (item instanceof WraqSceptre && !(item instanceof Laser)) {
+                    lastCombatInputTick = player.tickCount;
                     ModNetworking.sendToServer(new ManaAttackRequestC2SPacket());
                 }
             }
@@ -72,6 +74,7 @@ public class ClientAttackEvent {
 
     private static void resetHoldState() {
         lastAttackTick = -1;
+        lastCombatInputTick = -1;
         lastHeldActiveTick = 0;
     }
 
@@ -103,6 +106,7 @@ public class ClientAttackEvent {
     public static void clientAttackTimeAndCount(AttackEntityEvent event) {
         if (event.getEntity().level().isClientSide && event.getEntity().equals(Minecraft.getInstance().player)) {
             Player player = event.getEntity();
+            if (event.getTarget() instanceof net.minecraft.world.entity.Mob) lastCombatInputTick = player.tickCount;
             leftClick(player);
             activeBowAndSceptre(player);
         }
@@ -110,6 +114,13 @@ public class ClientAttackEvent {
 
     // === 按住左键连续攻击 ===
     private static int lastAttackTick = -1;
+    private static int lastCombatInputTick = -1;
+
+    /** 仅用于界面预判，不修改服务端同步的战斗状态。 */
+    public static boolean hasRecentCombatInput(LocalPlayer player) {
+        int age = player.tickCount - lastCombatInputTick;
+        return lastCombatInputTick >= 0 && age >= 0 && age < 20;
+    }
     private static int lastHeldActiveTick = 0;
     private static final int HOLD_ACTIVE_INTERVAL = 4;
 
@@ -146,6 +157,7 @@ public class ClientAttackEvent {
         if (lastAttackTick == player.tickCount) return;
         if (!(item instanceof WraqSword || item instanceof WraqBow || item instanceof WraqSceptre)) return;
         lastAttackTick = player.tickCount;
+        lastCombatInputTick = player.tickCount;
         if (item instanceof WraqSword) {
             ModNetworking.sendToServer(new AttackRequestC2SPacket());
         }
