@@ -23,7 +23,6 @@ import fun.wraq.process.system.missions.netWorking.MissionScreenOpenC2SPacket;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.skill.skillv2.SkillV2Screen;
 import fun.wraq.process.system.skill.skillv2.network.SkillV2PlayerTryToReleaseSkillC2SPacket;
-import fun.wraq.process.system.smelt.SmeltProgressScreen;
 import fun.wraq.process.system.smelt.SmeltRecipeScreen;
 import fun.wraq.process.system.tower.TowerScreen;
 import fun.wraq.process.system.vp.VpStoreScreen;
@@ -251,7 +250,7 @@ public class KeyInput {
                 || screen instanceof TradeScreen || screen instanceof MissionScreen
                 || screen instanceof ForgeScreen || screen instanceof TowerScreen
                 || screen instanceof ElementRoulette || screen instanceof VpStoreScreen
-                || screen instanceof SmeltRecipeScreen || screen instanceof SmeltProgressScreen
+                || screen instanceof SmeltRecipeScreen
                 || screen instanceof SingleItemChangeScreen || screen instanceof SkillV2Screen
                 || screen instanceof ElementPieceGui;
     }

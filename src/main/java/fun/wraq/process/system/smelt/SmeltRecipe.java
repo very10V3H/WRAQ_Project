@@ -384,7 +384,7 @@ public enum SmeltRecipe {
     public List<Component> getDescription() {
         List<Component> description = new ArrayList<>();
         description.add(Te.m("").append(name));
-        description.add(Te.m(" 所需时间: ", ChatFormatting.AQUA).append(Te.m(needMinutes + "min")));
+        description.add(Te.m(" 基础耗时: ", ChatFormatting.AQUA).append(Te.m(needMinutes + " 分钟")));
         description.add(Te.m(""));
         description.add(Component.literal(" 产物:").withStyle(ChatFormatting.YELLOW));
         productList.forEach(stack -> {

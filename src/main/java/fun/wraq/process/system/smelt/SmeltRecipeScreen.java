@@ -1,173 +1,375 @@
 package fun.wraq.process.system.smelt;
 
-import com.mojang.blaze3d.systems.RenderSystem;
-import fun.wraq.common.fast.Te;
+import fun.wraq.common.Compute;
 import fun.wraq.common.util.ClientUtils;
-import fun.wraq.common.util.Utils;
+import fun.wraq.common.util.items.ItemAndRate;
 import fun.wraq.networking.ModNetworking;
-import fun.wraq.render.toolTip.CustomStyle;
-import net.minecraft.ChatFormatting;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.Font;
+import fun.wraq.process.func.item.InventoryOperation;
+import fun.wraq.process.func.rank.RankData;
+import fun.wraq.render.gui.trade.TradeUi;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 
 import java.text.ParseException;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
+import java.util.EnumSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
 @OnlyIn(Dist.CLIENT)
 public class SmeltRecipeScreen extends Screen {
+    private static final int PANEL = 0xFF444444, WELL = 0xFF232323, EDGE = 0xFF878787;
+    private static final int WHITE = 0xFFFFFFFF, MUTED = 0xFFD0D0D0;
+    private static final int AQUA = 0xFF55FFFF, GREEN = 0xFF55FF55;
+    private static final int COLUMNS = 6, ROWS = 5, CELL = 24;
+    private static final EnumSet<SmeltRecipe> CONSUMABLES = EnumSet.range(
+            SmeltRecipe.HEAT_INJECTION_0, SmeltRecipe.MIXTURE_PENETRATION0_0);
+    private static final List<SmeltRecipe> MATERIALS = Arrays.stream(SmeltRecipe.values())
+            .filter(recipe -> !CONSUMABLES.contains(recipe)).toList();
 
-    ResourceLocation GUI_TEXTURE = new ResourceLocation(Utils.MOD_ID, "textures/gui/smelt_gui.png");
-    public static final Minecraft mc = Minecraft.getInstance();
-    private static final Font fontRenderer = mc.font;
-    private int page = 0;
+    private enum Tab {
+        MATERIAL("材料", MATERIALS), CONSUMABLE("消耗品", List.copyOf(CONSUMABLES)),
+        PROGRESS("进程", List.of());
+
+        final String label;
+        final List<SmeltRecipe> recipes;
+
+        Tab(String label, List<SmeltRecipe> recipes) {
+            this.label = label;
+            this.recipes = recipes;
+        }
+    }
+
+    private record Job(int slot, SmeltRecipe recipe, long finish) {}
+
+    private final List<Job> jobs = new ArrayList<>();
+    private final List<Button> tabs = new ArrayList<>();
+    private Tab tab = Tab.MATERIAL;
+    private SmeltRecipe selected = MATERIALS.get(0);
+    private Job job;
+    private CompoundTag snapshot;
+    private String serverTime;
+    private long now;
+    private int left, top, split, bottom, center, page;
+    private Button previous, next, action;
+    private ItemStack tooltip;
+    private final Map<Item, Integer> materialCounts = new HashMap<>();
+    private SmeltRecipe recipeTooltip;
 
     public SmeltRecipeScreen() {
-        super(Component.translatable("menu.reputation_store0"));
+        super(Component.literal("炼造台"));
     }
 
+    @Override
     protected void init() {
-        this.createMenu();
+        int w = Math.min(352, width - 8);
+        left = (width - w) / 2;
+        top = (height - 224) / 2;
+        bottom = top + 224;
+        split = left + w - 148;
+        center = split + 74;
+        tabs.clear();
+        int stride = (split - left - 12) / 3;
+        for (Tab target : Tab.values()) {
+            tabs.add(button(target.label, left + 7 + target.ordinal() * stride, top + 24,
+                    stride - 2, () -> selectTab(target)));
+        }
+        addRenderableWidget(Button.builder(Component.literal("×"), b -> onClose())
+                .bounds(split + 129, top + 5, 13, 13).build());
+        int mid = (left + split) / 2;
+        previous = button("←", mid - 47, bottom - 49, 22, () -> changePage(-1));
+        next = button("→", mid + 25, bottom - 49, 22, () -> changePage(1));
+        action = button("", center - 42, bottom - 27, 84, this::submit);
+        refresh();
     }
 
-    private final List<SmeltRecipe> list = Arrays.stream(SmeltRecipe.values()).toList();
-
-    private void createMenu() {
-
-        this.addRenderableWidget(Button.builder(Component.translatable("←"), (p_280814_) -> {
-            if (page > 0) page--;
-        }).pos(this.width / 2 - 39 + 5, this.height / 2 - 20 + 97).size(20, 20).build());
-
-        this.addRenderableWidget(Button.builder(Component.translatable("→"), (p_280814_) -> {
-            if (page < (list.size() - 1) / 10) page++;
-        }).pos(this.width / 2 + 20 - 4, this.height / 2 - 20 + 97).size(20, 20).build());
-
-        this.addRenderableWidget(Button.builder(Component.translatable("x"), (p_280814_) -> {
-            this.minecraft.setScreen((Screen) null);
-            this.minecraft.mouseHandler.grabMouse();
-        }).pos(this.width / 2 + 136, this.height / 2 - 98).size(12, 12).build());
-
-        for (int i = 0; i < 5; i++) {
-            int finalI = i;
-            this.addRenderableWidget(Button.builder(Component.translatable("炼造"), (p_280814_) -> {
-                ModNetworking.sendToServer(new SmeltRequestC2SPacket(finalI + page * 10));
-            }).pos(this.width / 2 - 35, this.height / 2 - 83 + 32 * i).size(32, 16).build());
-        }
-
-        for (int i = 0; i < 5; i++) {
-            int finalI = i;
-            this.addRenderableWidget(Button.builder(Component.translatable("炼造"), (p_280814_) -> {
-                ModNetworking.sendToServer(new SmeltRequestC2SPacket(finalI + 5 + page * 10));
-            }).pos(this.width / 2 - 35 + 140, this.height / 2 - 83 + 32 * i).size(32, 16).build());
-        }
-
-        this.addRenderableWidget(Button.builder(Component.translatable("进程"), (p_280814_) -> {
-            Minecraft.getInstance().setScreen(new SmeltProgressScreen());
-        }).pos(this.width / 2 + 70, this.height / 2 + 77).size(32, 20).build());
+    private Button button(String label, int x, int y, int w, Runnable click) {
+        return addRenderableWidget(Button.builder(Component.literal(label), b -> click.run())
+                .bounds(x, y, w, 18).build());
     }
 
+    private void selectTab(Tab target) {
+        tab = target;
+        page = 0;
+        if (tab == Tab.PROGRESS) {
+            job = jobs.isEmpty() ? null : jobs.get(0);
+            ModNetworking.sendToServer(new SmeltDataRequestC2SPacket());
+        } else {
+            selected = tab.recipes.get(0);
+        }
+        updateButtons();
+    }
+
+    private int pageSize() {
+        return tab == Tab.PROGRESS ? ROWS : ROWS * COLUMNS;
+    }
+
+    private int pages() {
+        int size = tab == Tab.PROGRESS ? jobs.size() : tab.recipes.size();
+        return Math.max(1, (size + pageSize() - 1) / pageSize());
+    }
+
+    private void changePage(int delta) {
+        int target = Math.max(0, Math.min(pages() - 1, page + delta));
+        if (target == page) return;
+        page = target;
+        if (tab == Tab.PROGRESS) job = jobs.get(page * ROWS);
+        else selected = tab.recipes.get(page * pageSize());
+        updateButtons();
+    }
+
+    private boolean finished(Job entry) {
+        return now >= entry.finish;
+    }
+
+    private int idle() {
+        return Smelt.getMaxSmeltSlotForClientSide() - jobs.size();
+    }
+
+    private void updateButtons() {
+        for (Tab choice : Tab.values()) tabs.get(choice.ordinal()).active = choice != tab;
+        previous.visible = next.visible = pages() > 1;
+        previous.active = page > 0;
+        next.active = page + 1 < pages();
+        action.visible = tab != Tab.PROGRESS || job != null;
+        action.active = tab == Tab.PROGRESS ? job != null : idle() > 0;
+        String label = idle() > 0 ? "开始炼造" : "无空闲槽位";
+        if (tab == Tab.PROGRESS) label = job != null && finished(job) ? "收取产物" : "取消炼造";
+        action.setMessage(Component.literal(label));
+    }
+
+    private void submit() {
+        if (snapshot != Smelt.clientData) {
+            refresh();
+            return;
+        }
+        if (tab != Tab.PROGRESS) {
+            ModNetworking.sendToServer(new SmeltRequestC2SPacket(selected.ordinal()));
+        } else if (job != null) {
+            if (finished(job)) ModNetworking.sendToServer(new SmeltHarvestC2SPacket(job.slot));
+            else ModNetworking.sendToServer(new SmeltProgressCancelC2SPacket(job.slot));
+            job = null;
+            updateButtons();
+        }
+    }
+
+    @Override
     public void tick() {
         super.tick();
+        materialCounts.clear();
+        if (snapshot != Smelt.clientData || !Objects.equals(serverTime, ClientUtils.serverTime)
+                || serverTime == null) refresh();
     }
 
-    public void render(GuiGraphics graphics, int x, int y, float v) {
-        GuiGraphics guiGraphics = new GuiGraphics(mc, mc.renderBuffers().bufferSource());
-        this.renderBackground(guiGraphics);
-        RenderSystem.setShader(GameRenderer::getPositionTexShader);
-        RenderSystem.setShaderColor(1, 1, 1, 1);
-        RenderSystem.setShaderTexture(0, GUI_TEXTURE);
-        int textureWidth = 300;
-        int textureHeight = 200;
-        guiGraphics.blit(GUI_TEXTURE, this.width / 2 - 150, this.height / 2 - 100,
-                0, 0, 300, 200, textureWidth, textureHeight);
-        int yOffset = 0;
-        int xOffset = -16;
-        int tick = ClientUtils.clientPlayerTick;
-        for (int i = 0; i < 5; i++) {
-            if (page * 10 + i < list.size()) {
-                displaySingleRecipe(list, graphics, i, tick, xOffset, 0, x, y);
-            }
-            if (page * 10 + 5 + i < list.size()) {
-                displaySingleRecipe(list, graphics, i + 5, tick, xOffset + 140, -160, x, y);
-            }
-        }
-
-        guiGraphics.drawCenteredString(fontRenderer, Component.literal("" + (page + 1)).withStyle(ChatFormatting.WHITE),
-                this.width / 2, this.height / 2 - 20 + 105, 0);
-
-        int inProgress = 0;
+    private void refresh() {
+        serverTime = ClientUtils.serverTime;
         try {
-            inProgress = Smelt.getInProgressSlotCountForClient();
+            now = serverTime == null ? System.currentTimeMillis() : Compute.StringToCalendar(serverTime).getTimeInMillis();
         } catch (ParseException e) {
-            throw new RuntimeException(e);
+            now = System.currentTimeMillis();
         }
-        int finished = 0;
-        try {
-            finished = Smelt.getFinishedSlotCountForClient();
-        } catch (ParseException e) {
-            throw new RuntimeException(e);
+        if (snapshot != Smelt.clientData) {
+            snapshot = Smelt.clientData;
+            jobs.clear();
+            try {
+                List<SmeltRecipe> recipes = Smelt.getRecipeByTag(snapshot);
+                List<Calendar> times = Smelt.getProgressFinishTimeByTag(snapshot);
+                // 空槽不参与排版，收取和取消仍使用原始槽位编号。
+                for (int i = 0; i < recipes.size(); i++) {
+                    if (recipes.get(i) != null && times.get(i) != null) {
+                        jobs.add(new Job(i, recipes.get(i), times.get(i).getTimeInMillis()));
+                    }
+                }
+                page = Math.min(page, pages() - 1);
+                int index = jobs.indexOf(job);
+                job = index >= 0 && index / ROWS == page ? jobs.get(index) : null;
+            } catch (ParseException e) {
+                job = null;
+            }
         }
-        int idle = Smelt.getMaxSmeltSlotForClientSide() - inProgress - finished;
-
-        guiGraphics.drawCenteredString(fontRenderer, Te.s("进程中:" + inProgress, ChatFormatting.AQUA),
-                this.width / 2 - 120, this.height / 2 + 73, 0);
-
-        guiGraphics.drawCenteredString(fontRenderer, Te.s("已完成:" + finished, ChatFormatting.GREEN),
-                this.width / 2 - 120, this.height / 2 + 85, 0);
-
-        guiGraphics.drawCenteredString(fontRenderer, Te.s("空闲:" + idle, CustomStyle.styleOfMoon),
-                this.width / 2 - 75, this.height / 2 + 85, 0);
-        super.render(graphics, x, y, v);
+        updateButtons();
     }
 
-    private void displaySingleRecipe(List<SmeltRecipe> list, GuiGraphics guiGraphics, int i, int tick, int xOffset, int yOffset, int x, int y) {
-        SmeltRecipe smeltRecipe = list.get(page * 10 + i);
-        int currentProductDisplayIndex = tick / 30 % smeltRecipe.productList.size();
-        ItemStack currentDisplayProduct = smeltRecipe.productList.get(currentProductDisplayIndex);
+    private int gridX() {
+        return (left + split - COLUMNS * CELL) / 2;
+    }
 
-        // 物品图标与数量
-        guiGraphics.renderItem(currentDisplayProduct, this.width / 2 - 117 + xOffset, this.height / 2 - 83 + 32 * i + yOffset);
-        if (currentDisplayProduct.getCount() > 1) {
-            guiGraphics.drawCenteredString(font, Component.literal("" + currentDisplayProduct.getCount())
-                            .withStyle(ChatFormatting.WHITE),
-                    this.width / 2 - 117 + xOffset + 20, this.height / 2 - 75 + 32 * i + yOffset, 0);
+    private int entryAt(double x, double y) {
+        int dy = (int) Math.floor(y - top - 48);
+        if (dy < 0 || dy >= ROWS * CELL) return -1;
+        if (tab == Tab.PROGRESS) {
+            int index = page * ROWS + dy / CELL;
+            return x >= left + 8 && x < split - 8 && index < jobs.size() ? index : -1;
+        }
+        int dx = (int) Math.floor(x - gridX());
+        int index = page * pageSize() + dy / CELL * COLUMNS + dx / CELL;
+        return dx >= 0 && dx < COLUMNS * CELL && index < tab.recipes.size() ? index : -1;
+    }
+
+    @Override
+    public boolean mouseClicked(double x, double y, int button) {
+        int index = entryAt(x, y);
+        if (button != 0 || index < 0) return super.mouseClicked(x, y, button);
+        if (tab == Tab.PROGRESS) job = jobs.get(index);
+        else selected = tab.recipes.get(index);
+        updateButtons();
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double x, double y, double delta) {
+        if (x < left || x >= split || y < top || y >= bottom || pages() <= 1) return false;
+        changePage(delta > 0 ? -1 : 1);
+        return true;
+    }
+
+    private void frame(GuiGraphics g, int x, int y, int w, int h, boolean selected, boolean hovered) {
+        g.fill(x, y, x + w, y + h, selected ? AQUA : hovered ? WHITE : EDGE);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, selected ? 0xFF365556 : hovered ? PANEL : WELL);
+    }
+
+    private void icon(GuiGraphics g, ItemStack stack, int x, int y, int mx, int my) {
+        g.renderItem(stack, x, y);
+        g.renderItemDecorations(font, stack, x, y, String.valueOf(stack.getCount()));
+        if (mx >= x && mx < x + 16 && my >= y && my < y + 16) tooltip = stack;
+    }
+
+    private void drawCatalog(GuiGraphics g, int hover) {
+        int start = page * pageSize();
+        for (int i = 0; i < pageSize() && start + i < tab.recipes.size(); i++) {
+            SmeltRecipe recipe = tab.recipes.get(start + i);
+            int x = gridX() + i % COLUMNS * CELL;
+            int y = top + 48 + i / COLUMNS * CELL;
+            frame(g, x, y, 22, 22, recipe == selected, hover == start + i);
+            g.renderItem(recipe.productList.get(0), x + 3, y + 3);
+            if (hover == start + i) recipeTooltip = recipe;
+        }
+    }
+
+    private String remaining(Job entry) {
+        if (finished(entry)) return "可收取";
+        long seconds = (entry.finish - now + 999) / 1000;
+        return String.format("%02d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60);
+    }
+
+    private void drawJobs(GuiGraphics g, int hover) {
+        if (jobs.isEmpty()) {
+            g.drawCenteredString(font, "暂无炼造进程", (left + split) / 2, top + 103, MUTED);
+        }
+        for (int i = 0; i < ROWS && page * ROWS + i < jobs.size(); i++) {
+            int index = page * ROWS + i;
+            Job entry = jobs.get(index);
+            int y = top + 48 + i * CELL;
+            frame(g, left + 8, y, split - left - 16, 22, entry == job, index == hover);
+            g.renderItem(entry.recipe.productList.get(0), left + 11, y + 3);
+            String time = remaining(entry);
+            int tx = split - 13 - font.width(time);
+            g.drawString(font, font.plainSubstrByWidth(entry.recipe.name.getString(), tx - left - 34),
+                    left + 31, y + 7, WHITE);
+            g.drawString(font, time, tx, y + 7, finished(entry) ? GREEN : AQUA);
+            if (index == hover) recipeTooltip = entry.recipe;
+        }
+    }
+
+    private void drawTree(GuiGraphics g, SmeltRecipe recipe, int mx, int my) {
+        int y = top + 43;
+        icon(g, recipe.productList.get(0), center - 8, y, mx, my);
+        List<ItemStack> materials = recipe.needMaterialList;
+        int span = (Math.min(4, materials.size()) - 1) * 16;
+        g.fill(center, y + 17, center + 1, y + 24, MUTED);
+        g.fill(center - span, y + 23, center + span + 1, y + 24, MUTED);
+        for (int i = 0; i < materials.size(); i++) {
+            int row = i / 4;
+            int columns = Math.min(4, materials.size() - row * 4);
+            int x = center + (2 * (i % 4) - columns + 1) * 16;
+            int sy = y + 30 + row * 22;
+            if (row == 0) g.fill(x, y + 24, x + 1, sy, MUTED);
+            ItemStack stack = materials.get(i);
+            int have = materialCounts.computeIfAbsent(stack.getItem(), item ->
+                    minecraft.player == null ? 0 : InventoryOperation.itemStackCount(minecraft.player, item));
+            TradeUi.drawMaterial(g, stack, x - 8, sy, have);
+            if (mx >= x - 16 && mx < x + 16 && my >= sy && my < sy + 20) tooltip = stack;
+        }
+    }
+
+    private void drawDetail(GuiGraphics g, SmeltRecipe recipe, int mx, int my) {
+        String name = recipe.name.getString();
+        g.drawCenteredString(font, font.plainSubstrByWidth(name, 136), center, top + 26, WHITE);
+        drawTree(g, recipe, mx, my);
+        g.drawCenteredString(font, "所需材料", center, top + 116, MUTED);
+        g.fill(split + 10, top + 130, split + 138, top + 131, EDGE);
+        g.drawCenteredString(font, "副产物", center, top + 136, MUTED);
+        int count = recipe.exProductList.size();
+        for (int i = 0; i < count; i++) {
+            ItemAndRate extra = recipe.exProductList.get(i);
+            int x = center + (2 * i - count + 1) * 30 - 24;
+            icon(g, extra.getItemStack(), x, top + 148, mx, my);
+            g.drawString(font, Math.round(extra.getRate() * 100) + "%", x + 22, top + 153, WHITE);
         }
 
-        // 配方名
-        guiGraphics.drawCenteredString(font, smeltRecipe.name, this.width / 2 - 58 + xOffset, this.height / 2 - 86 + 32 * i + yOffset, 0);
-
-        // 需要材料
-        ItemStack firstMaterial = smeltRecipe.needMaterialList.get(0);
-        Component needMaterialDescription;
-        if (smeltRecipe.needMaterialList.size() > 1) {
-            needMaterialDescription = Te.m("").append(firstMaterial.getDisplayName())
-                    .append(Te.m("等")).append(Te.m("" + smeltRecipe.needMaterialList.size())).append(Te.m(".."));
+        if (tab == Tab.PROGRESS) {
+            g.drawCenteredString(font, finished(job) ? "炼造完成" : "剩余时间  " + remaining(job),
+                    center, top + 177, finished(job) ? GREEN : AQUA);
         } else {
-            needMaterialDescription = Te.m("").append(firstMaterial.getDisplayName())
-                    .append(Te.m(" * ")).append(Te.m("" + firstMaterial.getCount()));
+            String rank = minecraft.player == null ? null
+                    : RankData.clientPlayerCurrentRankMap.get(minecraft.player.getUUID());
+            int reduction = rank == null ? 0 : RankData.smeltNeedTimeReduction(rank);
+            int minutes = Math.max(0, recipe.needMinutes - reduction);
+            g.drawCenteredString(font, "所需时间  " + (minutes == 0 ? "立即完成" : minutes + " 分钟"),
+                    center, top + 170, AQUA);
+            if (reduction > 0) {
+                g.drawCenteredString(font, "职级减时 " + Math.min(reduction, recipe.needMinutes) + " 分钟",
+                        center, top + 183, GREEN);
+            }
         }
-        guiGraphics.drawCenteredString(font, needMaterialDescription, this.width / 2 - 58 + xOffset, this.height / 2 - 71 + 32 * i + yOffset, 0);
+    }
 
-        // 当指针移动至图表处时显示的ToolTip
-        if (x > this.width / 2 - 117 + xOffset && x < this.width / 2 - 117 + 16 + xOffset
-                && y > this.height / 2 - 83 + 32 * i + yOffset && y < this.height / 2 - 83 + 32 * i + 16 + yOffset) {
-            guiGraphics.renderTooltip(font, currentDisplayProduct, x, y);
+    @Override
+    public void render(GuiGraphics g, int mx, int my, float partialTick) {
+        renderBackground(g);
+        tooltip = null;
+        recipeTooltip = null;
+        int right = split + 148;
+        int mid = (left + split) / 2;
+        g.fill(left, top, right, bottom, 0xFF101010);
+        g.fillGradient(left + 1, top + 1, right - 1, bottom - 1, 0xFF777777, 0xFF585858);
+        g.fill(left + 3, top + 21, right - 3, bottom - 3, PANEL);
+        g.fill(split, top + 21, split + 1, bottom - 3, WELL);
+        g.drawString(font, title, left + 9, top + 7, WHITE);
+        Button activeTab = tabs.get(tab.ordinal());
+        g.fill(activeTab.getX(), top + 42, activeTab.getX() + activeTab.getWidth(), top + 44, AQUA);
+        g.drawCenteredString(font, tab == Tab.PROGRESS ? "进程详情" : "炼造配方", center, top + 7, WHITE);
+        int hover = entryAt(mx, my);
+        if (tab == Tab.PROGRESS) {
+            drawJobs(g, hover);
+            if (job != null) drawDetail(g, job.recipe, mx, my);
+            else g.drawCenteredString(font, jobs.isEmpty() ? "暂无进程" : "请选择进程", center, top + 110, MUTED);
+        } else {
+            drawCatalog(g, hover);
+            drawDetail(g, selected, mx, my);
         }
-
-        // 鼠标移动至需要材料时显示的ToolTip
-        if (x > this.width / 2 - 117 + xOffset + 16 && x < this.width / 2 - 117 + 90 + xOffset
-                && y > this.height / 2 - 83 + 32 * i - 4 + yOffset && y < this.height / 2 - 83 + 32 * i + 16 + 4 + yOffset) {
-            guiGraphics.renderComponentTooltip(fontRenderer, smeltRecipe.getDescription(), x, y);
-        }
+        if (pages() > 1) g.drawCenteredString(font, (page + 1) + " / " + pages(), mid, bottom - 44, WHITE);
+        int done = 0;
+        for (Job entry : jobs) if (finished(entry)) done++;
+        g.fill(left + 4, bottom - 27, split, bottom - 4, 0xFF606060);
+        int gap = (split - left) / 3;
+        g.drawCenteredString(font, "进行 " + (jobs.size() - done), mid - gap, bottom - 20, AQUA);
+        g.drawCenteredString(font, "完成 " + done, mid, bottom - 20, GREEN);
+        g.drawCenteredString(font, "空闲 " + idle(), mid + gap, bottom - 20, WHITE);
+        super.render(g, mx, my, partialTick);
+        if (tooltip != null) g.renderTooltip(font, tooltip, mx, my);
+        if (recipeTooltip != null) g.renderComponentTooltip(font, recipeTooltip.getDescription(), mx, my);
     }
 
     @Override
