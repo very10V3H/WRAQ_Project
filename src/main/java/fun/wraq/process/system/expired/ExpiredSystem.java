@@ -83,7 +83,7 @@ public class ExpiredSystem {
         return true;
     }
 
-    private static boolean isExpiredDateValid(ItemStack stack) {
+    public static boolean isExpiredDateValid(ItemStack stack) {
         Calendar calendar = Calendar.getInstance();
         CompoundTag tag = stack.getTagElement(Utils.MOD_ID);
         if (tag == null) {

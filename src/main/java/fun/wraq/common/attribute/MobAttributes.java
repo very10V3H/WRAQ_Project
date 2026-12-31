@@ -4,6 +4,7 @@ import fun.wraq.common.fast.Tick;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.events.mob.MobSpawn;
+import fun.wraq.series.instance.series.ice.IceArmor;
 import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.process.func.StableTierAttributeModifier;
 import fun.wraq.process.system.element.equipAndCurios.waterElement.WaterElementSword;
@@ -121,8 +122,7 @@ public class  MobAttributes {
     public static double critRate(Mob mob) {
         double baseValue = MobSpawn.MobBaseAttributes.critRate.getOrDefault(mob.getName().getString(),
                 MobSpawn.MobBaseAttributes.critRate.getOrDefault(MobSpawn.getMobOriginName(mob), 0d));
-        double exValue = 0;
-        return baseValue + exValue;
+        return Math.max(0, baseValue - IceArmor.chillPenalty(mob));
     }
 
     public static double defencePenetration(Mob mob) {
@@ -149,8 +149,7 @@ public class  MobAttributes {
     public static double critDamage(Mob mob) {
         double baseValue = MobSpawn.MobBaseAttributes.critDamage.getOrDefault(mob.getName().getString(),
                 MobSpawn.MobBaseAttributes.critDamage.getOrDefault(MobSpawn.getMobOriginName(mob), 0d));
-        double exValue = 0;
-        return baseValue + exValue;
+        return Math.max(0, baseValue - IceArmor.chillPenalty(mob));
     }
 
     /**
