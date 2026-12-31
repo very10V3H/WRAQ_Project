@@ -43,6 +43,8 @@ public class Utils {
     public static Map<Item, Double> xpLevelAttackDamage = new HashMap<>();
     public static Map<Item, Double> percentAttackDamageEnhance = new HashMap<>();
     public static Map<Item, Double> critRate = new HashMap<>();
+    public static Map<Item, Double> critResistance = new HashMap<>();
+    public static Map<Item, Double> projectileResistance = new HashMap<>();
     public static Map<Item, Double> critDamage = new HashMap<>();
     public static Map<Item, Double> xpLevelCritDamage = new HashMap<>();
     public static Map<Item, Double> defence = new HashMap<>();

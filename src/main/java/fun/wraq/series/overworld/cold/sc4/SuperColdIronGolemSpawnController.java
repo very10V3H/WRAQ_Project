@@ -114,7 +114,7 @@ public class SuperColdIronGolemSpawnController extends MobSpawnController {
     public void commonAttack(Mob mob) {
         Player player = Compute.getNearestPlayer(mob, 16);
         if (player != null) {
-            MonsterAttackEvent.causeCommonAttackToPlayer(mob, player);
+            MonsterAttackEvent.causeRangedAttackToPlayer(mob, player, 1);
             ParticleProvider.createIafLineParticle(mob.level(), mob, player, EnumParticles.DragonIce);
         }
     }

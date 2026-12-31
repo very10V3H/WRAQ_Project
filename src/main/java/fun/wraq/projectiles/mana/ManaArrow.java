@@ -116,10 +116,10 @@ public class ManaArrow extends AbstractArrow {
             Entity entity = result.getEntity();
             if (entity instanceof Player player1) {
                 if (mobBaseDamage >= 0) {
-                    Damage.causeManaDamageToPlayer(mob, player1, mobBaseDamage,
+                    Damage.causeManaDamageToPlayer(mob, player1, Damage.afterProjectileResistance(player1, mobBaseDamage),
                             mobManaPenetration, mobManaPenetration0);
                 } else {
-                    Damage.manaDamageToPlayer_RateApDamage(mob, player1, rate);
+                    Damage.manaDamageToPlayer_RateApDamage(mob, player1, Damage.afterProjectileResistance(player1, rate));
                 }
             }
         }

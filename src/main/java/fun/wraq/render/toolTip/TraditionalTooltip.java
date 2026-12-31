@@ -46,6 +46,9 @@ public class TraditionalTooltip implements ClientTooltipComponent {
     public static ResourceLocation defencePenetration = new ResourceLocation(Utils.MOD_ID, "textures/hud/breakdefence.png");
     public static ResourceLocation defencePenetration0 = new ResourceLocation(Utils.MOD_ID, "textures/hud/breakdefence0.png");
     public static ResourceLocation critRate = new ResourceLocation(Utils.MOD_ID, "textures/hud/critrate0.png");
+    public static ResourceLocation critResistance = new ResourceLocation(Utils.MOD_ID, "textures/hud/crit_resistance.png");
+    public static ResourceLocation projectileResistance = new ResourceLocation(Utils.MOD_ID, "textures/hud/projectile_resistance.png");
+    public static ResourceLocation critDamageDecrease = new ResourceLocation(Utils.MOD_ID, "textures/hud/crit_damage_decrease.png");
     public static ResourceLocation critDamage = new ResourceLocation(Utils.MOD_ID, "textures/hud/critdamage0.png");
     public static ResourceLocation healthSteal = new ResourceLocation(Utils.MOD_ID, "textures/hud/healsteal0.png");
     public static ResourceLocation manaCost = new ResourceLocation(Utils.MOD_ID, "textures/hud/manacost.png");

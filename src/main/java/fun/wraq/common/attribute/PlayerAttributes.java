@@ -375,11 +375,22 @@ public class PlayerAttributes {
         return critDamage;
     }
 
+    /** 直接从攻击方暴击几率中扣除，独立于暴击伤害减免。 */
+    public static double critResistance(Player player) {
+        return computeAllEquipSlotBaseAttributeValue(player, Utils.critResistance, false);
+    }
+
+    public static double projectileResistance(Player player) {
+        return Math.max(0, Math.min(1, computeAllEquipSlotBaseAttributeValue(player, Utils.projectileResistance, false)));
+    }
+
+    public static double critDamageDecrease(Player player) {
+        return computeAllEquipSlotBaseAttributeValue(player, Utils.critDamageDecrease, false);
+    }
+
+    // 寒铁套装原有的按比例减免，独立于装备基础属性的直接扣减。
     public static double decreasePlayerCritDamage(Player player) {
-        double rate = 0.0d;
-        rate += computeAllEquipSlotBaseAttributeValue(player, Utils.critDamageDecrease, false);
-        rate += ColdIronArmor.getPlayerCritDamageReductionRate(player);
-        return rate;
+        return ColdIronArmor.getPlayerCritDamageReductionRate(player);
     }
 
     public static double movementSpeedCommon(Player player) {
@@ -1513,6 +1524,9 @@ public class PlayerAttributes {
         public static final String DEFENCE = "defence";
         public static final String DEFENCE_PENETRATION0 = "defencePenetration0";
         public static final String CRIT_RATE = "critRate";
+        public static final String CRIT_RESISTANCE = "critResistance";
+        public static final String PROJECTILE_RESISTANCE = "projectileResistance";
+        public static final String CRIT_DAMAGE_DECREASE = "critDamageDecrease";
         public static final String CRIT_DAMAGE = "critDamage";
         public static final String MANA_DAMAGE = "manaDamage";
         public static final String MANA_DEFENCE = "manaDefence";
@@ -1530,7 +1544,7 @@ public class PlayerAttributes {
             if (attributeNames.isEmpty()) {
                 attributeNames.addAll(List.of(
                         ATTACK_DAMAGE, DEFENCE, DEFENCE_PENETRATION0,
-                        CRIT_RATE, CRIT_DAMAGE,
+                        CRIT_RATE, CRIT_RESISTANCE, CRIT_DAMAGE, CRIT_DAMAGE_DECREASE, PROJECTILE_RESISTANCE,
                         MANA_DAMAGE, MANA_DEFENCE, MANA_PENETRATION0,
                         MANA_RECOVER, MAX_MANA, RELEASE_SPEED, MOVEMENT_SPEED_COMMON,
                         MAX_HEALTH, HEALTH_RECOVER, EXP_UP
@@ -1546,6 +1560,9 @@ public class PlayerAttributes {
                 descriptionMap.put(DEFENCE, Te.s("护甲", ChatFormatting.GRAY));
                 descriptionMap.put(DEFENCE_PENETRATION0, Te.s("护甲穿透", ChatFormatting.GRAY));
                 descriptionMap.put(CRIT_RATE, Te.s("暴击几率", ChatFormatting.LIGHT_PURPLE));
+                descriptionMap.put(CRIT_RESISTANCE, Te.s("暴击抵抗", ChatFormatting.AQUA));
+                descriptionMap.put(PROJECTILE_RESISTANCE, Te.s("投射物抵抗", ChatFormatting.AQUA));
+                descriptionMap.put(CRIT_DAMAGE_DECREASE, Te.s("暴伤减免", ChatFormatting.AQUA));
                 descriptionMap.put(CRIT_DAMAGE, Te.s("暴击伤害", ChatFormatting.BLUE));
                 descriptionMap.put(MANA_DAMAGE, Te.s("魔法攻击", ChatFormatting.LIGHT_PURPLE));
                 descriptionMap.put(MANA_DEFENCE, Te.s("魔法抗性", ChatFormatting.BLUE));
@@ -1568,6 +1585,9 @@ public class PlayerAttributes {
                 attributeMap.put(AttributeNames.DEFENCE, Utils.defence);
                 attributeMap.put(AttributeNames.DEFENCE_PENETRATION0, Utils.defencePenetration0);
                 attributeMap.put(AttributeNames.CRIT_RATE, Utils.critRate);
+                attributeMap.put(AttributeNames.CRIT_RESISTANCE, Utils.critResistance);
+                attributeMap.put(AttributeNames.PROJECTILE_RESISTANCE, Utils.projectileResistance);
+                attributeMap.put(AttributeNames.CRIT_DAMAGE_DECREASE, Utils.critDamageDecrease);
                 attributeMap.put(AttributeNames.CRIT_DAMAGE, Utils.critDamage);
                 attributeMap.put(AttributeNames.MANA_DAMAGE, Utils.manaDamage);
                 attributeMap.put(AttributeNames.MANA_DEFENCE, Utils.manaDefence);

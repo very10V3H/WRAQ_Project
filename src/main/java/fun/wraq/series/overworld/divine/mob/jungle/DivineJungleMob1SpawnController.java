@@ -100,7 +100,7 @@ public class DivineJungleMob1SpawnController extends JungleMobSpawnController {
             if (player != null) {
                 DivineUtils.createDivineParticle(player.level(), mob.getEyePosition(),
                         player.position().add(0, 1, 0));
-                Damage.causeAttackDamageToPlayer(mob, player, 24000);
+                Damage.causeAttackDamageToPlayer(mob, player, Damage.afterProjectileResistance(player, 24000));
             }
         }
     }

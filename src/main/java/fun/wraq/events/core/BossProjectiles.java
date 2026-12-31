@@ -54,7 +54,7 @@ public final class BossProjectiles {
         var next = NEXT_HIT.computeIfAbsent(boss, ignored -> new HashMap<>());
         if (boss.tickCount >= next.getOrDefault(player.getUUID(), 0)) {
             next.put(player.getUUID(), boss.tickCount + HIT_INTERVAL);
-            MonsterAttackEvent.causeCommonAttackToPlayer(boss, player, crystal ? 0.5 : 0.4);
+            MonsterAttackEvent.causeRangedAttackToPlayer(boss, player, crystal ? 0.5 : 0.4);
         }
         return true;
     }

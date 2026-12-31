@@ -132,6 +132,14 @@ public class MonsterAttackEvent {
     }
 
     public static void causeCommonAttackToPlayer(Mob mob, Player player, double rate) {
+        causeCommonAttackToPlayer(mob, player, rate, false);
+    }
+
+    public static void causeRangedAttackToPlayer(Mob mob, Player player, double rate) {
+        causeCommonAttackToPlayer(mob, player, rate, true);
+    }
+
+    private static void causeCommonAttackToPlayer(Mob mob, Player player, double rate, boolean ranged) {
         // 精通/剑术：踏前斩冲刺期间免疫沿途敌人的近战伤害
         if (fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0
                 .isDashingNear(player, mob)) {
@@ -140,15 +148,15 @@ public class MonsterAttackEvent {
         player.setLastHurtByMob(mob);
         double defencePenetration = MobAttributes.defencePenetration(mob);
         double defencePenetration0 = MobAttributes.defencePenetration0(mob);
-        double critRate = MobAttributes.critRate(mob);
-        double critDamage = MobAttributes.critDamage(mob);
+        double critRate = Math.max(0, MobAttributes.critRate(mob) - PlayerAttributes.critResistance(player));
+        double critDamage = Math.max(0, MobAttributes.critDamage(mob) - PlayerAttributes.critDamageDecrease(player));
         double baseDamage = MobAttributes.attackDamage(mob) * rate;
         double exDamage = 0;
         double playerDefence = PlayerAttributes.defence(player);
         double CritDamageDecrease = PlayerAttributes.decreasePlayerCritDamage(player);
         double finalDamage = ((baseDamage + exDamage) * CritDamage(critRate, critDamage, CritDamageDecrease) *
                 Damage.defenceDamageDecreaseRate(playerDefence, defencePenetration, defencePenetration0));
-        mobAttack(mob, player, finalDamage);
+        mobAttack(mob, player, ranged ? Damage.afterProjectileResistance(player, finalDamage) : finalDamage);
     }
 
     @SubscribeEvent
@@ -157,7 +165,9 @@ public class MonsterAttackEvent {
             if (event.getEntity() instanceof Player player && event.getSource().getEntity() instanceof Mob monster
                     && player.invulnerableTime == 0) {
                 event.setCanceled(true);
-                causeCommonAttackToPlayer(monster, player);
+                boolean ranged = event.getSource().is(net.minecraft.tags.DamageTypeTags.IS_PROJECTILE)
+                        || event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile;
+                causeCommonAttackToPlayer(monster, player, 1, ranged);
             }
             if (event.getEntity() instanceof Civil civil && event.getSource().getEntity() instanceof Mob monster) {
                 event.setCanceled(true);

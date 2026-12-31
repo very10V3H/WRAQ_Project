@@ -65,7 +65,7 @@ public class DivineBalanceInstance extends NoTeamInstance {
             players.forEach(player -> {
                 DivineUtils.createDivineParticle(player.level(), boss.getEyePosition(),
                         player.position().add(0, 1, 0));
-                Damage.causeAttackDamageToPlayer(boss, player, 24000);
+                Damage.causeAttackDamageToPlayer(boss, player, Damage.afterProjectileResistance(player, 24000));
             });
         }
     }

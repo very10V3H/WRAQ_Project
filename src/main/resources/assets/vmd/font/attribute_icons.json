@@ -287,6 +287,27 @@
       "chars": [
         ""
       ]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/crit_resistance.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": ["\uE120"]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/projectile_resistance.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": ["\uE121"]
+    },
+    {
+      "type": "bitmap",
+      "file": "vmd:hud/crit_damage_decrease.png",
+      "ascent": 9,
+      "height": 12,
+      "chars": ["\uE122"]
     }
   ]
 }

@@ -95,7 +95,8 @@ public class DivineBunnyInstance extends NoTeamInstance {
         players.forEach(player -> {
             DivineUtils.createDivineParticle(player,
                     boss.getEyePosition(), player.getEyePosition().subtract(0, 1, 0));
-            Damage.causeManaDamageToPlayer(boss, player, player.getMaxHealth() * 0.2 * getDamageRate());
+            Damage.causeManaDamageToPlayer(boss, player,
+                    Damage.afterProjectileResistance(player, player.getMaxHealth() * 0.2 * getDamageRate()));
         });
     }
 

@@ -331,6 +331,22 @@ public class BasicAttributeDescription {
             event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(mutableComponent, TraditionalTooltip.critRate)));
         }
 
+        if (Utils.projectileResistance.containsKey(item)) {
+            index = newAttributeCommonDescriptionTemplate(index, TraditionalTooltip.projectileResistance, Utils.projectileResistance,
+                    null, "投射物抵抗", Style.EMPTY.applyFormat(ChatFormatting.AQUA), 1, true,
+                    itemStack, false, null, event.getTooltipElements());
+        }
+        if (Utils.critDamageDecrease.containsKey(item)) {
+            index = newAttributeCommonDescriptionTemplate(index, TraditionalTooltip.critDamageDecrease, Utils.critDamageDecrease,
+                    null, "暴伤减免", Style.EMPTY.applyFormat(ChatFormatting.AQUA), 1, true,
+                    itemStack, false, null, event.getTooltipElements());
+        }
+        if (Utils.critResistance.containsKey(item)) {
+            index = newAttributeCommonDescriptionTemplate(index, TraditionalTooltip.critResistance, Utils.critResistance,
+                    null, "暴击抵抗", Style.EMPTY.applyFormat(ChatFormatting.AQUA), 1, true,
+                    itemStack, false, null, event.getTooltipElements());
+        }
+
         index = descriptionXpLevelAttributeTemplate(index, TraditionalTooltip.critDamage, Utils.xpLevelCritDamage,
                 StringUtils.RandomAttributes.xpLevelCritDamage, "暴击伤害", Style.EMPTY.applyFormat(ChatFormatting.BLUE),
                 0, true, itemStack, event.getTooltipElements(), localPlayer, false, Style.EMPTY);
@@ -790,6 +806,12 @@ public class BasicAttributeDescription {
                 Style.EMPTY.applyFormat(ChatFormatting.BLUE), "%.0f%%", true, TraditionalTooltip.critDamage));
         put(System.identityHashCode(Utils.critRate), new ToolTipParameter("暴击几率",
                 Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE), "%.0f%%", true, TraditionalTooltip.critRate));
+        put(System.identityHashCode(Utils.projectileResistance), new ToolTipParameter("投射物抵抗",
+                Style.EMPTY.applyFormat(ChatFormatting.AQUA), "%.1f%%", true, TraditionalTooltip.projectileResistance));
+        put(System.identityHashCode(Utils.critDamageDecrease), new ToolTipParameter("暴伤减免",
+                Style.EMPTY.applyFormat(ChatFormatting.AQUA), "%.1f%%", true, TraditionalTooltip.critDamageDecrease));
+        put(System.identityHashCode(Utils.critResistance), new ToolTipParameter("暴击抵抗",
+                Style.EMPTY.applyFormat(ChatFormatting.AQUA), "%.1f%%", true, TraditionalTooltip.critResistance));
         put(System.identityHashCode(Utils.healingAmplification), new ToolTipParameter("治疗强度",
                 CustomStyle.styleOfLife, "%.0f%%", true, TraditionalTooltip.healthStrength));
         put(System.identityHashCode(Utils.manaHealthSteal), new ToolTipParameter("法术吸血",

@@ -16,8 +16,16 @@ public class NetherArmor extends WraqArmor implements ForgeItem {
 
     public NetherArmor(ModArmorMaterials material, Type type, Properties properties) {
         super(material, type, properties);
-        Utils.defence.put(this, 25d);
-        Utils.maxHealth.put(this, 300d);
+        Utils.defence.put(this, 40d);
+        Utils.manaDefence.put(this, 40d);
+        Utils.maxHealth.put(this, 500d);
+        if (type == Type.HELMET) {
+            Utils.critResistance.put(this, 0.15d);
+        } else if (type == Type.LEGGINGS) {
+            Utils.projectileResistance.put(this, 0.15d);
+        } else if (type == Type.CHESTPLATE) {
+            Utils.critDamageDecrease.put(this, 0.15d);
+        }
         Utils.levelRequire.put(this, 40);
     }
 

@@ -144,6 +144,21 @@ public class ComponentUtils {
                     .withStyle(ChatFormatting.BLUE);
         }
 
+        public static Component projectileResistance(String content) {
+            return AttributeIcons.line(AttributeIcons.PROJECTILE_RESISTANCE, " ", content, "投射物抵抗")
+                    .withStyle(ChatFormatting.AQUA);
+        }
+
+        public static Component critDamageDecrease(String content) {
+            return AttributeIcons.line(AttributeIcons.CRIT_DAMAGE_DECREASE, " ", content, "暴伤减免")
+                    .withStyle(ChatFormatting.AQUA);
+        }
+
+        public static Component critResistance(String content) {
+            return AttributeIcons.line(AttributeIcons.CRIT_RESISTANCE, " ", content, "暴击抵抗")
+                    .withStyle(ChatFormatting.AQUA);
+        }
+
         public static Component critRate(String content) {
             return AttributeIcons.line(AttributeIcons.CRITRATE, " ", content, "暴击几率")
                     .withStyle(ChatFormatting.LIGHT_PURPLE);

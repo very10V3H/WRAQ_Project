@@ -176,7 +176,7 @@ public class IceDragonSpawnController extends JungleMobSpawnController {
         ParticleProvider.createIafLineParticle(player.level(),
                 (int) pos.distanceTo(startPos) * 5, startPos, pos, EnumParticles.DragonIce);
         Compute.getNearPlayer(mob.level(), pos, 8).forEach(eachPlayer -> {
-            MonsterAttackEvent.causeCommonAttackToPlayer(mob, player, 10);
+            MonsterAttackEvent.causeRangedAttackToPlayer(mob, eachPlayer, 10);
         });
         PersistentRangeEffect.addEffect(player, pos, 8, new PersistentRangeEffectOperation() {
             @Override
@@ -207,7 +207,7 @@ public class IceDragonSpawnController extends JungleMobSpawnController {
                 return (int) (o1.distanceTo(mob) - o2.distanceTo(mob));
             }
         }).ifPresent(player -> {
-            MonsterAttackEvent.causeCommonAttackToPlayer(mob, player, 10);
+            MonsterAttackEvent.causeRangedAttackToPlayer(mob, player, 10);
             ParticleProvider.createIafLineParticle(player.level(), mob, player, EnumParticles.DragonIce);
             Compute.createIceParticle(player);
             SpecialEffectOnPlayer.addImprisonEffect(player, Tick.s(3));

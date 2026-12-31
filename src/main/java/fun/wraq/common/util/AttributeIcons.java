@@ -57,6 +57,9 @@ public final class AttributeIcons {
     public static final String ATTACK_DAMAGE_ENHANCE = "\uE11D";
     public static final String MANA_DAMAGE_ENHANCE = "\uE11E";
     public static final String DAMAGE_REDUCTION = "\uE11F";
+    public static final String CRIT_RESISTANCE = "\uE120";
+    public static final String PROJECTILE_RESISTANCE = "\uE121";
+    public static final String CRIT_DAMAGE_DECREASE = "\uE122";
 
     private AttributeIcons() {
     }

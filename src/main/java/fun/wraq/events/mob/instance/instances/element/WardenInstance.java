@@ -384,8 +384,9 @@ public class WardenInstance extends NoTeamInstance {
                         new HashSet<>(Compute.getNearEntity(player, Player.class, 3)
                                 .stream().map(e -> (Player) e).toList());
                 playerSet.forEach(eachPlayer -> {
-                    Damage.causeAttackDamageToPlayer(boss, player, 10000);
-                    Damage.causeManaDamageToPlayer(boss, player, 10000, 0.5, 100);
+                    double rangedDamage = Damage.afterProjectileResistance(player, 10000);
+                    Damage.causeAttackDamageToPlayer(boss, player, rangedDamage);
+                    Damage.causeManaDamageToPlayer(boss, player, rangedDamage, 0.5, 100);
                     if (Tick.get() % 100 == 0) {
                         player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 150));
                     }

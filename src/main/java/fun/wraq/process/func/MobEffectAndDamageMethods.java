@@ -52,12 +52,13 @@ public class MobEffectAndDamageMethods {
                 } // get players near judge particle
 
                 playerList.forEach(player -> {
+                    double rangedDamage = Damage.afterProjectileResistance(player, d.damage);
                     switch (d.damageType) {
-                        case 0 -> Damage.causeAttackDamageToPlayer(d.mob, player, d.damage);
+                        case 0 -> Damage.causeAttackDamageToPlayer(d.mob, player, rangedDamage);
 
-                        case 1 -> Damage.causeManaDamageToPlayer(d.mob, player, d.damage);
+                        case 1 -> Damage.causeManaDamageToPlayer(d.mob, player, rangedDamage);
 
-                        case 2 -> Damage.causeTrueDamageToPlayer(d.mob, player, d.damage);
+                        case 2 -> Damage.causeTrueDamageToPlayer(d.mob, player, rangedDamage);
 
                     }
                     BaseEffectProvide(d.mob, player);

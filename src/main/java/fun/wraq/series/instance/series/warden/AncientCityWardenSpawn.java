@@ -56,7 +56,7 @@ public class AncientCityWardenSpawn {
                 Compute.getNearEntity(warden, Player.class, 16)
                         .stream().map(e -> (Player) e)
                         .forEach(player -> {
-                            Damage.causeManaDamageToPlayer(warden, player, 3500, 0.6, 300);
+                            Damage.causeManaDamageToPlayer(warden, player, Damage.afterProjectileResistance(player, 3500), 0.6, 300);
                             player.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 100));
                             player.addEffect(new MobEffectInstance(MobEffects.DIG_SLOWDOWN, 100, 2));
                             ParticleProvider.createLineEffectParticle(warden.level(), (int) player.distanceTo(warden) * 5,

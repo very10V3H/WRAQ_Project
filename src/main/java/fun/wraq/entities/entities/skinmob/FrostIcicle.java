@@ -99,7 +99,7 @@ public final class FrostIcicle extends Entity {
         for (Player player : server.getEntitiesOfClass(Player.class, bounds,
                 p -> p.isAlive() && !p.isCreative() && !p.isSpectator())) {
             if (player.position().subtract(position).horizontalDistanceSqr() <= HIT_RADIUS * HIT_RADIUS) {
-                Damage.causeManaDamageToPlayer(caster, player, IMPACT_DAMAGE);
+                Damage.causeManaDamageToPlayer(caster, player, Damage.afterProjectileResistance(player, IMPACT_DAMAGE));
             }
         }
     }

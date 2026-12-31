@@ -165,8 +165,9 @@ public class MushroomInstance extends NoTeamInstance {
         players.forEach(player -> {
             ParticleProvider.createLineEffectParticle(level, (int) player.distanceTo(boss) * 5,
                     boss.getEyePosition(), player.getEyePosition(), style);
-            Damage.causeAttackDamageToPlayer(boss, player, commonAttackDamage);
-            Damage.causeManaDamageToPlayer(boss, player, commonAttackDamage, 0, 100);
+            double rangedDamage = Damage.afterProjectileResistance(player, commonAttackDamage);
+            Damage.causeAttackDamageToPlayer(boss, player, rangedDamage);
+            Damage.causeManaDamageToPlayer(boss, player, rangedDamage, 0, 100);
         });
     }
 

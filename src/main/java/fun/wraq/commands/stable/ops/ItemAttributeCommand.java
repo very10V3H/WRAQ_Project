@@ -328,6 +328,8 @@ public final class ItemAttributeCommand {
         addDouble(fields, "maxMana", Utils.maxMana);
         addDouble(fields, "manaHealthSteal", Utils.manaHealthSteal);
         addDouble(fields, "critDamageDecrease", Utils.critDamageDecrease);
+        addDouble(fields, "projectileResistance", Utils.projectileResistance);
+        addDouble(fields, "critResistance", Utils.critResistance);
         addDouble(fields, "luckyUp", Utils.luckyUp);
         addDouble(fields, "toughness", Utils.toughness);
         addDouble(fields, "percentHealthRecover", Utils.percentHealthRecover);

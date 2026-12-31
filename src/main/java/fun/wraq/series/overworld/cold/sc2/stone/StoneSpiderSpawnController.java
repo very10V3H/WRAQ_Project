@@ -148,7 +148,7 @@ public class StoneSpiderSpawnController extends MobSpawnController {
     public void commonAttack(Mob mob) {
         Player player = Compute.getNearestPlayer(mob, 24);
         if (player != null) {
-            MonsterAttackEvent.causeCommonAttackToPlayer(mob, player);
+            MonsterAttackEvent.causeRangedAttackToPlayer(mob, player, 1);
             ParticleProvider.createLineEffectParticle(mob.level(), mob, player, CustomStyle.styleOfStone);
         }
     }

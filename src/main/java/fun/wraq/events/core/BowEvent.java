@@ -67,7 +67,7 @@ public class BowEvent {
                 && snowball.getOwner() instanceof SnowGolem snowGolem
                 && MobSpawn.getMobOriginName(snowGolem).equals(SuperColdSnowGolemSpawnController.mobName)
                 && !list.isEmpty() && list.get(0) instanceof Player player) {
-            MonsterAttackEvent.causeCommonAttackToPlayer(snowGolem, player);
+            MonsterAttackEvent.causeRangedAttackToPlayer(snowGolem, player, 1);
         }
         if (!list.isEmpty() && (list.get(0) instanceof ArmorStand || list.get(0) instanceof Allay)) {
             Entity hitEntity = list.get(0);

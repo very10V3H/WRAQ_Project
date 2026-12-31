@@ -548,6 +548,10 @@ public class Damage {
         }
     }
 
+    public static double afterProjectileResistance(Player player, double amount) {
+        return amount * (1 - PlayerAttributes.projectileResistance(player));
+    }
+
     public static void causeAttackDamageToPlayer(Mob mob, Player player, double Damage) {
         // 踏前斩冲刺期间免疫沿途敌人的近战/攻击伤害
         if (fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0
