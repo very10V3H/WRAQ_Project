@@ -895,15 +895,6 @@ public class ModItems {
             () -> new NetherArmor(ModArmorMaterials.NetherAll, ArmorItem.Type.BOOTS,
                     new Item.Properties().rarity(CustomStyle.NetherItalic)));
 
-    public static final RegistryObject<Item> NETHER_MANA_HELMET = ITEMS.register("nether_mana_helmet",
-            () -> new NetherManaArmor(ModArmorMaterials.NetherMana, ArmorItem.Type.HELMET, new Item.Properties().rarity(CustomStyle.NetherItalic)));
-    public static final RegistryObject<Item> NETHER_MANA_CHEST = ITEMS.register("nether_mana_chest",
-            () -> new NetherManaArmor(ModArmorMaterials.NetherMana, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(CustomStyle.NetherItalic)));
-    public static final RegistryObject<Item> NETHER_MANA_LEGGINGS = ITEMS.register("nether_mana_leggings",
-            () -> new NetherManaArmor(ModArmorMaterials.NetherMana, ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(CustomStyle.NetherItalic)));
-    public static final RegistryObject<Item> NETHER_MANA_BOOTS = ITEMS.register("nether_mana_boots",
-            () -> new NetherManaArmor(ModArmorMaterials.NetherMana, ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.NetherItalic)));
-
     public static final RegistryObject<Item> SKY_CHEST = ITEMS.register("skyarmorchest",
             () -> new SkyArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.CHESTPLATE,
                     new Item.Properties().rarity(CustomStyle.SkyBold)));
@@ -911,14 +902,6 @@ public class ModItems {
             () -> new SkyArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.BOOTS,
                     new Item.Properties().rarity(CustomStyle.SkyBold)));
 
-    public static final RegistryObject<Item> SNOW_HELMET = ITEMS.register("snowarmorhelmet",
-            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.HELMET));
-    public static final RegistryObject<Item> SNOW_CHEST = ITEMS.register("snowarmorchest",
-            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.CHESTPLATE));
-    public static final RegistryObject<Item> SNOW_LEGGINGS = ITEMS.register("snowarmorleggings",
-            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.LEGGINGS));
-    public static final RegistryObject<Item> SNOW_BOOTS = ITEMS.register("snowarmorboots",
-            () -> new SnowArmor(ModArmorMaterials.SkyMaterial, ArmorItem.Type.BOOTS));
 
     public static final RegistryObject<Item> RAILWAY_PILLAR_SET_TOOL = ITEMS.register("railway_pillar_set_tool",
             () -> new RailwayPillarSetTool(new Item.Properties().rarity(Rarity.EPIC)));
@@ -1172,14 +1155,8 @@ public class ModItems {
     public static final RegistryObject<Item> EARTH_BOOK = ITEMS.register("earth_book",
             () -> new EarthBook(new Item.Properties().rarity(CustomStyle.JacarandaItalic)));
 
-    public static final RegistryObject<Item> ICE_HELMET = ITEMS.register("ice_armor_helmet",
-            () -> new IceArmor(ModArmorMaterials.ArmorIce, ArmorItem.Type.HELMET, new Item.Properties().rarity(CustomStyle.IceItalic)));
     public static final RegistryObject<Item> ICE_CHEST = ITEMS.register("ice_armor_chest",
             () -> new IceArmor(ModArmorMaterials.ArmorIce, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(CustomStyle.IceItalic)));
-    public static final RegistryObject<Item> ICE_LEGGINGS = ITEMS.register("ice_armor_leggings",
-            () -> new IceArmor(ModArmorMaterials.ArmorIce, ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(CustomStyle.IceItalic)));
-    public static final RegistryObject<Item> ICE_BOOTS = ITEMS.register("ice_armor_boots",
-            () -> new IceArmor(ModArmorMaterials.ArmorIce, ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.IceItalic)));
 
     public static final RegistryObject<Item> GOLDEN_SHIELD = ITEMS.register("golden_shield",
             () -> new GoldenAttackOffhand(new Item.Properties().rarity(CustomStyle.GoldItalic).stacksTo(1),

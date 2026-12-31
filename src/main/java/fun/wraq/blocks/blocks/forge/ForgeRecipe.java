@@ -124,30 +124,6 @@ public class ForgeRecipe {
             add(new ItemStack(ModItems.GOLD_COIN.get(), 5));
         }});
 
-        recipes.put(ModItems.SNOW_HELMET.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SNOW_RUNE.get(), 3));
-            add(new ItemStack(ModItems.ICE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.DIAMOND, 4));
-        }});
-
-        recipes.put(ModItems.SNOW_CHEST.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SNOW_RUNE.get(), 3));
-            add(new ItemStack(ModItems.ICE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.DIAMOND, 4));
-        }});
-
-        recipes.put(ModItems.SNOW_LEGGINGS.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SNOW_RUNE.get(), 3));
-            add(new ItemStack(ModItems.ICE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.DIAMOND, 4));
-        }});
-
-        recipes.put(ModItems.SNOW_BOOTS.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.SNOW_RUNE.get(), 3));
-            add(new ItemStack(ModItems.ICE_ELEMENT_PIECE_0.get(), 14));
-            add(new ItemStack(Items.DIAMOND, 4));
-        }});
-
         recipes.put(ModItems.SNOW_SWORD_0.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.SNOW_RUNE.get(), 3));
             add(new ItemStack(ModItems.ICE_ELEMENT_PIECE_0.get(), 14));

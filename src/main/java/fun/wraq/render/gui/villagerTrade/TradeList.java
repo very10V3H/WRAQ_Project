@@ -200,10 +200,6 @@ public class TradeList {
                 ModItems.SNOW_RUNE.get().getDefaultInstance(),
                 ModItems.SNOW_SWORD_0.get().getDefaultInstance(),
                 ModItems.SNOW_POWER.get().getDefaultInstance(),
-                ModItems.SNOW_HELMET.get().getDefaultInstance(),
-                ModItems.SNOW_CHEST.get().getDefaultInstance(),
-                ModItems.SNOW_LEGGINGS.get().getDefaultInstance(),
-                ModItems.SNOW_BOOTS.get().getDefaultInstance(),
                 GemItems.SNOW_GEM.get().getDefaultInstance(),
         };
         List<ItemStack> contentList = new ArrayList<>();

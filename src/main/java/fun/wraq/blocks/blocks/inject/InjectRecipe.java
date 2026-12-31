@@ -455,14 +455,8 @@ public class InjectRecipe {
         injectingRecipeMap.put(CitadelItems.CITADEL_CURIO_2.get(),
                 new InjectingRecipe(CitadelItems.CITADEL_EQUIP_ENHANCER.get(), 4, CitadelItems.CITADEL_CURIO_3.get()));
 
-        injectingRecipeMap.put(ModItems.ICE_HELMET.get(),
-                new InjectingRecipe(CitadelItems.CITADEL_EQUIP_ENHANCER.get(), 8, CitadelItems.CITADEL_HELMET.get()));
         injectingRecipeMap.put(ModItems.ICE_CHEST.get(),
                 new InjectingRecipe(CitadelItems.CITADEL_EQUIP_ENHANCER.get(), 8, CitadelItems.CITADEL_CHEST.get()));
-        injectingRecipeMap.put(ModItems.ICE_LEGGINGS.get(),
-                new InjectingRecipe(CitadelItems.CITADEL_EQUIP_ENHANCER.get(), 8, CitadelItems.CITADEL_LEGGINGS.get()));
-        injectingRecipeMap.put(ModItems.ICE_BOOTS.get(),
-                new InjectingRecipe(CitadelItems.CITADEL_EQUIP_ENHANCER.get(), 8, CitadelItems.CITADEL_BOOTS.get()));
 
         injectingRecipeMap.put(CitadelItems.CITADEL_PIECE.get(),
                 new InjectingRecipe(16, ModItems.COMPLETE_GEM.get(), 1, CitadelItems.CITADEL_EQUIP_ENHANCER.get()));

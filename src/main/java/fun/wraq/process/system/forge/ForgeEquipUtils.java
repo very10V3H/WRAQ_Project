@@ -152,15 +152,10 @@ public class ForgeEquipUtils {
 
         List<Item> snow = List.of(
                 ModItems.SNOW_SWORD_0.get(),
-                ModItems.SNOW_HELMET.get(),
-                ModItems.SNOW_CHEST.get(),
-                ModItems.SNOW_LEGGINGS.get(),
-                ModItems.SNOW_BOOTS.get(),
                 ModItems.ICE_SWORD.get(),
                 ModItems.ICE_BOW.get(),
                 ModItems.ICE_SCEPTRE.get(),
-                ModItems.ICE_HELMET.get(), ModItems.ICE_CHEST.get(),
-                ModItems.ICE_LEGGINGS.get(), ModItems.ICE_BOOTS.get()
+                ModItems.ICE_CHEST.get()
         );
         zoneForgeItemListMap.put(SNOW_VILLAGE, new ArrayList<>() {{
             snow.forEach(item -> add(item.getDefaultInstance()));

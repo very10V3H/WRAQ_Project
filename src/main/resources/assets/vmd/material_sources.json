@@ -1045,16 +1045,7 @@
   "vmd:husk_new_rune": [
     "击杀「脆弱的岩灵」概率掉落"
   ],
-  "vmd:ice_armor_boots": [
-    "在锻造台锻造获得"
-  ],
   "vmd:ice_armor_chest": [
-    "在锻造台锻造获得"
-  ],
-  "vmd:ice_armor_helmet": [
-    "在锻造台锻造获得"
-  ],
-  "vmd:ice_armor_leggings": [
     "在锻造台锻造获得"
   ],
   "vmd:ice_belt": [
@@ -2304,22 +2295,6 @@
   ],
   "vmd:snow_shield": [
     "在「玉山系列打造」处获取"
-  ],
-  "vmd:snowarmorboots": [
-    "在「玉山系列打造」处获取",
-    "在锻造台锻造获得"
-  ],
-  "vmd:snowarmorchest": [
-    "在「玉山系列打造」处获取",
-    "在锻造台锻造获得"
-  ],
-  "vmd:snowarmorhelmet": [
-    "在「玉山系列打造」处获取",
-    "在锻造台锻造获得"
-  ],
-  "vmd:snowarmorleggings": [
-    "在「玉山系列打造」处获取",
-    "在锻造台锻造获得"
   ],
   "vmd:snowrecallbook": [
     "在「终界技艺师」处获取"
