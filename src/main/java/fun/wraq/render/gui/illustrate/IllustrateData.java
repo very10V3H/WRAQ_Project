@@ -45,7 +45,6 @@ public final class IllustrateData {
     /** 部位名不规则、无法从名称推断套装名时的固定名称，key 为去掉部位后的注册名前缀。 */
     private static final Map<String, String> ARMOR_SET_NAME_OVERRIDES = Map.of(
             "netherarmor", "下界套装",
-            "nether_mana_", "混沌下界套装",
             "ilarmor", "激化唤雷套装"
     );
     /** 套装图标优先使用胸甲。 */

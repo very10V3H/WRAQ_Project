@@ -208,10 +208,6 @@ public class ForgeEquipUtils {
                 ModItems.NETHER_CHEST.get(),
                 ModItems.NETHER_LEGGINGS.get(),
                 ModItems.NETHER_BOOTS.get(),
-                ModItems.NETHER_MANA_HELMET.get(),
-                ModItems.NETHER_MANA_CHEST.get(),
-                ModItems.NETHER_MANA_LEGGINGS.get(),
-                ModItems.NETHER_MANA_BOOTS.get(),
                 ModItems.PIGLIN_HELMET_0.get())) {
             nether.add(item.getDefaultInstance());
         }

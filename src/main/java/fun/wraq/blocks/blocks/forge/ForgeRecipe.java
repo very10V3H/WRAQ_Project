@@ -16,10 +16,10 @@ public class ForgeRecipe {
 
     public static List<ItemStack> netherArmor(net.minecraft.world.item.ArmorItem.Type type) {
         Item material = switch (type) {
-            case HELMET -> ModItems.WITHER_SKELETON_SOUL.get();
-            case CHESTPLATE -> ModItems.NETHER_SKELETON_SOUL.get();
-            case LEGGINGS -> ModItems.MAGMA_SOUL.get();
-            case BOOTS -> ModItems.PIGLIN_SOUL.get();
+            case HELMET -> ModItems.PIGLIN_SOUL.get();
+            case CHESTPLATE -> ModItems.WITHER_SKELETON_SOUL.get();
+            case LEGGINGS -> ModItems.NETHER_SKELETON_SOUL.get();
+            case BOOTS -> ModItems.MAGMA_SOUL.get();
         };
         return List.of(new ItemStack(ModItems.RUBY.get(), 30), new ItemStack(material, 30),
                 new ItemStack(ModItems.GOLD_COIN.get(), 10));

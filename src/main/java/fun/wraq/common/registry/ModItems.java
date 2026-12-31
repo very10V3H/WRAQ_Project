@@ -109,7 +109,6 @@ import fun.wraq.series.nether.equip.attack.bow.WitherBow;
 import fun.wraq.series.nether.equip.attack.sword.*;
 import fun.wraq.series.nether.equip.common.PiglinHelmet;
 import fun.wraq.series.nether.equip.mana.MagmaSceptre;
-import fun.wraq.series.nether.equip.mana.NetherManaArmor;
 import fun.wraq.series.nether.equip.mana.NetherSceptre;
 import fun.wraq.series.nether.equip.mana.WitherBook;
 import fun.wraq.series.nether.material.NetherMagmaPower;
