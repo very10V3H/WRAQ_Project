@@ -1,8 +1,8 @@
 # VMD Mob Attributes — aligned to balance_framework.md v2 (2026-05-11)
 # Formula: mobHP = weaponBaseATK * 76; mobDEF = 2 + 0.4 * level
 #   Boss: HP×15, ATK/HP hand-tuned per instance; DEF kept as-designed
-# Columns: type,className,mobName,chapter,averageLevel,attackDamage,defence,manaDefence,critRate,critDamage,defencePenetration,defencePenetration0,healthSteal,maxHealth,movementSpeed,playerScaling
-type,className,mobName,chapter,averageLevel,attackDamage,defence,manaDefence,critRate,critDamage,defencePenetration,defencePenetration0,healthSteal,maxHealth,movementSpeed,playerScaling
+# Columns: type,className,mobName,chapter,averageLevel,attackDamage,defence,manaDefence,critRate,critDamage,defencePenetration,defencePenetration0,healthSteal,maxHealth,movementSpeed,playerScaling,healthRecover,percentHealthRecover
+type,className,mobName,chapter,averageLevel,attackDamage,defence,manaDefence,critRate,critDamage,defencePenetration,defencePenetration0,healthSteal,maxHealth,movementSpeed,playerScaling,healthRecover,percentHealthRecover
 NORMAL,PlainZombieSpawnController,平原僵尸,chapter1,4,20,4,4,0.2,1,0,0,0,1280,0.2,
 NORMAL,ForestZombieSpawnController,森林僵尸,chapter1,12,60,7,7,0.2,1,0,0,0,1746,0.2,
 NORMAL,LakeDrownSpawnController,河流故灵,chapter1,18,80,9,9,0.2,1,0,0,0,2202,0.2,
@@ -59,7 +59,7 @@ NORMAL,MoontainMinerSpawnController,望山矿工,moontain,230,3500,94,94,0.4,3,0
 NORMAL,MoontainChickenSpawnController,望山翎凤,moontain,210,0,86,86,0.4,3,0.3,65,25,93023,0.1,
 NORMAL,BunkerGhastSpawnController,熔魂,jungle,270,7500,110,110,0.4,3,0.6,500,25,176557,0.6,
 BOSS,PlainInstance,普莱尼,chapter1,,400,40,40,0.2,1,0,0,0,10000,0.2,10000*(1+0.75*(max(1,players)-1))
-BOSS,IceInstance,冰霜骑士,chapter2,,1250,90,90,0.35,3,0.2,30,0,400000,0.35,400000*(1+0.75*(max(1,players)-1))
+BOSS,IceInstance,冰霜骑士,chapter2,,1250,90,90,0.35,3,0.2,30,0,400000,0.35,"400000*(1+0.75*(max(1,players)-1))",100,0
 BOSS,NetherInstance,燃魂,chapter3_nether,,400,55,55,0.35,3,0.2,20,0,125000,0.3,125000*(1+0.75*(max(1,players)-1))
 BOSS,CitadelGuardianInstance,影珀守卫,chapter4_end,,5000,480,480,0.4,3,0.6,225,25,15000000,0.35,15000000*(1+0.75*(max(1,players)-1))
 BOSS,SakuraBossInstance,突见忍,chapter5,,1500,110,110,0.4,3,0.25,50,0,1000000,0.35,1000000*(1+0.75*(max(1,players)-1))

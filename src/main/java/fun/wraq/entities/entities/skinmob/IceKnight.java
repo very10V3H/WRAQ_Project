@@ -34,7 +34,7 @@ public final class IceKnight extends VmdSkinMonster {
 
     public static MobAttributes bossAttributes(int participants) {
         double maxHealth = 25000 * (1 + 0.75 * (Math.max(1, participants) - 1));
-        return new MobAttributes(700, 100, 100, 0, 0, 0.3, 50, 0, maxHealth, 0.3);
+        return new MobAttributes(700, 100, 100, 0, 0, 0.3, 50, 0, maxHealth, 0.3, 100, 0);
     }
 
     @Override
