@@ -78,6 +78,7 @@ import fun.wraq.series.instance.series.moon.Equip.MoonShield;
 import fun.wraq.series.newrunes.chapter1.ForestNewRune;
 import fun.wraq.series.newrunes.chapter1.PlainNewRune;
 import fun.wraq.series.newrunes.chapter2.SkyNewRune;
+import fun.wraq.series.overworld.chapter2.sky.Armor.SkyArmor;
 import fun.wraq.series.overworld.chapter1.forest.ForestArmor;
 import fun.wraq.series.overworld.chapter1.plain.PlainArmor;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
@@ -1474,12 +1475,19 @@ public class PlayerAttributes {
     public static double computeAllEquipSlotBaseAttributeValue(Player player, Map<Item, Double> attributeMap,
                                                                 boolean computeForge) {
         double totalValue = 0;
+        boolean checkSkyHeart = attributeMap == Utils.adaptivePower || attributeMap == Utils.movementSpeedCommon
+                || attributeMap == Utils.defence || attributeMap == Utils.manaDefence;
         for (ItemStack equip : getAllEquipSlotItems(player)) {
             // 校验是否过期
             if (!ExpiredSystem.checkValid(equip)) {
                 continue;
             }
             Item item = equip.getItem();
+            if (checkSkyHeart && item == ModItems.SKY_CHEST.get()
+                    && player.experienceLevel >= Utils.levelRequire.getOrDefault(item, 0)) {
+                totalValue += SkyArmor.passive(player, equip, attributeMap);
+                checkSkyHeart = false;
+            }
             double traditionalValue = ForgeEquipUtils
                     .getTraditionalEquipBaseValue(equip, attributeMap, player, computeForge);
             if ((attributeMap.containsKey(item) || traditionalValue != 0)

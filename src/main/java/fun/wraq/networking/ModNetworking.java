@@ -111,6 +111,7 @@ import fun.wraq.process.system.teamInstance.networking.NewTeamInstancePrepareInf
 import fun.wraq.process.system.tower.TowerChallengeC2SPacket;
 import fun.wraq.process.system.tower.TowerStatusS2CPacket;
 import fun.wraq.process.system.tp.networking.WaypointTeleportS2CPacket;
+import fun.wraq.series.overworld.chapter2.sky.Armor.SkyJump;
 import fun.wraq.process.system.vp.networking.VpStoreBuyC2SPacket;
 import fun.wraq.process.system.vp.networking.VpValueS2CPacket;
 import fun.wraq.process.system.wayPoints.networking.ClientWayPointS2CPacket;
@@ -1685,6 +1686,10 @@ public class ModNetworking {
                 .decoder(SkillVisualS2CPacket::new).encoder(SkillVisualS2CPacket::write)
                 .consumerMainThread(SkillVisualS2CPacket::handle).add();
         V2_PACKAGE_CLASS.add(SkillVisualS2CPacket.class);
+        netV2.messageBuilder(SkyJump.Request.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(SkyJump.Request::new).encoder(SkyJump.Request::write)
+                .consumerMainThread(SkyJump.Request::handle).add();
+        V2_PACKAGE_CLASS.add(SkyJump.Request.class);
     }
 
     @SuppressWarnings("unchecked")

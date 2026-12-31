@@ -177,6 +177,7 @@ public class BasicAttributeDescription {
                 String value = (adaptivePower > 0 ? "+" : "") + getDecimal(adaptivePower, 1);
                 MutableComponent component = Component.literal(" 适应之力 ").withStyle(style)
                         .append(Component.literal(value).withStyle(style));
+                component.append(EquipmentAmplifier.suffix(itemStack, Utils.adaptivePower, Source.BASE, adaptivePower, false));
                 handleForge(data, adaptivePower, Utils.adaptivePower, component);
                 index++;
                 event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(component,

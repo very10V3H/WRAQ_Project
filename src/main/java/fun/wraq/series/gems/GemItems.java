@@ -140,16 +140,11 @@ public class GemItems {
     public static final RegistryObject<Item> OBSI_MANA_GEM_O = ITEMS.register("obsi_mana_gem_o",
             () -> new WraqGem.WraqGemO((WraqGem) OBSI_MANA_GEM.get(), 2));
 
-    public static final RegistryObject<Item> SKY_GEM = ITEMS.register("sky_gem",
-            () -> new WraqGem(new Item.Properties().rarity(CustomStyle.SkyBold), new ArrayList<>() {{
-                add(new WraqGem.AttributeMapValue(Utils.percentAttackDamageEnhance, 0.01));
-                add(new WraqGem.AttributeMapValue(Utils.movementSpeedCommon, 0.03));
-            }}, CustomStyle.styleOfSky, Component.literal("天空意志的具象，凝聚于此石。").withStyle(CustomStyle.styleOfSky),
-                    ComponentUtils.getSuffixOfChapterII()));
+    public static final RegistryObject<Item> SKY_GEM = ITEMS.register("sky_gem", SkyHeart.Gem::new);
     public static final RegistryObject<Item> SKY_GEM_D = ITEMS.register("sky_gem_d",
-            () -> new WraqGem.WraqGemD((WraqGem) SKY_GEM.get()));
+            () -> new SkyHeart.Infused((WraqGem) SKY_GEM.get()));
     public static final RegistryObject<Item> SKY_GEM_O = ITEMS.register("sky_gem_o",
-            () -> new WraqGem.WraqGemO((WraqGem) SKY_GEM.get(), 2));
+            () -> new SkyHeart.Ore((WraqGem) SKY_GEM.get()));
 
     //* 3 *//
 
