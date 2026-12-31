@@ -9,6 +9,9 @@ import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.networking.ModNetworking;
+import fun.wraq.process.func.damage.Damage;
+import fun.wraq.series.overworld.chapter7.star.StarBottle;
+import fun.wraq.process.system.tp.networking.MapArrivalS2CPacket;
 import fun.wraq.process.func.guide.Guide;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
 import fun.wraq.process.system.tp.networking.WaypointTeleportS2CPacket;
@@ -114,6 +117,15 @@ public class WaypointTeleportHandler {
     public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
         if (event.phase != net.minecraftforge.event.TickEvent.Phase.END) return;
 
+        // A new hit can occur before the pre-teleport combat flag ever turns false.
+        carriedCombat.entrySet().removeIf(entry -> {
+            ServerPlayer player = entry.getKey();
+            if (player.isRemoved() || !Damage.playerIsInBattle(player)) return true;
+            if (Objects.equals(entry.getValue(), StarBottle.playerLastBattleTick.get(player))) return false;
+            ModNetworking.sendToClient(new MapArrivalS2CPacket(false, false, true), player);
+            return true;
+        });
+
         Iterator<Map.Entry<String, PendingTeleport>> it = pendingTeleports.entrySet().iterator();
         while (it.hasNext()) {
             Map.Entry<String, PendingTeleport> entry = it.next();
@@ -126,8 +138,7 @@ public class WaypointTeleportHandler {
                 ServerPlayer player = Tick.server.getPlayerList().getPlayerByName(pName);
                 if (player != null && player.isAlive()) {
                     Vec3 target = pending.pos();
-                    player.teleportTo(player.server.getLevel(Level.OVERWORLD),
-                            target.x, target.y, target.z, player.getYRot(), player.getXRot());
+                    teleportToWaypoint(player, target, pending.name());
                     // 冷却结束后补传：同样计入主线「使用世界地图传送」
                     MainQuestHelper.recordMapTeleport(player, pending.name());
                     Compute.sendFormatMSG(player,
@@ -435,8 +446,7 @@ public class WaypointTeleportHandler {
         }
 
         // 执行传送（始终使用注册点坐标，而不是点击的 x/y/z）
-        player.teleportTo(player.server.getLevel(Level.OVERWORLD),
-                destination.x, destination.y, destination.z, player.getYRot(), player.getXRot());
+        teleportToWaypoint(player, destination, matchedName);
         // 主线：使用世界地图传送（独立任务）
         MainQuestHelper.recordMapTeleport(player, matchedName);
 
@@ -500,8 +510,7 @@ public class WaypointTeleportHandler {
                 return 0;
             }
 
-            player.teleportTo(player.server.getLevel(Level.OVERWORLD),
-                    destination.x, destination.y, destination.z, player.getYRot(), player.getXRot());
+            teleportToWaypoint(player, destination, matchedName);
             MainQuestHelper.recordMapTeleport(player, matchedName);
             Compute.sendFormatMSG(player,
                     Component.literal("传送").withStyle(CustomStyle.styleOfEnd),
@@ -539,6 +548,47 @@ public class WaypointTeleportHandler {
         return nearest;
     }
 
+    private static final Map<ServerPlayer, Integer> carriedCombat = new WeakHashMap<>();
+
+    private static void notifyArrival(ServerPlayer player, MapArrivalS2CPacket arrival) {
+        if (arrival.wasFighting()) carriedCombat.put(player, StarBottle.playerLastBattleTick.get(player));
+        else carriedCombat.remove(player);
+        ModNetworking.sendToClient(arrival, player);
+    }
+
+    private static String regionOf(String waypoint) {
+        return switch (waypoint) {
+            case "潮汐城中央广场", "潮汐城东北门" -> "潮汐城";
+            case "雨林村轻轨站" -> "雨林村";
+            default -> waypoint;
+        };
+    }
+
+    private static MapArrivalS2CPacket arrivalInfo(ServerPlayer player, String destination) {
+        // Use the nearest local waypoint, not the music genre shared by different villages.
+        double nearest = 150 * 150;
+        String origin = "";
+        if (player.level().dimension().equals(Level.OVERWORLD)) {
+            for (var entry : ALLOWED_WAYPOINTS.entrySet()) {
+                double distance = player.position().distanceToSqr(entry.getValue().pos());
+                if (distance < nearest) {
+                    nearest = distance;
+                    origin = regionOf(entry.getKey());
+                }
+            }
+        }
+        return new MapArrivalS2CPacket(!origin.equals(regionOf(destination)), Damage.playerIsInBattle(player), false);
+    }
+
+    private static void teleportToWaypoint(ServerPlayer player, Vec3 target, String name) {
+        var arrival = arrivalInfo(player, name);
+        player.teleportTo(player.server.getLevel(Level.OVERWORLD),
+                target.x, target.y, target.z, player.getYRot(), player.getXRot());
+        if (player.level().dimension().equals(Level.OVERWORLD) && player.position().distanceToSqr(target) < 1) {
+            notifyArrival(player, arrival);
+        }
+    }
+
     /** 按坐标精确匹配锚点名（仅创造模式记录主线进度使用）；不在白名单内返回 null。 */
     private static String matchWaypointName(Vec3 target) {
         for (Map.Entry<String, WaypointInfo> entry : ALLOWED_WAYPOINTS.entrySet()) {
@@ -562,6 +612,13 @@ public class WaypointTeleportHandler {
                 Double.parseDouble(matcher.group(3)));
         String matchedName = matchWaypointName(target);
         if (matchedName != null) {
+            var arrival = arrivalInfo(player, matchedName);
+            // Vanilla executes the creative command after this event.
+            player.server.tell(new net.minecraft.server.TickTask(player.server.getTickCount(), () -> {
+                if (!player.isRemoved() && player.position().distanceToSqr(target) < 1) {
+                    notifyArrival(player, arrival);
+                }
+            }));
             MainQuestHelper.recordMapTeleport(player, matchedName);
         }
     }

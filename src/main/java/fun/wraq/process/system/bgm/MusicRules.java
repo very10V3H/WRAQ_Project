@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
 
-record MusicRules(int loginMs, int battleMs, int peaceMs, int enterMs, int leaveMs, int excludeRecent,
+record MusicRules(int loginMs, int battleMs, int peaceMs, int arrivalMs, int enterMs, int leaveMs, int excludeRecent,
                   Map<String, int[]> gapsSeconds, Map<String, Integer> fadeMs, Map<String, Integer> weights,
                   Map<String, int[]> hours, List<String> milestones, List<Zone> zones) {
     record Zone(String scene, int x, int z, int radius) {}

@@ -25,7 +25,8 @@ public final class InventoryMusic {
     private static final List<MusicLibrary.Track> TRACKS = MusicLibrary.load();
     private static final Path SETTINGS = FMLPaths.CONFIGDIR.get().resolve("vmd-music.properties");
     private static int index;
-    private static int volume = 80;
+    private static final int DEFAULT_VOLUME = 50;
+    private static int volume = DEFAULT_VOLUME;
     private static boolean enabled = true;
     private static boolean paused;
     private static boolean resumeRequested;
@@ -42,7 +43,7 @@ public final class InventoryMusic {
                 p.load(in);
                 enabled = Boolean.parseBoolean(p.getProperty("enabled", "true"));
                 mode = Math.floorMod(Integer.parseInt(p.getProperty("mode", "0")), 4);
-                volume = Math.max(0, Math.min(100, Integer.parseInt(p.getProperty("volume", "80"))));
+                volume = Math.max(0, Math.min(100, Integer.parseInt(p.getProperty("volume", Integer.toString(DEFAULT_VOLUME)))));
             } catch (IOException | IllegalArgumentException e) {
                 LogUtils.getLogger().warn("Cannot read music settings", e);
             }
@@ -189,6 +190,7 @@ public final class InventoryMusic {
     static void toggle() {
         if (!enabled) toggleEnabled();
         if (sound == null) {
+            paused = false;
             if (mode == 0 && RULES != null && scene != null) {
                 login = false;
                 nextSong = clock;
@@ -264,9 +266,32 @@ public final class InventoryMusic {
         return RULES.choose(TRACKS, recent, weights, InventoryMusic::available);
     }
 
+    public static void onCombatAfterArrival() {
+        if (scene != null && RULES != null && enabled && mode == 0) {
+            scene.resumeCombat(clock);
+            nextSample = clock;
+        }
+    }
+
+    public static void onMapArrival(boolean changedRegion, boolean wasFighting) {
+        if (mode != 0 || !enabled || RULES == null || scene == null) return;
+        boolean active = fun.wraq.common.util.ClientUtils.isInBattle;
+        if (!changedRegion && !wasFighting && !active && !scene.battle && !fighting) return;
+        boolean keepPaused = paused;
+        retire(0);
+        paused = keepPaused;
+        login = manual = milestone = fighting = false;
+        resumeIndex = -1;
+        lastArea = "";
+        scene.arrive(clock, active || wasFighting);
+        nextSong = clock + RULES.arrivalMs();
+        nextSample = clock;
+    }
+
     private static void automatic() {
+        if (scene.waiting(clock) && !scene.battle) return;
         if (manual || milestone) return;
-        if (login && clock < nextSong) return;
+        if (login && !scene.battle && clock < nextSong) return;
         if (scene.event.equals("milestone")) {
             scene.event = "";
             int i = choose(Map.of("milestone", 1));
@@ -397,9 +422,17 @@ public final class InventoryMusic {
                 sound.gain = Math.min(1, sound.gain + (float) delta / Math.max(1, sound.fadeMs));
             }
         }
-        if (clock < nextSample || TRACKS.isEmpty()) return;
+        boolean auto = RULES != null && mode == 0 && enabled;
+        if (TRACKS.isEmpty() || (clock < nextSample && !(auto && scene.needsSample(clock)))) return;
         nextSample = clock + 200;
-        if (RULES != null && mode == 0 && enabled) scene.sample(clock);
+        if (auto) {
+            boolean arrived = scene.arrived(clock);
+            scene.sample(clock);
+            if (arrived) {
+                scene.visited.remove(scene.area);
+                scene.event = "";
+            }
+        }
         if (!enabled || paused || manual || mode != 0 || login) scene.event = "";
         if (!enabled || paused) return;
         if (mode == 0 && RULES != null) automatic();

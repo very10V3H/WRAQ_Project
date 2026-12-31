@@ -30,11 +30,9 @@ public class PlayerIsInBattleS2CPacket {
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
-        NetworkEvent.Context context = supplier.get();
-        context.enqueueWork(() -> {
-            ClientUtils.isInBattle = isInBattle;
-            ClientUtils.inTower = inTower;
-        });
+        // ModNetworking 已使用 consumerMainThread，不再重复排队。
+        ClientUtils.isInBattle = isInBattle;
+        ClientUtils.inTower = inTower;
         return true;
     }
 }

@@ -1,5 +1,5 @@
 {
-  "loginMs": 3000, "battleMs": 8000, "peaceMs": 15000,
+  "loginMs": 3000, "battleMs": 0, "peaceMs": 15000, "arrivalMs": 3000,
   "enterMs": 5000, "leaveMs": 10000, "excludeRecent": 5,
   "gapsSeconds": {"world":[30,90], "village":[15,45], "region":[15,30], "battle":[0,2]},
   "fadeMs": {"login":3000, "battle":2000, "manual":500, "environment":5000, "off":1000},

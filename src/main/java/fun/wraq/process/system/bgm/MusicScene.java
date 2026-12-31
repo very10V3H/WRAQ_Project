@@ -28,7 +28,34 @@ final class MusicScene {
 
     MusicScene(MusicRules rules) { this.rules = rules; }
 
+    private long arrivalAt = -1;
+    private boolean ignorePreviousBattle;
+
+    void arrive(long now, boolean stillFighting) {
+        arrivalAt = now + rules.arrivalMs();
+        ignorePreviousBattle = stillFighting;
+        combatSince = peacefulSince = -1;
+        battle = false;
+        event = area = candidate = "";
+    }
+
+    boolean waiting(long now) { return arrivalAt > now; }
+
+    boolean arrived(long now) { return arrivalAt >= 0 && now >= arrivalAt; }
+
+    void resumeCombat(long now) {
+        ignorePreviousBattle = false;
+        updateBattle(now, true);
+    }
+
+    boolean needsSample(long now) {
+        return arrived(now) || (ClientUtils.isInBattle && !ignorePreviousBattle && combatSince < 0)
+                || (!ClientUtils.isInBattle && (ignorePreviousBattle || combatSince >= 0));
+    }
+
     void updateBattle(long now, boolean fighting) {
+        if (!fighting) ignorePreviousBattle = false;
+        if (ignorePreviousBattle) return;
         if (fighting) {
             peacefulSince = -1;
             if (combatSince < 0) combatSince = now;
@@ -50,6 +77,10 @@ final class MusicScene {
         period = rules.period(ClientTimeCommand.displayTime(level));
         mage = p.getMainHandItem().getItem() instanceof WraqSceptre;
         String observed = region(p);
+        if (arrived(now) || (battle && waiting(now))) {
+            area = observed;
+            arrivalAt = -1;
+        }
         if (!candidate.equals(observed)) {
             candidate = observed;
             entered = now;
