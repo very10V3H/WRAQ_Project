@@ -51,6 +51,8 @@ public abstract class MobSpawnController {
     public List<Boundary> multiBoundaryList = new ArrayList<>();
     public int preventRefreshDistance = 8;
     public boolean spawnFlag = false;
+    protected boolean singleMobPerPoint = false;
+    private final Map<UUID, Vec3> spawnOrigins = new HashMap<>();
 
     /**
      * @return 怪物刷新间隔（单位：tick）。默认 36 秒（720 ticks），子类可覆写。
@@ -232,6 +234,11 @@ public abstract class MobSpawnController {
         if (spawnFlag) {
             spawnFlag = false;
             spawnedPos.clear();
+            // 单怪点按出生坐标占位，追击离开原位也不会在下一轮重复刷新。
+            if (singleMobPerPoint) {
+                spawnOrigins.keySet().retainAll(mobList.stream().map(Mob::getUUID).collect(Collectors.toSet()));
+                spawnedPos.addAll(spawnOrigins.values());
+            }
         }
         Set<Player> players
                 = this.level.getServer().getPlayerList().getPlayers().stream()
@@ -243,6 +250,7 @@ public abstract class MobSpawnController {
                 mob.remove(Entity.RemovalReason.KILLED);
             });
             mobList.clear();
+            spawnOrigins.clear();
             return;
         }
         // 区域怪物数量达上限，返回。
@@ -325,22 +333,24 @@ public abstract class MobSpawnController {
                         }
                     }
                     if (!mobIsInBoundary) {
-                        mob.moveTo(canSpawnPos.get(new Random().nextInt(canSpawnPos.size())));
+                        returnToSpawn(mob);
                     }
                 } else if (mob.getX() > boundaryUpX || mob.getX() < boundaryDownX
                         || mob.getY() > boundaryUpY || mob.getY() < boundaryDownY
                         || mob.getZ() > boundaryUpZ || mob.getZ() < boundaryDownZ) {
-                    mob.moveTo(canSpawnPos.get(new Random().nextInt(canSpawnPos.size())));
+                    returnToSpawn(mob);
                 }
             }
         });
     }
 
+    private void returnToSpawn(Mob mob) {
+        Vec3 origin = spawnOrigins.get(mob.getUUID());
+        mob.moveTo(origin != null ? origin : canSpawnPos.get(new Random().nextInt(canSpawnPos.size())));
+    }
+
     private void spawnMob(Set<Player> playerList, Vec3 pos) {
-        int summonTimes = 3;
-        if (canSpawnPos.size() == 1) {
-            summonTimes = 3 + playerList.size();
-        }
+        int summonTimes = singleMobPerPoint ? 1 : 3 + (canSpawnPos.size() == 1 ? playerList.size() : 0);
         Random r = new Random();
         for (int i = 0; i < summonTimes; i++) {
             Mob mob = this.setMobItem();
@@ -388,7 +398,14 @@ public abstract class MobSpawnController {
                 mob.moveTo(pos.add(0.5, 0.5, 0.5));
             }
             this.mobList.add(mob);
-            this.level.addFreshEntity(mob);
+            boolean added = this.level.addFreshEntity(mob);
+            if (singleMobPerPoint) {
+                if (!added) {
+                    mobList.remove(mob);
+                    return;
+                }
+                spawnOrigins.put(mob.getUUID(), pos);
+            }
             LivingEntity mounts = getMounts();
             if (mounts != null) {
                 mounts.moveTo(mob.position());

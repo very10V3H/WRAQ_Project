@@ -25,7 +25,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Skeleton;
-import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -68,10 +67,7 @@ public class AreaForestMobSpawnController extends AreaMobSpawnController {
         Random random = new Random();
         if (random.nextBoolean()) {
             // 森林僵尸
-            Zombie zombie = new Zombie(EntityType.ZOMBIE, this.level);
-            MobSpawn.setStainArmorOnMob(zombie, CustomStyle.styleOfForest);
-            zombie.setItemInHand(InteractionHand.MAIN_HAND, Items.WOODEN_AXE.getDefaultInstance());
-            return zombie;
+            return ChapterOneZombies.forest(level);
         } else {
             // 森林骷髅 — 主手持击退弓
             Skeleton skeleton = new Skeleton(EntityType.SKELETON, this.level);

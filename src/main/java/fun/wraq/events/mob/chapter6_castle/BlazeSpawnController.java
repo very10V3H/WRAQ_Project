@@ -46,6 +46,7 @@ public class BlazeSpawnController extends MobSpawnController {
                                 int boundaryDownX, int boundaryDownZ, Level level, int averageLevel) {
         super(Te.s("熔岩湖溢出物", CustomStyle.styleOfPower), canSpawnPos, boundaryUpX, boundaryUpZ,
                 boundaryDownX, boundaryDownZ, level, averageLevel);
+        singleMobPerPoint = true;
     }
 
     @Override

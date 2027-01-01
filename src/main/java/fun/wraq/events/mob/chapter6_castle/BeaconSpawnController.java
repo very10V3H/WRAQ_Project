@@ -52,6 +52,7 @@ public class BeaconSpawnController extends MobSpawnController {
                                    int boundaryDownX, int boundaryDownZ, Level level, int averageLevel) {
         super(Te.s("烽火台哨卫", CustomStyle.styleOfPower), canSpawnPos, boundaryUpX, boundaryUpZ,
                 boundaryDownX, boundaryDownZ, level, averageLevel);
+        singleMobPerPoint = true;
     }
 
     @Override

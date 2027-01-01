@@ -7,7 +7,9 @@ import com.github.L_Ender.cataclysm.entity.projectile.Blazing_Bone_Entity;
 import fun.wraq.events.fight.MonsterAttackEvent;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Blaze;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.SmallFireball;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
@@ -31,13 +33,14 @@ public final class BossProjectiles {
 
     static boolean handles(Projectile projectile) {
         return projectile instanceof Amethyst_Cluster_Projectile_Entity
-                || projectile instanceof Blazing_Bone_Entity;
+                || projectile instanceof Blazing_Bone_Entity
+                || (projectile instanceof SmallFireball && projectile.getOwner() instanceof Blaze);
     }
 
     static boolean handleImpact(ProjectileImpactEvent event) {
         Projectile shot = event.getProjectile();
         if (!handles(shot)) return false;
-        // Only the server consumes the projectile. Never also run Cataclysm's vanilla damage.
+        // Only the server consumes the projectile. Do not also run the original impact damage.
         event.setImpactResult(ProjectileImpactEvent.ImpactResult.STOP_AT_CURRENT);
         if (shot.level().isClientSide || shot.isRemoved()) return true;
         var owner = shot.getOwner();
@@ -47,6 +50,11 @@ public final class BossProjectiles {
                 || !player.isAlive() || player.isSpectator() || player.isCreative()
                 || !(owner instanceof Mob boss) || !boss.isAlive()) return true;
 
+        // Each Blaze fireball is a separate shot, not a multi-projectile boss burst.
+        if (shot instanceof SmallFireball) {
+            MonsterAttackEvent.causeRangedAttackToPlayer(boss, player, 1);
+            return true;
+        }
         boolean crystal = shot instanceof Amethyst_Cluster_Projectile_Entity;
         if (crystal ? !(boss instanceof Amethyst_Crab_Entity) : !(boss instanceof Ignited_Revenant_Entity)) {
             return true;

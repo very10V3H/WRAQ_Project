@@ -4,15 +4,10 @@ import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.items.ItemAndRate;
-import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.MobSpawnController;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.render.toolTip.CustomStyle;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Zombie;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -57,11 +52,7 @@ public class PlainZombieSpawnController extends MobSpawnController {
 
     @Override
     public Mob setMobItem() {
-        Zombie zombie = new Zombie(EntityType.ZOMBIE, this.level);
-        // 设置装备
-        MobSpawn.setStainArmorOnMob(zombie, CustomStyle.styleOfPlain);
-        zombie.setItemInHand(InteractionHand.MAIN_HAND, Items.WOODEN_HOE.getDefaultInstance());
-        return zombie;
+        return ChapterOneZombies.plain(level);
     }
 
     @Override
