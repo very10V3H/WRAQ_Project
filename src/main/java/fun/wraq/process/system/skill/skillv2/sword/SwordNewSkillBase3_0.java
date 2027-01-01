@@ -60,8 +60,8 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
                     .stream().toList();
             mobList.stream().filter(mob -> !set.contains(mob))
                     .forEach(mob -> {
-                        Damage.causeAttackDamageToMonster_RateAdDamage(player, mob,
-                                (1.5 + skillLevel * 0.15) * (1 + skillV2.getEnhanceRate(player)));
+                        Damage.causePhysicalSkillHit(player, mob,
+                                (1.5 + skillLevel * 0.15) * (1 + skillV2.getEnhanceRate(player)), false);
                     });
             set.addAll(mobList);
         }
@@ -92,8 +92,8 @@ public class SwordNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2All
                 Compute.getNearEntity(player, Mob.class, 6)
                         .stream().map(entity -> (Mob) entity)
                         .forEach(mob -> {
-                            Damage.causeAttackDamageToMonster_RateAdDamage(player, mob,
-                                    (1.5 + skillLevel * 0.15) * (1 + getEnhanceRate(player)));
+                            Damage.causePhysicalSkillHit(player, mob,
+                                    (1.5 + skillLevel * 0.15) * (1 + getEnhanceRate(player)), false);
                         });
             }
         });

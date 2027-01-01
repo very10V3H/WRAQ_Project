@@ -95,7 +95,7 @@ public final class IaijutsuWave {
             if (level.clip(new ClipContext(start, center, ClipContext.Block.COLLIDER,
                     ClipContext.Fluid.NONE, owner)).getType() != HitResult.Type.MISS) continue;
             hit.add(mob.getId());
-            Damage.causeAttackDamageToMonster_RateAdDamage(owner, mob, damage);
+            Damage.causePhysicalSkillHit(owner, mob, damage, false);
         }
         traveled = next;
         return next >= limit;

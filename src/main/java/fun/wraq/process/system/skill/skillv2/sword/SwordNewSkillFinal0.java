@@ -109,10 +109,10 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
                 @Override
                 public void onHitEntity(Mob mob) {
                     if (player != null && !level().isClientSide) {
-                        Damage.causeAttackDamageToMonster_RateAdDamage(player, mob,
+                        Damage.causePhysicalSkillHit(player, mob,
                                 ((1.0 + effectTierMap.get(player) * 0.10
                                         + (BrokenBlade.enhanceSwordSkillV2_4(player) ? 1 : 0)))
-                                        * (1 + skillV2.getEnhanceRate(player)));
+                                        * (1 + skillV2.getEnhanceRate(player)), false);
                     }
                     super.onHitEntity(mob);
                 }

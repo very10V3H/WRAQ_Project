@@ -178,8 +178,8 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
             sound(last ? SoundEvents.ANVIL_LAND : SoundEvents.PLAYER_ATTACK_SWEEP, last ? 1.6f : .82f + .11f * next);
             next++;
             for (Mob mob : victims()) {
-                AttackEvent.attackToMonsterWithCritRateJudge(mob, p, (last ? 3.6 : .8) * multiplier,
-                        true, last ? 1 : .25);
+                AttackEvent.skillAttack(mob, p, (last ? 3.6 : .8) * multiplier,
+                        AttackEvent.judgeCrit(p, mob, false), last ? 1 : .25);
             }
         }
 

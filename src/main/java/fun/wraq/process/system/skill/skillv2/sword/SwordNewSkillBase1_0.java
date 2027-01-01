@@ -83,7 +83,7 @@ public class SwordNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2All
                     IaijutsuWave.launch(player, ticks, distance, 0.625 * reach, baseDamage, enhance);
                 }
                 double rate = baseDamage * enhance * scale;
-                mobs.forEach(m -> AttackEvent.attackToMonster(m, player, rate, true, true));
+                mobs.forEach(m -> AttackEvent.skillAttack(m, player, rate, true, 1.0));
             }
         });
     }
