@@ -51,8 +51,8 @@ public class BowNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2Allow
                 double exRange = 0;
                 exRange += SuperColdDragonWeaponCommon.getSkillExRange(player);
                 Compute.getNearMob(myArrow, range + exRange).forEach(eachMob -> {
-                    Damage.causeAttackDamageToMonster_RateAdDamage(player, eachMob, (2.0 + skillLevel * 0.20
-                            + (FrameArrow.enhanceBowSkillV2_2(player) ? 1 : 0)) * (1 + getEnhanceRate(player)));
+                    Damage.causePhysicalSkillHit(player, eachMob, (2.0 + skillLevel * 0.20
+                            + (FrameArrow.enhanceBowSkillV2_2(player) ? 1 : 0)) * (1 + getEnhanceRate(player)), false);
                     SuperColdDragonWeaponCommon.addImprisonEffectToMob(player, eachMob);
                 });
                 BuffSystem.removeEffectLastTime(player, getTexture1Url());

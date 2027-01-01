@@ -97,19 +97,16 @@ public class WraqQuiver extends WraqPassiveEquip implements ActiveItem {
         return QuiverItems.ITEMS.getEntries().stream().map(RegistryObject::get).toList();
     }
 
-    public static Map<Player, Queue<Double>> exShootRateQueueMap = new HashMap<>();
+    private static final Map<Player, Queue<Double>> exShootRateQueueMap = new HashMap<>();
 
     public static void addExShoot(Player player, double rate) {
-        exShootRateQueueMap.entrySet().removeIf(entry -> entry.getKey() == null || !entry.getKey().isAlive());
-        if (!exShootRateQueueMap.containsKey(player)) exShootRateQueueMap.put(player, new ArrayDeque<>());
-        Queue<Double> queue = exShootRateQueueMap.get(player);
-        queue.add(rate);
+        batchAddExShoot(player, rate, 1);
     }
 
     public static void batchAddExShoot(Player player, double rate, int count) {
-        for (int i = 0; i < count; i++) {
-            addExShoot(player, rate);
-        }
+        exShootRateQueueMap.keySet().removeIf(p -> p == null || !p.isAlive());
+        Queue<Double> queue = exShootRateQueueMap.computeIfAbsent(player, p -> new ArrayDeque<>());
+        for (int i = 0; i < count; i++) queue.add(rate);
     }
 
     public static void handleServerPlayerTick(Player player) {

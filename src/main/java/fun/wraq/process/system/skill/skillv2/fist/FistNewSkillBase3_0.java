@@ -97,7 +97,7 @@ public class FistNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2Allo
                     mob.setDeltaMovement(0, 0, 0);
                     mob.fallDistance = 0;
                     mob.hurtMarked = true;
-                    Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob, rate);
+                    Damage.causePhysicalSkillHit(player, mob, rate, true);
                 });
                 FistCombat.startLeap(player, LEAP_WINDOW_TICK);
                 MySound.soundToNearPlayer(player, SoundEvents.PLAYER_ATTACK_SWEEP);
@@ -134,8 +134,8 @@ public class FistNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2Allo
             player.fallDistance = 0;
             Vec3 center = player.position().add(look.scale(2));
             Compute.getNearMob(player.level(), center, 2.0).forEach(mob ->
-                    Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob,
-                            getUpRate(skillLevel) * (1 + enhanceRate)));
+                    Damage.causePhysicalSkillHit(player, mob,
+                            getUpRate(skillLevel) * (1 + enhanceRate), true));
             MySound.soundToNearPlayer(player, SoundEvents.PLAYER_ATTACK_SWEEP);
         }
         // 腾空后的这次左键统一播一次「重击」动画（重击的挥拳动作）：

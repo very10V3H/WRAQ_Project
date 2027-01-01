@@ -56,7 +56,7 @@ public class BowNewSkillBase2_1 extends SkillV2PassiveSkill {
         double rate = 0.2 + 0.01 * level;
 
         Compute.getNearMob(mob, 2).forEach(eachMob -> {
-            Damage.causeRateAdDamageToMonsterWithCritJudge(player, eachMob, rate);
+            Damage.causePhysicalSkillHit(player, eachMob, rate, true);
             StableTierAttributeModifier.addM(eachMob, StableTierAttributeModifier.mobDefence,
                     "BowNewSkillBase2_1", -1, Tick.get() + Tick.s(10), 10 + 5 * level,
                     "skills/v2/bow/bow2_1");

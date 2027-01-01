@@ -116,7 +116,7 @@ public class FistNewSkillBase1_0 extends SkillV2BaseSkill implements SkillCharge
             FistCombat.consumeMark(nearest);
         }
         boolean crit = marked || AttackEvent.judgeCrit(player, nearest, false);
-        AttackEvent.attackToMonster(nearest, player, rate, true, crit);
+        AttackEvent.skillAttack(nearest, player, rate, crit, 1.0);
         // 叠被动 + 轻击退（不打断贴脸）
         FistCombat.onNormalAttackHit(player, nearest);
         FistCombat.knockBack(player, nearest, 0.35);

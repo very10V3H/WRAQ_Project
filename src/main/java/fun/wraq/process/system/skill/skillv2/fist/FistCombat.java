@@ -368,7 +368,7 @@ public class FistCombat {
         double enhanceRate = skillV2 == null ? 0 : skillV2.getEnhanceRate(player);
         int consumedMarks = 0;
         for (Mob mob : Compute.getNearMob(player.level(), player.position(), slam.range)) {
-            Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob, slam.rate * (1 + enhanceRate));
+            Damage.causePhysicalSkillHit(player, mob, slam.rate * (1 + enhanceRate), true);
             knockBack(player, mob, slam.knockback);
             // 落地结算时消耗范围内的「灵弹标记」：每消耗一层，减少「腾空」1 秒剩余冷却。
             // 冷却读写统一走 SkillV2.decreaseSkillCooldownTick：它会同时裁到 0 并给客户端发剩余冷却包。
@@ -451,7 +451,7 @@ public class FistCombat {
                 || !mob.isAlive() || !Compute.isWraqMob(mob)) {
             return;
         }
-        AttackEvent.attackToMonsterWithCritRateJudge(mob, player, secondHit.rate, true);
+        AttackEvent.attackToMonsterWithCritRateJudge(mob, player, secondHit.rate, true, 0);
     }
 
     // ---------------- 「灵环」状态 ----------------

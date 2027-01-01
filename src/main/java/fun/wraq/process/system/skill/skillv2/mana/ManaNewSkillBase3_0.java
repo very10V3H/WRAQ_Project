@@ -60,7 +60,7 @@ public class ManaNewSkillBase3_0 extends SkillV2BaseSkill implements SkillV2Allo
                 if (item instanceof WraqSceptre wraqSceptre) {
                     MySound.soundToNearPlayer(player.level(), player.getEyePosition(), SoundEvents.EVOKER_CAST_SPELL);
                     for (int i = 0; i < 3; i++) {
-                        wraqSceptre.shootManaArrow(player, damage, true, false,
+                        wraqSceptre.shootSkillArrow(player, damage,
                                 new ManaArrowHitEntity() {
                                     @Override
                                     public void onHit(ManaArrow manaArrow, Entity entity) {
