@@ -92,7 +92,7 @@ public final class MobAttributeCommand {
         context.getSource().sendSuccess(() -> Te.s("刷怪属性 ", controller.getAttributeId(),
                 " - ", controller.mobName), false);
         for (String field : MobAttributeOverride.FIELDS) {
-            double baseValue = getBaseValue(base, field);
+            double baseValue = MobAttributeOverride.getBaseValue(base, field);
             Double overrideValue = override == null ? null : override.get(field);
             String line = overrideValue == null
                     ? field + " = " + format(baseValue)
@@ -158,6 +158,11 @@ public final class MobAttributeCommand {
         return 1;
     }
 
+    public static boolean isEditable(String id) {
+        MobSpawnController controller = findController(id);
+        return controller != null && controller.getAttributeId().equals(id) && controller.getMobAttributes() != null;
+    }
+
     private static List<MobSpawnController> allControllers() {
         List<MobSpawnController> controllers = new ArrayList<>(MobSpawn.getAllControllers(true));
         controllers.sort(Comparator.comparing(MobSpawnController::getAttributeId));
@@ -205,21 +210,4 @@ public final class MobAttributeCommand {
         return String.format(Locale.ROOT, "%.3f", value);
     }
 
-    private static double getBaseValue(MobAttributes attributes, String field) {
-        return switch (field) {
-            case "attackDamage" -> attributes.attackDamage;
-            case "defence" -> attributes.defence;
-            case "manaDefence" -> attributes.manaDefence;
-            case "critRate" -> attributes.critRate;
-            case "critDamage" -> attributes.critDamage;
-            case "defencePenetration" -> attributes.defencePenetration;
-            case "defencePenetration0" -> attributes.defencePenetration0;
-            case "healthSteal" -> attributes.healthSteal;
-            case "maxHealth" -> attributes.maxHealth;
-            case "movementSpeed" -> attributes.movementSpeed;
-            case "healthRecover" -> attributes.healthRecover;
-            case "percentHealthRecover" -> attributes.percentHealthRecover;
-            default -> 0;
-        };
-    }
 }

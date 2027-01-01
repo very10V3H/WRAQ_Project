@@ -89,7 +89,7 @@ public final class BossAttributeCommand {
         MobAttributeOverride override = BossAttributeOverrides.get(profile.id());
         context.getSource().sendSuccess(() -> Te.s("领主属性 ", profile.id(), " - ", profile.label()), false);
         for (String field : MobAttributeOverride.FIELDS) {
-            double baseValue = getBaseValue(base, field);
+            double baseValue = MobAttributeOverride.getBaseValue(base, field);
             Double overrideValue = override == null ? null : override.get(field);
             String line = overrideValue == null
                     ? field + " = " + format(baseValue)
@@ -154,6 +154,11 @@ public final class BossAttributeCommand {
         return 1;
     }
 
+    public static boolean isEditable(String id) {
+        Profile profile = findProfile(id);
+        return profile != null && profile.id().equals(id) && profile.instance().getMainMobAttributes() != null;
+    }
+
     private static List<Profile> allProfiles() {
         List<Profile> result = new ArrayList<>();
         for (NoTeamInstance instance : NoTeamInstanceModule.getAllInstance()) {
@@ -215,23 +220,6 @@ public final class BossAttributeCommand {
         return String.format(Locale.ROOT, "%.3f", value);
     }
 
-    private static double getBaseValue(MobAttributes attributes, String field) {
-        return switch (field) {
-            case "attackDamage" -> attributes.attackDamage;
-            case "defence" -> attributes.defence;
-            case "manaDefence" -> attributes.manaDefence;
-            case "critRate" -> attributes.critRate;
-            case "critDamage" -> attributes.critDamage;
-            case "defencePenetration" -> attributes.defencePenetration;
-            case "defencePenetration0" -> attributes.defencePenetration0;
-            case "healthSteal" -> attributes.healthSteal;
-            case "maxHealth" -> attributes.maxHealth;
-            case "movementSpeed" -> attributes.movementSpeed;
-            case "healthRecover" -> attributes.healthRecover;
-            case "percentHealthRecover" -> attributes.percentHealthRecover;
-            default -> 0;
-        };
-    }
 
     private record Profile(NoTeamInstance instance, String role, String id, Component label) {
     }

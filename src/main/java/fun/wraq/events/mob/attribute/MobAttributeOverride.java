@@ -192,6 +192,24 @@ public record MobAttributeOverride(
         );
     }
 
+    public static double getBaseValue(MobAttributes attributes, String field) {
+        return switch (field) {
+            case "attackDamage" -> attributes.attackDamage;
+            case "defence" -> attributes.defence;
+            case "manaDefence" -> attributes.manaDefence;
+            case "critRate" -> attributes.critRate;
+            case "critDamage" -> attributes.critDamage;
+            case "defencePenetration" -> attributes.defencePenetration;
+            case "defencePenetration0" -> attributes.defencePenetration0;
+            case "healthSteal" -> attributes.healthSteal;
+            case "maxHealth" -> attributes.maxHealth;
+            case "movementSpeed" -> attributes.movementSpeed;
+            case "healthRecover" -> attributes.healthRecover;
+            case "percentHealthRecover" -> attributes.percentHealthRecover;
+            default -> 0;
+        };
+    }
+
     private static double valueOr(Double value, double fallback) {
         return value == null ? fallback : value;
     }

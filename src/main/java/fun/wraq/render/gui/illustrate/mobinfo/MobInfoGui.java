@@ -8,6 +8,8 @@ import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.items.ItemAndRate;
 import fun.wraq.events.mob.MobSpawn;
+import fun.wraq.events.mob.attribute.MobAttributeSync;
+import fun.wraq.networking.ModNetworking;
 import fun.wraq.events.mob.instance.NoTeamInstanceModule;
 import fun.wraq.events.mob.jungle.JungleMobSpawn;
 import fun.wraq.process.func.damage.Damage;
@@ -46,6 +48,12 @@ public class MobInfoGui extends Screen {
     public static final Minecraft mc = Minecraft.getInstance();
     private static final Font fontRenderer = mc.font;
     private int page = 0;
+    private MobAttributeSync.Snapshot snapshot;
+
+    public void updateAttributes(MobAttributeSync.Snapshot snapshot) {
+        this.snapshot = snapshot;
+    }
+
     private List<MobInfo> displayedMobInfo = List.of();
 
     public MobInfoGui() {
@@ -60,10 +68,13 @@ public class MobInfoGui extends Screen {
 
     protected void init() {
         if (this.showPauseMenu) {
+            String search = nameSearchBox == null ? "" : nameSearchBox.getValue();
             this.createMenu();
             this.nameSearchBox = new EditBox(this.font, this.width / 2 - 120, this.height / 2 - 124, 200, 20,
                     Component.translatable("mob_info.search"));
+            this.nameSearchBox.setValue(search);
             this.addWidget(this.nameSearchBox);
+            ModNetworking.sendToServer(MobAttributeSync.Request.query());
         }
     }
 
@@ -116,28 +127,52 @@ public class MobInfoGui extends Screen {
         for (int i = 0 ; i < 5 ; i ++) {
             if (page * 5 + i < mobInfoList.size()) {
                 MobInfo mobInfo = mobInfoList.get(page * 5 + i);
-                guiGraphics.drawCenteredString(font, mobInfo.name, this.width / 2 - 100,
-                        this.height / 2 - 73 + 32 * i,0);
+                int rowY = this.height / 2 - 73 + 32 * i;
+                float nameScale = Math.min(1f, 92f / Math.max(1, font.width(mobInfo.name)));
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(this.width / 2 - 100, rowY + 4, 0);
+                guiGraphics.pose().scale(nameScale, nameScale, 1);
+                guiGraphics.drawCenteredString(font, mobInfo.name, 0, -4, 0);
+                guiGraphics.pose().popPose();
                 renderDropPreview(guiGraphics, mobInfo, this.width / 2, this.height / 2 - 73 + 32 * i, x, y);
                 if (mobInfo.introduction != null && !mobInfo.introduction.isEmpty()) {
-                    guiGraphics.drawCenteredString(font, Te.s("「特殊机制」", ChatFormatting.RED),
-                            this.width / 2 + MECHANIC_OFFSET, this.height / 2 - 73 + 32 * i,0);
-                    if (x > this.width / 2 + MECHANIC_OFFSET - 20 && x < this.width / 2 + MECHANIC_OFFSET + 20
-                            && y > this.height / 2 - 73 + 32 * i - 4 && y < this.height / 2 - 73 + 32 * i + 8) {
+                    String title = mobInfo.team ? "副本流程" : "特殊机制";
+                    ChatFormatting color = mobInfo.team ? ChatFormatting.AQUA : ChatFormatting.RED;
+                    Component label = Te.s("「" + title + "」", color);
+                    int labelX = this.width / 2 + MECHANIC_OFFSET;
+                    guiGraphics.drawCenteredString(font, label, labelX, rowY, 0);
+                    if (Math.abs(x - labelX) <= font.width(label) / 2 && y >= rowY - 2 && y <= rowY + 9) {
                         List<Component> description = new ArrayList<>();
-                        description.add(Te.s("特殊机制", ChatFormatting.RED));
+                        description.add(Te.s(title, color));
                         description.addAll(mobInfo.introduction);
                         guiGraphics.renderComponentTooltip(fontRenderer, description, x, y);
                     }
                 }
                 if (mobInfo.attributes != null) {
-                    guiGraphics.drawCenteredString(font, Te.s("「属性」", ChatFormatting.GREEN),
-                            this.width / 2 + ATTRIBUTE_OFFSET, this.height / 2 - 73 + 32 * i,0);
-                    if (x > this.width / 2 + ATTRIBUTE_OFFSET - 16 && x < this.width / 2 + ATTRIBUTE_OFFSET + 16
-                            && y > this.height / 2 - 73 + 32 * i - 4 && y < this.height / 2 - 73 + 32 * i + 8) {
+                    boolean editable = snapshot != null && snapshot.admin() && !mobInfo.targets.isEmpty();
+                    int ax = width / 2 + ATTRIBUTE_OFFSET;
+                    int ay = rowY - (mobInfo.targets.size() > 1 || editable ? 5 : 0);
+                    int targetIndex = hitTarget(mobInfo, x, y, rowY);
+                    if (mobInfo.targets.size() > 1) {
+                        for (int j = 0; j < mobInfo.targets.size(); j++) {
+                            String label = mobInfo.targets.get(j).label.getString();
+                            guiGraphics.drawCenteredString(font, "「" + label.substring(label.lastIndexOf(' ') + 1) + "」",
+                                    ax, ay + 12 * j, editable ? 0xFFFFCC55 : 0xFF55FF55);
+                        }
+                    } else {
+                        guiGraphics.drawCenteredString(font, "「属性」", ax, ay, 0xFF55FF55);
+                        if (editable) guiGraphics.drawCenteredString(font, "编辑", ax, ay + 12, 0xFFFFCC55);
+                    }
+                    if (targetIndex >= 0) {
                         List<Component> description = new ArrayList<>();
                         description.add(Te.s(mobInfo.name));
                         MobAttributes attributes = mobInfo.attributes;
+                        if (!mobInfo.targets.isEmpty() && snapshot != null) {
+                            Target target = mobInfo.targets.get(targetIndex);
+                            if (mobInfo.targets.size() > 1) description.add(target.label);
+                            attributes = snapshot.get(target.boss, target.id).applyTo(attributes);
+                            if (editable) description.add(Te.s("左键编辑属性", ChatFormatting.GOLD));
+                        }
                         description.add(Te.s(" · 最大生命值 ", CustomStyle.styleOfLife,
                                 String.format("%.0f", attributes.maxHealth)));
                         description.add(Te.s(" · 生命回复 ", CustomStyle.styleOfLife,
@@ -175,8 +210,8 @@ public class MobInfoGui extends Screen {
                             description.add(Te.s(" · 生命回复 ", CustomStyle.styleOfLife,
                                     String.format("%.1f", attributes.healthRecover), "/s"));
                         }
-                        description.add(Te.s(" · 额外移速 ", CustomStyle.styleOfFlexible,
-                                String.format("%.0f%%", (1 + attributes.movementSpeed * 100))));
+                        description.add(Te.s(" · 移动速度 ", CustomStyle.styleOfFlexible,
+                                BasicAttributeDescription.getDecimal(attributes.movementSpeed, 4)));
                         description.add(Te.s(" - 若想更精确比对穿透数值，可以将主武器放在物品栏第一位"));
                         description.add(Te.s(" - 打开身份卡时会自动将当前选定物品切换至物品栏第一格"));
                         guiGraphics.renderComponentTooltip(fontRenderer, description, x, y);
@@ -264,6 +299,15 @@ public class MobInfoGui extends Screen {
         return ChatFormatting.WHITE;
     }
 
+    private int hitTarget(MobInfo info, double x, double y, int rowY) {
+        if (Math.abs(x - width / 2 - ATTRIBUTE_OFFSET) > 16 || info.attributes == null) return -1;
+        boolean split = info.targets.size() > 1;
+        boolean twoLines = split || (snapshot != null && snapshot.admin() && !info.targets.isEmpty());
+        double dy = y - rowY;
+        if (dy < (twoLines ? -7 : -3) || dy >= (twoLines ? 17 : 10)) return -1;
+        return split && dy >= 5 ? 1 : 0;
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (super.mouseClicked(mouseX, mouseY, button)) {
@@ -273,6 +317,11 @@ public class MobInfoGui extends Screen {
             MobInfo mobInfo = getDisplayMobInfo(i);
             if (mobInfo == null) {
                 continue;
+            }
+            int target = hitTarget(mobInfo, mouseX, mouseY, height / 2 - 73 + i * 32);
+            if (button == 0 && target >= 0 && snapshot != null && snapshot.admin() && !mobInfo.targets.isEmpty()) {
+                minecraft.setScreen(new MobAttributeEditor(this, mobInfo.targets.get(target), mobInfo.attributes, snapshot));
+                return true;
             }
             List<ItemAndRate> drops = sortedDrops(mobInfo);
             if (drops.size() > DROP_PREVIEW_LIMIT) {
@@ -316,29 +365,28 @@ public class MobInfoGui extends Screen {
         return false;
     }
 
+    public record Target(boolean boss, String id, Component label) {}
+
     public record MobInfo(Component name, int mobLevel, List<ItemAndRate> dropList,
-                          List<Component> introduction, MobAttributes attributes) {}
+                          List<Component> introduction, MobAttributes attributes, boolean team, List<Target> targets) {}
 
     public static List<MobInfo> mobInfoList = new ArrayList<>();
-
-    /** 暂时废弃 CSV 属性覆盖，统一使用代码中定义的怪物属性。 */
-    private static MobAttributes resolveAttributes(String mobName, MobAttributes fallback) {
-        return fallback;
-    }
 
     public List<MobInfo> getMobInfoList() {
         if (mobInfoList.isEmpty()) {
             NoTeamInstanceModule.getAllInstance().forEach(noTeamInstance -> {
-                String mobName = noTeamInstance.name.getString();
                 mobInfoList.add(new MobInfo(Te.s("领主级 - ", ChatFormatting.RED,
                         Utils.getLevelDescription(noTeamInstance.level), " ", noTeamInstance.name),
                         noTeamInstance.level,
                         noTeamInstance.getRewardList(),
                         noTeamInstance.getIntroduction(),
-                        resolveAttributes(mobName, noTeamInstance.getMainMobAttributes())));
+                        noTeamInstance.getMainMobAttributes(), false,
+                        noTeamInstance.getAttributeProfiles().entrySet().stream()
+                                .sorted(java.util.Map.Entry.comparingByKey())
+                                .map(e -> new Target(true, noTeamInstance.getProfileId(e.getKey()), e.getValue()))
+                                .toList()));
             });
             MobSpawn.getAllControllers(false).forEach(mobSpawnController -> {
-                String mobName = mobSpawnController.mobName.getString();
                 List<ItemAndRate> drops = mobSpawnController.getDropList();
                 if (drops.isEmpty()) {
                     drops = mobSpawnController.getDropList(mobSpawnController.averageLevel);
@@ -348,24 +396,24 @@ public class MobInfoGui extends Screen {
                         mobSpawnController.averageLevel,
                         drops,
                         List.of(),
-                        resolveAttributes(mobName, mobSpawnController.getMobAttributes())));
+                        mobSpawnController.getMobAttributes(), false,
+                        List.of(new Target(false, mobSpawnController.getAttributeId(), mobSpawnController.mobName))));
             });
-            NewTeamInstanceHandler.instances.forEach(newTeamInstance -> {
-                String mobName = newTeamInstance.description.getString();
-                mobInfoList.add(new MobInfo(newTeamInstance.description,
+            NewTeamInstanceHandler.getInstances().forEach(newTeamInstance -> {
+                mobInfoList.add(new MobInfo(Te.s(Utils.getLevelDescription(newTeamInstance.levelRequire),
+                        " 组队副本 ", ChatFormatting.AQUA, newTeamInstance.description),
                         newTeamInstance.levelRequire,
                         newTeamInstance.getRewardList(),
-                        List.of(),
-                        resolveAttributes(mobName, newTeamInstance.getMainMobAttributes())));
+                        newTeamInstance.guideTooltip(),
+                        newTeamInstance.getMainMobAttributes(), true, List.of()));
             });
             JungleMobSpawn.getOverworldController().forEach(controller -> {
-                String mobName = controller.name.getString();
                 mobInfoList.add(new MobInfo(Te.s(Utils.getLevelDescription(controller.mobXpLevel),
                         " ", controller.name),
                         controller.mobXpLevel,
                         controller.getRewardItemList(),
                         controller.getSpecialDescription(),
-                        resolveAttributes(mobName, controller.getMobAttributes())));
+                        controller.getMobAttributes(), false, List.of()));
             });
         }
         return mobInfoList;
