@@ -136,7 +136,7 @@ public enum MasteryEffectId {
     I_KILL_GOLD(MasteryTree.INSPIRATION, 3, 1, "淘金"),
 
     I_EQUIP_PASSIVE(MasteryTree.INSPIRATION, 4, 0, "装备共鸣"),
-    I_EQUIP_HASTE(MasteryTree.INSPIRATION, 4, 1, "装备急速"),
+    I_EQUIP_HASTE(MasteryTree.INSPIRATION, 4, 1, "装备技能急速"),
     I_EQUIP_STATS(MasteryTree.INSPIRATION, 4, 2, "装备强化"),
 
     I_TRAVELER(MasteryTree.INSPIRATION, 5, 0, "旅行者"),
@@ -428,8 +428,8 @@ public enum MasteryEffectId {
                     + " 概率额外获得铜币", ChatFormatting.GOLD));
             case I_EQUIP_PASSIVE -> one(ComponentUtils.AttributeDescription.equipmentPower(
                     "+" + pct(level * 0.01) + "（每级 +1%）"));
-            case I_EQUIP_HASTE -> one(attribute(AttributeIcons.COOLDOWN, "装备被动/主动冷却 -"
-                    + pct(level * 0.02) + "（每级 +2%）", ChatFormatting.AQUA));
+            case I_EQUIP_HASTE -> one(attribute(AttributeIcons.COOLDOWN, "装备技能急速 +"
+                    + level * 2 + "（每级 +2）", ChatFormatting.AQUA));
             case I_EQUIP_STATS -> one(ComponentUtils.AttributeDescription.equipmentPower(
                     "基础数值 +" + pct(level * 0.01) + "（每级 +1%）"));
             case I_TRAVELER -> one(ComponentUtils.AttributeDescription.movementSpeed(

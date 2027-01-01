@@ -71,6 +71,11 @@ public class SuperColdDragonBow extends WraqBow implements SuperColdDragonWeapon
     }
 
     @Override
+    public String equipActiveName() {
+        return "极寒之域";
+    }
+
+    @Override
     public void active(Player player) {
         SuperColdDragonWeaponCommon.active(player);
     }
