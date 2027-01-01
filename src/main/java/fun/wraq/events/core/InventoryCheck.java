@@ -202,8 +202,6 @@ public class InventoryCheck {
                 ModItems.BOW_LOTTERY_1.get(),
                 ModItems.SCEPTRE_LOTTERY_1.get(),
                 ModItems.ID_CARD.get(),
-                ModItems.KILL_PAPER_LOOT.get(),
-                ModItems.KILL_PAPER.get(),
                 ModItems.REVELATION_BOOK.get(),
                 ModItems.SUPPLY_BOX_TIER_0.get(),
                 ModItems.SUPPLY_BOX_TIER_1.get(),

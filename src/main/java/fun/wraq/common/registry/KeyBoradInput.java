@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.settings.KeyConflictContext;
+import net.minecraftforge.client.settings.KeyModifier;
 import net.minecraftforge.fml.common.Mod;
 import org.lwjgl.glfw.GLFW;
 
@@ -48,8 +49,12 @@ public class KeyBoradInput {
     public static final KeyMapping TEAM = new KeyMapping("key.vmd.team_gui_open", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_I, KEY_CATEGORY);
 
-    public static final KeyMapping ElementRoulette = new KeyMapping("key.vmd.element_roulette", KeyConflictContext.IN_GAME,
+    public static final KeyMapping EquipActive = new KeyMapping("key.vmd.equip_active", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, KEY_CATEGORY);
+
+    // 新键名避免旧 options.txt 中保存的单独 Alt 覆盖组合键。
+    public static final KeyMapping ElementRoulette = new KeyMapping("key.vmd.element_roulette_ctrl", KeyConflictContext.IN_GAME,
+            KeyModifier.CONTROL, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_LEFT_ALT, KEY_CATEGORY);
 
     public static final KeyMapping SPACE = new KeyMapping("key.vmd.space", KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_SPACE, KEY_CATEGORY);

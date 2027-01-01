@@ -18,6 +18,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -102,14 +103,14 @@ public enum SmeltRecipe {
     PLAIN_COMPLETE_GEM(Te.m("普莱尼水晶", CustomStyle.styleOfPlain),
             List.of(new ItemStack(ModItems.PLAIN_BOSS_SOUL.get(), 64),
                     new ItemStack(ModItems.COMPLETE_GEM.get(), 1),
-                    new ItemStack(ModItems.GOLD_COIN.get(), 1)),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 4)),
             List.of(new ItemStack(ModItems.PLAIN_COMPLETE_GEM.get(), 4)),
             List.of(new ItemAndRate(new ItemStack(ModItems.PLAIN_COMPLETE_GEM.get(), 1), 0.25)),
             15),
     FOILED_NETHER_IMPRINT(Te.m("注魔燃魂印记", CustomStyle.styleOfNether),
             List.of(new ItemStack(ModItems.NETHER_IMPRINT.get(), 16),
                     new ItemStack(ModItems.EVOKER_SOUL.get(), 64),
-                    new ItemStack(ModItems.GOLD_COIN.get(), 1)),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 4)),
             List.of(new ItemStack(ModItems.FOILED_NETHER_IMPRINT.get(), 4)),
             List.of(new ItemAndRate(new ItemStack(ModItems.RUBY.get(), 16), 1)),
             30),
@@ -122,10 +123,10 @@ public enum SmeltRecipe {
     ICE_COMPLETE_GEM(Te.m("冰霜水晶", CustomStyle.styleOfIce),
             List.of(new ItemStack(ModItems.ICE_BOSS_SOUL.get(), 64),
                     new ItemStack(ModItems.COMPLETE_GEM.get(), 1),
-                    new ItemStack(ModItems.GOLD_COIN.get(), 1)),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 16)),
             List.of(new ItemStack(ModItems.ICE_COMPLETE_GEM.get(), 4)),
             List.of(new ItemAndRate(new ItemStack(ModItems.ICE_COMPLETE_GEM.get(), 1), 0.25)),
-            60),
+            60, ModItems.ICE_SWORD.get(), ModItems.ICE_BOW.get(), ModItems.ICE_SCEPTRE.get(), ModItems.ICE_CHEST.get()),
     GOLDEN_SHEET(Te.m("大金板", CustomStyle.styleOfGold),
             List.of(new ItemStack(ModItems.Boss2Piece.get(), 16),
                     new ItemStack(ModItems.GOLD_COIN.get(), 16)),
@@ -331,16 +332,31 @@ public enum SmeltRecipe {
                     new ItemStack(ModItems.ROSE_GOLD_COIN.get(), 5)),
             List.of(new ItemStack(ComsumableItems.MIXTURE_PENETRATION0_0.get())),
             List.of(new ItemAndRate(new ItemStack(ComsumableItems.MIXTURE_PENETRATION0_0.get()), 0.25)),
-            60);
+            60),
+
+    // 进程存档按 ordinal 读取，新配方追加到末尾，列表顺序由界面处理。
+    PLAIN_COMPLETE_GEM_SINGLE(Te.m("普莱尼水晶（单个）", CustomStyle.styleOfPlain),
+            List.of(new ItemStack(ModItems.PLAIN_BOSS_SOUL.get(), 16),
+                    new ItemStack(ModItems.GEM_PIECE.get(), 16),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 1)),
+            List.of(new ItemStack(ModItems.PLAIN_COMPLETE_GEM.get())), List.of(), 3),
+    ICE_COMPLETE_GEM_SINGLE(Te.m("冰霜水晶（单个）", CustomStyle.styleOfIce),
+            List.of(new ItemStack(ModItems.ICE_BOSS_SOUL.get(), 16),
+                    new ItemStack(ModItems.GEM_PIECE.get(), 16),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 4)),
+            List.of(new ItemStack(ModItems.ICE_COMPLETE_GEM.get())), List.of(), 5);
 
     public final Component name;
     public final List<ItemStack> needMaterialList;
     public final List<ItemStack> productList;
     public final List<ItemAndRate> exProductList;
     public final int needMinutes;
+    // 有替代方案的配方将可替换材料放在首位，每次可用一件指定装备替代整组。
+    public final List<Item> substitutes;
 
     SmeltRecipe(Component name, List<ItemStack> needMaterialList, List<ItemStack> productList,
-                List<ItemAndRate> exProductList, int needMinutes) {
+                List<ItemAndRate> exProductList, int needMinutes, Item... substitutes) {
+        this.substitutes = List.of(substitutes);
         this.name = name;
         this.needMaterialList = needMaterialList;
         this.productList = productList;
@@ -352,27 +368,44 @@ public enum SmeltRecipe {
         return SmeltRecipe.values()[index];
     }
 
-    public static void createSmeltProcess(Player player, int recipeIndex) {
-        SmeltRecipe smeltRecipe = getRecipeByIndex(recipeIndex);
-        if (InventoryOperation.checkPlayerHasItem(player, smeltRecipe.needMaterialList)) {
-            if (Smelt.putSlotInfoToEmptySlot(player, recipeIndex,
-                    getMinutesLaterCalendar(smeltRecipe.needMinutes
-                            - RankData.smeltNeedTimeReduction(player)))) {
-                if (RankData.smeltNeedTimeReduction(player) > 0) {
-                    RankData.sendFormatMSG(player, Te.s("你的", "职级", ChatFormatting.AQUA,
-                            "为你减少了", RankData.smeltNeedTimeReduction(player) + "min", ChatFormatting.AQUA, "的炼造时间"));
-                }
-                // 成功
-                InventoryOperation.removeItemWithoutCheck(player, smeltRecipe.needMaterialList);
-                MySound.soundToPlayer(player, SoundEvents.ITEM_FRAME_ADD_ITEM);
-            } else {
-                // 失败
-                // 发包至客户端 在screen显示信息
+    public boolean eligible(Player player, int slot, Item item) {
+        var inventory = player.getInventory();
+        return substitutes.contains(item) && slot >= 0 && slot < inventory.items.size()
+                && slot != inventory.selected && inventory.items.get(slot).is(item)
+                && inventory.items.get(slot).getCount() == 1;
+    }
+
+    public static void createSmeltProcess(Player player, int recipeIndex, int slot, ItemStack expected) {
+        if (recipeIndex < 0 || recipeIndex >= values().length) return;
+        SmeltRecipe recipe = getRecipeByIndex(recipeIndex);
+        List<ItemStack> materials = recipe.needMaterialList;
+        ItemStack equipment = ItemStack.EMPTY;
+        if (slot != -1 || !expected.isEmpty()) {
+            if (!recipe.eligible(player, slot, expected.getItem())
+                    || !ItemStack.matches(player.getInventory().items.get(slot), expected)) {
+                Smelt.sendFormatMSG(player, Te.s("装备已变化，请重新选择"));
+                return;
             }
-        } else {
-            // 背包中所需材料不足
-            Smelt.sendFormatMSG(player, Te.s("所需材料不足"));
+            equipment = player.getInventory().items.get(slot).copy();
+            materials = materials.subList(1, materials.size());
         }
+        if (!InventoryOperation.checkPlayerHasItem(player, materials)) {
+            Smelt.sendFormatMSG(player, Te.s("所需材料不足"));
+            return;
+        }
+        int reduction = Math.min(recipe.needMinutes, RankData.smeltNeedTimeReduction(player));
+        if (!Smelt.putSlotInfoToEmptySlot(player, recipeIndex,
+                getMinutesLaterCalendar(recipe.needMinutes - reduction), equipment)) {
+            Smelt.sendFormatMSG(player, Te.s("无空闲槽位"));
+            return;
+        }
+        if (!equipment.isEmpty()) player.getInventory().removeItem(slot, 1);
+        InventoryOperation.removeItemWithoutCheck(player, materials);
+        if (reduction > 0) {
+            RankData.sendFormatMSG(player, Te.s("你的", "职级", ChatFormatting.AQUA,
+                    "为你减少了", reduction + "min", ChatFormatting.AQUA, "的炼造时间"));
+        }
+        MySound.soundToPlayer(player, SoundEvents.ITEM_FRAME_ADD_ITEM);
     }
 
     public static Calendar getMinutesLaterCalendar(int minutes) {
@@ -395,6 +428,10 @@ public enum SmeltRecipe {
         needMaterialList.forEach(stack -> {
             description.add(Te.m("  ").append(stack.getDisplayName()).append(Te.m(" * " + stack.getCount(), ChatFormatting.AQUA)));
         });
+        if (!substitutes.isEmpty()) {
+            description.add(Te.m(" 首项可用以下任意一件装备替换", ChatFormatting.AQUA));
+            for (Item item : substitutes) description.add(Te.m("  ").append(item.getDefaultInstance().getDisplayName()));
+        }
         if (!exProductList.isEmpty()) {
             description.add(Te.m(""));
             description.add(Te.m(" 副产物表:", ChatFormatting.AQUA));

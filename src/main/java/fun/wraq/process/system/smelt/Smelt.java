@@ -56,6 +56,13 @@ public class Smelt {
         getPlayerSmeltTag(player).putInt(maxSmeltSlotKey, slot);
     }
 
+    private static final String EQUIPMENT_KEY = "smeltEquipment_";
+
+    static ItemStack equipment(CompoundTag data, int slot) {
+        return data.contains(EQUIPMENT_KEY + slot)
+                ? ItemStack.of(data.getCompound(EQUIPMENT_KEY + slot)) : ItemStack.EMPTY;
+    }
+
     private static final String smeltSlotKeyPrefix = "smeltSlotKey_";
 
     private static String getSlotInfo(Player player, int slotIndex) {
@@ -74,7 +81,9 @@ public class Smelt {
     private static void setSlotInfo(Player player, int slotIndex, String info) {
         int maxSlot = getMaxSmeltSlot(player);
         if (slotIndex <= maxSlot) {
-            getPlayerSmeltTag(player).putString(smeltSlotKeyPrefix + slotIndex, info);
+            CompoundTag data = getPlayerSmeltTag(player);
+            data.putString(smeltSlotKeyPrefix + slotIndex, info);
+            if (smeltSlotEmpty.equals(info)) data.remove(EQUIPMENT_KEY + slotIndex);
         }
     }
 
@@ -93,11 +102,14 @@ public class Smelt {
     // smeltSlotInfo 形如: 1$calendar 包含了配方下标与完成时间
     private static final String smeltSlotEmpty = "smeltSlotEmpty";
 
-    private static boolean putSlotInfoToEmptySlot(Player player, String smeltSlotInfo) {
+    static boolean putSlotInfoToEmptySlot(Player player, int recipeIndex, Calendar finishTime, ItemStack equipment) {
         int maxSlot = getMaxSmeltSlot(player);
         for (int i = 1; i <= maxSlot; i++) {
             if (Objects.equals(getSlotInfo(player, i), smeltSlotEmpty)) {
-                getPlayerSmeltTag(player).putString(smeltSlotKeyPrefix + i, smeltSlotInfo);
+                setSlotInfo(player, i, buildSlotInfoString(recipeIndex, finishTime));
+                if (!equipment.isEmpty()) {
+                    getPlayerSmeltTag(player).put(EQUIPMENT_KEY + i, equipment.save(new CompoundTag()));
+                }
                 return true;
             }
         }
@@ -106,10 +118,6 @@ public class Smelt {
 
     private static String buildSlotInfoString(int recipeIndex, Calendar finishTime) {
         return recipeIndex + "$" + Compute.CalendarToString(finishTime);
-    }
-
-    public static boolean putSlotInfoToEmptySlot(Player player, int recipeIndex, Calendar finishTime) {
-        return putSlotInfoToEmptySlot(player, buildSlotInfoString(recipeIndex, finishTime));
     }
 
     private static SmeltRecipe getRecipeBySlotInfo(String smeltSlotInfo) {
@@ -173,7 +181,10 @@ public class Smelt {
         if (Objects.equals(info, smeltSlotEmpty) || info == null) {
             return List.of();
         }
-        return getMaterialListBySlotInfo(info);
+        List<ItemStack> materials = new ArrayList<>(getMaterialListBySlotInfo(info));
+        ItemStack paid = equipment(getPlayerSmeltTag(player), slotIndex);
+        if (!paid.isEmpty()) materials.set(0, paid);
+        return materials;
     }
 
     public static List<ItemStack> getItemForClientSide(int slotIndex) throws CommandSyntaxException {
@@ -244,12 +255,14 @@ public class Smelt {
     }
 
     public static void cancelProgress(Player player, int slotIndex) {
-        if (slotIndex > getMaxSmeltSlot(player)) return;
-        getMaterialListBySlotIndex(player, slotIndex).forEach(stack -> {
-            Security.recordItemStream(player.getName().getString(), stack, Security.RecordType.SMELT_CANCEL);
-            InventoryOperation.giveItemStack(player, new ItemStack(stack.getItem(), stack.getCount()));
-        });
+        if (slotIndex < 1 || slotIndex > getMaxSmeltSlot(player)) return;
+        List<ItemStack> materials = getMaterialListBySlotIndex(player, slotIndex);
+        if (materials.isEmpty()) return;
         setSlotInfo(player, slotIndex, smeltSlotEmpty);
+        materials.forEach(stack -> {
+            Security.recordItemStream(player.getName().getString(), stack, Security.RecordType.SMELT_CANCEL);
+            InventoryOperation.giveItemStack(player, stack.copy());
+        });
         MySound.soundToPlayer(player, SoundEvents.ITEM_PICKUP);
     }
 

@@ -36,6 +36,8 @@ public class WorldTextRenderer {
     private static final Minecraft mc = Minecraft.getInstance();
     private static final double DISPLAY_RANGE = 64.0;
     private static final double LABEL_SCALE = 0.025;
+    private static final Matrix4f worldView = new Matrix4f();
+    private static boolean viewReady;
 
     /** 按维度存储当前帧应渲染的文字条目 */
     private static final Map<ResourceKey<Level>, List<WorldTextDataManager.Entry>> ENTRIES = new ConcurrentHashMap<>();
@@ -58,11 +60,20 @@ public class WorldTextRenderer {
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         ENTRIES.clear();
+        viewReady = false;
     }
 
     @SubscribeEvent
     public static void onRenderLevel(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
+        // Forge 47.3.0 的 AFTER_LEVEL 传入投影栈。保留本帧的世界视图矩阵，
+        // 等云层和天气合成完成后再绘制，避免透明云层盖住文字。
+        if (event.getStage() == RenderLevelStageEvent.Stage.AFTER_PARTICLES) {
+            worldView.set(event.getPoseStack().last().pose());
+            viewReady = true;
+            return;
+        }
+        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_LEVEL || !viewReady) return;
+        viewReady = false;
 
         Player player = mc.player;
         if (player == null) return;
@@ -72,7 +83,8 @@ public class WorldTextRenderer {
         if (entries == null || entries.isEmpty()) return;
 
         Vec3 camPos = event.getCamera().getPosition();
-        PoseStack poseStack = event.getPoseStack();
+        PoseStack poseStack = new PoseStack();
+        poseStack.mulPoseMatrix(worldView);
         MultiBufferSource.BufferSource buffer = mc.renderBuffers().bufferSource();
         Font font = mc.font;
 

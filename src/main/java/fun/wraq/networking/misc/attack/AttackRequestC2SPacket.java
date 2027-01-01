@@ -113,7 +113,7 @@ public class AttackRequestC2SPacket {
                     }
                     MySound.soundToNearPlayer(player,
                             rate == 0.8 ? SoundEvents.PLAYER_ATTACK_WEAK : SoundEvents.PLAYER_ATTACK_STRONG);
-                    SwordNewSkillFinal0.onPlayerNormalAttack(player);
+                    SwordNewSkillFinal0.onPlayerNormalAttack(player, firstAttack);
                     // 拳术终极「灵环」：每次普攻轮转发射 1 颗环绕灵弹
                     FistNewSkillFinal0.onPlayerNormalAttack(player);
                 }

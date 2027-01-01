@@ -60,7 +60,7 @@ public class SwordNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2All
             StableAttributesModifier.addM(player, StableAttributesModifier.playerMovementSpeedModifier,
                     "swordGuard", .20 + .01 * g.level, Tick.get() + 40, g.skill.getTexture1Url());
             counters.put(player, 2 + .2 * g.level);
-            decreaseSkillCooldownTick(player, g.skill, g.cooldown / 2);
+            decreaseSkillCooldownTick(player, g.skill, g.cooldown * 3 / 4);
             SwiftData.changePlayerSwift(player, player.getPersistentData().getDouble(StringUtils.MaxSwift)
                     * RANGED_BLOCK_SWIFT_RESTORE);
             SwordNewSkillBase3_0.refreshCooldown(player);
@@ -85,7 +85,7 @@ public class SwordNewSkillBase2_0 extends SkillV2BaseSkill implements SkillV2All
     @Override
     protected List<Component> getSkillDescription(int level) {
         return List.of(Te.s("举剑格挡正面攻击，持续0.75秒。"),
-                Te.s("格挡远程攻击：立即收剑，冷却时间减半，获得2秒",
+                Te.s("格挡远程攻击：立即收剑，冷却时间缩减75%，获得2秒",
                         getRateDescription(.2, .01, level, CustomStyle.styleOfFlexible), "移动速度加成。"),
                 Te.s("立即回复", Math.round(RANGED_BLOCK_SWIFT_RESTORE * 100) + "%最大敏捷值",
                         CustomStyle.styleOfFlexible, "，并", "刷新踏前斩", ChatFormatting.AQUA, "。"),

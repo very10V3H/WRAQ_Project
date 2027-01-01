@@ -570,7 +570,7 @@ public class CommandHandler {
                                 Commands.argument("player", GameProfileArgument.gameProfile()).then(
                                         Commands.argument("rankOrigin", StringArgumentType.string()).then(
                                                 Commands.argument("rankBound", StringArgumentType.string()).then(
-                                                        Commands.argument("itemType", IntegerArgumentType.integer(0, 2))
+                                                        Commands.argument("itemType", IntegerArgumentType.integer(0, 1))
                                                                 .executes(RankItemCommand.instance)
                                                 )
                                         )

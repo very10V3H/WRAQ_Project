@@ -41,7 +41,6 @@ public class BonusChestContent {
     );
 
     private final static List<ItemAndMaxNum> tier2Loot = List.of(
-            new ItemAndMaxNum(ModItems.KILL_PAPER_LOOT.get(), 1),
             new ItemAndMaxNum(ModItems.UNCOMMON_LOTTERIES.get(), 1),
             new ItemAndMaxNum(ModItems.GOLD_COIN_BAG.get(), 1),
             new ItemAndMaxNum(ModItems.FORGE_ENHANCE_3.get(), 1),

@@ -1,5 +1,6 @@
 package fun.wraq.common.attribute;
 
+import fun.wraq.render.hud.main.HudUtils;
 import fun.wraq.series.gems.EquipmentAmplifier;
 import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -370,18 +371,20 @@ public class BasicAttributeDescription {
             event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(mutableComponent, TraditionalTooltip.critDamage)));
         }
 
-        if (Utils.healthSteal.containsKey(item) || data.contains(StringUtils.RandomAttributes.healthSteal)
-                || data.contains(StringUtils.RandomAttributes.healthSteal)) {
+        if (Utils.healthSteal.containsKey(item) || data.contains(StringUtils.RandomAttributes.healthSteal)) {
             double healSteal;
-            if (Utils.healthSteal.containsKey(item)) healSteal = Utils.healthSteal.get(item);
-            else if (item instanceof RandomCurios)
-                healSteal = data.getDouble(StringUtils.RandomAttributes.healthSteal) * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.healthSteal);
-            else healSteal = data.getInt(StringUtils.RandomAttributes.healthSteal);
-            if (data.contains(StringUtils.RandomAttributes.healthSteal))
-                healSteal += ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.healthSteal);
+            if (item instanceof RandomCurios) {
+                healSteal = Utils.healthSteal.getOrDefault(item, 0d)
+                        + RandomCuriosAttributesUtil.rolledValue(data, StringUtils.RandomAttributes.healthSteal);
+            } else {
+                healSteal = Utils.healthSteal.getOrDefault(item, (double) data.getInt(StringUtils.RandomAttributes.healthSteal));
+                if (data.contains(StringUtils.RandomAttributes.healthSteal)) {
+                    healSteal += ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.healthSteal);
+                }
+            }
             MutableComponent mutableComponent = Component.literal("");
             mutableComponent.append(Component.literal(" 生命偷取").withStyle(ChatFormatting.RED).
-                    append(Component.literal("+" + String.format("%.0f‰", healSteal * 100)).withStyle(ChatFormatting.WHITE)));
+                    append(Component.literal("+" + HudUtils.formatHundredths(healSteal) + "‰").withStyle(ChatFormatting.WHITE)));
 
             handleRandomAttributeRate(itemStack, StringUtils.RandomAttributes.healthSteal, mutableComponent);
 
@@ -440,15 +443,17 @@ public class BasicAttributeDescription {
                 StringUtils.RandomAttributes.xpLevelManaPenetration0, "魔法穿透", Style.EMPTY.applyFormat(ChatFormatting.BLUE),
                 1, false, itemStack, event.getTooltipElements(), localPlayer, false, Style.EMPTY);
 
-        if (Utils.manaPenetration0.containsKey(item) || data.contains(StringUtils.RandomAttributes.manaPenetration0)
-                || data.contains(StringUtils.RandomAttributes.manaPenetration0)) {
+        if (Utils.manaPenetration0.containsKey(item) || data.contains(StringUtils.RandomAttributes.manaPenetration0)) {
             double manaPenetration0;
-            if (Utils.manaPenetration0.containsKey(item)) manaPenetration0 = Utils.manaPenetration0.get(item);
-            else if (item instanceof RandomCurios)
-                manaPenetration0 = data.getDouble(StringUtils.RandomAttributes.manaPenetration0) * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.manaPenetration0);
-            else manaPenetration0 = data.getInt(StringUtils.RandomAttributes.manaPenetration0);
-            if (data.contains(StringUtils.RandomAttributes.manaPenetration0))
-                manaPenetration0 += ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.manaPenetration0);
+            if (item instanceof RandomCurios) {
+                manaPenetration0 = Utils.manaPenetration0.getOrDefault(item, 0d)
+                        + RandomCuriosAttributesUtil.rolledValue(data, StringUtils.RandomAttributes.manaPenetration0);
+            } else {
+                manaPenetration0 = Utils.manaPenetration0.getOrDefault(item, (double) data.getInt(StringUtils.RandomAttributes.manaPenetration0));
+                if (data.contains(StringUtils.RandomAttributes.manaPenetration0)) {
+                    manaPenetration0 += ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.manaPenetration0);
+                }
+            }
 
             if (manaPenetration0 != 0) {
                 MutableComponent mutableComponent = Component.literal("");
@@ -485,19 +490,28 @@ public class BasicAttributeDescription {
             event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(mutableComponent, TraditionalTooltip.manaRecover)));
         }
 
-        if (Utils.coolDownDecrease.containsKey(item) || data.contains(StringUtils.RandomAttributes.coolDown)
-                || data.contains(StringUtils.RandomAttributes.coolDown)) {
+        if (Utils.equipmentSkillHaste.containsKey(item)) {
+            double haste = ForgeEquipUtils.getTraditionalEquipBaseValue(itemStack, Utils.equipmentSkillHaste, null, false);
+            MutableComponent line = Component.literal(" 装备技能急速").withStyle(ChatFormatting.AQUA)
+                    .append(Component.literal(String.format(" %.0f", haste * 100)).withStyle(ChatFormatting.WHITE));
+            event.getTooltipElements().add(++index, Either.right(new NewTooltip.MyNewTooltip(line, TraditionalTooltip.releaseSpeed)));
+        }
+
+        if (Utils.coolDownDecrease.containsKey(item) || data.contains(StringUtils.RandomAttributes.coolDown)) {
             double coolDown;
-            if (Utils.coolDownDecrease.containsKey(item)) coolDown = Utils.coolDownDecrease.get(item);
-            else if (item instanceof RandomCurios)
-                coolDown = data.getDouble(StringUtils.RandomAttributes.coolDown) * RandomCuriosAttributesUtil.attributeValueMap.get(StringUtils.RandomAttributes.coolDown);
-            else coolDown = data.getInt(StringUtils.RandomAttributes.coolDown);
-            if (data.contains(StringUtils.RandomAttributes.coolDown))
-                coolDown = ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.coolDown);
+            if (item instanceof RandomCurios) {
+                coolDown = Utils.coolDownDecrease.getOrDefault(item, 0d)
+                        + RandomCuriosAttributesUtil.rolledValue(data, StringUtils.RandomAttributes.coolDown);
+            } else {
+                coolDown = Utils.coolDownDecrease.getOrDefault(item, (double) data.getInt(StringUtils.RandomAttributes.coolDown));
+                if (data.contains(StringUtils.RandomAttributes.coolDown)) {
+                    coolDown = ForgeEquipUtils.getRandomEquipBaseValue(itemStack, StringUtils.RandomAttributes.coolDown);
+                }
+            }
 
             MutableComponent mutableComponent = Component.literal("");
             mutableComponent.append(Component.literal(" 技能急速").withStyle(ChatFormatting.AQUA).
-                    append(Component.literal(" " + String.format("%.0f", coolDown * 100)).withStyle(ChatFormatting.WHITE)));
+                    append(Component.literal(" " + HudUtils.formatHundredths(coolDown)).withStyle(ChatFormatting.WHITE)));
 
             handleRandomAttributeRate(itemStack, StringUtils.RandomAttributes.coolDown, mutableComponent);
 
@@ -801,6 +815,8 @@ public class BasicAttributeDescription {
                 Style.EMPTY.applyFormat(ChatFormatting.GREEN), "%.0f", false, TraditionalTooltip.maxHealth));
         put(System.identityHashCode(Utils.defence), new ToolTipParameter("基础护甲",
                 Style.EMPTY.applyFormat(ChatFormatting.GRAY), "%.0f", false, TraditionalTooltip.defence));
+        put(System.identityHashCode(Utils.equipmentSkillHaste), new ToolTipParameter("装备技能急速",
+                Style.EMPTY.applyFormat(ChatFormatting.AQUA), "%.0f", true, TraditionalTooltip.releaseSpeed));
         put(System.identityHashCode(Utils.coolDownDecrease), new ToolTipParameter("技能急速",
                 Style.EMPTY.applyFormat(ChatFormatting.AQUA), "%.0f", true, TraditionalTooltip.releaseSpeed));
         put(System.identityHashCode(Utils.critDamage), new ToolTipParameter("暴击伤害",
@@ -1073,10 +1089,9 @@ public class BasicAttributeDescription {
     private static String critTooltipPercent(Item item, CompoundTag data, String key, Double base, String format) {
         if (item instanceof RandomCurios) {
             // 随机饰品的 NBT 是倍率，与 CuriosAttribute.attributeValue 一致，只换算一次。
-            double rolled = data.getDouble(key) * RandomCuriosAttributesUtil.attributeValueMap.getOrDefault(key, 0d);
+            double rolled = RandomCuriosAttributesUtil.rolledValue(data, key);
             double total = (base == null ? 0 : base) + rolled;
-            return BigDecimal.valueOf(total).movePointRight(2).setScale(2, RoundingMode.HALF_UP)
-                    .stripTrailingZeros().toPlainString() + "%";
+            return HudUtils.formatHundredths(total) + "%";
         }
         double value = (base == null ? data.getInt(key) : base) + data.getDouble(key);
         return String.format(format, value * 100);

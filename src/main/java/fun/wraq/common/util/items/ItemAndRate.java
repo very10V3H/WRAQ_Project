@@ -168,6 +168,24 @@ public class ItemAndRate {
         InventoryOperation.giveItemStack(player, dropItemStack);
     }
 
+    public static boolean claimDailyCurio(Player player, String bossKey) {
+        String key = "DailyBossCurio_" + bossKey;
+        long day = java.time.LocalDate.now().toEpochDay();
+        var data = player.getPersistentData();
+        if (data.getLong(key) == day) return false;
+        data.putLong(key, day);
+        return true;
+    }
+
+    public ItemStack sendBossReward(Player player, String bossKey, double num, AdjustStackBeforeGive adjust) {
+        if (rate > 0 && num > 0 && itemStack.getItem() instanceof RandomCurios
+                && claimDailyCurio(player, bossKey) && rate * num < 1) {
+            // 保底只抬高本次掉落概率，沿用随机词条生成逻辑。
+            return new ItemAndRate(itemStack, 1).sendWithMSG(player, 1, adjust);
+        }
+        return sendWithMSG(player, num, adjust);
+    }
+
     public ItemStack sendWithMSG(Player player, double num) {
         return sendWithMSG(player, num, null);
     }

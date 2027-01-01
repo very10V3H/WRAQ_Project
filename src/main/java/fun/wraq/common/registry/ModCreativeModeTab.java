@@ -1,5 +1,7 @@
 package fun.wraq.common.registry;
 
+import fun.wraq.process.system.instance.MopUpPaperItems;
+
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.Utils;
 import fun.wraq.customized.UniformItems;
@@ -63,9 +65,9 @@ public class ModCreativeModeTab {
     public static RegistryObject<CreativeModeTab> WORLD_SOUL = CREATIVE_MODE_TAB.register("aa_wraq_j_world_soul",
             () -> CreativeModeTab.builder().icon(
                             () -> new ItemStack(ModItems.WORLD_SOUL_1.get())).title(Component.literal("维瑞阿契 | 世界本源")).build());
-    public static RegistryObject<CreativeModeTab> KILL_PAPER = CREATIVE_MODE_TAB.register("aa_wraq_k_kill_paper",
+    public static RegistryObject<CreativeModeTab> MOP_UP_PAPER = CREATIVE_MODE_TAB.register("aa_wraq_k_kill_paper",
             () -> CreativeModeTab.builder().icon(
-                            () -> new ItemStack(ModItems.KILL_PAPER.get())).title(Component.literal("维瑞阿契 | 征讨券/扫荡券")).build());
+                            () -> new ItemStack(MopUpPaperItems.PLAIN.get())).title(Component.literal("维瑞阿契 | 扫荡券")).build());
     public static RegistryObject<CreativeModeTab> FURNACE = CREATIVE_MODE_TAB.register("aa_wraq_l_furnace",
             () -> CreativeModeTab.builder().icon(
                             () -> new ItemStack(ModItems.CRUDE_COAL.get())).title(Component.literal("维瑞阿契 | 熔炼")).build());

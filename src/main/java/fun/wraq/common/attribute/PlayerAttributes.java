@@ -724,6 +724,17 @@ public class PlayerAttributes {
         return cooldownReductionFromHaste(powerReleaseSpeed(player));
     }
 
+    public static double equipmentSkillHaste(Player player) {
+        double haste = computeAllEquipSlotBaseAttributeValue(player, Utils.equipmentSkillHaste, false)
+                + MasteryBonusCache.stats(player).value(MasteryStat.EQUIP_HASTE);
+        return Math.max(0, haste);
+    }
+
+    public static int equipmentCooldownTicks(Player player, double baseTicks) {
+        double reduction = cooldownReductionFromHaste(equipmentSkillHaste(player));
+        return Math.max(1, (int) Math.round(baseTicks * (1 - reduction)));
+    }
+
     public static double cooldownReductionFromHaste(double haste) {
         return 1 - 2 / (2 + haste);
     }
@@ -1542,6 +1553,7 @@ public class PlayerAttributes {
         public static final String MANA_RECOVER = "manaRecover";
         public static final String MAX_MANA = "maxMana";
         public static final String RELEASE_SPEED = "releaseSpeed";
+        public static final String EQUIPMENT_SKILL_HASTE = "equipmentSkillHaste";
         public static final String MOVEMENT_SPEED_COMMON = "movementSpeedCommon";
         public static final String MAX_HEALTH = "maxHealth";
         public static final String HEALTH_RECOVER = "healthRecover";
@@ -1554,7 +1566,7 @@ public class PlayerAttributes {
                         ATTACK_DAMAGE, DEFENCE, DEFENCE_PENETRATION0,
                         CRIT_RATE, CRIT_RESISTANCE, CRIT_DAMAGE, CRIT_DAMAGE_DECREASE, PROJECTILE_RESISTANCE,
                         MANA_DAMAGE, MANA_DEFENCE, MANA_PENETRATION0,
-                        MANA_RECOVER, MAX_MANA, RELEASE_SPEED, MOVEMENT_SPEED_COMMON,
+                        MANA_RECOVER, MAX_MANA, RELEASE_SPEED, EQUIPMENT_SKILL_HASTE, MOVEMENT_SPEED_COMMON,
                         MAX_HEALTH, HEALTH_RECOVER, EXP_UP
                 ));
             }
@@ -1578,6 +1590,7 @@ public class PlayerAttributes {
                 descriptionMap.put(MANA_RECOVER, Te.s("法力回复", ChatFormatting.LIGHT_PURPLE));
                 descriptionMap.put(MAX_MANA, Te.s("最大法力值", ChatFormatting.LIGHT_PURPLE));
                 descriptionMap.put(RELEASE_SPEED, Te.s("技能急速", ChatFormatting.AQUA));
+                descriptionMap.put(EQUIPMENT_SKILL_HASTE, Te.s("装备技能急速", ChatFormatting.AQUA));
                 descriptionMap.put(MOVEMENT_SPEED_COMMON, Te.s("移动速度", ChatFormatting.GREEN));
                 descriptionMap.put(MAX_HEALTH, Te.s("最大生命值", ChatFormatting.GREEN));
                 descriptionMap.put(HEALTH_RECOVER, Te.s("生命回复", ChatFormatting.GREEN));
@@ -1603,6 +1616,7 @@ public class PlayerAttributes {
                 attributeMap.put(AttributeNames.MANA_RECOVER, Utils.manaRecover);
                 attributeMap.put(AttributeNames.MAX_MANA, Utils.maxMana);
                 attributeMap.put(AttributeNames.RELEASE_SPEED, Utils.coolDownDecrease);
+                attributeMap.put(AttributeNames.EQUIPMENT_SKILL_HASTE, Utils.equipmentSkillHaste);
                 attributeMap.put(AttributeNames.MOVEMENT_SPEED_COMMON, Utils.movementSpeedCommon);
                 attributeMap.put(AttributeNames.MAX_HEALTH, Utils.maxHealth);
                 attributeMap.put(AttributeNames.HEALTH_RECOVER, Utils.healthRecover);

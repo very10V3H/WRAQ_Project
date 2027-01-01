@@ -1,5 +1,6 @@
 package fun.wraq.render.hud.main;
 
+import fun.wraq.render.hud.main.HudUtils;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fun.wraq.common.equip.BowAttribute;
 import fun.wraq.common.equip.SceptreAttribute;
@@ -58,7 +59,7 @@ public class PlayerSelfAttributesHud {
 
         RenderSystem.setShaderTexture(0, CRIT_RATE);
         guiGraphics.blit(CRIT_RATE, x - 244 + xOffset, y - 21, 0, 0, 12, 12, 12, 12);
-        guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f%%", ClientUtils.CritRateC * 100)), x - 219 + xOffset, y - 18, 16733695);
+        HudUtils.drawAttributeValue(guiGraphics, fontRenderer, HudUtils.formatHundredths(ClientUtils.CritRateC) + "%", x - 219 + xOffset, y - 18, 16733695, 26, true);
 
         RenderSystem.setShaderTexture(0, CRIT_DAMAGE);
         guiGraphics.blit(CRIT_DAMAGE, x - 244 + xOffset, y - 11, 0, 0, 12, 12, 12, 12);
@@ -100,12 +101,12 @@ public class PlayerSelfAttributesHud {
         if (mc.player.isShiftKeyDown())
             guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f%%", (1 - (2 / (2 + (ClientUtils.CoolDownC)))) * 100)), x - 177 + xOffset, y - 8, 5636095);
         else
-            guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f", ClientUtils.CoolDownC * 100)), x - 177 + xOffset, y - 8, 5636095);
+            HudUtils.drawAttributeValue(guiGraphics, fontRenderer, HudUtils.formatHundredths(ClientUtils.CoolDownC), x - 177 + xOffset, y - 8, 5636095, 26, true);
 
         if (BowAttribute.isHandling(mc.player)) {
             RenderSystem.setShaderTexture(0, HEALTH_STEAL);
             guiGraphics.blit(HEALTH_STEAL, x - 160 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
-            guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f‰", ClientUtils.HealStealC * 100)), x - 135 + xOffset, y - 38, 16733525);
+            HudUtils.drawAttributeValue(guiGraphics, fontRenderer, HudUtils.formatHundredths(ClientUtils.HealStealC) + "‰", x - 135 + xOffset, y - 38, 16733525, 26, true);
         } else if (SceptreAttribute.isHandling(mc.player)) {
             RenderSystem.setShaderTexture(0, MANA_HEALTH_STEAL);
             guiGraphics.blit(MANA_HEALTH_STEAL, x - 160 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
@@ -113,7 +114,7 @@ public class PlayerSelfAttributesHud {
         } else {
             RenderSystem.setShaderTexture(0, HEALTH_STEAL);
             guiGraphics.blit(HEALTH_STEAL, x - 160 + xOffset, y - 41, 0, 0, 12, 12, 12, 12);
-            guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f‰", ClientUtils.HealStealC * 100)), x - 135 + xOffset, y - 38, 16733525);
+            HudUtils.drawAttributeValue(guiGraphics, fontRenderer, HudUtils.formatHundredths(ClientUtils.HealStealC) + "‰", x - 135 + xOffset, y - 38, 16733525, 26, true);
         }
 
         RenderSystem.setShaderTexture(0, DEFENCE);

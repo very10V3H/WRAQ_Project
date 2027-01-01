@@ -16,8 +16,6 @@ import fun.wraq.projectiles.mana.swordair.SwordAir;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.overworld.sun.BrokenBlade;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -25,7 +23,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -79,7 +76,7 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
                 .getAttackSpeed(getRateDescription(0.3, 0, level))));
         components.add(Te.s("剑气", CustomStyle.styleOfPower, "会对沿途的目标造成",
                 getRateDescription(1.0, 0.10, level, CustomStyle.styleOfPower), "伤害。"));
-        components.add(ComponentUtils.getCritDamageInfluenceDescription());
+        components.add(Te.s("剑气不会暴击，不受暴击几率和暴击伤害影响。", ChatFormatting.GRAY));
         // 分段区间表必须与 getLastSeconds 的分段同源：起点 [0, 3, 5, 8] 分别对应
         // getLastSeconds 里的 <3 / <5 / <8 / 其余 四段；数值直接由 getLastSeconds(区间起点) 取得，
         // 以后调整 getLastSeconds 时只需同步这里的起点数组，避免 tooltip 与实际持续时间对不上。
@@ -92,7 +89,15 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
         return components;
     }
 
-    public static void onPlayerNormalAttack(Player player) {
+    public static void onPlayerNormalAttack(Player player, boolean firstAttack) {
+        launch(player, firstAttack ? SwordAir.Slash.FIRST : SwordAir.Slash.SECOND);
+    }
+
+    public static void onIaijutsu(Player player) {
+        launch(player, SwordAir.Slash.IAIJUTSU);
+    }
+
+    private static void launch(Player player, SwordAir.Slash slash) {
         if (effectExpiredTickMap.getOrDefault(player, 0) > Tick.get()
                 && effectTierMap.containsKey(player)) {
             MySound.soundToNearPlayer(player, SoundEvents.PARROT_IMITATE_EVOKER);
@@ -104,7 +109,7 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
                 @Override
                 public void onHitEntity(Mob mob) {
                     if (player != null && !level().isClientSide) {
-                        Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob,
+                        Damage.causeAttackDamageToMonster_RateAdDamage(player, mob,
                                 ((1.0 + effectTierMap.get(player) * 0.10
                                         + (BrokenBlade.enhanceSwordSkillV2_4(player) ? 1 : 0)))
                                         * (1 + skillV2.getEnhanceRate(player)));
@@ -118,19 +123,8 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
                     super.onHitBlock(hitResult);
                 }
 
-                @Override
-                public void clientTick() {
-                    ParticleOptions particleOptions = new DustParticleOptions(
-                            Vec3.fromRGB24(CustomStyle.styleOfGold.getColor().getValue()).toVector3f(), 1);
-                    this.level().addParticle(particleOptions,
-                            this.getX() + (random.nextInt(3) - 1.5) * random.nextDouble(),
-                            this.getY() + random.nextDouble(),
-                            this.getZ() + (random.nextInt(3) - 1.5) * random.nextDouble(),
-                            0, 0, 0);
-                    super.clientTick();
-                }
             };
-            swordAir.setNoGravity(true);
+            swordAir.setSlash(slash);
             swordAir.shootFromRotation(3);
         }
     }

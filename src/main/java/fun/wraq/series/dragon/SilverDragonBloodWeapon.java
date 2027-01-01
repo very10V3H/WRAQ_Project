@@ -73,8 +73,7 @@ public interface SilverDragonBloodWeapon extends OnCauseFinalDamageEquip, Active
         }
     }
 
-    static void commonActive(Player player) {
-        Item item = player.getMainHandItem().getItem();
+    static void commonActive(Player player, Item item) {
         if (item instanceof SilverDragonBloodWeapon weapon) {
             if (player.isShiftKeyDown()) {
                 int sum = Compute.getNearMob(player, 6).stream().mapToInt(mob -> {
@@ -121,7 +120,7 @@ public interface SilverDragonBloodWeapon extends OnCauseFinalDamageEquip, Active
                 }
                 MySound.soundToPlayer(player, SoundEvents.ENDER_DRAGON_SHOOT);
             }
-            Compute.playerItemCoolDown(player, item, 5);
+            Compute.equipmentActiveCooldown(player, item, 5);
         }
     }
 

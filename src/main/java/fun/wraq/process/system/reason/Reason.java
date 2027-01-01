@@ -3,6 +3,7 @@ package fun.wraq.process.system.reason;
 import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
+import fun.wraq.common.util.CalendarUtil;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.PsValueS2CPacket;
 import fun.wraq.process.func.plan.PlanPlayer;
@@ -25,6 +26,8 @@ import java.util.Calendar;
 public class Reason {
 
     public static int clientReasonValue = 0;
+    public static String clientNextRecovery = "待同步";
+    public static String clientNextReset = "待同步";
 
     public static final String REASON_KEY = "REASON";
     public static int getPlayerReasonValue(Player player) {
@@ -46,7 +49,10 @@ public class Reason {
     }
 
     public static int getPlayerReasonUpperLimit(Player player) {
-        int rankSerial = RankData.getRankSerial(player);
+        return getReasonUpperLimitByRank(RankData.getRankSerial(player));
+    }
+
+    public static int getReasonUpperLimitByRank(int rankSerial) {
         if (rankSerial == 0) {
             return 100;
         } else if (rankSerial <= 2) { // 13C 13B
@@ -121,7 +127,13 @@ public class Reason {
     }
 
     public static void sendReasonValuePacketToClient(Player player) {
-        ModNetworking.sendToClient(new PsValueS2CPacket(getPlayerReasonValue(player)), (ServerPlayer) player);
+        Calendar now = Calendar.getInstance();
+        Calendar next = Compute.castStringToCalendar(getPlayerLastRecoverTime(player));
+        next.add(Calendar.MINUTE, MINUTE_INTERVAL);
+        var format = new java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.ROOT);
+        ModNetworking.sendToClient(new PsValueS2CPacket(getPlayerReasonValue(player),
+                format.format(next.getTime()), format.format(CalendarUtil.nextDailyReset(now).getTime())),
+                (ServerPlayer) player);
     }
 
     public static void sendFormatMSG(Player player, Component content) {
@@ -165,24 +177,28 @@ public class Reason {
 
     public static int MINUTE_INTERVAL = 60;
     public static void recoverPlayerReason(Player player) {
-        if (!player.getPersistentData().contains(REASON_LastRecoverTime)) {
-            addOrCostPlayerReasonValue(player, 100);
-            setPlayerLastRecoverTime(player, Compute.castCalendarToString(Calendar.getInstance()));
-            return;
+        Calendar now = Calendar.getInstance();
+        int amount;
+        if (getPlayerLastRecoverTime(player).isEmpty()) {
+            setPlayerLastRecoverTime(player, Compute.castCalendarToString(now));
+            amount = 100;
+        } else {
+            Calendar last = Compute.castStringToCalendar(getPlayerLastRecoverTime(player));
+            long elapsed = Compute.calenderMinuteDifference(now, last);
+            if (elapsed < MINUTE_INTERVAL) return;
+            int periods = (int) (elapsed / MINUTE_INTERVAL);
+            last.add(Calendar.MINUTE, periods * MINUTE_INTERVAL);
+            setPlayerLastRecoverTime(player, Compute.castCalendarToString(last));
+            amount = (int) (periods * getPlayerReasonRecoverPerHour(player) * (1 + getExRate(player)));
         }
-        Calendar lastRecoverTime = Compute.castStringToCalendar(getPlayerLastRecoverTime(player));
-        int difference = (int) Compute.calenderMinuteDifference(Calendar.getInstance(), lastRecoverTime);
-        if (difference >= MINUTE_INTERVAL) {
-            int unit = difference / MINUTE_INTERVAL;
-            addOrCostPlayerReasonValue(player,
-                    (int) (unit * getPlayerReasonRecoverPerHour(player) * (1 + getExRate(player))));
-            lastRecoverTime.add(Calendar.MINUTE, unit * MINUTE_INTERVAL);
-            setPlayerLastRecoverTime(player, Compute.castCalendarToString(lastRecoverTime));
-        }
+        // 即使已满，客户端也需要新的补充时间。先推进周期，再同步数值。
+        int gain = Math.min(amount, getPlayerReasonUpperLimit(player) - getPlayerReasonValue(player));
+        if (gain > 0) addOrCostPlayerReasonValue(player, gain);
+        else sendReasonValuePacketToClient(player);
     }
 
     public static void handlePlayerTick(Player player) {
-        if (player.tickCount % Tick.min(1) == 0) {
+        if (player.tickCount % Tick.s(1) == 0) {
             recoverPlayerReason(player);
         }
     }

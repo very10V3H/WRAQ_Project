@@ -62,7 +62,6 @@ public class SilverDragonItems {
                                 new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                                new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                                 new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)
@@ -80,7 +79,6 @@ public class SilverDragonItems {
                                 new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                                new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                                 new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)
@@ -98,7 +96,6 @@ public class SilverDragonItems {
                                 new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                                new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                                 new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                                 new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)

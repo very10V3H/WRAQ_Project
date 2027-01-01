@@ -72,6 +72,8 @@ import fun.wraq.series.newrunes.chapter2.HuskNewRune;
 import fun.wraq.series.newrunes.chapter3.NetherNewRune;
 import fun.wraq.series.overworld.chapter2.lavender.LavenderBracelet;
 import fun.wraq.series.overworld.chapter7.star.StarBottle;
+import fun.wraq.networking.ModNetworking;
+import fun.wraq.render.hud.networking.PlayerIsInBattleS2CPacket;
 import fun.wraq.series.overworld.cold.sc4.SuperColdIronGolemSpawnController;
 import fun.wraq.series.overworld.cold.sc5.dragon.IceDragonSpawnController;
 import fun.wraq.series.overworld.cold.sc5.dragon.SimulateIceDragonSpawnController;
@@ -759,7 +761,17 @@ public class Damage {
         } else player.setHealth((float) (player.getHealth() - value));
     }
 
+    // 自定义伤害直接清空生命值，不一定触发 LivingDeathEvent。
+    public static void endCombatOnDeath(ServerPlayer player) {
+        boolean fighting = playerIsInBattle(player);
+        StarBottle.playerLastBattleTick.remove(player);
+        ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(fighting
+                ? PlayerIsInBattleS2CPacket.Transition.BATTLE_DEATH
+                : PlayerIsInBattleS2CPacket.Transition.DEATH), player);
+    }
+
     public static void playerDeadModule(Player player) {
+        endCombatOnDeath((ServerPlayer) player);
         Tower.playerInChallengingDeadOrLogout(player);
         Utils.PlayerDeadTimeMap.put(player.getName().getString(), Tick.get() + 6000);
         NoTeamInstanceModule.onDead(player);

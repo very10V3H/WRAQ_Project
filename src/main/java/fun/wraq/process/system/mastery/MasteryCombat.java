@@ -202,6 +202,11 @@ public final class MasteryCombat {
         onSkillRelease(player, -1, 0, 0);
     }
 
+    public static boolean hasFreeSkill(Player player) {
+        return keystoneLevel(player, MasteryEffectId.S_PERIODIC_EMPOWER) > 0
+                && Tick.get() >= state(player).periodicEmpowerReady;
+    }
+
     /**
      * 释放前调用，返回本次技能是否无法力消耗。
      * 由 {@code SkillV2.onPlayerTryToRelease} 在扣蓝前接入。
@@ -215,8 +220,7 @@ public final class MasteryCombat {
         cleanup(state, now);
         boolean free = false;
 
-        int empowerLevel = keystoneLevel(player, MasteryEffectId.S_PERIODIC_EMPOWER);
-        if (empowerLevel > 0 && now >= state.periodicEmpowerReady) {
+        if (hasFreeSkill(player)) {
             state.pendingEmpower = true;
             free = true;
         }

@@ -116,7 +116,7 @@ final class RandomCuriosPreview {
             // 技能急速按点数显示，1 点对应原始值 0.01。
             if (stat.percent || key.equals(coolDown)) max *= 100;
             double min = max * (key.equals(finalDamageEnhance) ? 0.5 : MIN_ROLL);
-            String suffix = stat.percent ? "%" : "";
+            String suffix = key.equals(healthSteal) || key.equals(manaHealthSteal) ? "‰" : stat.percent ? "%" : "";
             String range = fixed ? format(max) + suffix : format(min) + suffix + " ~ " + format(max) + suffix;
             lines.add(AttributeIcons.line(stat.icon, " " + stat.name + " ",
                     Component.literal("+" + range).withStyle(ChatFormatting.WHITE)).withStyle(stat.style));

@@ -64,6 +64,8 @@ public class Utils {
     public static Map<Item, Double> healthRecover = new HashMap<>();
     public static Map<Item, Double> healingAmplification = new HashMap<>();
     public static Map<Item, Double> coolDownDecrease = new HashMap<>();
+    // 和技能急速一样，0.01 表示面板上的 1 点。
+    public static final Map<Item, Double> equipmentSkillHaste = new HashMap<>();
     public static Map<Item, Double> manaDamage = new HashMap<>();
     public static Map<Item, Double> xpLevelManaDamage = new HashMap<>();
     public static Map<Item, Double> percentManaDamageEnhance = new HashMap<>();

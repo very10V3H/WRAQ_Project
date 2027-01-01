@@ -58,7 +58,7 @@ public class RankItemCommand implements Command<CommandSourceStack> {
                         itemNum += i * 100;
                     }
                 }
-                case 1, 2 -> {
+                case 1 -> {
                     for (int i = origin ; i <= bound ; i ++) {
                         itemNum += i * 5;
                     }
@@ -67,7 +67,6 @@ public class RankItemCommand implements Command<CommandSourceStack> {
             switch (itemType) {
                 case 0 -> item = ModItems.WORLD_SOUL_5.get();
                 case 1 -> item = ModItems.REVELATION_HEART.get();
-                case 2 -> item = ModItems.KILL_PAPER_LOOT_L.get();
                 default -> item = Items.AIR;
             }
             InventoryOperation.giveItemStackWithMSGByBatch(target, new ItemStack(item, itemNum));
