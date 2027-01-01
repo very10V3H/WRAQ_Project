@@ -59,7 +59,7 @@ public final class SideQuestData {
     public static final Stage ELEMENT_I = new Stage(
             "side_element_i", "SIDE_ELEMENT_I", "", null, Kind.AUTO,
             Te.s("元素学I", CustomStyle.styleOfWorld),
-            Te.s("按左ALT打开元素轮盘"),
+            Te.s("按左 Ctrl + 左 Alt 打开元素轮盘"),
             Te.s("元素学"),
             Te.s("等级达到135级"),
             List.of(new Objective.ElementRoulette()),

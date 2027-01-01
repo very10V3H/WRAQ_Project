@@ -266,7 +266,7 @@ public class PrefixCommand implements Command<CommandSourceStack> {
                     new SimplePrefixType(DreadHoundSpawnController.mobName, 1000, "群狼之首", CustomStyle.styleOfForest),
                     new SimplePrefixType(SkyVexSpawnController.mobName, 1000, "天空城授卫", CustomStyle.styleOfSky),
                     new SimplePrefixType(SlimeSpawnController.mobName, 1000, "史莱姆友(?)", CustomStyle.styleOfLife),
-                    new SimplePrefixType(SnowStraySpawnController.mobName, 1000, "冰川统治者", CustomStyle.styleOfIce),
+                    new SimplePrefixType("冰川流浪者", 1000, "冰川统治者", CustomStyle.styleOfIce),
                     new SimplePrefixType(NetherInstance.mobName, 320, "焰烬魂燃", CustomStyle.styleOfPower),
 
                     new SimplePrefixType(WindSkeletonSpawnController.mobName, 1000, "风抹层丛", CustomStyle.styleOfWind),

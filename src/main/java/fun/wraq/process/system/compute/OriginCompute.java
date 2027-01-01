@@ -40,6 +40,12 @@ public final class OriginCompute {
     static final int REQUIRED = 100;
     static final int VIEW = 0, ADD = 1, CANCEL = 2, CLAIM = 3, ADJUST = 4;
 
+    static long nextRefresh(CompoundTag tag) {
+        long now = tag.getLong("Now");
+        long due = Math.min(tag.getLong("Next"), tag.getLong("Reset"));
+        return System.currentTimeMillis() + Math.min(5000L, Math.max(50L, due - now));
+    }
+
     static QuotaLedger read(CompoundTag tag) {
         QuotaLedger ledger = new QuotaLedger(MATERIALS.length, tag.getLong("Day"));
         ledger.quota = tag.getInt("Quota");
@@ -56,12 +62,17 @@ public final class OriginCompute {
             job.price = data.getInt("Price");
             job.stored = data.getInt("Stored");
             job.next = data.getLong("Next");
+            // 旧存档记录的是下一分钟末，保留本分钟已经经过的时间。
+            if (job.remaining > 0 && !tag.getBoolean("FiveSecondSteps")) {
+                job.next -= QuotaLedger.MINUTE - QuotaLedger.STEP;
+            }
         }
         return ledger;
     }
 
     private static CompoundTag save(Player player, QuotaLedger ledger) {
         CompoundTag tag = new CompoundTag();
+        tag.putBoolean("FiveSecondSteps", true);
         tag.putLong("Day", ledger.day);
         tag.putInt("Quota", ledger.quota);
         if (ledger.efficiencyOverride >= 0) tag.putInt("EfficiencyOverride", ledger.efficiencyOverride);
@@ -104,7 +115,8 @@ public final class OriginCompute {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)
                 || player.tickCount % 20 != 0 || !player.getPersistentData().contains(KEY)) return;
         long now = System.currentTimeMillis();
-        if (player.getPersistentData().getCompound(KEY).getLong("Next") <= now) {
+        CompoundTag data = player.getPersistentData().getCompound(KEY);
+        if (!data.getBoolean("FiveSecondSteps") || data.getLong("Next") <= now) {
             save(player, current(player, now));
         }
     }

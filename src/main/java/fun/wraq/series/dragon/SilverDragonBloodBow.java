@@ -49,8 +49,13 @@ public class SilverDragonBloodBow extends WraqBow implements SilverDragonBloodWe
     }
 
     @Override
+    public String equipActiveName() {
+        return "血之主";
+    }
+
+    @Override
     public void active(Player player) {
-        SilverDragonBloodWeapon.commonActive(player);
+        SilverDragonBloodWeapon.commonActive(player, this);
     }
 
     @Override

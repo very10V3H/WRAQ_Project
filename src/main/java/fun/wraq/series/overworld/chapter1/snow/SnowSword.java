@@ -51,10 +51,15 @@ public class SnowSword extends WraqSword implements ActiveItem {
     }
 
     @Override
+    public String equipActiveName() {
+        return "冰川攀登！";
+    }
+
+    @Override
     public void active(Player player) {
         ModNetworking.sendToClient(new UtilsSnowSwordS2CPacket(true), (ServerPlayer) player);
-        player.getCooldowns().addCooldown(ModItems.SNOW_SWORD_0.get(), (int) (200 * (1.0 - PlayerAttributes.coolDownDecrease(player))));
-        player.getCooldowns().addCooldown(this, (int) (200 * (1.0 - PlayerAttributes.coolDownDecrease(player))));
+        player.getCooldowns().addCooldown(ModItems.SNOW_SWORD_0.get(), PlayerAttributes.equipmentCooldownTicks(player, 200));
+        player.getCooldowns().addCooldown(this, PlayerAttributes.equipmentCooldownTicks(player, 200));
     }
 
     @Override

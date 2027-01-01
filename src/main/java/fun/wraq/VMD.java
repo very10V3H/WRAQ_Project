@@ -548,7 +548,6 @@ public class VMD {
             event.accept(ModItems.PS_BOTTLE_1.get().getDefaultInstance());
             event.accept(ModItems.PS_BOTTLE_2.get().getDefaultInstance());
             event.accept(ModItems.PARKOUR_MEDAL.get().getDefaultInstance());
-            event.accept(ModItems.KILL_PAPER_LOOT.get().getDefaultInstance());
         }
         if (event.getTabKey().equals(ModCreativeModeTab.DEVELOPMENT_TAB.getKey())) {
             event.accept(ModItems.RAILWAY_PILLAR_SET_TOOL.get().getDefaultInstance());
@@ -564,12 +563,6 @@ public class VMD {
             event.accept(ModItems.SOUL_SWORD.get().getDefaultInstance());
             event.accept(ModItems.SOUL_BOW.get().getDefaultInstance());
             event.accept(ModItems.SOUL_SCEPTRE.get().getDefaultInstance());
-        }
-        if (event.getTabKey().equals(ModCreativeModeTab.KILL_PAPER.getKey())) {
-            Item[] items = {
-                    ModItems.KILL_PAPER.get(), ModItems.KILL_PAPER_L.get()
-            };
-            for (Item item : items) event.accept(item.getDefaultInstance());
         }
         if (event.getTabKey().equals(ModCreativeModeTab.FURNACE.getKey())) {
 
@@ -677,7 +670,7 @@ public class VMD {
                     .map(entry -> entry.get().asItem())
                     .forEach(event::accept);
         }
-        if (event.getTabKey().equals(ModCreativeModeTab.KILL_PAPER.getKey())) {
+        if (event.getTabKey().equals(ModCreativeModeTab.MOP_UP_PAPER.getKey())) {
             MopUpPaperItems.ITEMS.getEntries()
                     .stream()
                     .map(entry -> entry.get().asItem())

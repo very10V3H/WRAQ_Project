@@ -18,11 +18,9 @@ import fun.wraq.items.dev.equip.ManageSword;
 import fun.wraq.items.dev.rail.RailwayPillarSetTool;
 import fun.wraq.items.forge.ForgeEnhancePaper;
 import fun.wraq.items.forge.ForgeProtect;
-import fun.wraq.items.kill.KillPaper;
 import fun.wraq.items.lotteries.CommonLotteries;
 import fun.wraq.items.lotteries.ExpItem;
 import fun.wraq.items.lotteries.FantasyCurio;
-import fun.wraq.items.lotteries.UnCommonLotteries;
 import fun.wraq.items.m.BackSpawn;
 import fun.wraq.items.m.Main0;
 import fun.wraq.items.misc.PocketItem;
@@ -62,7 +60,6 @@ import fun.wraq.process.system.lottery.NewLotteries;
 import fun.wraq.process.system.lottery.items.LotteryPrefix;
 import fun.wraq.process.system.ore.OreItems;
 import fun.wraq.process.system.ore.PickaxeItems;
-import fun.wraq.process.system.parkour.KillPaperLoot;
 import fun.wraq.process.system.parkour.ParkourGloves;
 import fun.wraq.process.system.potion.NewPotion;
 import fun.wraq.process.system.potion.NewThrowablePotion;
@@ -85,7 +82,6 @@ import fun.wraq.series.instance.series.devil.*;
 import fun.wraq.series.instance.series.ice.IceArmor;
 import fun.wraq.series.instance.series.ice.IceBelt;
 import fun.wraq.series.instance.series.ice.IceBook;
-import fun.wraq.series.instance.series.ice.IceLoot;
 import fun.wraq.series.instance.series.ice.weapon.IceBow;
 import fun.wraq.series.instance.series.ice.weapon.IceSceptre;
 import fun.wraq.series.instance.series.ice.weapon.IceSword;
@@ -105,6 +101,7 @@ import fun.wraq.series.instance.series.taboo.TabooSwiftArmor;
 import fun.wraq.series.nether.equip.attack.NetherArmor;
 import fun.wraq.series.nether.equip.attack.NetherPower;
 import fun.wraq.series.nether.equip.attack.bow.NetherBow;
+import fun.wraq.series.nether.equip.attack.bow.NetherKnife;
 import fun.wraq.series.nether.equip.attack.bow.WitherBow;
 import fun.wraq.series.nether.equip.attack.sword.*;
 import fun.wraq.series.nether.equip.common.PiglinHelmet;
@@ -622,6 +619,8 @@ public class ModItems {
 
     public static final RegistryObject<Item> NETHER_POWER = ITEMS.register("netherpower",
             () -> new NetherPower(new Item.Properties().rarity(CustomStyle.NetherItalic)));
+    public static final RegistryObject<Item> NETHER_KNIFE = ITEMS.register("nether_knife",
+            () -> new NetherKnife(new Item.Properties().rarity(CustomStyle.NetherBold)));
     public static final RegistryObject<Item> NETHER_BOW = ITEMS.register("netherbow",
             () -> new NetherBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.NetherItalic)));
     public static final RegistryObject<Item> QUARTZ_SWORD = ITEMS.register("quartzsword",
@@ -1020,9 +1019,6 @@ public class ModItems {
 
     public static final RegistryObject<Item> COMMON_LOTTERIES = ITEMS.register("common_lotteries",
             () -> new CommonLotteries(new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> UNCOMMON_LOTTERIES = ITEMS.register("uncommon_lotteries",
-            () -> new UnCommonLotteries(new Item.Properties().rarity(Rarity.EPIC)));
-
     public static final RegistryObject<Item> REVELATION_BOOK = ITEMS.register("revelation_book",
             () -> new ExpItem(new Item.Properties().rarity(CustomStyle.Fantasy), 10, true));
     public static final RegistryObject<Item> REVELATION_HEART = ITEMS.register("revelation_heart",
@@ -1055,9 +1051,6 @@ public class ModItems {
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.ShipBold)));
     public static final RegistryObject<Item> SHIP_PIECE_POCKET = ITEMS.register("ship_piece_pocket",
             () -> new PocketItem(new Item.Properties().rarity(CustomStyle.ShipBold), SHIP_PIECE.get()));
-
-    public static final RegistryObject<Item> ICE_LOOT = ITEMS.register("ice_loot",
-            () -> new IceLoot(new Item.Properties().rarity(CustomStyle.Ice)));
 
     public static final RegistryObject<Item> MINE_HAT = ITEMS.register("mine_hat",
             () -> new MineHat(ModArmorMaterials.SkyMaterial, ArmorItem.Type.HELMET));
@@ -1276,10 +1269,6 @@ public class ModItems {
     public static final RegistryObject<Item> PARKOUR_MEDAL = ITEMS.register("parkour_medal",
             () -> new Item(new Item.Properties().rarity(CustomStyle.LifeBold)));
 
-    public static final RegistryObject<Item> KILL_PAPER_LOOT = ITEMS.register("kill_paper_loot",
-            () -> new KillPaperLoot(new Item.Properties().rarity(CustomStyle.LifeBold), false));
-    public static final RegistryObject<Item> KILL_PAPER_LOOT_L = ITEMS.register("kill_paper_loot_l",
-            () -> new KillPaperLoot(new Item.Properties().rarity(CustomStyle.LifeBold), true));
 
     public static final RegistryObject<Item> PARKOUR_GLOVES = ITEMS.register("parkour_gloves",
             () -> new ParkourGloves(new Item.Properties().rarity(CustomStyle.LifeBold)));
@@ -1944,10 +1933,6 @@ public class ModItems {
     public static final RegistryObject<Item> NOTE_PAPER = ITEMS.register("note_paper",
             () -> new SimpleFoiledItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
 
-    public static final RegistryObject<Item> KILL_PAPER = ITEMS.register("kill_paper",
-            () -> new KillPaper(new Item.Properties().rarity(Rarity.UNCOMMON), 32));
-    public static final RegistryObject<Item> KILL_PAPER_L = ITEMS.register("kill_paper_l",
-            () -> new KillPaper(new Item.Properties().rarity(Rarity.EPIC), 128));
 
     public static final RegistryObject<Item> LAVENDER_BRACELET = ITEMS.register("lavender_bracelet",
             () -> new LavenderBracelet(new Item.Properties().rarity(CustomStyle.JacarandaBold).stacksTo(1)));
@@ -2144,14 +2129,12 @@ public class ModItems {
     public static final RegistryObject<Item> SUPPLY_BOX_TIER_1 = ITEMS.register("supply_box_tier_1",
             () -> new SupplyBox(new Item.Properties().rarity(Rarity.UNCOMMON), new ArrayList<>() {{
                 add(new ItemStack(REVELATION_HEART.get(), 2));
-                add(new ItemStack(KILL_PAPER_LOOT.get(), 12));
                 add(new ItemStack(REVELATION_BOOK.get(), 8));
             }}));
 
     public static final RegistryObject<Item> SUPPLY_BOX_TIER_2 = ITEMS.register("supply_box_tier_2",
             () -> new SupplyBox(new Item.Properties().rarity(Rarity.RARE), new ArrayList<>() {{
                 add(new ItemStack(REVELATION_HEART.get(), 4));
-                add(new ItemStack(KILL_PAPER_LOOT.get(), 24));
                 add(new ItemStack(REVELATION_BOOK.get(), 16));
                 add(new ItemStack(WORLD_SOUL_5.get(), 120));
             }}));
@@ -2159,7 +2142,6 @@ public class ModItems {
     public static final RegistryObject<Item> SUPPLY_BOX_TIER_3 = ITEMS.register("supply_box_tier_3",
             () -> new SupplyBox(new Item.Properties().rarity(Rarity.EPIC), new ArrayList<>() {{
                 add(new ItemStack(REVELATION_HEART.get(), 6));
-                add(new ItemStack(KILL_PAPER_LOOT.get(), 48));
                 add(new ItemStack(REVELATION_BOOK.get(), 32));
                 add(new ItemStack(WORLD_SOUL_5.get(), 240));
             }}));
@@ -2255,7 +2237,6 @@ public class ModItems {
                         new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                        new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                         new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)
@@ -2271,7 +2252,6 @@ public class ModItems {
                         new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                        new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                         new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)
@@ -2287,7 +2267,6 @@ public class ModItems {
                         new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                        new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                         new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)
@@ -2303,7 +2282,6 @@ public class ModItems {
                         new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                        new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                         new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)
@@ -2319,7 +2297,6 @@ public class ModItems {
                         new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                        new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                         new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)
@@ -2335,7 +2312,6 @@ public class ModItems {
                         new NewLotteries.Loot(new ItemStack(ModItems.WORLD_FORGE_STONE.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.FORGE_ENHANCE_3.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.EQUIP_PIECE_5.get()), 0.1),
-                        new NewLotteries.Loot(new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 4), 0.2),
                         new NewLotteries.Loot(new ItemStack(ModItems.COMPLETE_GEM.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.REPUTATION_MEDAL.get()), 0.1),
                         new NewLotteries.Loot(new ItemStack(ModItems.GOLD_COIN_BAG.get(), 4), 0.1)
@@ -2429,6 +2405,31 @@ public class ModItems {
             () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 0));
     public static final RegistryObject<Item> FANTASY_BRACELET = LATE_CURIOS.register("fantasy_bracelet",
             () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 0));
+
+    // 奖池需要上方两件饰品注册完成，冰霜奖励箱又依赖不普通彩券。
+    public static final RegistryObject<Item> UNCOMMON_LOTTERIES = LATE_CURIOS.register("uncommon_lotteries",
+            () -> new NewLotteries(new Item.Properties().rarity(Rarity.EPIC), new ArrayList<>(List.of(
+                    new NewLotteries.Loot(FANTASY_MEDAL.get().getDefaultInstance(), 0.01),
+                    new NewLotteries.Loot(FANTASY_BRACELET.get().getDefaultInstance(), 0.01),
+                    new NewLotteries.Loot(WORLD_SOUL_3.get().getDefaultInstance(), 0.01),
+                    new NewLotteries.Loot(FORGE_ENHANCE_2.get().getDefaultInstance(), 0.07),
+                    new NewLotteries.Loot(GOLD_COIN.get().getDefaultInstance(), 0.30),
+                    new NewLotteries.Loot(WORLD_SOUL_2.get().getDefaultInstance(), 0.30),
+                    new NewLotteries.Loot(REVELATION_BOOK.get().getDefaultInstance(), 0.30)
+            )), null, null, true));
+
+    public static final RegistryObject<Item> ICE_LOOT = LATE_CURIOS.register("ice_loot",
+            () -> new NewLotteries(new Item.Properties().rarity(CustomStyle.Ice), new ArrayList<>(List.of(
+                    // 三件武器均分 1%，界面各显示 0.33%。
+                    new NewLotteries.Loot(ICE_SWORD.get().getDefaultInstance(), 0.01 / 3),
+                    new NewLotteries.Loot(ICE_BOW.get().getDefaultInstance(), 0.01 / 3),
+                    new NewLotteries.Loot(ICE_SCEPTRE.get().getDefaultInstance(), 0.01 / 3),
+                    new NewLotteries.Loot(ICE_CHEST.get().getDefaultInstance(), 0.005),
+                    new NewLotteries.Loot(ICE_COMPLETE_GEM.get().getDefaultInstance(), 0.01),
+                    new NewLotteries.Loot(ICE_BOSS_SOUL.get().getDefaultInstance(), 0.475),
+                    new NewLotteries.Loot(UNCOMMON_LOTTERIES.get().getDefaultInstance(), 0.50)
+            )), null, null, true));
+
     public static final RegistryObject<Item> FANTASY_MEDAL_1 = LATE_CURIOS.register("fantasy_medal_1",
             () -> new FantasyCurio(new Item.Properties().rarity(CustomStyle.FantasyBold), 1));
     public static final RegistryObject<Item> FANTASY_BRACELET_1 = LATE_CURIOS.register("fantasy_bracelet_1",

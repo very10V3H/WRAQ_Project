@@ -136,6 +136,10 @@ public class Compute {
         });*/
     }
 
+    public static void equipmentActiveCooldown(Player player, Item item, double seconds) {
+        player.getCooldowns().addCooldown(item, PlayerAttributes.equipmentCooldownTicks(player, seconds * 20));
+    }
+
     public static void playerItemCoolDown(Player player, Item item, double Seconds) {
         double coolDownDecrease = PlayerAttributes.coolDownDecrease(player);
         int cooldownTick = (int) (Seconds * 20 * (1 - coolDownDecrease));
@@ -721,8 +725,9 @@ public class Compute {
         int tickCount = Tick.get();
         if (!coolDownMap.containsKey(player) || coolDownMap.get(player) < tickCount) {
             Mana.playerManaCost(player, manaCost);
-            coolDownMap.put(player, tickCount + (int) (coolDownSeconds * 15 * (1 - PlayerAttributes.coolDownDecrease(player))));
-            BuffSystem.sendCoolDownTime(player, item.getDefaultInstance(), (int) (coolDownSeconds * 15 * (1 - PlayerAttributes.coolDownDecrease(player))));
+            int sharedTicks = PlayerAttributes.equipmentCooldownTicks(player, coolDownSeconds * 15);
+            coolDownMap.put(player, tickCount + sharedTicks);
+            BuffSystem.sendCoolDownTime(player, item.getDefaultInstance(), sharedTicks);
             lastTickMap.put(player, tickCount + lastTick);
             BuffSystem.sendEffectLastTime(player, item.getDefaultInstance(), lastTick);
             return true;
@@ -734,8 +739,9 @@ public class Compute {
         int tickCount = Tick.get();
         if (!coolDownMap.containsKey(player) || coolDownMap.get(player) < tickCount) {
             Mana.playerManaCost(player, manaCost);
-            coolDownMap.put(player, tickCount + (int) (coolDownSeconds * 15 * (1 - PlayerAttributes.coolDownDecrease(player))));
-            BuffSystem.sendCoolDownTime(player, item.getDefaultInstance(), (int) (coolDownSeconds * 15 * (1 - PlayerAttributes.coolDownDecrease(player))));
+            int sharedTicks = PlayerAttributes.equipmentCooldownTicks(player, coolDownSeconds * 15);
+            coolDownMap.put(player, tickCount + sharedTicks);
+            BuffSystem.sendCoolDownTime(player, item.getDefaultInstance(), sharedTicks);
             return true;
         }
         return false;

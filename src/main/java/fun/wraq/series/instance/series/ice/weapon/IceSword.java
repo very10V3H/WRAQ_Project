@@ -71,7 +71,7 @@ public class IceSword extends WraqSword implements OnHitEffectEquip, OnCritHitEf
             return List.of(
                     new ItemStack(ModItems.ICE_COMPLETE_GEM.get(), 8),
                     new ItemStack(ModItems.GOLD_COIN.get(), 256),
-                    new ItemStack(PickaxeItems.TINKER_GOLD.get(), 8)
+                    new ItemStack(PickaxeItems.TINKER_DIAMOND.get(), 8)
             );
         }
         return List.of(

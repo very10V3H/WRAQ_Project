@@ -113,6 +113,8 @@ import fun.wraq.process.system.tower.TowerStatusS2CPacket;
 import fun.wraq.process.system.tp.networking.WaypointTeleportS2CPacket;
 import fun.wraq.process.system.tp.networking.MapArrivalS2CPacket;
 import fun.wraq.series.overworld.chapter2.sky.Armor.SkyJump;
+import fun.wraq.process.system.equipbag.EquipActiveRequest;
+import fun.wraq.process.system.tp.networking.BossTeleportRequest;
 import fun.wraq.process.system.vp.networking.VpStoreBuyC2SPacket;
 import fun.wraq.process.system.vp.networking.VpValueS2CPacket;
 import fun.wraq.process.system.wayPoints.networking.ClientWayPointS2CPacket;
@@ -1695,6 +1697,14 @@ public class ModNetworking {
                 .decoder(SkyJump.Request::new).encoder(SkyJump.Request::write)
                 .consumerMainThread(SkyJump.Request::handle).add();
         V2_PACKAGE_CLASS.add(SkyJump.Request.class);
+        netV2.messageBuilder(EquipActiveRequest.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(EquipActiveRequest::new).encoder(EquipActiveRequest::write)
+                .consumerMainThread(EquipActiveRequest::handle).add();
+        V2_PACKAGE_CLASS.add(EquipActiveRequest.class);
+        netV2.messageBuilder(BossTeleportRequest.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(BossTeleportRequest::new).encoder(BossTeleportRequest::write)
+                .consumerMainThread(BossTeleportRequest::handle).add();
+        V2_PACKAGE_CLASS.add(BossTeleportRequest.class);
     }
 
     @SuppressWarnings("unchecked")

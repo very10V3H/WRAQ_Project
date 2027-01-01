@@ -33,7 +33,6 @@ public class CommonLotteries extends Item {
         itemAndWeightList.add(new ItemAndWeight(ModItems.FANTASY_MEDAL.get(), 1));
         itemAndWeightList.add(new ItemAndWeight(ModItems.FANTASY_BRACELET.get(), 1));
         itemAndWeightList.add(new ItemAndWeight(ModItems.WORLD_SOUL_3.get(), 1));
-        itemAndWeightList.add(new ItemAndWeight(ModItems.KILL_PAPER_LOOT.get(), 5));
         itemAndWeightList.add(new ItemAndWeight(ModItems.FORGE_ENHANCE_2.get(), 10));
         itemAndWeightList.add(new ItemAndWeight(ModItems.GOLD_COIN.get(), 30));
         itemAndWeightList.add(new ItemAndWeight(ModItems.WORLD_SOUL_2.get(), 30));

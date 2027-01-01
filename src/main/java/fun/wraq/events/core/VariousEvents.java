@@ -154,9 +154,7 @@ public class VariousEvents {
     @SubscribeEvent
     public static void onPlayerDeath(LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer serverPlayer) {
-            // 玩家死亡立即解除战斗状态，不等脱战窗口结束。
-            StarBottle.playerLastBattleTick.remove(serverPlayer);
-            ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(false), serverPlayer);
+            fun.wraq.process.func.damage.Damage.endCombatOnDeath(serverPlayer);
         }
     }
 
@@ -218,6 +216,7 @@ public class VariousEvents {
         }
         float halfHealth = (float) (customMaxHealth * 0.5);
         player.setHealth(Math.max(1.0F, Math.min(player.getMaxHealth(), halfHealth)));
+        ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(PlayerIsInBattleS2CPacket.Transition.RESPAWN), player);
     }
 
     @SubscribeEvent

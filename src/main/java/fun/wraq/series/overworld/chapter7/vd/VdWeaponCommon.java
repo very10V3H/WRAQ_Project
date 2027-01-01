@@ -143,7 +143,7 @@ public interface VdWeaponCommon {
     static void active(Player player, Item item) {
         if (Mana.playerManaCost(player, 100)) {
             List<Item> list = List.of(C7Items.VD_SWORD.get(), C7Items.VD_BOW.get(), C7Items.VD_SCEPTRE.get());
-            list.forEach(item1 -> Compute.playerItemCoolDown(player, item1, 15));
+            list.forEach(item1 -> Compute.equipmentActiveCooldown(player, item1, 15));
             List<CountOnMob> countOnMobs = countMap.get(player.getName().getString());
             List<Mob> nearMobs = getNearMobs(player);
             Set<Mob> mobHashSet = new HashSet<>();

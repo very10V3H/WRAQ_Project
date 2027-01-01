@@ -42,7 +42,17 @@ public class CalendarUtil {
     }
 
     public static long calenderMinuteDifference(Calendar cal1, Calendar cal2) {
-        return ((cal1.getTimeInMillis() - cal2.getTimeInMillis()) / (60 * 60 * 1000));
+        return (cal1.getTimeInMillis() - cal2.getTimeInMillis()) / 60_000L;
+    }
+
+    public static Calendar nextDailyReset(Calendar now) {
+        Calendar reset = (Calendar) now.clone();
+        if (now.get(Calendar.HOUR_OF_DAY) >= 4) reset.add(Calendar.DATE, 1);
+        reset.set(Calendar.HOUR_OF_DAY, 4);
+        reset.set(Calendar.MINUTE, 0);
+        reset.set(Calendar.SECOND, 0);
+        reset.set(Calendar.MILLISECOND, 0);
+        return reset;
     }
 
     public static String getDifferenceFormatText(Calendar cal1, Calendar cal2) {

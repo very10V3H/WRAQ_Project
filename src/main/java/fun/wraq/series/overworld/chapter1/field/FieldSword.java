@@ -49,8 +49,13 @@ public class FieldSword extends WraqSword implements ActiveItem {
     }
 
     @Override
+    public String equipActiveName() {
+        return "收获";
+    }
+
+    @Override
     public void active(Player player) {
-        player.getCooldowns().addCooldown(this, 4);
+        player.getCooldowns().addCooldown(this, fun.wraq.common.attribute.PlayerAttributes.equipmentCooldownTicks(player, 4));
         Vec3 vec3 = player.pick(5, 0, false).getLocation();
         BlockPos blockPos = new BlockPos((int) vec3.x, (int) vec3.y, (int) vec3.z);
         for (int i = 0; i < 3; i++) {
