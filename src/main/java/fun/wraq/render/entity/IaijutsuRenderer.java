@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.*;
 import fun.wraq.process.system.skill.skillv2.network.IaijutsuS2CPacket;
+import fun.wraq.projectiles.mana.swordair.SwordAir;
 import fun.wraq.process.system.skill.skillv2.sword.IaijutsuWave;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -39,7 +40,7 @@ public final class IaijutsuRenderer {
         bursts.add(new Burst(fx, Minecraft.getInstance().level.getGameTime()));
     }
 
-    record Mesh(BufferBuilder b, Matrix4f view, Vec3 camera) {
+    record Mesh(VertexConsumer b, Matrix4f view, Vec3 camera) {
         void point(Vec3 p, int rgb, double alpha) {
             Vec3 v = p.subtract(camera);
             b.vertex(view, (float)v.x, (float)v.y, (float)v.z)
@@ -164,21 +165,45 @@ public final class IaijutsuRenderer {
         if (fade >= 3) return;
         double distance = Math.min(fx.travel(), age * speed);
         Vec3 center = fx.origin().add(dir.scale(distance));
-        double w = IaijutsuWave.halfWidth(fx.ticks());
+        drawCrescent(mesh, center, dir, side, distance, fade, IaijutsuWave.halfWidth(fx.ticks()),
+                1, orange, 0xffefcf, 1);
+    }
+
+    public static void drawInfusedBlade(VertexConsumer buffer, Matrix4f pose, Vec3 dir,
+                                        SwordAir.Slash slash, double age) {
+        Vec3 left = IaijutsuWave.side(dir);
+        Vec3 up = dir.cross(left);
+        // 从持剑者视角，以挥剑起点为负端，向正端展开。
+        Vec3 axis = switch (slash) {
+            case FIRST -> left.scale(.5).subtract(up.scale(Math.sqrt(3) / 2));
+            case SECOND -> left.scale(-Math.sqrt(3) / 2).subtract(up.scale(.5));
+            case IAIJUTSU -> IaijutsuWave.bladeAxis(dir);
+        };
+        double scale = .8;
+        drawCrescent(new Mesh(buffer, pose, Vec3.ZERO), Vec3.ZERO, dir, axis, age * 3, 0,
+                IaijutsuWave.halfWidth(15) * scale, scale, 0xffffff, 0xffffff,
+                slash == SwordAir.Slash.IAIJUTSU ? 1 : Math.min(1, age / 2));
+    }
+
+    private static void drawCrescent(Mesh mesh, Vec3 center, Vec3 dir, Vec3 side, double distance,
+                                     double fade, double w, double scale, int color, int highlight,
+                                     double sweep) {
+        Vec3 up = dir.cross(side);
         for (int i = -32; i < 32; i++) {
             double u = i/32d, v = (i+1)/32d;
+            if (u >= sweep * 2 - 1) break;
             double taper = 1 - Math.pow((u+v)*.5, 2);
             double alpha = Math.sqrt(taper) * (1 - fade/3);
             Vec3 offset = up.scale(fade * .13 * Math.sin(i*13.7));
             Vec3 p = center.add(side.scale(w*u)).add(dir.scale(-.35*w*u*u)).add(offset);
             Vec3 q = center.add(side.scale(w*v)).add(dir.scale(-.35*w*v*v)).add(offset);
             Vec3 tail = dir.scale(-Math.min(distance, w*.54*taper));
-            Vec3 h = up.scale(.28*taper);
-            mesh.strip(p, q, tail, tail, orange, alpha*.8, 0);
-            mesh.strip(p, q, h, h, orange, alpha, 0);
-            mesh.strip(p, q, h.reverse(), h.reverse(), orange, alpha, 0);
-            Vec3 edge = up.scale(.052*taper);
-            mesh.strip(p.subtract(edge), q.subtract(edge), edge.scale(2), edge.scale(2), 0xffefcf, alpha, alpha);
+            Vec3 h = up.scale(.28 * scale * taper);
+            mesh.strip(p, q, tail, tail, color, alpha*.8, 0);
+            mesh.strip(p, q, h, h, color, alpha, 0);
+            mesh.strip(p, q, h.reverse(), h.reverse(), color, alpha, 0);
+            Vec3 edge = up.scale(.052 * scale * taper);
+            mesh.strip(p.subtract(edge), q.subtract(edge), edge.scale(2), edge.scale(2), highlight, alpha, alpha);
         }
     }
 }

@@ -1,5 +1,6 @@
 package fun.wraq.render.gui.skills;
 
+import fun.wraq.render.hud.main.HudUtils;
 import fun.wraq.common.Compute;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModItems;
@@ -215,7 +216,7 @@ public class IdCardGui extends Screen {
 
         guiGraphics.drawCenteredString(fontRenderer, Component.literal("暴击几率").withStyle(ChatFormatting.LIGHT_PURPLE),
                 this.width / 2 - 116, this.height / 2 - 37, 0);
-        guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f%%", ClientUtils.CritRateC * 100)),
+        guiGraphics.drawCenteredString(fontRenderer, Component.literal(HudUtils.formatHundredths(ClientUtils.CritRateC) + "%"),
                 this.width / 2 - 87, this.height / 2 - 37, 16733695);
 
         guiGraphics.drawCenteredString(fontRenderer, Component.literal("暴击伤害").withStyle(ChatFormatting.BLUE),
@@ -241,7 +242,7 @@ public class IdCardGui extends Screen {
 
         guiGraphics.drawCenteredString(fontRenderer, Component.literal("技能急速").withStyle(ChatFormatting.AQUA),
                 this.width / 2 - 54, this.height / 2 - 37, 0);
-        guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f", ClientUtils.CoolDownC * 100)),
+        guiGraphics.drawCenteredString(fontRenderer, Component.literal(HudUtils.formatHundredths(ClientUtils.CoolDownC)),
                 this.width / 2 - 25, this.height / 2 - 37, 5636095);
 
         guiGraphics.drawCenteredString(fontRenderer, Component.literal("移动速度").withStyle(ChatFormatting.GREEN),
@@ -252,7 +253,7 @@ public class IdCardGui extends Screen {
 
         guiGraphics.drawCenteredString(fontRenderer, Component.literal("生命偷取").withStyle(ChatFormatting.RED),
                 this.width / 2 + 8, this.height / 2 - 88, 0);
-        guiGraphics.drawCenteredString(fontRenderer, Component.literal(String.format("%.0f%%", ClientUtils.HealStealC * 100)),
+        guiGraphics.drawCenteredString(fontRenderer, Component.literal(HudUtils.formatHundredths(ClientUtils.HealStealC) + "‰"),
                 this.width / 2 + 37, this.height / 2 - 88, 16733525);
 
         guiGraphics.drawCenteredString(fontRenderer, Component.literal("固定穿甲").withStyle(ChatFormatting.GRAY),

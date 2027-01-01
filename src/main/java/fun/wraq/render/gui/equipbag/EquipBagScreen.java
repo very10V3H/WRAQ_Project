@@ -142,7 +142,7 @@ public class EquipBagScreen extends CuriosScreenV2 {
         drawAttribute(guiGraphics, x, y + ATTRIBUTE_ROW_GAP * 2, HudUtils.DEFENCE_PENETRATION0,
                 String.format("%.0f", ClientUtils.BreakDefence0C), LEFT_TIPS.get(2).color());
         drawAttribute(guiGraphics, x, y + ATTRIBUTE_ROW_GAP * 3, HudUtils.CRIT_RATE,
-                String.format("%.0f%%", ClientUtils.CritRateC * 100), LEFT_TIPS.get(3).color());
+                HudUtils.formatHundredths(ClientUtils.CritRateC) + "%", LEFT_TIPS.get(3).color());
         drawAttribute(guiGraphics, x, y + ATTRIBUTE_ROW_GAP * 4, HudUtils.SPEED,
                 String.format("%.0f%%", ClientUtils.SpeedC * 100),
                 LEFT_TIPS.get(4).color());
@@ -156,13 +156,23 @@ public class EquipBagScreen extends CuriosScreenV2 {
         drawAttribute(guiGraphics, rightX, y + ATTRIBUTE_ROW_GAP * 3, HudUtils.MANA_REPLY,
                 String.format("%.0f", ClientUtils.ManaReplyC + 5), RIGHT_TIPS.get(3).color());
         drawAttribute(guiGraphics, rightX, y + ATTRIBUTE_ROW_GAP * 4, HudUtils.COOL_DOWN,
-                String.format("%.0f", ClientUtils.CoolDownC * 100), RIGHT_TIPS.get(4).color());
+                HudUtils.formatHundredths(ClientUtils.CoolDownC), RIGHT_TIPS.get(4).color());
 
         if (mouseX >= x && mouseX < this.leftPos + CRAFT_AREA_RIGHT && mouseY >= y) {
             List<AttributeTip> tips = mouseX < rightX ? LEFT_TIPS : RIGHT_TIPS;
             int row = (mouseY - y) / ATTRIBUTE_ROW_GAP;
             if (row < tips.size() && (mouseY - y) % ATTRIBUTE_ROW_GAP < ATTRIBUTE_ICON_SIZE) {
-                guiGraphics.renderComponentTooltip(this.font, tips.get(row).lines(), mouseX, mouseY);
+                List<Component> lines = tips.get(row).lines();
+                if (tips == RIGHT_TIPS && row == 4) {
+                    double haste = ClientUtils.equipmentSkillHaste;
+                    double reduction = fun.wraq.common.attribute.PlayerAttributes.cooldownReductionFromHaste(haste);
+                    lines = List.of(lines.get(0), lines.get(1),
+                            Component.literal(String.format(Locale.ROOT, "装备技能急速 %.0f", haste * 100))
+                                    .withStyle(ChatFormatting.AQUA, ChatFormatting.BOLD),
+                            Component.literal(String.format(Locale.ROOT, "装备主动冷却减少 %.1f%%。", reduction * 100))
+                                    .withStyle(ChatFormatting.GRAY));
+                }
+                guiGraphics.renderComponentTooltip(this.font, lines, mouseX, mouseY);
             }
         }
     }
@@ -171,7 +181,7 @@ public class EquipBagScreen extends CuriosScreenV2 {
                                ResourceLocation icon, String value, int color) {
         guiGraphics.blit(icon, x, y, 0, 0, ATTRIBUTE_ICON_SIZE, ATTRIBUTE_ICON_SIZE,
                 ATTRIBUTE_ICON_SIZE, ATTRIBUTE_ICON_SIZE);
-        guiGraphics.drawString(this.font, value, x + ATTRIBUTE_VALUE_OFFSET, y + 2, color, true);
+        HudUtils.drawAttributeValue(guiGraphics, this.font, value, x + ATTRIBUTE_VALUE_OFFSET, y + 2, color, 22, false);
     }
 
     @Override

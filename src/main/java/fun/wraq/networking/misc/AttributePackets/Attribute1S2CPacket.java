@@ -11,8 +11,11 @@ public class Attribute1S2CPacket {
     private final double BreakManaDefence;
     private final double ManaReply;
     private final double CoolDown;
+    private final double equipmentSkillHaste;
 
-    public Attribute1S2CPacket(double manaDamage, double breakManaDefence, double manaReply, double coolDown) {
+    public Attribute1S2CPacket(double manaDamage, double breakManaDefence, double manaReply, double coolDown,
+                               double equipmentSkillHaste) {
+        this.equipmentSkillHaste = equipmentSkillHaste;
         this.ManaDamage = manaDamage;
         this.BreakManaDefence = breakManaDefence;
         this.ManaReply = manaReply;
@@ -24,6 +27,7 @@ public class Attribute1S2CPacket {
         this.BreakManaDefence = buf.readDouble();
         this.ManaReply = buf.readDouble();
         this.CoolDown = buf.readDouble();
+        this.equipmentSkillHaste = buf.readDouble();
     }
 
     public void toBytes(FriendlyByteBuf buf) {
@@ -31,6 +35,7 @@ public class Attribute1S2CPacket {
         buf.writeDouble(this.BreakManaDefence);
         buf.writeDouble(this.ManaReply);
         buf.writeDouble(this.CoolDown);
+        buf.writeDouble(this.equipmentSkillHaste);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
@@ -40,6 +45,7 @@ public class Attribute1S2CPacket {
             ClientUtils.BreakManaDefenceC = this.BreakManaDefence;
             ClientUtils.ManaReplyC = this.ManaReply;
             ClientUtils.CoolDownC = this.CoolDown;
+            ClientUtils.equipmentSkillHaste = this.equipmentSkillHaste;
         });
         return true;
     }

@@ -146,12 +146,14 @@ public abstract class DelayOperationWithAnimation {
             Animation.bowAttack, Animation.manaAttack,
             Animation.fistAttack1, Animation.fistAttack2);
 
+    public static boolean isNormalAttack(Player player) {
+        var action = playerCurrentOperationMap.get(Name.get(player));
+        return action != null && normalAttackAnimationIds.contains(action.animationId);
+    }
+
     // 技能释放前打断普攻
     public static void beforeReleaseSkill(Player player) {
-        DelayOperationWithAnimation delayOperationWithAnimation
-                = playerCurrentOperationMap.getOrDefault(Name.get(player), null);
-        if (delayOperationWithAnimation != null
-                && normalAttackAnimationIds.contains(delayOperationWithAnimation.animationId)) {
+        if (isNormalAttack(player)) {
             playerCurrentOperationMap.remove(Name.get(player));
         }
     }

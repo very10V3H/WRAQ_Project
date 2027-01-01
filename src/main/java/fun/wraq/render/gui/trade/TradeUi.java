@@ -1,5 +1,7 @@
 package fun.wraq.render.gui.trade;
 
+import fun.wraq.common.util.ClientUtils;
+import fun.wraq.process.func.item.InventoryOperation;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -27,10 +29,18 @@ public final class TradeUi {
         g.pose().popPose();
     }
 
+    /** 仅用于材料需求，钱包及商品持有数仍使用实际库存。VB 按整项抵扣。 */
+    public static int materialAmount(ItemStack stack, int owned) {
+        int unit = InventoryOperation.coinVbValue(stack.getItem());
+        int need = stack.getCount();
+        return unit > 0 && ClientUtils.VBNUM >= (long) unit * need ? need : owned;
+    }
+
     /** 以 16×16 图标左上角为原点，数量贴右下角，长数字向左缩放。 */
     public static void drawMaterial(GuiGraphics g, ItemStack stack, int x, int y, int have) {
         g.renderItem(stack, x, y);
         int need = stack.getCount();
+        have = materialAmount(stack, have);
         Component ratio = Component.literal(String.valueOf(have))
                 .withStyle(have >= need ? ChatFormatting.AQUA : ChatFormatting.RED)
                 .append(Component.literal("/" + need).withStyle(ChatFormatting.WHITE));

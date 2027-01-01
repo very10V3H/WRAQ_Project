@@ -33,6 +33,13 @@ import java.util.List;
 
 @OnlyIn(Dist.CLIENT)
 public class MobInfoGui extends Screen {
+    private static final int DROP_PREVIEW_LIMIT = 5;
+    private static final int DROP_START = -43;
+    private static final int DROP_STEP = 19;
+    private static final int MORE_OFFSET = DROP_START + DROP_PREVIEW_LIMIT * DROP_STEP;
+    private static final int ATTRIBUTE_OFFSET = 87;
+    private static final int MECHANIC_OFFSET = 124;
+
     ResourceLocation GUI_TEXTURE = new ResourceLocation(Utils.MOD_ID, "textures/gui/tower.png");
     private final boolean showPauseMenu;
     private EditBox nameSearchBox;
@@ -114,8 +121,8 @@ public class MobInfoGui extends Screen {
                 renderDropPreview(guiGraphics, mobInfo, this.width / 2, this.height / 2 - 73 + 32 * i, x, y);
                 if (mobInfo.introduction != null && !mobInfo.introduction.isEmpty()) {
                     guiGraphics.drawCenteredString(font, Te.s("「特殊机制」", ChatFormatting.RED),
-                            this.width / 2 + 100, this.height / 2 - 73 + 32 * i,0);
-                    if (x > this.width / 2 + 100 - 20 && x < this.width / 2 + 100 + 20
+                            this.width / 2 + MECHANIC_OFFSET, this.height / 2 - 73 + 32 * i,0);
+                    if (x > this.width / 2 + MECHANIC_OFFSET - 20 && x < this.width / 2 + MECHANIC_OFFSET + 20
                             && y > this.height / 2 - 73 + 32 * i - 4 && y < this.height / 2 - 73 + 32 * i + 8) {
                         List<Component> description = new ArrayList<>();
                         description.add(Te.s("特殊机制", ChatFormatting.RED));
@@ -125,8 +132,8 @@ public class MobInfoGui extends Screen {
                 }
                 if (mobInfo.attributes != null) {
                     guiGraphics.drawCenteredString(font, Te.s("「属性」", ChatFormatting.GREEN),
-                            this.width / 2 + 55, this.height / 2 - 73 + 32 * i,0);
-                    if (x > this.width / 2 + 55 - 20 && x < this.width / 2 + 55 + 20
+                            this.width / 2 + ATTRIBUTE_OFFSET, this.height / 2 - 73 + 32 * i,0);
+                    if (x > this.width / 2 + ATTRIBUTE_OFFSET - 16 && x < this.width / 2 + ATTRIBUTE_OFFSET + 16
                             && y > this.height / 2 - 73 + 32 * i - 4 && y < this.height / 2 - 73 + 32 * i + 8) {
                         List<Component> description = new ArrayList<>();
                         description.add(Te.s(mobInfo.name));
@@ -199,18 +206,20 @@ public class MobInfoGui extends Screen {
 
     private void renderDropPreview(GuiGraphics graphics, MobInfo mobInfo, int centerX, int rowY, int mouseX, int mouseY) {
         List<ItemAndRate> drops = sortedDrops(mobInfo);
-        int shown = Math.min(3, drops.size());
-        int startX = centerX - 36;
+        int shown = Math.min(DROP_PREVIEW_LIMIT, drops.size());
+        int startX = centerX + DROP_START;
         for (int i = 0; i < shown; i++) {
             ItemAndRate drop = drops.get(i);
-            int itemX = startX + i * 20;
+            int itemX = startX + i * DROP_STEP;
             graphics.renderItem(drop.getItemStack(), itemX, rowY - 4);
             graphics.renderItemDecorations(fontRenderer, drop.getItemStack(), itemX, rowY - 4);
             ChatFormatting color = rateColor(drop.getRate());
             graphics.pose().pushPose();
             graphics.pose().translate(itemX + 8, rowY + 12, 0);
-            graphics.pose().scale(0.75f, 0.75f, 1);
-            graphics.drawCenteredString(fontRenderer, formatRate(drop.getRate()), 0, 0,
+            String rate = formatRate(drop.getRate());
+            float scale = Math.min(0.75f, (DROP_STEP - 2f) / fontRenderer.width(rate));
+            graphics.pose().scale(scale, scale, 1);
+            graphics.drawCenteredString(fontRenderer, rate, 0, 0,
                     color.getColor() == null ? 0xFFFFFFFF : color.getColor());
             graphics.pose().popPose();
             if (mouseX >= itemX && mouseX < itemX + 16 && mouseY >= rowY - 4 && mouseY < rowY + 12) {
@@ -218,7 +227,7 @@ public class MobInfoGui extends Screen {
             }
         }
         if (drops.size() > shown) {
-            int moreX = centerX + 24;
+            int moreX = centerX + MORE_OFFSET;
             graphics.drawString(fontRenderer, "[...]", moreX, rowY - 4, 0xFFFFFFFF);
             if (mouseX >= moreX && mouseX < moreX + fontRenderer.width("[...]")
                     && mouseY >= rowY - 4 && mouseY < rowY + 12) {
@@ -266,9 +275,9 @@ public class MobInfoGui extends Screen {
                 continue;
             }
             List<ItemAndRate> drops = sortedDrops(mobInfo);
-            if (drops.size() > 3) {
+            if (drops.size() > DROP_PREVIEW_LIMIT) {
                 int rowY = this.height / 2 - 73 + 32 * i;
-                int moreX = this.width / 2 + 24;
+                int moreX = this.width / 2 + MORE_OFFSET;
                 if (mouseX >= moreX && mouseX < moreX + fontRenderer.width("[...]")
                         && mouseY >= rowY - 4 && mouseY < rowY + 12) {
                     this.minecraft.setScreen(new MobDropDetailScreen(mobInfo, page));
