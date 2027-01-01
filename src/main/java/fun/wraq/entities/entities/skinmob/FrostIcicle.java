@@ -23,6 +23,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.network.NetworkHooks;
+import org.joml.Vector3f;
 
 /** AI-Generated, 2026-12-18 */
 public final class FrostIcicle extends Entity {
@@ -33,16 +34,26 @@ public final class FrostIcicle extends Entity {
     private static final EntityDataAccessor<Long> START =
             SynchedEntityData.defineId(FrostIcicle.class, EntityDataSerializers.LONG);
     private IceKnight caster;
-    private double fallSpeed;
+    private static final EntityDataAccessor<Vector3f> DIRECTION =
+            SynchedEntityData.defineId(FrostIcicle.class, EntityDataSerializers.VECTOR3);
+    private Player target;
+    private Vec3 direction;
+    private double distanceLeft;
+    private double speed;
+
+    public Vector3f direction() {
+        return entityData.get(DIRECTION);
+    }
 
     public FrostIcicle(EntityType<? extends FrostIcicle> type, Level level) {
         super(type, level);
         setNoGravity(true);
     }
 
-    public void prepare(IceKnight caster, Vec3 position) {
+    public void prepare(IceKnight caster, Player target) {
         this.caster = caster;
-        setPos(position);
+        this.target = target;
+        setPos(caster.position().add(0, 6, 0));
         entityData.set(START, level().getGameTime());
     }
 
@@ -69,21 +80,43 @@ public final class FrostIcicle extends Entity {
         float scale = visualScale(0);
         server.sendParticles(ParticleTypes.SNOWFLAKE, getX(), getY(), getZ(),
                 8, 0.42 * scale, 0.65 * scale, 0.42 * scale, 0.055);
-        if (tickCount == 1 || fallSpeed == 0 && !isGrowing()) {
+        if (tickCount == 1 || direction == null && !isGrowing()) {
             server.playSound(null, getX(), getY(), getZ(), Blocks.ICE.defaultBlockState().getSoundType().getBreakSound(),
                     SoundSource.HOSTILE, 0.45F, 1.25F);
         }
         if (isGrowing()) {
             return;
         }
-        fallSpeed = Math.min(fallSpeed + 0.32, 2.3);
-        Vec3 tip = position().add(0, -TIP_OFFSET, 0);
-        var ground = server.clip(new ClipContext(tip, tip.add(0, -fallSpeed, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
-        if (ground.getType() == HitResult.Type.BLOCK) {
-            impact(server, ground.getLocation());
+        // 蓄力结束才锁定落点，发射后不再追踪，玩家可以走位躲开。
+        boolean launching = direction == null;
+        if (launching) {
+            if (target == null || !target.isAlive() || target.level() != server
+                    || target.isCreative() || target.isSpectator() || caster.distanceToSqr(target) > 50 * 50) {
+                discard();
+                return;
+            }
+            Vec3 delta = target.getBoundingBox().getCenter().subtract(position());
+            distanceLeft = delta.length();
+            if (distanceLeft < 1.0E-5) {
+                impact(server, position());
+                return;
+            }
+            direction = delta.normalize();
+            entityData.set(DIRECTION, direction.toVector3f());
+            target = null;
+        }
+        speed = Math.min(speed + 0.32, 2.3);
+        double travel = Math.min(distanceLeft, speed + (launching ? TIP_OFFSET : 0));
+        Vec3 tip = launching ? position() : position().add(direction.scale(TIP_OFFSET));
+        Vec3 end = tip.add(direction.scale(travel));
+        var hit = server.clip(new ClipContext(tip, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (hit.getType() == HitResult.Type.BLOCK) {
+            impact(server, hit.getLocation());
+        } else if (travel >= distanceLeft) {
+            impact(server, end);
         } else {
-            setPos(getX(), getY() - fallSpeed, getZ());
+            distanceLeft -= travel;
+            setPos(end.subtract(direction.scale(TIP_OFFSET)));
         }
     }
 
@@ -107,6 +140,7 @@ public final class FrostIcicle extends Entity {
     @Override
     protected void defineSynchedData() {
         entityData.define(START, 0L);
+        entityData.define(DIRECTION, new Vector3f(0, -1, 0));
     }
 
     @Override

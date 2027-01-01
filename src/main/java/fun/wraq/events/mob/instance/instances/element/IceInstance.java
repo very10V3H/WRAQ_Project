@@ -62,6 +62,8 @@ public class IceInstance extends NoTeamInstance {
         applyBossAttributes(knight, "main", getMainMobAttributes());
         knight.setHealth(knight.getMaxHealth());
         knight.moveTo(pos);
+        // 给绕障和冰面滑行预留空间，避免主动走位触发副本的越界回传。
+        knight.restrictTo(knight.blockPosition(), (int) range - 5);
         MobSpawn.setCanNotAddSlowDownOrImprison(knight);
         level.addFreshEntity(knight);
         mobList.add(knight);
@@ -80,6 +82,11 @@ public class IceInstance extends NoTeamInstance {
     }
 
     @Override
+    public int getRewardNeedCount() {
+        return 4;
+    }
+
+    @Override
     public boolean allowReward(Player player) {
         return true;
     }
@@ -92,7 +99,6 @@ public class IceInstance extends NoTeamInstance {
     public List<ItemAndRate> getRewardList() {
         return List.of(
                 new ItemAndRate(ModItems.ICE_LOOT.get(), 2),
-                new ItemAndRate(ModItems.ICE_HEART.get(), 0.1),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
                 new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
                 new ItemAndRate(ModItems.ICE_BELT.get(), 0.16));

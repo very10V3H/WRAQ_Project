@@ -80,7 +80,7 @@ public class EvokerMasterSpawnController extends JungleMobSpawnController {
     @Override
     public List<ItemAndRate> getRewardItemList() {
         return List.of(
-                new ItemAndRate(ModItems.EVOKER_SOUL.get(), 16),
+                new ItemAndRate(ModItems.EVOKER_SOUL.get(), 3),
                 new ItemAndRate(ModItems.GOLD_COIN.get(), 1),
                 new ItemAndRate(ModItems.GEM_PIECE.get(), 3),
                 new ItemAndRate(ModItems.LIGHTNING_ELEMENT_PIECE_0.get(), 4)

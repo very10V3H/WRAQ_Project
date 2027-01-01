@@ -208,7 +208,7 @@ public class MoontainBoss3Instance extends NoTeamInstance {
             getReward = true;
         }
 
-        if (secureRandom.nextDouble() < 0.1) {
+        if (ItemAndRate.claimDailyCurio(player, getKillCountDataKey()) || secureRandom.nextDouble() < 0.1) {
             giveCurios(player, secureRandom);
             getReward = true;
         }

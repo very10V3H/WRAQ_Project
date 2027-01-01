@@ -175,7 +175,7 @@ public class GrayGuardianInstance extends NoTeamInstance {
     }
 
     @Override
-    public int getRewardNeedItemCount() {
+    public int getRewardNeedCount() {
         return 5;
     }
 

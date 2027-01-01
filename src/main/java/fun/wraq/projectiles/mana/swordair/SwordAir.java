@@ -1,6 +1,9 @@
 package fun.wraq.projectiles.mana.swordair;
 
 import fun.wraq.common.Compute;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -18,6 +21,8 @@ import software.bernie.geckolib.core.animatable.instance.SingletonAnimatableInst
 import software.bernie.geckolib.core.animation.*;
 import software.bernie.geckolib.core.object.PlayState;
 
+import org.joml.Vector3f;
+
 import java.util.Comparator;
 import java.util.Set;
 
@@ -27,6 +32,34 @@ public class SwordAir extends AbstractArrow implements GeoEntity {
     private final AnimatableInstanceCache cache = new SingletonAnimatableInstanceCache(this);
 
     public Player player;
+
+    public enum Slash { FIRST, SECOND, IAIJUTSU }
+
+    private static final EntityDataAccessor<Byte> SLASH =
+            SynchedEntityData.defineId(SwordAir.class, EntityDataSerializers.BYTE);
+    private static final EntityDataAccessor<Vector3f> SLASH_DIRECTION =
+            SynchedEntityData.defineId(SwordAir.class, EntityDataSerializers.VECTOR3);
+
+    @Override
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(SLASH, (byte) Slash.FIRST.ordinal());
+        entityData.define(SLASH_DIRECTION, new Vector3f(0, 0, 1));
+    }
+
+    public void setSlash(Slash slash) {
+        entityData.set(SLASH, (byte) slash.ordinal());
+        // 用起手视线而非带自动瞄准和随机散布的弹道，确保与居合斩面一致。
+        entityData.set(SLASH_DIRECTION, player.getLookAngle().toVector3f());
+    }
+
+    public Vec3 slashDirection() {
+        return new Vec3(entityData.get(SLASH_DIRECTION)).normalize();
+    }
+
+    public Slash slash() {
+        return Slash.values()[entityData.get(SLASH)];
+    }
 
     public SwordAir(EntityType<? extends AbstractArrow> entityType, Level level) {
         super(entityType, level);

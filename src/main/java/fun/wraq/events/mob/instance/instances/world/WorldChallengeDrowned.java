@@ -167,7 +167,7 @@ public class WorldChallengeDrowned extends NoTeamInstance {
     }
 
     @Override
-    public int getRewardNeedItemCount() {
+    public int getRewardNeedCount() {
         return 0;
     }
 

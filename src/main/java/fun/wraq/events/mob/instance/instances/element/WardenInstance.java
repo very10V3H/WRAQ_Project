@@ -132,7 +132,7 @@ public class WardenInstance extends NoTeamInstance {
     }
 
     @Override
-    public int getRewardNeedItemCount() {
+    public int getRewardNeedCount() {
         return 4;
     }
 

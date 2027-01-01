@@ -41,7 +41,7 @@ public class WindSkeletonSpawnController extends MobSpawnController {
                     new Vec3(1844, 151, -1594),
                     new Vec3(1859, 150, -1601)
             );
-            instance = new WindSkeletonSpawnController(spawnPos, 1904, -1577, 1785, -1651, world, 190);
+            instance = new WindSkeletonSpawnController(spawnPos, 1904, -1577, 1785, -1651, world, 65);
         }
         return instance;
     }
@@ -54,7 +54,7 @@ public class WindSkeletonSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(2200, 160, 160, 0.4, 3, 0.25, 60, 20, 400 * Math.pow(10, 4), 0.35);
+        return new MobAttributes(600, 110, 110, 0.2, 1, 0, 20, 1, 4000, 0.35);
     }
 
     @Override
@@ -83,10 +83,10 @@ public class WindSkeletonSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(WindItems.WIND_SOUL.get(), 1));
-            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.58));
-            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.02));
-            add(new ItemAndRate(ModItems.WIND_ELEMENT_PIECE_0.get(), 0.4));
+            add(new ItemAndRate(WindItems.WIND_SOUL.get(), 0.1));
+            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.65));
+            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.028));
+            add(ItemAndRate.ofExp(8, averageLevel));
         }};
     }
 

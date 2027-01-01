@@ -10,6 +10,8 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 /** AI-Generated, 2026-12-18 */
 public final class FrostIcicleRenderer extends EntityRenderer<FrostIcicle> {
@@ -26,6 +28,7 @@ public final class FrostIcicleRenderer extends EntityRenderer<FrostIcicle> {
     public void render(FrostIcicle entity, float yaw, float partialTick, PoseStack matrices,
                        MultiBufferSource buffers, int light) {
         matrices.pushPose();
+        matrices.mulPose(new Quaternionf().rotationTo(new Vector3f(0, -1, 0), entity.direction()));
         float scale = entity.visualScale(partialTick);
         matrices.scale(scale, scale, scale);
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));

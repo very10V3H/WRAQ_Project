@@ -143,7 +143,7 @@ function card(id,task=false){
     const header='<div class="name"><img alt="" src="'+(icons[id]||'')+'"><div>'+title+'<div class="cost">'+cost+' / 个</div></div></div>';
     let content;
     if(task){
-        const next=state.quota<Math.min(100,price-j.paid)?'<span class="warn">配额不足 · 已暂停</span>':'下次扣费 <time data-end="'+j.next+'"></time>';
+        const next=state.quota<state.rows[id].due?'<span class="warn">配额不足 · 已暂停</span>':'下次扣费 <time data-end="'+j.next+'"></time>';
         content='<div class="line">剩余 '+j.remaining+' 个<b>'+progress+'%</b></div>'+bar(progress)+
             '<small>'+next+'</small>'+btn('locate','查看材料',id);
     } else {
@@ -168,7 +168,7 @@ function draw(){
     grid('materials','解码材料',ids,id=>card(id));
     grid('jobs','当前任务 '+active.length+'/'+s.slots,active,id=>card(id,true));
     el('help').textContent=editing>=0?'数量包含正在解码的 1 个，调整保留当前进度。按住 Shift 每次调整 10 个，上限 999 个。':
-        '每项每分钟消耗 0.1% · 每日补充 20% · 每次委托补充 0.5% · 每解码 100 个增加 1 个并行位，还差 '+(100-s.completed%100)+' 个';
+        '每 5 秒结算 · 每项每分钟消耗 0.1% · 每日补充 20% · 每次委托补充 0.5% · 每解码 100 个增加 1 个并行位，还差 '+(100-s.completed%100)+' 个';
     clocks();
 }
 function back(){
