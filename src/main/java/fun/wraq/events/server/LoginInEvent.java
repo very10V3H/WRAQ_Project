@@ -55,6 +55,7 @@ import fun.wraq.process.system.profession.smith.SmithPlayerData;
 import fun.wraq.process.system.randomevent.RandomEventData;
 import fun.wraq.process.system.randomevent.impl.special.SpringMobEvent;
 import fun.wraq.process.system.reason.Reason;
+import fun.wraq.common.util.CalendarUtil;
 import fun.wraq.process.system.respawn.MyRespawnRule;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.teamInstance.NewTeamInstanceHandler;
@@ -111,6 +112,7 @@ public class LoginInEvent {
             // 否则玩家客户端可能继续渲染上次会话留下的文字。
             WorldTextDataManager.syncToPlayer(serverPlayer);
             ModNetworking.sendToClient(SpawnWaypointsS2CPacket.snapshot(), serverPlayer);
+            fun.wraq.process.system.forge.networking.ForgeBagS2CPacket.send(serverPlayer, false);
             // 预加载背包数据
             BackpackFileManager.get(player.getUUID());
             // 同步玩家个人成就数据
@@ -279,6 +281,7 @@ public class LoginInEvent {
             }
             SingleItemChangePurchaseLimit.sendAllRecipeTimes(player);
             RankData.onPlayerLogin(player);
+            Reason.recoverPlayerReason(player);
             Reason.sendReasonValuePacketToClient(player);
             // 上线时委托 HUD 显示 1min
             MobKillEntrustment.sendPacketToClient(player, true);
@@ -326,18 +329,15 @@ public class LoginInEvent {
 
     private static void tryToRefreshDaily(Player player) throws IOException {
         CompoundTag data = player.getPersistentData();
-        Calendar calendar = Calendar.getInstance();
-        // 未曾刷新过，或者当前日期已经晚于允许刷新日期
-        if (!data.contains(NEXT_ALLOW_REFRESH_DAILY_DATE)
-                || Compute.castStringToCalendar(data.getString(NEXT_ALLOW_REFRESH_DAILY_DATE)).before(calendar)) {
-            if (calendar.get(Calendar.HOUR_OF_DAY) >= 4) {
-                // 4点之后，下次刷新时间为第二天4点
-                calendar.add(Calendar.DATE, 1);
-            }
-            calendar.set(Calendar.HOUR_OF_DAY, 4);
-            data.putString(NEXT_ALLOW_REFRESH_DAILY_DATE, Compute.castCalendarToString(calendar));
-            refreshDailyContent(player);
-        }
+        String next = Compute.castCalendarToString(CalendarUtil.nextDailyReset(Calendar.getInstance()));
+        String saved = data.getString(NEXT_ALLOW_REFRESH_DAILY_DATE);
+        // 旧记录为 yyyyMMdd04mmss。只比较刷新日，校正分秒时不重复发放当日奖励。
+        if (next.equals(saved)) return;
+        String savedDay = saved.length() >= 8 ? saved.substring(0, 8) : "";
+        int comparison = savedDay.compareTo(next.substring(0, 8));
+        if (comparison > 0) return;
+        data.putString(NEXT_ALLOW_REFRESH_DAILY_DATE, next);
+        if (comparison < 0) refreshDailyContent(player);
     }
 
     // 为在线玩家刷新日常/周常/月度内容

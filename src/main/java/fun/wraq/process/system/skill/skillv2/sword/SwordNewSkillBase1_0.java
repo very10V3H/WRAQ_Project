@@ -70,7 +70,7 @@ public class SwordNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2All
             @Override
             public void trig() {
                 if (!player.isAlive() || !accepts(player.getMainHandItem())) return;
-                SwordNewSkillFinal0.onPlayerNormalAttack(player);
+                SwordNewSkillFinal0.onIaijutsu(player);
                 MySound.soundToNearPlayer(player, SoundEvents.PLAYER_ATTACK_KNOCKBACK);
                 int chargeTicks = Math.max(0, Math.min(ticks, FULL_SLASH_TICKS) - SkillCharge.HOLD_TICKS);
                 double scale = 1 + chargeTicks / (double) (FULL_SLASH_TICKS - SkillCharge.HOLD_TICKS);

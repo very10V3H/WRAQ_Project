@@ -91,6 +91,7 @@ public final class InventoryMusic {
     private static long clock, nextSample, nextSong;
     private static boolean login, manual, fighting, milestone;
     private static boolean battleTrack;
+    private static boolean awaitingRespawn;
     private static String lastArea = "";
     private static Song fading;
     private static int resumeIndex = -1;
@@ -214,6 +215,7 @@ public final class InventoryMusic {
     }
 
     private static void start(int i, long offset, String transition) {
+        if (awaitingRespawn) return;
         int ms = fade(transition);
         retire(ms);
         index = i;
@@ -273,16 +275,34 @@ public final class InventoryMusic {
         }
     }
 
-    public static void onMapArrival(boolean changedRegion, boolean wasFighting) {
-        if (mode != 0 || !enabled || RULES == null || scene == null) return;
-        boolean active = fun.wraq.common.util.ClientUtils.isInBattle;
-        if (!changedRegion && !wasFighting && !active && !scene.battle && !fighting) return;
+    public static void onDeath(boolean serverInBattle) {
+        if (scene == null || !enabled || awaitingRespawn) return;
+        if (!serverInBattle && !fun.wraq.common.util.ClientUtils.isInBattle && !scene.battle && !fighting && !battleTrack) return;
+        awaitingRespawn = true;
+        stopForRelocation();
+    }
+
+    public static void onRespawn() {
+        if (!awaitingRespawn) return;
+        awaitingRespawn = false;
+        if (scene != null && RULES != null) scene.respawn(clock);
+        nextSong = nextSample = clock;
+    }
+
+    private static void stopForRelocation() {
         boolean keepPaused = paused;
         retire(0);
         paused = keepPaused;
         login = manual = milestone = fighting = false;
         resumeIndex = -1;
         lastArea = "";
+    }
+
+    public static void onMapArrival(boolean changedRegion, boolean wasFighting) {
+        if (awaitingRespawn || mode != 0 || !enabled || RULES == null || scene == null) return;
+        boolean active = fun.wraq.common.util.ClientUtils.isInBattle;
+        if (!changedRegion && !wasFighting && !active && !scene.battle && !fighting) return;
+        stopForRelocation();
         scene.arrive(clock, active || wasFighting);
         nextSong = clock + RULES.arrivalMs();
         nextSample = clock;
@@ -383,6 +403,7 @@ public final class InventoryMusic {
         long delta = Math.max(0, now - lastTick);
         lastTick = now;
         if (mc.level == null || mc.player == null) {
+            awaitingRespawn = false;
             if (scene != null) {
                 retire(0);
                 scene = null;
@@ -400,7 +421,8 @@ public final class InventoryMusic {
             nextSong = login ? RULES.loginMs() : 3000;
             delta = 0;
         }
-        if (gamePaused) return;
+        if (mc.player.isDeadOrDying()) onDeath(false);
+        if (awaitingRespawn || gamePaused) return;
         clock += delta;
         if (fading != null) {
             fading.gain = Math.max(0, fading.gain - (float) delta / fadeOutMs);

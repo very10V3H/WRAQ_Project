@@ -54,6 +54,7 @@ public class ClientUtils {
     public static double BreakDefence0C = 0;
     public static double ManaReplyC = 0;
     public static double CoolDownC = 0;
+    public static double equipmentSkillHaste = 0;
     public static double HealStealC = 0;
     public static double DefenceC = 0;
     public static double ManaDefenceC = 0;

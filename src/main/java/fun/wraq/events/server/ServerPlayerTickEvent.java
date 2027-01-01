@@ -44,6 +44,7 @@ import fun.wraq.process.system.element.equipAndCurios.lifeElement.LifeElementSwo
 import fun.wraq.process.system.endlessinstance.item.special.HoursExHarvestPotion;
 import fun.wraq.process.system.entrustment.mob.MobKillEntrustment;
 import fun.wraq.process.system.equipbag.EquipBagTickHandler;
+import fun.wraq.process.system.forge.networking.ForgeBagS2CPacket;
 import fun.wraq.process.system.mastery.MasteryData;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
 import fun.wraq.process.system.missions.mission2.MissionV2;
@@ -111,11 +112,13 @@ import java.util.Calendar;
 import java.util.Collections;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.Map;
 import java.util.List;
 
 @Mod.EventBusSubscriber
 public class ServerPlayerTickEvent {
     private static final Set<ServerPlayer> IN_BATTLE = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Map<ServerPlayer, Integer> SKILL_STATES = new WeakHashMap<>();
 
 
     @SubscribeEvent
@@ -223,9 +226,20 @@ public class ServerPlayerTickEvent {
             }
             boolean inBattle = Damage.playerIsInBattle(player);
             boolean changed = inBattle ? IN_BATTLE.add(serverPlayer) : IN_BATTLE.remove(serverPlayer);
-            if (changed || player.tickCount % 20 == 0) {
+            // 进战时即使没打开过装备栏，也要让准星取得右侧三个扩展槽。
+            if (changed && inBattle) ForgeBagS2CPacket.send(serverPlayer, false);
+            boolean sync = changed || player.tickCount % 20 == 0;
+            int slots = 0;
+            if (inBattle && (sync || player.tickCount % 2 == 0)) {
+                slots = SkillV2.previewSlots(player);
+                Integer previous = SKILL_STATES.put(serverPlayer, slots);
+                sync |= previous == null || previous != slots;
+            } else if (changed) {
+                SKILL_STATES.remove(serverPlayer);
+            }
+            if (sync) {
                 ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(inBattle,
-                        fun.wraq.process.system.tower.Tower.playerIsChallengingTower(player) != -1), serverPlayer);
+                        fun.wraq.process.system.tower.Tower.playerIsChallengingTower(player) != -1, slots), serverPlayer);
             }
             if (changed && !inBattle && player.isAlive()
                     && player.getPersistentData().getInt(StringUtils.MasteryPoint_Used) < MasteryData.expectedTotal(player.experienceLevel)) {
@@ -412,7 +426,8 @@ public class ServerPlayerTickEvent {
                 ModNetworking.sendToClient(new Attribute1S2CPacket(PlayerAttributes.manaDamage(player),
                         PlayerAttributes.manaPenetration(player),
                         PlayerAttributes.manaRecover(player),
-                        PlayerAttributes.powerReleaseSpeed(player)), (ServerPlayer) player);
+                        PlayerAttributes.powerReleaseSpeed(player),
+                        PlayerAttributes.equipmentSkillHaste(player)), (ServerPlayer) player);
                 ModNetworking.sendToClient(new Attribute2S2CPacket(PlayerAttributes.healthSteal(player),
                         PlayerAttributes.defence(player),
                         PlayerAttributes.manaDefence(player),

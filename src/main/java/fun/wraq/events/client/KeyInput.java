@@ -17,6 +17,7 @@ import fun.wraq.process.system.element.networking.CurrentSeasonC2SPacket;
 import fun.wraq.process.system.achievement.AchievementScreen;
 import fun.wraq.process.system.element.piece.ElementPieceGui;
 import fun.wraq.process.system.element.render.ElementRoulette;
+import fun.wraq.render.hud.main.EquipActiveWheel;
 import fun.wraq.process.system.forge.ForgeScreen;
 import fun.wraq.process.system.missions.MissionScreen;
 import fun.wraq.process.system.missions.netWorking.MissionScreenOpenC2SPacket;
@@ -101,6 +102,7 @@ public class KeyInput {
             Minecraft mc = Minecraft.getInstance();
             LocalPlayer player = mc.player;
             if (player == null) return;
+            boolean openElements = EquipActiveWheel.handleKey(event);
             if (isModScreen(mc) && event.getKey() == 69 && event.getAction() == 1) {
                 int inventoryOrigin = IdCardActions.consumeInventoryOrigin();
                 if (inventoryOrigin == 1) {
@@ -197,7 +199,7 @@ public class KeyInput {
                 }
             }
 
-            if (KeyBoradInput.ElementRoulette.consumeClick()) {
+            if (openElements) {
                 if (player.experienceLevel < Element.ROULETTE_REQUIRED_LEVEL) {
                     player.sendSystemMessage(Component.literal("[元素]").withStyle(ChatFormatting.GRAY)
                             .append(Component.literal("需要达到 135 级才能打开元素轮盘。")
@@ -271,6 +273,7 @@ public class KeyInput {
             event.register(KeyBoradInput.Mission);
             event.register(KeyBoradInput.NavigateSet);
             event.register(KeyBoradInput.ElementRoulette);
+            event.register(KeyBoradInput.EquipActive);
             event.register(KeyBoradInput.TEAM);
             event.register(KeyBoradInput.HTML_PROTOTYPE);
         }
