@@ -566,6 +566,67 @@ public abstract class SkillV2 {
                 : ComponentUtils.getCooldownTimeDescription(tapTicks / Tick.s(1));
     }
 
+    public enum SlotState {
+        EMPTY, READY, COOLING, LOW_MANA, BLOCKED;
+
+        private static final SlotState[] STATES = values();
+
+        public static SlotState read(int packed, int slot) {
+            int code = (packed >>> (3 * (slot - 1))) & 7;
+            return code < STATES.length ? STATES[code] : EMPTY;
+        }
+    }
+
+    public static int clientSlotStates;
+
+    // 每格三位，只读预览，不触发打断、预输入或精通消耗。
+    public static int previewSlots(Player player) {
+        if (!player.isAlive() || player.isSpectator() || getProfessionType(player) < 0) return 0;
+        String name = player.getName().getString();
+        var cooldowns = playerSkillV2AllowReleaseTickMap.getOrDefault(name, Map.of());
+        boolean locked = SwordNewSkillFinal1.locksActions(player) || SpecialEffectOnPlayer.inSilent(player);
+        boolean free = MasteryCombat.hasFreeSkill(player);
+        double mana = Mana.getPlayerCurrentManaNum(player);
+        int packed = 0;
+        for (int slot = 1; slot <= 4; slot++) {
+            SkillV2 skill = getSkillMapBySkillType(slot).get(name);
+            if (skill == null || skill instanceof SkillV2PassiveSkill) continue;
+            int level = skill.getPlayerSkillLevel(player);
+            if (level < 0) continue;
+            SlotState state;
+            int held = SkillCharge.heldTicks(player, skill);
+            if (cooldowns.getOrDefault(skill, 0) > Tick.get()) {
+                state = SlotState.COOLING;
+            } else if (locked || held < 0 || (skill instanceof SkillCharge.Chargeable charge
+                    && !charge.accepts(player.getMainHandItem()))) {
+                state = SlotState.BLOCKED;
+            } else if (!free && mana < MasteryCombat.modifySkillManaCost(player, slot,
+                    (int) skill.castManaCost(player, level, held))) {
+                state = SlotState.LOW_MANA;
+            } else if (!(skill instanceof SkillV2InstantCast) && DelayOperationWithAnimation.hasActiveOperation(player)
+                    && !skill.canInterruptAttack(player)) {
+                state = SlotState.BLOCKED;
+            } else {
+                state = skill instanceof SkillV2AllowReleaseAnyTime || skill.canRelease(player)
+                        ? SlotState.READY : SlotState.BLOCKED;
+            }
+            packed |= state.ordinal() << (3 * (slot - 1));
+        }
+        return packed;
+    }
+
+    protected boolean canInterruptAttack(Player player) {
+        return this instanceof SkillV2AllowInterruptNormalAttack && DelayOperationWithAnimation.isNormalAttack(player);
+    }
+
+    private double castManaCost(Player player, int level, int heldTicks) {
+        double cost = getManaCost(level);
+        if (this instanceof SkillCharge.Chargeable charge) {
+            cost = Math.round(cost * charge.manaScale(heldTicks));
+        }
+        return professionType == 2 ? ManaNewSkill.modifyManaCost(player, cost) : cost;
+    }
+
     protected void onPlayerTryToRelease(Player player, float movementYaw, int heldTicks) {
         if (SwordNewSkillFinal1.locksActions(player) || SpecialEffectOnPlayer.inSilent(player)) {
             return;
@@ -578,14 +639,7 @@ public abstract class SkillV2 {
         if (skillV2AllowReleaseTickMap.getOrDefault(this, 0) > Tick.get()) {
             return;
         }
-        int skillLevel = getPlayerSkillLevel(player);
-        double manaCostValue = manaCost + skillLevel * getEachLevelExManaCost();
-        if (this instanceof SkillCharge.Chargeable charge) {
-            manaCostValue = Math.round(manaCostValue * charge.manaScale(heldTicks));
-        }
-        if (professionType == 2) {
-            manaCostValue = ManaNewSkill.modifyManaCost(player, manaCostValue);
-        }
+        double manaCostValue = castManaCost(player, getPlayerSkillLevel(player), heldTicks);
         // 精通：奥术涌动免蓝、魔力燃烧增耗
         boolean freeSkill = MasteryCombat.beginSkillRelease(player, skillType);
         if (freeSkill) {

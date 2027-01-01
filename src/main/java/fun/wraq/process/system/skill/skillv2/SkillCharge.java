@@ -51,6 +51,13 @@ public final class SkillCharge {
 
     public static boolean active(Player p) { return holds.containsKey(p); }
 
+    static int heldTicks(Player player, SkillV2 skill) {
+        Hold hold = holds.get(player);
+        if (hold == null) return 0;
+        if (hold.skill != skill) return -1;
+        return hold.start < 0 ? 0 : Math.max(0, Tick.get() - hold.start);
+    }
+
     public static boolean begin(ServerPlayer p, int slot) {
         if (fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.locksActions(p)) return true;
         String name = p.getName().getString();
