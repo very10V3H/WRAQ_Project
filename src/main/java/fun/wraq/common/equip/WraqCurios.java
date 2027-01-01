@@ -257,8 +257,7 @@ public abstract class WraqCurios extends Item implements ICurioItem {
                         CompoundTag data = curioStack.getOrCreateTagElement(Utils.MOD_ID);
                         if (data.contains(attributeName)) {
                             if (curiosItem instanceof RandomCurios) {
-                                rate *= (1 - data.getDouble(attributeName)
-                                        * RandomCuriosAttributesUtil.attributeValueMap.getOrDefault(attributeName, 0d));
+                                rate *= (1 - RandomCuriosAttributesUtil.rolledValue(data, attributeName));
                             } else {
                                 rate *= (1 - data.getInt(attributeName));
                             }
@@ -279,8 +278,7 @@ public abstract class WraqCurios extends Item implements ICurioItem {
                                 CompoundTag data = stack.getOrCreateTagElement(Utils.MOD_ID);
                                 if (data.contains(attributeName)) {
                                     if (curiosItem instanceof RandomCurios) {
-                                        value += data.getDouble(attributeName)
-                                                * RandomCuriosAttributesUtil.attributeValueMap.getOrDefault(attributeName, 0d);
+                                        value += RandomCuriosAttributesUtil.rolledValue(data, attributeName);
                                     } else {
                                         value += data.getInt(attributeName);
                                     }
