@@ -22,7 +22,7 @@ public class WindSword extends WraqSword implements ForgeItem {
         Utils.toughness.put(this, 0.2);
         Utils.attackSpeedEnhance.put(this, 0.1);
         Utils.movementSpeedCommon.put(this, 0.1);
-        Utils.levelRequire.put(this, 180);
+        Utils.levelRequire.put(this, 70);
     }
 
     @Override

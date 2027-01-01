@@ -4,8 +4,9 @@
   "package": "fun.wraq.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "vmd.refmap.json",
-  "mixins": ["EntityGlowColorMixin", "SereneSeasonsSnowAndIceMixin", "BlazingBoneGravityMixin", "EquipmentMenuMixin", "CreativeEquipmentMixin"],
-  "client": ["ClientLevelTimeMixin", "ItemInHandRendererMixin", "MoBendsPlayerActionMixin", "PlayerRollingRendererMixin", "PlayerHeadLayerMixin", "SpawnWaypointRenderMixin",
+  "mixins": ["EntityGlowColorMixin", "SereneSeasonsSnowAndIceMixin", "BlazingBoneGravityMixin", "EquipmentMenuMixin", "CreativeEquipmentMixin",
+    "WindCallerBlastMixin", "WindCallerUpdraftMixin"],
+  "client": ["CreativeInventoryTabMixin", "ClientLevelTimeMixin", "ItemInHandRendererMixin", "MoBendsPlayerActionMixin", "PlayerRollingRendererMixin", "PlayerHeadLayerMixin", "SpawnWaypointRenderMixin",
     "BossWaypointTeleportMixin", "BossMapTeleportMixin", "InventorySlotBorderMixin", "BackpackSlotBorderMixin", "MusicChannelMixin", "EquipActiveMouseMixin"],
   "injectors": {
     "defaultRequire": 1

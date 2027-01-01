@@ -50,6 +50,7 @@ public class WindSkeletonSpawnController extends MobSpawnController {
                                        int boundaryDownX, int boundaryDownZ, Level level, int averageLevel) {
         super(Te.s("怀德风骨", CustomStyle.styleOfWind), canSpawnPos, boundaryUpX, boundaryUpZ,
                 boundaryDownX, boundaryDownZ, level, averageLevel);
+        singleMobPerPoint = true;
     }
 
     @Override
