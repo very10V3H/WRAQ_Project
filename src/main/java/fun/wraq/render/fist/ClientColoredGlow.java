@@ -36,6 +36,14 @@ public class ClientColoredGlow {
 
     private static final Map<Integer, Entry> ENTRIES = new ConcurrentHashMap<>();
 
+    // 拳术标记优先，消耗或到期后恢复副本描边。
+    private static final Map<Integer, Entry> INSTANCE_OUTLINES = new ConcurrentHashMap<>();
+
+    public static void applyInstanceOutline(int entityId, int rgb, int durationTick) {
+        if (durationTick <= 0) INSTANCE_OUTLINES.remove(entityId);
+        else INSTANCE_OUTLINES.put(entityId, new Entry(rgb, ClientUtils.serverTick + durationTick));
+    }
+
     /**
      * 写入 / 刷新发光。durationTick <= 0 视为清除。
      */
@@ -55,12 +63,17 @@ public class ClientColoredGlow {
      * 读取发光；过期时顺带清理并返回 null。
      */
     public static Entry get(int entityId) {
-        Entry entry = ENTRIES.get(entityId);
+        Entry mark = get(ENTRIES, entityId);
+        return mark != null ? mark : get(INSTANCE_OUTLINES, entityId);
+    }
+
+    private static Entry get(Map<Integer, Entry> entries, int entityId) {
+        Entry entry = entries.get(entityId);
         if (entry == null) {
             return null;
         }
         if (ClientUtils.serverTick > entry.expireTick()) {
-            ENTRIES.remove(entityId);
+            entries.remove(entityId, entry);
             return null;
         }
         return entry;
@@ -71,6 +84,7 @@ public class ClientColoredGlow {
      */
     public static void clearAll() {
         ENTRIES.clear();
+        INSTANCE_OUTLINES.clear();
     }
 
     /**

@@ -277,6 +277,15 @@ public class HarbingerInstance extends NewTeamInstance {
     }
 
     @Override
+    protected List<Component> guideSteps() {
+        return List.of(Te.s("1. 清除鹰眼器械I型，打开车间大门。"),
+                Te.s("2. 进入激光充能车间，清除II型器械。"),
+                Te.s("3. 清除车间内部的两型器械，引出鹰眼机械先驱。"),
+                Te.s("4. 先驱生命低于50%时，先消灭实验体解除免疫。"),
+                Te.s("击杀鹰眼机械先驱即可通关。"));
+    }
+
+    @Override
     public void reward(Player player) {
         Random random = new Random();
         getRewardList().forEach(itemAndRate -> {

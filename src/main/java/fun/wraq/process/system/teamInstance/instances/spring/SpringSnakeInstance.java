@@ -102,6 +102,11 @@ public class SpringSnakeInstance extends NewTeamInstance {
     }
 
     @Override
+    protected List<Component> guideSteps() {
+        return List.of(Te.s("靠近召唤点，击杀全部五只金蛇次生体即可通关。"));
+    }
+
+    @Override
     public void reward(Player player) {
         getRewardList().forEach(itemAndRate -> {
             if (!itemAndRate.sendWithMSG(player, 1).is(Items.AIR) && itemAndRate.getRate() <= 0.01) {

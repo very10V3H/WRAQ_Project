@@ -159,7 +159,7 @@ public abstract class NewTeamInstance {
                                 ClientboundSetTitleTextPacket clientboundSetTitleTextPacket =
                                         new ClientboundSetTitleTextPacket(description);
                                 ClientboundSetSubtitleTextPacket clientboundSetSubtitleTextPacket =
-                                        new ClientboundSetSubtitleTextPacket(Component.literal("清理所有怪物!").withStyle(ChatFormatting.RED));
+                                        new ClientboundSetSubtitleTextPacket(startObjective());
                                 serverPlayer.connection.send(clientboundSetTitleTextPacket);
                                 serverPlayer.connection.send(clientboundSetSubtitleTextPacket);
                             });
@@ -223,12 +223,11 @@ public abstract class NewTeamInstance {
             if (tickCount % 200 == 8) {
                 players.forEach(player -> {
                     Compute.sendFormatMSG(player, Component.literal("团队副本").withStyle(ChatFormatting.RED),
-                            Component.literal("还剩").withStyle(ChatFormatting.WHITE).
-                                    append(Component.literal(String.valueOf(mobList.size() - hasKilledMobs.size())).withStyle(ChatFormatting.RED)).
-                                    append(Component.literal("只怪物未清理。").withStyle(ChatFormatting.WHITE)));
+                            progressMessage());
                 });
             }
             handleTick(level);
+            if (!inChallenging) return;
             mobList.forEach(conditionSummonMob -> {
                 Mob mob = conditionSummonMob.mob();
                 if (!hasSummonedMobs.contains(mob)) {
@@ -239,10 +238,7 @@ public abstract class NewTeamInstance {
                     }
                 } else {
                     if (mob != null && mob.isAlive()) {
-                        Player player = Compute.getNearestPlayer(mob, 32);
-                        if (player != null && !player.isCreative() && !player.isSpectator()) {
-                            mob.setTarget(player);
-                        }
+                        updateMobTarget(mob);
                     }
                 }
             });
@@ -261,8 +257,10 @@ public abstract class NewTeamInstance {
                             Component.literal("超出挑战时间限制，挑战失败。").withStyle(ChatFormatting.RED));
                 });
                 clear();
+                return;
             }
-            if (allMobIsClear() && !players.isEmpty()) {
+            if (isChallengeComplete() && !players.isEmpty()) {
+                onChallengeComplete();
 /*                Compute.formatBroad(level, Component.literal("团队副本").withStyle(ChatFormatting.RED),
                         Component.literal("").withStyle(ChatFormatting.WHITE).
                                 append(players.stream().toList().get(random.nextInt(players.size())).getDisplayName()).
@@ -294,9 +292,51 @@ public abstract class NewTeamInstance {
         if (tickCount % 20 == 0) armorStandForDisplay(level);
     }
 
+    protected Component startObjective() {
+        return Component.literal("清理所有怪物!").withStyle(ChatFormatting.RED);
+    }
+
+    protected Component progressMessage() {
+        return Component.literal("还剩").withStyle(ChatFormatting.WHITE)
+                .append(Component.literal(String.valueOf(mobList.size() - hasKilledMobs.size())).withStyle(ChatFormatting.RED))
+                .append(Component.literal("只怪物未清理。").withStyle(ChatFormatting.WHITE));
+    }
+
+    protected void updateMobTarget(Mob mob) {
+        Player player = Compute.getNearestPlayer(mob, 32);
+        if (player != null && !player.isCreative() && !player.isSpectator()) {
+            mob.setTarget(player);
+        }
+    }
+
+    protected boolean isChallengeComplete() {
+        return allMobIsClear();
+    }
+
+    protected void onChallengeComplete() {
+    }
+
     public abstract void initMobList(Level level);
 
     public abstract void handleTick(Level level);
+
+    protected abstract List<Component> guideSteps();
+
+    protected List<Component> rewardNotes() {
+        return List.of();
+    }
+
+    public List<Component> guideTooltip() {
+        List<Component> lines = new ArrayList<>();
+        lines.add(Te.s(minPlayerNum + "–" + maxPlayerNum + " 人  ·  限时 " + maxChallengeTime + " 秒", ChatFormatting.AQUA));
+        lines.addAll(guideSteps());
+        lines.add(Te.s("超时或全队累计阵亡次数达到参战人数，挑战失败。", ChatFormatting.RED));
+        lines.add(Te.s("个人奖励", ChatFormatting.GOLD));
+        lines.add(allowRewardCondition());
+        if (reasonCost > 0) lines.add(Te.s("每人结算扣除 " + reasonCost + " 理智，理智不足无法领奖。"));
+        lines.addAll(rewardNotes());
+        return lines;
+    }
 
     public abstract void reward(Player player);
 

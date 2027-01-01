@@ -22,8 +22,14 @@ public class ColoredGlowS2CPacket {
     private final int entityId;
     private final int rgb;
     private final int durationTick;
+    private final boolean instanceOutline;
 
     public ColoredGlowS2CPacket(int entityId, int rgb, int durationTick) {
+        this(entityId, rgb, durationTick, false);
+    }
+
+    public ColoredGlowS2CPacket(int entityId, int rgb, int durationTick, boolean instanceOutline) {
+        this.instanceOutline = instanceOutline;
         this.entityId = entityId;
         this.rgb = rgb;
         this.durationTick = durationTick;
@@ -33,19 +39,21 @@ public class ColoredGlowS2CPacket {
         this.entityId = buf.readInt();
         this.rgb = buf.readInt();
         this.durationTick = buf.readInt();
+        this.instanceOutline = buf.isReadable() && buf.readBoolean();
     }
 
     public void toBytes(FriendlyByteBuf buf) {
         buf.writeInt(this.entityId);
         buf.writeInt(this.rgb);
         buf.writeInt(this.durationTick);
+        if (instanceOutline) buf.writeBoolean(true);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
         NetworkEvent.Context context = supplier.get();
         context.enqueueWork(() -> {
-            if (durationTick <= 0) {
-                ClientColoredGlow.clear(entityId);
+            if (instanceOutline) {
+                ClientColoredGlow.applyInstanceOutline(entityId, rgb, durationTick);
             } else {
                 ClientColoredGlow.apply(entityId, rgb, durationTick);
             }
