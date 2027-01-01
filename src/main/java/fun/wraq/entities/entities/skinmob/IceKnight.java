@@ -39,6 +39,8 @@ public final class IceKnight extends VmdSkinMonster {
     public static final int STORM_END = CHANNEL + WAVE_INTERVAL * WAVES;
     private static final EntityDataAccessor<Long> STORM_START =
             SynchedEntityData.defineId(IceKnight.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> CHALLENGER =
+            SynchedEntityData.defineId(IceKnight.class, EntityDataSerializers.INT);
     private boolean stormUsed;
     private Vec3 stormOrigin;
 
@@ -46,6 +48,16 @@ public final class IceKnight extends VmdSkinMonster {
     protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(STORM_START, -1L);
+        entityData.define(CHALLENGER, -1);
+    }
+
+    public void setChallenger(Player player) {
+        entityData.set(CHALLENGER, player.getId());
+    }
+
+    public boolean canAffect(Player player) {
+        int challenger = entityData.get(CHALLENGER);
+        return challenger == -1 || challenger == player.getId();
     }
 
     public int stormAge() {
@@ -117,7 +129,7 @@ public final class IceKnight extends VmdSkinMonster {
         server.playSound(null, blockPosition(), SoundEvents.PLAYER_ATTACK_SWEEP, SoundSource.HOSTILE, 3.2F, 0.55F);
         for (Player player : java.util.List.copyOf(server.players())) {
             if (!isAlive()) break;
-            if (!player.isAlive() || player.isCreative() || player.isSpectator()
+            if (!canAffect(player) || !player.isAlive() || player.isCreative() || player.isSpectator()
                     || player.distanceToSqr(stormOrigin) > SKILL_RANGE * SKILL_RANGE) continue;
             if (first) player.addEffect(new MobEffectInstance(ModEffects.ICE_KNIGHT_CHILL.get(),
                     CHILL, 0, false, false, false));
@@ -191,7 +203,8 @@ public final class IceKnight extends VmdSkinMonster {
         goalSelector.addGoal(1, new FrostCastGoal());
         goalSelector.addGoal(2, new PlainieKiteGoal(this));
         goalSelector.addGoal(4, new PlainieManaGoal(this, () -> MobAttributes.attackDamage(this), CustomStyle.styleOfIce));
-        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        targetSelector.addGoal(1, new NearestAttackableTargetGoal<>(this, Player.class, true,
+                entity -> entity instanceof Player player && canAffect(player)));
     }
 
     /** AI-Generated, 2026-12-18 */
@@ -211,6 +224,7 @@ public final class IceKnight extends VmdSkinMonster {
                 return false;
             }
             target = server.players().stream()
+                    .filter(IceKnight.this::canAffect)
                     .filter(player -> player.isAlive() && !player.isCreative() && !player.isSpectator())
                     .filter(player -> distanceToSqr(player) <= SKILL_RANGE * SKILL_RANGE)
                     .min(Comparator.comparingDouble(IceKnight.this::distanceToSqr)).orElse(null);

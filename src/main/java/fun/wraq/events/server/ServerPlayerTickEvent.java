@@ -60,7 +60,6 @@ import fun.wraq.process.system.smelt.Smelt;
 import fun.wraq.process.system.spur.events.FishEvent;
 import fun.wraq.process.system.spur.events.MineSpur;
 import fun.wraq.process.system.spur.events.WoodSpur;
-import fun.wraq.process.system.tower.TowerMob;
 import fun.wraq.process.system.translevel.TransLevelDimension;
 import fun.wraq.process.system.wayPoints.MyWayPoint;
 import fun.wraq.process.system.xp.MyExpSystem;
@@ -259,9 +258,6 @@ public class ServerPlayerTickEvent {
             }
             if (player.tickCount % 5 == 1) {
                 TeamInfoRequestC2SPacket.module(serverPlayer);
-            }
-            if (player.tickCount % 20 == 0 && TowerMob.playerIsChallenging3FloorAndInFire(player)) {
-                Damage.decreasePlayerHealth(player, player.getMaxHealth() * 0.1, Component.literal("被烈焰吞噬了").withStyle(CustomStyle.styleOfFire));
             }
             if (player.level().equals(player.getServer().getLevel(Level.END))) {
                 Vec3 vec3 = new Vec3(24.5, 88, -135.5);

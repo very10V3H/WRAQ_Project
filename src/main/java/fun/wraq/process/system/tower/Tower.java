@@ -24,6 +24,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.Ignited_Revenant_Entity;
@@ -58,9 +60,14 @@ public class Tower {
 
     public static final String[] numToRoma = {"I", "II", "III", "IV", "V", "VI"};
     /*, "VII", "VIII", "IX", "X"*/
-    public static final int[] levelRequire = {20, 40, 80, 120, 160, 200};
-    /** 每次挑战召唤的波数（第 0 层按波次区分内容，其它层两波内容相同）。 */
-    public static final int MOB_SUMMON_TIMES = 2;
+    public static final int[] levelRequire = {20, 40, 60, 120, 160, 200};
+    static final int LIMIT = 240 * 20;
+    static final int ICE_FLOOR = 2;
+    private ServerBossEvent iceBar;
+
+    private static int waves(int index) {
+        return index == ICE_FLOOR ? 1 : 2;
+    }
 
     public static String rewardGetRecordKey = "towerRewardGetRecord";
     public static String rewardGetRecordValue = "0".repeat(80);
@@ -135,7 +142,8 @@ public class Tower {
                 if (!tower.isChallenging) continue;
                 int serialNum = instanceList.indexOf(tower);
 
-                if (tower.currentPlayer.position().x > tower.upperBound.x
+                if (tower.currentPlayer.level() != level || !tower.currentPlayer.isAlive()
+                        || tower.currentPlayer.position().x > tower.upperBound.x
                         || tower.currentPlayer.position().y > tower.upperBound.y
                         || tower.currentPlayer.position().z > tower.upperBound.z
                         || tower.currentPlayer.position().x < tower.downBound.x
@@ -143,21 +151,30 @@ public class Tower {
                         || tower.currentPlayer.position().z < tower.downBound.z) {
                     sendMSG(tower.currentPlayer, Te.s("离开了挑战区域."));
                     tower.reset();
+                    continue;
                 }
 
+                if (tickCount - tower.startTime > LIMIT) {
+                    sendMSG(tower.currentPlayer, Te.s("挑战超时"));
+                    tower.reset();
+                    continue;
+                }
                 if (!tower.allMobIsClear()) {
 
                     if (serialNum == 5) {
                         TowerMob.tickControl6Floor(tower.mobList);
                     }
-                    if (serialNum < 5) {
-                        // 1-5层怪物每 3 秒向当前挑战者发射一颗等同于自身攻击力的法球。
+                    if (serialNum == ICE_FLOOR) {
+                        Mob knight = tower.mobList.get(0);
+                        tower.iceBar.setProgress(knight.getHealth() / knight.getMaxHealth());
+                        Element.provideElement(knight, Element.ice, 4);
+                    } else if (serialNum < 5) {
+                        // 冰霜骑士使用自己的法杖与冰锥，不额外发射回廊法球。
                         Player target = tower.currentPlayer;
                         if (target != null && target.isAlive()) {
                             Style projectileStyle = switch (serialNum) {
                                 case 0 -> CustomStyle.styleOfLife;
                                 case 1 -> CustomStyle.styleOfWater;
-                                case 2 -> CustomStyle.styleOfFire;
                                 case 3 -> CustomStyle.styleOfStone;
                                 default -> CustomStyle.styleOfIce;
                             };
@@ -176,8 +193,7 @@ public class Tower {
                             }
                         }
                     }
-                    // 前两层使用野外怪物和领主自身的元素。
-                    if (serialNum >= 2) {
+                    if (serialNum > ICE_FLOOR) {
                         String[] elementType = {Element.life, Element.water, Element.fire,
                                 Element.stone, Element.ice, Element.lightning};
                         tower.mobList.forEach(mob -> {
@@ -187,27 +203,35 @@ public class Tower {
                 }
 
                 // 生成多波怪物
-                if (tower.summonDelay == tickCount && tower.mobSummonTimes > 0) {
-                    // mobSummonTimes 是「剩余待召唤波数」：首次召唤时为 2，此时传第 1 波；第二次为 1，传第 2 波。
-                    int wave = MOB_SUMMON_TIMES - tower.mobSummonTimes + 1;
+                if (tower.summonDelay <= tickCount && tower.mobSummonTimes > 0) {
+                    int wave = waves(serialNum) - tower.mobSummonTimes + 1;
+                    int previousCount = tower.mobList.size();
                     TowerMob.summonMob(serialNum, level, tower.mobList, tower.mobSummonPos, wave);
+                    if (tower.mobList.size() == previousCount || tower.mobList.subList(previousCount, tower.mobList.size())
+                            .stream().anyMatch(mob -> !mob.isAddedToWorld())) {
+                        sendMSG(tower.currentPlayer, Te.s("怪物召唤失败，请重新挑战。"));
+                        tower.reset();
+                        continue;
+                    }
+                    if (wave == 1) tower.startTime = tickCount;
+                    if (serialNum == ICE_FLOOR) {
+                        tower.iceBar = new ServerBossEvent(tower.mobList.get(0).getDisplayName(),
+                                BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
+                        tower.iceBar.addPlayer((ServerPlayer) tower.currentPlayer);
+                    }
                     --tower.mobSummonTimes;
+                    tower.summonDelay = Integer.MAX_VALUE;
                 }
 
                 // 生成延迟
-                if (tower.allMobIsClear() && tower.mobSummonTimes > 0 && tower.summonDelay < tickCount) {
+                if (tower.allMobIsClear() && tower.mobSummonTimes > 0 && tower.summonDelay == Integer.MAX_VALUE) {
                     tower.summonDelay = tickCount + 20;
                 }
 
                 // 清理完毕
                 if (tower.allMobIsClear() && tower.mobSummonTimes == 0) {
-                    tower.reward();
-                    tower.reset();
-                }
-
-                // 超时
-                if (tickCount - tower.startTime > 4800) {
-                    sendMSG(tower.currentPlayer, Component.literal("挑战超时").withStyle(ChatFormatting.WHITE));
+                    if (tower.mobList.stream().allMatch(Mob::isDeadOrDying)) tower.reward();
+                    else sendMSG(tower.currentPlayer, Te.s("怪物异常消失，本次挑战不计成绩。"));
                     tower.reset();
                 }
             }
@@ -215,6 +239,10 @@ public class Tower {
     }
 
     private void reset() {
+        if (iceBar != null) {
+            iceBar.removeAllPlayers();
+            iceBar = null;
+        }
         if (currentPlayer != null) MyRespawnRule.respawnPlayer(this.currentPlayer);
         isChallenging = false;
         mobSummonTimes = -1;
@@ -236,10 +264,16 @@ public class Tower {
         PlanPlayer.setTowerStatus(player, status);
     }
 
+    static int starsFor(int ticks) {
+        return 4 - Math.min(3, ticks / 1200);
+    }
+
     private void reward() {
-        // 30s为一阶段
-        int stage = 4 - Math.min(3, (Tick.get() - this.startTime) / 1200);
+        int elapsed = Tick.get() - startTime;
+        int stage = starsFor(elapsed);
         int index = instanceList.indexOf(this);
+        ServerPlayer player = (ServerPlayer) currentPlayer;
+        boolean best = TowerRecords.get(player).record(player.getUUID(), player.getGameProfile().getName(), index, elapsed);
         int minus = stage - getPlayerStatus(currentPlayer, index);
         if (minus > 0) {
             givePlayerStar(this.currentPlayer, minus * (PlanPlayer.getPlayerTier(this.currentPlayer) > 0 ? 2 : 1), "本源塔挑战");
@@ -257,7 +291,8 @@ public class Tower {
         Compute.sendFormatMSG(this.currentPlayer, Te.s("本源", CustomStyle.styleOfWorld),
                 Te.s(this.currentPlayer, " 完成了 ",
                         "本源回廊 - " + Tower.numToRoma[instanceList.indexOf(this)], CustomStyle.styleOfWorld, " 的 ",
-                        stage + "★", CustomStyle.styleOfWorld, "挑战."));
+                        stage + "★", CustomStyle.styleOfWorld, "挑战，用时 ", TowerBoard.time(elapsed), ChatFormatting.AQUA,
+                        best ? "  个人新纪录！" : "", ChatFormatting.GOLD));
         MainQuestHelper.recordTower(this.currentPlayer, index);
         fun.wraq.process.system.compute.OriginCompute.towerScore(this.currentPlayer);
         AchievementManager.onTowerClear(this.currentPlayer, index);
@@ -265,6 +300,7 @@ public class Tower {
     }
 
     public static void playerTryToChallenging(ServerPlayer serverPlayer, int index) throws SQLException {
+        if (index < 0 || index >= instanceList.size() || !serverPlayer.isAlive()) return;
         if (serverPlayer.position().distanceTo(BackSpawn.spawnPos) >= 512) {
             sendMSG(serverPlayer, Component.literal("你需要在天空城附近才能进入本源回廊").withStyle(ChatFormatting.WHITE));
             return;
@@ -272,10 +308,6 @@ public class Tower {
         Tower tower = instanceList.get(index);
         if (playerIsChallengingTower(serverPlayer) != -1) {
             sendMSG(serverPlayer, Component.literal("请先完成已有挑战").withStyle(ChatFormatting.WHITE));
-            return;
-        }
-        if (getPlayerStatus(serverPlayer, index) == 4) {
-            sendMSG(serverPlayer, Component.literal("您已完成本期挑战").withStyle(ChatFormatting.WHITE));
             return;
         }
         if (tower.isChallenging) {
@@ -290,10 +322,11 @@ public class Tower {
         serverPlayer.teleportTo(serverPlayer.getServer().getLevel(Level.OVERWORLD),
                 tower.playerTpPos.x, tower.playerTpPos.y, tower.playerTpPos.z, 0, 0);
         tower.isChallenging = true;
-        tower.mobSummonTimes = MOB_SUMMON_TIMES;
+        tower.mobSummonTimes = waves(index);
         tower.currentPlayer = serverPlayer;
         tower.summonDelay = Tick.get() + 100;
-        tower.startTime = Tick.get();
+        tower.startTime = tower.summonDelay;
+        TowerBoard.send(serverPlayer);
         ClientboundSetTitleTextPacket clientboundSetTitleTextPacket =
                 new ClientboundSetTitleTextPacket(Component.literal("本源回廊 - " + Tower.numToRoma[index]).withStyle(CustomStyle.styleOfWorld));
         serverPlayer.connection.send(clientboundSetTitleTextPacket);

@@ -54,17 +54,22 @@ public class IceInstance extends NoTeamInstance {
         return IceKnight.bossAttributes(players.size());
     }
 
-    @Override
-    public void summonModule(Level level) {
+    public IceKnight createKnight(Level level, Vec3 spawnPos, int participants, int movementRadius) {
         IceKnight knight = new IceKnight(ModEntityType.ICE_KNIGHT.get(), level);
         MobSpawn.setMobCustomName(knight, Component.literal(mobName).withStyle(CustomStyle.styleOfIce), xpLevel);
         MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(knight), xpLevel);
-        applyBossAttributes(knight, "main", getMainMobAttributes());
+        applyBossAttributes(knight, "main", IceKnight.bossAttributes(participants));
         knight.setHealth(knight.getMaxHealth());
-        knight.moveTo(pos);
+        knight.moveTo(spawnPos);
         // 给绕障和冰面滑行预留空间，避免主动走位触发副本的越界回传。
-        knight.restrictTo(knight.blockPosition(), (int) range - 5);
+        knight.restrictTo(knight.blockPosition(), movementRadius);
         MobSpawn.setCanNotAddSlowDownOrImprison(knight);
+        return knight;
+    }
+
+    @Override
+    public void summonModule(Level level) {
+        IceKnight knight = createKnight(level, pos, players.size(), (int) range - 5);
         level.addFreshEntity(knight);
         mobList.add(knight);
 

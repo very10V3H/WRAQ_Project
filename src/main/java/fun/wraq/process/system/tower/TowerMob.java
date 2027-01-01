@@ -25,7 +25,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.monster.Blaze;
+import fun.wraq.events.mob.instance.instances.element.IceInstance;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
@@ -149,29 +149,34 @@ public class TowerMob {
     }
 
     public static void summon3FloorMob(Level level, List<Mob> mobList, List<Vec3> posList) {
-        for (Vec3 pos : posList) {
-            for (int i = 0; i < 4; i++) {
-                Blaze blaze = new Blaze(EntityType.BLAZE, level);
+        Player challenger = Tower.instanceList.get(Tower.ICE_FLOOR).getCurrentPlayer();
+        if (challenger == null) return;
+        var knight = IceInstance.getInstance().createKnight(level, posList.get(0), 1, 18);
+        knight.setChallenger(challenger);
+        markTowerMob(knight);
+        if (level.addFreshEntity(knight)) mobList.add(knight);
+    }
 
-                Item helmet = ModItems.MOB_ARMOR_TOWER_3_FLOOR_HELMET.get();
-
-                MobSpawn.setMobCustomName(blaze, helmet, Component.literal("本源炽焰元素").withStyle(CustomStyle.styleOfFire));
-                blaze.setItemSlot(EquipmentSlot.HEAD, helmet.getDefaultInstance());
-                blaze.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_FIRE_ELEMENT_CHEST.get().getDefaultInstance());
-                blaze.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_FIRE_ELEMENT_LEGGINGS.get().getDefaultInstance());
-                blaze.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_FIRE_ELEMENT_BOOTS.get().getDefaultInstance());
-                blaze.setItemSlot(EquipmentSlot.MAINHAND, ModItems.FIRE_ELEMENT_SWORD.get().getDefaultInstance());
-
-                MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(blaze), 140);
-                MobSpawn.MobBaseAttributes.setMobBaseAttributes(blaze, 1200, 90, 90,
-                        0.45, 5, 0.3, 45, 25, 480000, 0.4);
-
-                blaze.setHealth(blaze.getMaxHealth());
-
-                Random random = new Random();
-                blaze.moveTo(pos.add(random.nextDouble(6) - 3, 0, random.nextDouble(6) - 3));
-                mobList.add(blaze);
-                level.addFreshEntity(blaze);
+    static void equipElement(Mob mob, int floor, Item helmet) {
+        mob.setItemSlot(EquipmentSlot.HEAD, helmet.getDefaultInstance());
+        switch (floor) {
+            case 3 -> {
+                mob.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_STONE_ELEMENT_CHEST.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_STONE_ELEMENT_LEGGINGS.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_STONE_ELEMENT_BOOTS.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.MAINHAND, ModItems.MINE_SWORD_0.get().getDefaultInstance());
+            }
+            case 4 -> {
+                mob.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_ICE_ELEMENT_CHEST.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_ICE_ELEMENT_LEGGINGS.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_ICE_ELEMENT_BOOTS.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.MAINHAND, ModItems.ICE_SWORD.get().getDefaultInstance());
+            }
+            case 5 -> {
+                mob.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_LIGHTNING_ELEMENT_CHEST.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_LIGHTNING_ELEMENT_LEGGINGS.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_LIGHTNING_ELEMENT_BOOTS.get().getDefaultInstance());
+                mob.setItemSlot(EquipmentSlot.MAINHAND, Items.IRON_SWORD.getDefaultInstance());
             }
         }
     }
@@ -183,11 +188,7 @@ public class TowerMob {
             Item helmet = ModItems.MOB_ARMOR_TOWER_4_FLOOR_HELMET.get();
 
             MobSpawn.setMobCustomName(skeleton, helmet, Component.literal("本源层岩元素").withStyle(CustomStyle.styleOfStone));
-            skeleton.setItemSlot(EquipmentSlot.HEAD, helmet.getDefaultInstance());
-            skeleton.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_STONE_ELEMENT_CHEST.get().getDefaultInstance());
-            skeleton.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_STONE_ELEMENT_LEGGINGS.get().getDefaultInstance());
-            skeleton.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_STONE_ELEMENT_BOOTS.get().getDefaultInstance());
-            skeleton.setItemSlot(EquipmentSlot.MAINHAND, ModItems.MINE_SWORD_0.get().getDefaultInstance());
+            equipElement(skeleton, 3, helmet);
 
             MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(skeleton), 160);
             MobSpawn.MobBaseAttributes.setMobBaseAttributes(skeleton, 2000, 150, 150,
@@ -196,8 +197,7 @@ public class TowerMob {
             skeleton.setHealth(skeleton.getMaxHealth());
 
             skeleton.moveTo(pos);
-            mobList.add(skeleton);
-            level.addFreshEntity(skeleton);
+            addTowerMob(level, mobList, skeleton);
         }
     }
 
@@ -209,11 +209,7 @@ public class TowerMob {
                 Item helmet = ModItems.MOB_ARMOR_TOWER_5_FLOOR_HELMET.get();
 
                 MobSpawn.setMobCustomName(zombie, helmet, Component.literal("本源凛冰元素").withStyle(CustomStyle.styleOfIce));
-                zombie.setItemSlot(EquipmentSlot.HEAD, helmet.getDefaultInstance());
-                zombie.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_ICE_ELEMENT_CHEST.get().getDefaultInstance());
-                zombie.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_ICE_ELEMENT_LEGGINGS.get().getDefaultInstance());
-                zombie.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_ICE_ELEMENT_BOOTS.get().getDefaultInstance());
-                zombie.setItemSlot(EquipmentSlot.MAINHAND, ModItems.ICE_SWORD.get().getDefaultInstance());
+                equipElement(zombie, 4, helmet);
 
                 MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(zombie), 180);
                 MobSpawn.MobBaseAttributes.setMobBaseAttributes(zombie, 2500, 200, 200,
@@ -224,8 +220,7 @@ public class TowerMob {
 
                 Random random = new Random();
                 zombie.moveTo(pos.add(random.nextDouble(6) - 3, 0, random.nextDouble(6) - 3));
-                mobList.add(zombie);
-                level.addFreshEntity(zombie);
+                addTowerMob(level, mobList, zombie);
             }
         }
     }
@@ -237,11 +232,7 @@ public class TowerMob {
             Item helmet = ModItems.MOB_ARMOR_TOWER_6_FLOOR_HELMET.get();
 
             MobSpawn.setMobCustomName(zombie, helmet, Component.literal("本源怒雷元素").withStyle(CustomStyle.styleOfLightning));
-            zombie.setItemSlot(EquipmentSlot.HEAD, helmet.getDefaultInstance());
-            zombie.setItemSlot(EquipmentSlot.CHEST, ModItems.MOB_ARMOR_LIGHTNING_ELEMENT_CHEST.get().getDefaultInstance());
-            zombie.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_LIGHTNING_ELEMENT_LEGGINGS.get().getDefaultInstance());
-            zombie.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_LIGHTNING_ELEMENT_BOOTS.get().getDefaultInstance());
-            zombie.setItemSlot(EquipmentSlot.MAINHAND, Items.IRON_SWORD.getDefaultInstance());
+            equipElement(zombie, 5, helmet);
 
             MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(zombie), 200);
             MobSpawn.MobBaseAttributes.setMobBaseAttributes(zombie, 3500, 250, 250,
@@ -250,8 +241,7 @@ public class TowerMob {
             zombie.setHealth(zombie.getMaxHealth());
 
             zombie.moveTo(pos);
-            mobList.add(zombie);
-            level.addFreshEntity(zombie);
+            addTowerMob(level, mobList, zombie);
         }
     }
 
@@ -263,20 +253,11 @@ public class TowerMob {
         return false;
     }
 
-    public static boolean playerIsChallenging3FloorAndInFire(Player player) {
-        if (!player.wasOnFire) return false;
-        fun.wraq.process.system.tower.Tower tower = fun.wraq.process.system.tower.Tower.instanceList.get(2);
-        if (tower != null && tower.getCurrentPlayer() != null) {
-            return tower.getCurrentPlayer().equals(player);
-        }
-        return false;
-    }
-
     public static double playerIsChallenging5FloorDamageDecrease(Player player) {
         fun.wraq.process.system.tower.Tower tower = fun.wraq.process.system.tower.Tower.instanceList.get(4);
         if (tower != null && tower.getCurrentPlayer() != null) {
             if (player.equals(tower.getCurrentPlayer()))
-                return (double) (Tick.get() - tower.getStartTime()) / 4800;
+                return (double) Math.max(0, Tick.get() - tower.getStartTime()) / Tower.LIMIT;
         }
         return 0;
     }
@@ -303,7 +284,7 @@ public class TowerMob {
         switch (serialNum) {
             case 0 -> summon1FloorMob(level, mobList, posList, wave);
             case 1 -> summon2FloorMob(level, mobList, posList, wave);
-            case 2 -> summon3FloorMob(level, mobList, posList);
+            case Tower.ICE_FLOOR -> summon3FloorMob(level, mobList, posList);
             case 3 -> summon4FloorMob(level, mobList, posList);
             case 4 -> summon5FloorMob(level, mobList, posList);
             case 5 -> summon6FloorMob(level, mobList, posList);

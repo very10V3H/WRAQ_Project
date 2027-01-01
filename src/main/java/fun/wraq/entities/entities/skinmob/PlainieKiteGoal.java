@@ -166,7 +166,8 @@ public class PlainieKiteGoal extends Goal {
     private Player findNearestPlayer() {
         List<Player> players = this.mob.level().getEntitiesOfClass(Player.class,
                 this.mob.getBoundingBox().inflate(SEARCH_RANGE),
-                player -> player.isAlive() && !player.isRemoved() && !player.isSpectator());
+                player -> player.isAlive() && !player.isRemoved() && !player.isSpectator()
+                        && (!(mob instanceof IceKnight knight) || knight.canAffect(player)));
         Player nearest = null;
         double nearestDistanceSqr = Double.MAX_VALUE;
         for (Player player : players) {

@@ -109,12 +109,14 @@ import fun.wraq.process.system.teamInstance.networking.NewTeamInstanceClearS2CPa
 import fun.wraq.process.system.teamInstance.networking.NewTeamInstanceJoinedPlayerInfoS2CPacket;
 import fun.wraq.process.system.teamInstance.networking.NewTeamInstancePrepareInfoS2CPacket;
 import fun.wraq.process.system.tower.TowerChallengeC2SPacket;
+import fun.wraq.process.system.tower.TowerBoard;
 import fun.wraq.process.system.tower.TowerStatusS2CPacket;
 import fun.wraq.process.system.tp.networking.WaypointTeleportS2CPacket;
 import fun.wraq.process.system.tp.networking.MapArrivalS2CPacket;
 import fun.wraq.series.overworld.chapter2.sky.Armor.SkyJump;
 import fun.wraq.process.system.equipbag.EquipActiveRequest;
 import fun.wraq.process.system.tp.networking.BossTeleportRequest;
+import fun.wraq.events.mob.attribute.MobAttributeSync;
 import fun.wraq.process.system.vp.networking.VpStoreBuyC2SPacket;
 import fun.wraq.process.system.vp.networking.VpValueS2CPacket;
 import fun.wraq.process.system.wayPoints.networking.ClientWayPointS2CPacket;
@@ -1705,6 +1707,22 @@ public class ModNetworking {
                 .decoder(BossTeleportRequest::new).encoder(BossTeleportRequest::write)
                 .consumerMainThread(BossTeleportRequest::handle).add();
         V2_PACKAGE_CLASS.add(BossTeleportRequest.class);
+        netV2.messageBuilder(MobAttributeSync.Request.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(MobAttributeSync.Request::new).encoder(MobAttributeSync.Request::write)
+                .consumerMainThread(MobAttributeSync.Request::handle).add();
+        V2_PACKAGE_CLASS.add(MobAttributeSync.Request.class);
+        netV2.messageBuilder(MobAttributeSync.Snapshot.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(MobAttributeSync.Snapshot::new).encoder(MobAttributeSync.Snapshot::write)
+                .consumerMainThread(MobAttributeSync.Snapshot::handle).add();
+        V2_PACKAGE_CLASS.add(MobAttributeSync.Snapshot.class);
+        netV2.messageBuilder(TowerBoard.Request.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(TowerBoard.Request::new).encoder(TowerBoard.Request::write)
+                .consumerMainThread(TowerBoard.Request::handle).add();
+        V2_PACKAGE_CLASS.add(TowerBoard.Request.class);
+        netV2.messageBuilder(TowerBoard.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(TowerBoard::new).encoder(TowerBoard::write)
+                .consumerMainThread(TowerBoard::handle).add();
+        V2_PACKAGE_CLASS.add(TowerBoard.class);
     }
 
     @SuppressWarnings("unchecked")

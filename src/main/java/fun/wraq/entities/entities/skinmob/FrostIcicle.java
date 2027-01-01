@@ -130,7 +130,7 @@ public final class FrostIcicle extends Entity {
                 SoundSource.HOSTILE, 1.45F, 0.8F);
         var bounds = AABB.ofSize(position.add(0, 0.75, 0), HIT_RADIUS * 2, 2.5, HIT_RADIUS * 2);
         for (Player player : server.getEntitiesOfClass(Player.class, bounds,
-                p -> p.isAlive() && !p.isCreative() && !p.isSpectator())) {
+                p -> caster.canAffect(p) && p.isAlive() && !p.isCreative() && !p.isSpectator())) {
             if (player.position().subtract(position).horizontalDistanceSqr() <= HIT_RADIUS * HIT_RADIUS) {
                 Damage.causeManaDamageToPlayer(caster, player, Damage.afterProjectileResistance(player, IMPACT_DAMAGE));
             }

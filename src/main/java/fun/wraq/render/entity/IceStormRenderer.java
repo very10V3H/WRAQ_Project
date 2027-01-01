@@ -34,7 +34,7 @@ public final class IceStormRenderer {
         if (mc.level == null || mc.player == null) return null;
         var box = mc.player.getBoundingBox().inflate(SKILL_RANGE + 2);
         for (IceKnight knight : mc.level.getEntitiesOfClass(IceKnight.class, box)) {
-            if (knight.stormAge() >= 0 && knight.stormAge() < STORM_END) return knight;
+            if (knight.canAffect(mc.player) && knight.stormAge() >= 0 && knight.stormAge() < STORM_END) return knight;
         }
         return null;
     }
