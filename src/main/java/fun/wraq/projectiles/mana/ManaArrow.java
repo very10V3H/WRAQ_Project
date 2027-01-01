@@ -38,6 +38,7 @@ public class ManaArrow extends AbstractArrow {
     private Mob mob;
     public double rate = 1;
     public boolean mainShoot = true;
+    public boolean skillShot;
     public ManaArrowHitEntity manaArrowHitEntity;
 
     public int getStyle() {
@@ -115,6 +116,10 @@ public class ManaArrow extends AbstractArrow {
         if (this.mob != null && !level().isClientSide) {
             Entity entity = result.getEntity();
             if (entity instanceof Player player1) {
+                if (mob instanceof fun.wraq.entities.entities.skinmob.IceKnight knight && !knight.canAffect(player1)) {
+                    discard();
+                    return;
+                }
                 if (mobBaseDamage >= 0) {
                     Damage.causeManaDamageToPlayer(mob, player1, Damage.afterProjectileResistance(player1, mobBaseDamage),
                             mobManaPenetration, mobManaPenetration0);

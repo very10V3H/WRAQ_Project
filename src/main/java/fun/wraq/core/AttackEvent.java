@@ -35,7 +35,6 @@ import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.comsumable.passive.whetstone.Whetstone;
 import fun.wraq.series.comsumable.passive.whetstone.WhetstoneAttack;
 import fun.wraq.series.instance.blade.WraqBlade;
-import fun.wraq.series.instance.series.castle.CastleSword;
 import fun.wraq.series.nether.equip.attack.sword.ManaSword;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
 import fun.wraq.series.overworld.chapter2.blackForest.HuskSword;
@@ -150,7 +149,7 @@ public class AttackEvent {
             attackToMonster(nearestMob.get(), player, rate *
                     (mobList.size() == 1 ? 1 + SwordNewSkillPassive0.exTargetsDamageRate(player) * 2 : 1)
                     * masteryAttackRate,
-                    true, crit, effectRate);
+                    true, crit, effectRate, false);
             if (player.getMainHandItem().getItem() instanceof KanupusSword) {
                 MyArrow.causeDamage(player, nearestMob.get(), 0.5, true);
             }
@@ -184,16 +183,20 @@ public class AttackEvent {
     }
 
     public static void attackToMonsterWithCritRateJudge(Mob mob, Player player, double rate, boolean mainAttack) {
-        attackToMonster(mob, player, rate, mainAttack, judgeCrit(player, mob, false), 1.0);
+        attackToMonster(mob, player, rate, mainAttack, judgeCrit(player, mob, false), 1.0, false);
     }
 
     public static void attackToMonsterWithCritRateJudge(Mob mob, Player player, double rate,
                                                          boolean mainAttack, double effectRate) {
-        attackToMonster(mob, player, rate, mainAttack, judgeCrit(player, mob, false), effectRate);
+        attackToMonster(mob, player, rate, mainAttack, judgeCrit(player, mob, false), effectRate, false);
     }
 
     public static void attackToMonster(Mob mob, Player player, double rate, boolean mainAttack, boolean crit) {
-        attackToMonster(mob, player, rate, mainAttack, crit, 1.0);
+        attackToMonster(mob, player, rate, mainAttack, crit, 1.0, false);
+    }
+
+    public static void skillAttack(Mob mob, Player player, double rate, boolean crit, double effectRate) {
+        attackToMonster(mob, player, rate, true, crit, effectRate, true);
     }
 
     /**
@@ -201,7 +204,7 @@ public class AttackEvent {
      * @param effectRate 本次命中触发攻击特效的效能（0.6 表示 60% 效能，见 AttackEffectHelper#triggerNormalAttack）
      */
     private static void attackToMonster(Mob mob, Player player, double rate, boolean mainAttack, boolean crit,
-                                       double effectRate) {
+                                       double effectRate, boolean skillHit) {
         if (!Compute.isWraqMob(mob)) {
             return;
         }
@@ -330,14 +333,13 @@ public class AttackEvent {
             SameTypeModule.onNormalAttackHitMob(player, mob, 0, damage + trueDamage);
             OnHitEffectEquip.hit(player, mob);
             // AI-Generated, 2026-12-05: 攻击特效（额外伤害/非数值效果），内部独立结算，不会再次触发普通攻击或 OnHitEffectEquip
-            AttackEffectHelper.triggerNormalAttack(player, mob, effectRate);
+            if (skillHit) AttackEffectHelper.triggerSkillHit(player, mob, effectRate);
+            else AttackEffectHelper.triggerNormalAttack(player, mob, effectRate);
             OnHitEffectCurios.hit(player, mob);
             OnHitEffectPassiveEquip.hit(player, mob);
             EnhanceNormalAttackModifier.onHitEffect(player, mob, 0);
             Compute.additionEffects(player, mob, damage + trueDamage, 0);
         }
-        // effect
-        CastleSword.onNormalAttack(player, mob, damage);
         WraqBlade.onAttackHitEachTarget(player);
 
         if (DebugCommand.playerFlagMap.getOrDefault(player.getName().getString(), false)) {

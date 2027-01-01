@@ -48,11 +48,21 @@ public abstract class WraqSceptre extends WraqMainHandEquip implements SceptreAt
 
     public void shootManaArrow(Player player, double rate, boolean mainShoot, boolean computeManaCost,
                                ManaArrowHitEntity manaArrowHitEntity) {
+        shootManaArrow(player, rate, mainShoot, computeManaCost, manaArrowHitEntity, false);
+    }
+
+    public void shootSkillArrow(Player player, double rate, ManaArrowHitEntity onHit) {
+        shootManaArrow(player, rate, true, false, onHit, true);
+    }
+
+    private void shootManaArrow(Player player, double rate, boolean mainShoot, boolean computeManaCost,
+                                ManaArrowHitEntity manaArrowHitEntity, boolean skillShot) {
         if (!computeManaCost || Mana.playerManaCost(player,
                 Utils.manaCost.getOrDefault(player.getMainHandItem().getItem(), 0d))) {
             ManaArrow manaArrow = summonManaArrow(player, rate);
             if (manaArrow == null) return;
             manaArrow.mainShoot = mainShoot;
+            manaArrow.skillShot = skillShot;
             if (manaArrowHitEntity != null) {
                 manaArrow.manaArrowHitEntity = manaArrowHitEntity;
             }

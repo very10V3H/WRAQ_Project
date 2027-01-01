@@ -1,7 +1,6 @@
 package fun.wraq.series.instance.series.castle;
 
 import fun.wraq.common.equip.WraqBow;
-import fun.wraq.common.impl.attackeffect.AttackEffectEquip;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.fast.Te;
@@ -12,29 +11,21 @@ import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * AI-Generated, 2026-12-05
- * 暗黑烈弓：基础属性为攻击力、法术攻击与攻击速度；被动「暗影之刃」为攻击特效，
- * 普攻命中时以 25% 效能由 {@link fun.wraq.common.impl.attackeffect.AttackEffectHelper} 统一结算。
- */
-public class CastleBow extends WraqBow implements ForgeItem, AttackEffectEquip {
+public class CastleBow extends WraqBow implements ForgeItem, CastleWeapon {
 
     private final int tier;
 
     public CastleBow(Properties properties, int tier) {
         super(properties);
-        Utils.attackDamage.put(this, 25d);
-        Utils.manaDamage.put(this, 25d);
+        Utils.attackDamage.put(this, 45d);
+        Utils.manaDamage.put(this, 45d);
         Utils.attackSpeedEnhance.put(this, 0.10);
-        Utils.levelRequire.put(this, 180);
+        Utils.levelRequire.put(this, 80);
         this.tier = tier;
     }
 
@@ -56,38 +47,15 @@ public class CastleBow extends WraqBow implements ForgeItem, AttackEffectEquip {
                 .append(Component.literal("，造成").withStyle(ChatFormatting.WHITE))
                 .append(ComponentUtils.AttributeDescription.manaDamageValue("100"))
                 .append(Component.literal("。").withStyle(ChatFormatting.WHITE)));
-        components.add(Component.literal(" 普通攻击命中时施加").withStyle(ChatFormatting.WHITE)
+        components.add(Component.literal(" 普通攻击命中时，额外施加").withStyle(ChatFormatting.WHITE)
                 .append(Component.literal("25%").withStyle(CustomStyle.styleOfSea))
                 .append(Component.literal("效能的攻击特效。").withStyle(ChatFormatting.WHITE)));
         return components;
     }
 
-    /**
-     * 攻击特效伤害：100 点魔法伤害。
-     */
-    @Override
-    public double attackEffectDamage(Player player, LivingEntity target) {
-        return 100;
-    }
-
-    /**
-     * 普攻命中时的攻击特效效能：25%。
-     */
-    @Override
-    public double normalAttackEffectRate() {
-        return 0.25;
-    }
-
     @Override
     public Component getSuffix() {
         return ComponentUtils.getSuffixOfCastle();
-    }
-
-    /**
-     * 保留旧调用签名（由 MyArrow 调用）：暗影之刃已改为攻击特效，
-     * 由攻击特效框架统一结算，此处不再重复结算数值伤害。
-     */
-    public static void onNormalAttack(Player player, Mob mob, double damage) {
     }
 
     @Override

@@ -10,6 +10,7 @@ import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.damage.Damage;
+import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -31,7 +32,7 @@ import java.util.WeakHashMap;
 public class QuartzSword extends WraqSword implements AttackEffectEquip {
 
     private static final int MAX_CHARGE = 100;
-    private static final Map<Player, Integer> CHARGE = new WeakHashMap<>();
+    private static final Map<Player, Double> CHARGE = new WeakHashMap<>();
 
     public QuartzSword(Properties properties) {
         super(properties);
@@ -49,7 +50,7 @@ public class QuartzSword extends WraqSword implements AttackEffectEquip {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         ComponentUtils.descriptionPassive(components, Te.s("夸塔兹能量涌动", getMainStyle()));
-        components.add(Component.literal("攻击、移动会为武器充能。").withStyle(ChatFormatting.WHITE));
+        components.add(Te.s(" 攻击、移动为电刃充能，状态栏显示充能百分比。"));
         components.add(Component.literal("当充能满时，下次普攻命中时会对范围内的所有目标造成").withStyle(ChatFormatting.WHITE).
                 append(ComponentUtils.AttributeDescription.attackDamage("100%")).
                 append(Component.literal("的普攻伤害。").withStyle(ChatFormatting.WHITE)));
@@ -64,25 +65,35 @@ public class QuartzSword extends WraqSword implements AttackEffectEquip {
     @Override
     public void tick(Player player) {
         if (player.level().isClientSide) return;
-        if (player.getDeltaMovement().horizontalDistanceSqr() > 0.0025) {
+        boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025;
+        double before = CHARGE.getOrDefault(player, 0d);
+        if (moving && before < MAX_CHARGE) {
             addCharge(player, 1);
+        }
+        double charge = CHARGE.getOrDefault(player, 0d);
+        // 装备期间刷新短时图标；卸下后自动消失，满充时立即更新。
+        if (player.tickCount % 10 == 0 || (before < MAX_CHARGE && charge == MAX_CHARGE)
+                || (moving && charge < MAX_CHARGE && player.tickCount % 3 == 0)) {
+            showCharge(player);
         }
     }
 
     @Override
     public void onAttackEffect(Player player, LivingEntity target, double rate) {
-        if (CHARGE.getOrDefault(player, 0) < MAX_CHARGE) {
-            addCharge(player, 5);
+        if (CHARGE.getOrDefault(player, 0d) < MAX_CHARGE) {
+            addCharge(player, 5 * rate);
+            showCharge(player);
             return;
         }
-        CHARGE.put(player, 0);
+        CHARGE.put(player, 0d);
+        showCharge(player);
         Level level = player.level();
         List<Mob> mobList = new ArrayList<>(Compute.getNearMob(target, 4));
         if (target instanceof Mob mob && !mobList.contains(mob)) {
             mobList.add(mob);
         }
         for (Mob mob : mobList) {
-            Damage.causeAttackDamageToMonster(player, mob, PlayerAttributes.attackDamage(player));
+            Damage.causeAttackDamageToMonster(player, mob, PlayerAttributes.attackDamage(player) * rate);
             LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
             lightningBolt.setCause(player instanceof ServerPlayer serverPlayer ? serverPlayer : null);
             lightningBolt.setSilent(true);
@@ -94,7 +105,14 @@ public class QuartzSword extends WraqSword implements AttackEffectEquip {
         MySound.soundToNearPlayer(player, ModSounds.Nether_Power.get());
     }
 
-    private static void addCharge(Player player, int value) {
+    private void showCharge(Player player) {
+        if (player instanceof ServerPlayer) {
+            int percent = (int) (100 * CHARGE.getOrDefault(player, 0d) / MAX_CHARGE);
+            BuffSystem.sendEffectLastTime(player, this, 20, percent, false);
+        }
+    }
+
+    private static void addCharge(Player player, double value) {
         CHARGE.merge(player, value, (oldValue, newValue) -> Math.min(MAX_CHARGE, oldValue + newValue));
     }
 }

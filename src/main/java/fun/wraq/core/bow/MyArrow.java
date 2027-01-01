@@ -27,7 +27,6 @@ import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillPassive0;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.comsumable.passive.quiver.Quiver;
 import fun.wraq.series.comsumable.passive.quiver.QuiverAttack;
-import fun.wraq.series.instance.series.castle.CastleBow;
 import fun.wraq.series.instance.series.taboo.TabooSwiftArmor;
 import fun.wraq.series.overworld.chapter1.volcano.VolcanoArmor;
 import fun.wraq.series.overworld.chapter2.manaArmor.ObsiMana.ObsiManaArmor;
@@ -258,10 +257,9 @@ public class MyArrow extends AbstractArrow {
         // Health steal
         Compute.healByHealthSteal(player, mob, damage);
         if (shootByPlayer) {
-            CastleBow.onNormalAttack(player, mob, damage);
             Compute.additionEffects(player, mob, damage + trueDamage, 0);
             OnHitEffectEquip.hit(player, mob);
-            // AI-Generated, 2026-12-05: 攻击特效（额外伤害/非数值效果），内部独立结算，不会再次触发普通攻击或 OnHitEffectEquip
+            // 蓄力箭和连射箭每次命中也施加一次普攻特效，不受 mainShoot 限制。
             AttackEffectHelper.triggerNormalAttack(player, mob);
             OnHitEffectCurios.hit(player, mob);
             OnArrowHitEffectCurios.hit(player, mob);

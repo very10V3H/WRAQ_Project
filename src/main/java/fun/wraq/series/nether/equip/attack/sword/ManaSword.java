@@ -69,7 +69,7 @@ public class ManaSword extends WraqSword implements AttackEffectEquip {
             Mana.addOrCostPlayerMana(player, -10);
         }
         if (player.getHealth() >= player.getMaxHealth()) {
-            Mana.addOrCostPlayerMana(player, 3);
+            Mana.addOrCostPlayerMana(player, 3 * rate);
         }
     }
 }

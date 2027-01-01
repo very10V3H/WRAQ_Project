@@ -72,7 +72,7 @@ public class MoonBow extends WraqBow implements OnHitEffectEquip, ForgeItem {
                 .limit(2)
                 .forEach(mob1 -> {
                     Damage.causeAttackDamageToMonster_RateAdDamage(player, mob1, 0.25);
-                    AttackEffectHelper.triggerNormalAttack(player, mob1, 1.0);
+                    AttackEffectHelper.triggerFixed(player, mob1, 1.0);
                 });
     }
 

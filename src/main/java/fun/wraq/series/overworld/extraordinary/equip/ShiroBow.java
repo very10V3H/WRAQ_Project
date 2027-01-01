@@ -74,7 +74,9 @@ public class ShiroBow extends WraqBow implements ForgeItem {
         Set<Mob> set = Compute.getPlayerRayMobList(player, 0.5, 1, 40);
         double finalRate = rate;
         set.forEach(mob -> {
-            MyArrow.causeDamage(player, mob, finalRate);
+            MyArrow arrow = new MyArrow(player, true, finalRate, false);
+            arrow.mainShoot = mainShoot;
+            MyArrow.causeDamage(arrow, mob, finalRate);
             DivineWeaponCommon.onKillMob(player, mob);
         });
         MySound.soundToNearPlayer(player, SoundEvents.ARROW_SHOOT);

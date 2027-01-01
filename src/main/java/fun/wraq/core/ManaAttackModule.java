@@ -150,11 +150,10 @@ public class ManaAttackModule {
 
         Compute.getNearMob(mob, 2).forEach(eachMob -> {
             if (eachMob != mob) {
-                Damage.causeRateApDamageToMonster(player, eachMob, 0.5f, true);
+                Damage.causeRateApDamageToMonster(player, eachMob, 0.5f, true, false);
             }
         });
 
-        Compute.manaDamageExEffect(player, mob, damage);
         SameTypeModule.onNormalAttackHitMob(player, mob, 1, damage + trueDamage);
 
         ManaCurios1.getManaDamageExTrueDamage(player, mob, damage);
@@ -162,7 +161,8 @@ public class ManaAttackModule {
         if (mainShoot) {
             OnHitEffectEquip.hit(player, mob);
             // AI-Generated, 2026-12-05: 攻击特效（额外伤害/非数值效果），内部独立结算，不会再次触发普通攻击或 OnHitEffectEquip
-            AttackEffectHelper.triggerNormalAttack(player, mob);
+            if (manaArrow.skillShot) AttackEffectHelper.triggerSkillHit(player, mob);
+            else AttackEffectHelper.triggerNormalAttack(player, mob);
             OnHitEffectCurios.hit(player, mob);
             OnHitEffectPassiveEquip.hit(player, mob);
             EnhanceNormalAttackModifier.onHitEffect(player, mob, 2);

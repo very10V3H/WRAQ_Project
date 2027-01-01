@@ -3,6 +3,7 @@ package fun.wraq.process.func.damage;
 import fun.wraq.commands.stable.players.DebugCommand;
 import fun.wraq.commands.stable.players.DpsCommand;
 import fun.wraq.common.Compute;
+import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
 import fun.wraq.common.attribute.DamageInfluence;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
@@ -21,7 +22,6 @@ import fun.wraq.common.impl.onkill.OnKillEffectCurios;
 import fun.wraq.common.impl.onkill.OnKillEffectEquip;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.MySound;
-import fun.wraq.common.util.HudUtil;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.struct.MobShield;
 import fun.wraq.customized.uniform.mana.normal.ManaCurios1;
@@ -39,6 +39,7 @@ import fun.wraq.events.mob.instance.instances.element.WardenInstance;
 import fun.wraq.events.mob.instance.instances.moontain.MoontainBoss3Instance;
 import fun.wraq.events.mob.instance.instances.tower.ManaTowerEachFloorMob;
 import fun.wraq.events.mob.jungle.JungleMobSpawn;
+import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.PersistentRangeEffect;
 import fun.wraq.process.func.particle.ParticleProvider;
 import fun.wraq.process.system.element.Element;
@@ -58,6 +59,7 @@ import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0;
 import fun.wraq.process.system.teamInstance.NewTeamInstanceHandler;
 import fun.wraq.process.system.tower.Tower;
 import fun.wraq.render.hud.ColdData;
+import fun.wraq.render.hud.networking.PlayerIsInBattleS2CPacket;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.end.citadel.CitadelCurio;
 import fun.wraq.series.events.midautumn.MidAutumnRabbitEvent;
@@ -72,8 +74,6 @@ import fun.wraq.series.newrunes.chapter2.HuskNewRune;
 import fun.wraq.series.newrunes.chapter3.NetherNewRune;
 import fun.wraq.series.overworld.chapter2.lavender.LavenderBracelet;
 import fun.wraq.series.overworld.chapter7.star.StarBottle;
-import fun.wraq.networking.ModNetworking;
-import fun.wraq.render.hud.networking.PlayerIsInBattleS2CPacket;
 import fun.wraq.series.overworld.cold.sc4.SuperColdIronGolemSpawnController;
 import fun.wraq.series.overworld.cold.sc5.dragon.IceDragonSpawnController;
 import fun.wraq.series.overworld.cold.sc5.dragon.SimulateIceDragonSpawnController;
@@ -84,8 +84,6 @@ import fun.wraq.series.overworld.divine.mob.common.DivineSentrySpawnController;
 import fun.wraq.series.overworld.extraordinary.ExtraordinaryItems;
 import fun.wraq.series.overworld.sakura.BloodMana.BloodManaCurios;
 import fun.wraq.series.overworld.sakura.bunker.armor.BunkerArmor;
-import fun.wraq.series.overworld.wind.mob.WindBossInstance;
-import fun.wraq.series.overworld.wind.mob.WindJungleMob0SpawnController;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
@@ -168,6 +166,14 @@ public class Damage {
         beforeCauseDamage(player, mob, damage);
         causeDirectDamageToMob(player, mob, damage);
         return damage;
+    }
+
+    /** 仅由主动技能的独立命中调用，不让装备追加伤害再触发技能特效。 */
+    public static void causePhysicalSkillHit(Player player, Mob mob, double rate, boolean canCrit) {
+        if (!Compute.isWraqMob(mob) || !mob.isAlive()) return;
+        if (canCrit) causeRateAdDamageToMonsterWithCritJudge(player, mob, rate);
+        else causeAttackDamageToMonster_RateAdDamage(player, mob, rate);
+        AttackEffectHelper.triggerSkillHit(player, mob);
     }
 
     public static double causeAttackDamageToMonster_RateAdDamage(Player player, Mob mob, double num) {
@@ -276,6 +282,11 @@ public class Damage {
     }
 
     public static void causeRateApDamageToMonster(Player player, Mob mob, double num, boolean isPower) {
+        causeRateApDamageToMonster(player, mob, num, isPower, isPower);
+    }
+
+    public static void causeRateApDamageToMonster(Player player, Mob mob, double num, boolean isPower,
+                                                   boolean skillHit) {
         if (!Compute.isWraqMob(mob)) {
             return;
         }
@@ -310,7 +321,7 @@ public class Damage {
         Compute.summonValue(player, mob, totalDamage, Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE), 1);
         beforeCauseDamage(player, mob, totalDamage);
         causeDirectDamageToMob(player, mob, totalDamage);
-        Compute.manaDamageExEffect(player, mob, totalDamage);
+        if (skillHit) AttackEffectHelper.triggerSkillHit(player, mob);
         ManaCurios1.getManaDamageExTrueDamage(player, mob, totalDamage);
         if (isPower) {
             Compute.additionEffects(player, mob, totalDamage, 1);
@@ -366,7 +377,7 @@ public class Damage {
         causeDirectDamageToMob(player, mob, totalDamage);
         Compute.healByHealthSteal(player, mob, totalDamage * PlayerAttributes.manaHealthSteal(player) * 0.33);
         Compute.playerHeal(player, totalDamage * MasteryCombat.fullConquerorOmnivamp(player));
-        Compute.manaDamageExEffect(player, mob, totalDamage);
+        if (isPower) AttackEffectHelper.triggerSkillHit(player, mob);
         ManaCurios1.getManaDamageExTrueDamage(player, mob, totalDamage);
         if (isPower) {
             Compute.additionEffects(player, mob, totalDamage, 1);
@@ -413,7 +424,6 @@ public class Damage {
         Compute.summonValue(player, mob, totalDamage, Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE), 1);
         beforeCauseDamage(player, mob, totalDamage);
         causeDirectDamageToMob(player, mob, totalDamage);
-        Compute.manaDamageExEffect(player, mob, totalDamage);
         ManaCurios1.getManaDamageExTrueDamage(player, mob, totalDamage);
     }
 
@@ -457,7 +467,7 @@ public class Damage {
         Compute.summonValue(player, mob, totalDamage, Style.EMPTY.applyFormat(ChatFormatting.LIGHT_PURPLE), 1);
         beforeCauseDamage(player, mob, totalDamage);
         causeDirectDamageToMob(player, mob, totalDamage);
-        Compute.manaDamageExEffect(player, mob, totalDamage);
+        if (isPower) AttackEffectHelper.triggerSkillHit(player, mob);
         ManaCurios1.getManaDamageExTrueDamage(player, mob, totalDamage);
         if (isPower) {
             Compute.additionEffects(player, mob, totalDamage, 1);
@@ -482,14 +492,14 @@ public class Damage {
         double manaDefence = PlayerAttributes.manaDefence(player);
         damage *= defenceDamageDecreaseRate(manaDefence,
                 MobAttributes.defencePenetration(mob), MobAttributes.defencePenetration0(mob));
-        MonsterAttackEvent.mobAttack(mob, player, damage);
+        MonsterAttackEvent.mobAttack(mob, player, damage, true);
         BloodManaCurios.passive(player);
     }
 
     public static void causeManaDamageToPlayer(Mob mob, Player player, double damage, double penetration, double penetration0) {
         double manaDefence = PlayerAttributes.manaDefence(player);
         damage *= defenceDamageDecreaseRate(manaDefence, penetration, penetration0);
-        MonsterAttackEvent.mobAttack(mob, player, damage);
+        MonsterAttackEvent.mobAttack(mob, player, damage, true);
         BloodManaCurios.passive(player);
     }
 
@@ -499,7 +509,7 @@ public class Damage {
         double manaPenetration = PlayerAttributes.manaPenetration(player);
         double manaPenetration0 = PlayerAttributes.manaPenetration0(player);
         damage *= defenceDamageDecreaseRate(manaDefence, manaPenetration, manaPenetration0);
-        MonsterAttackEvent.mobAttack(mob, player, damage);
+        MonsterAttackEvent.mobAttack(mob, player, damage, true);
         BloodManaCurios.passive(player);
     }
 
@@ -666,8 +676,6 @@ public class Damage {
         put(DivineSentrySpawnController.mobName, 0.7);
         put(DivineGolemSpawnController.mobName, 1d);
         put(DivineBunnyInstance.mobName, 1.5);
-        put(WindJungleMob0SpawnController.MOB_NAME, 1d);
-        put(WindBossInstance.mobName, 1d);
     }};
 
     public static Map<String, Integer> nextAllowSendMSGTickMap = new HashMap<>();

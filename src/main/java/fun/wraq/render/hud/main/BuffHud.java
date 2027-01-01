@@ -106,6 +106,21 @@ public class BuffHud {
             guiGraphics.blit(new ResourceLocation(Utils.MOD_ID, "textures/" + hudIcon.url + ".png"),
                     x + XXOffset + xOffset0 + count * 16, y - 60 + yOffset + yOffset0,
                     0, 0, 16, 16, 16, 16);
+            if (hudIcon.url.equals("item/" + ModItems.QUARTZ_SWORD.get())) {
+                int left = x + XXOffset + xOffset0 + count * 16;
+                int top = y - 60 + yOffset + yOffset0;
+                int color = hudIcon.level == 100 ? 0xFFFFDD55 : 0xFF55FFFF;
+                guiGraphics.fill(left, top + 14, left + 16, top + 16, 0xCC101622);
+                int fill = 16 * hudIcon.level / 100;
+                if (fill > 0) guiGraphics.fill(left, top + 14, left + fill, top + 16, color);
+                guiGraphics.pose().pushPose();
+                guiGraphics.pose().translate(left + 8, top + 8, 0);
+                guiGraphics.pose().scale(0.625f, 0.625f, 1);
+                guiGraphics.drawCenteredString(fontRenderer, hudIcon.level + "%", 0, 0, color);
+                guiGraphics.pose().popPose();
+                count++;
+                continue;
+            }
             int Time = (int) Math.ceil(hudIcon.lastTick * 12.0f / hudIcon.maxTick);
             if (hudIcon.forever) Time = 12;
             guiGraphics.blit(ClientUtils.CdResourceLocation[Time],

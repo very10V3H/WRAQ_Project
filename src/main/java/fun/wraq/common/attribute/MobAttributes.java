@@ -81,7 +81,6 @@ public class  MobAttributes {
             rate *= (1 - Utils.SpringEffect[Utils.MobSpringAttackEffect.get(mob) - 1]);
         if (Utils.MobSpringSwiftTick.containsKey(mob) && Utils.MobSpringSwiftTick.get(mob) > tickCount)
             rate *= (1 - Utils.SpringEffect[Utils.MobSpringSwiftEffect.get(mob) - 1]);
-            rate *= 0.75;
         rate *= (1 + StableTierAttributeModifier.getModifierValue(mob, StableTierAttributeModifier.percentDefence));
         rate *= (1 + StableAttributesModifier.getModifierValue(mob, StableAttributesModifier.mobPercentDefenceModifier));
         rate *= (1 + SwordNewSkillBase2_1.getMobDefenceReductionRate(mob));
