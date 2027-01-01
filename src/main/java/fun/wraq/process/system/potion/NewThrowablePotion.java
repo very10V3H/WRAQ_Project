@@ -33,6 +33,12 @@ public class NewThrowablePotion extends ThrowablePotionItem {
     }
 
     @Override
+    public String getDescriptionId(ItemStack stack) {
+        // 每种喷溅药水独立注册，未写入 Potion 标签的配方预览也使用物品自身的翻译键。
+        return getDescriptionId();
+    }
+
+    @Override
     public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> components, TooltipFlag tooltipFlag) {
         String mainType = "";
         int index = 0;
