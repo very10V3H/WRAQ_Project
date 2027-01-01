@@ -97,9 +97,14 @@ public class LifeElementBow extends WraqBow implements ActiveItem {
     }
 
     @Override
+    public String equipActiveName() {
+        return "化作春泥";
+    }
+
+    @Override
     public void active(Player player) {
         if (Compute.PlayerUseWithHud(player, LifeElementSword.lifeElementActiveCoolDown, this, LifeElementSword.lifeElementActiveLastTick, 100, 0, 25)) {
-            Compute.playerItemCoolDown(player, this, 25);
+            Compute.equipmentActiveCooldown(player, this, 25);
             LifeElementSword.lifeElementActiveHealth.put(player, player.getHealth() * 0.8);
             Damage.decreasePlayerHealth(player, player.getHealth() * 0.8, 0.0);
         }
