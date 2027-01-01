@@ -163,7 +163,7 @@ public final class MainQuestStage {
         record ElementRoulette() implements Objective {
             @Override
             public Component text(CompoundTag stageProgress) {
-                return Te.s("按左 ALT 打开元素轮盘");
+                return Te.s("按左 Ctrl + 左 Alt 打开元素轮盘");
             }
         }
 

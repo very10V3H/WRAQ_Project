@@ -623,19 +623,17 @@ public final class MainQuestData {
             "main_12_beifu_chief", "MAIN_12_BEIFU_CHIEF",
             NpcIds.MAIN_FUFU, null, Kind.OBJECTIVE,
             Te.s("北洋村的严寒", CustomStyle.styleOfSnow),
-            Te.s("清理北洋怪物"),
+            Te.s("击败冰霜骑士"),
             Te.s("北洋村 · 夫夫"),
             Te.s("需完成 天空城的不速之客"),
-            List.of(
-                    new Objective.Kill("冰川流浪者", 10),
-                    new Objective.Instance("冰霜骑士", "冰霜骑士", 1)),
+            List.of(new Objective.Instance("冰霜骑士", "冰霜骑士", 1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 北洋村", 1325, 63, -1655),
             wp("主线 · 北洋村", 1325, 63, -1655),
             Dialogue.byLine(
                     List.of(
                             Te.s("【剧情占位】北洋村被冰雪围住，风一停，怪物的脚步声就格外清楚。"),
-                            Te.s("主线：清理村外的冰川流浪者 10 只，以及冰霜骑士驻地里的冰霜骑士。"),
+                            Te.s("主线：前往冰霜骑士驻地，击败冰霜骑士。"),
                             Te.s("支线：北境晶钻矿区就在更北边，晶钻可以顺路开采。"),
                             Te.s("极寒前哨所是这里的前哨，补给不够可以去看看。"),
                             Te.s("完成后回来找我。")),

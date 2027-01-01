@@ -4,6 +4,8 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.render.mobEffects.PotionEffect.MyEffect;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.DeferredRegister;
@@ -13,6 +15,10 @@ import net.minecraftforge.registries.RegistryObject;
 public class ModEffects {
     public static final DeferredRegister<MobEffect> MOB_EFFECTS
             = DeferredRegister.create(ForgeRegistries.MOB_EFFECTS, Utils.MOD_ID);
+    public static final RegistryObject<MobEffect> ICE_KNIGHT_CHILL = MOB_EFFECTS.register("ice_knight_chill",
+            () -> new MyEffect(MobEffectCategory.HARMFUL, 0x7CFDFC)
+                    .addAttributeModifier(Attributes.MOVEMENT_SPEED, "e1060f9f-5a9e-428d-b615-120e964db92a",
+                            -0.5, AttributeModifier.Operation.MULTIPLY_TOTAL));
     public static final RegistryObject<MobEffect> FORESTSWORD = MOB_EFFECTS.register("forestsword",
             () -> new MyEffect(MobEffectCategory.BENEFICIAL, 16733525));
     public static final RegistryObject<MobEffect> PLAINBOW = MOB_EFFECTS.register("plainbow",
