@@ -10,34 +10,31 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
-@SuppressWarnings("unchecked")
 public class ClientStockData {
     public static boolean marketPaused = false;
     public static final Map<StockIndex, PriceEntry> priceCache = new EnumMap<>(StockIndex.class);
     public static final List<StockPosition> positions = new ArrayList<>();
 
-    // K-line data cache: index ordinal -> (scale -> list of bars)
-    // 0=minute, 1=daily, 2=weekly
-    public static final List<StockKLineData>[] klineCache = new List[3];
-    public static int klineIndexOrdinal = 0;
-    public static int klineScale = 0;
+    private record Chart(int index, int scale) {}
+    private static final Map<Chart, List<StockKLineData>> charts = new java.util.HashMap<>();
 
     static {
-        for (StockIndex index : StockIndex.values()) {
-            priceCache.put(index, new PriceEntry());
-        }
-        for (int i = 0; i < 3; i++) {
-            klineCache[i] = new ArrayList<>();
-        }
+        for (StockIndex index : StockIndex.values()) priceCache.put(index, new PriceEntry());
     }
 
     public static void updateKLineData(int indexOrdinal, int scale, List<StockKLineData> data) {
-        klineIndexOrdinal = indexOrdinal;
-        klineScale = scale;
-        if (scale >= 0 && scale < 3) {
-            klineCache[scale].clear();
-            klineCache[scale].addAll(data);
-        }
+        if (indexOrdinal < 0 || indexOrdinal >= StockIndex.values().length || scale < 0 || scale > 2) return;
+        charts.put(new Chart(indexOrdinal, scale), data.stream()
+                .filter(bar -> Double.isFinite(bar.getClose()) && bar.getClose() > 0).toList());
+    }
+
+    // null means no response yet, an empty list means the provider returned no bars.
+    public static List<StockKLineData> chart(int index, int scale) {
+        return charts.get(new Chart(index, scale));
+    }
+
+    public static void clearCharts() {
+        charts.clear();
     }
 
     public static class PriceEntry {

@@ -95,7 +95,7 @@ public class StockKLineFetcher {
         }
 
         String url = "http://money.finance.sina.com.cn/quotes_service/api/json_v2.php/CN_MarketData.getKLineData"
-                + "?symbol=" + index.getApiSymbol()
+                + "?symbol=" + index.getApiSymbol().replaceFirst("^s_", "")
                 + "&scale=" + sinaScale
                 + "&datalen=" + datalen;
         HttpRequest request = HttpRequest.newBuilder()

@@ -64,13 +64,14 @@ public class StockPriceFetcher {
         if (body == null || body.isEmpty() || !body.contains("\"")) {
             throw new RuntimeException("Empty or invalid Sina response");
         }
-        // Parse: var hq_str_s_sh000001="name,price,prevClose,...";
+        // s_ 简版行情第三列为涨跌额，不能直接用作昨收价。
         String[] parts = body.split("\"");
         if (parts.length < 2) throw new RuntimeException("Sina parse error: no quoted data");
         String[] values = parts[1].split(",");
         if (values.length < 3) throw new RuntimeException("Sina parse error: insufficient fields");
         double price = Double.parseDouble(values[1]);
-        double prevClose = Double.parseDouble(values[2]);
+        double third = Double.parseDouble(values[2]);
+        double prevClose = index.getApiSymbol().startsWith("s_") ? price - third : third;
         StockMarketData.updatePrice(index, price, prevClose);
     }
 

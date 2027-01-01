@@ -37,7 +37,8 @@ public class StockKLineRequestC2SPacket {
             ServerPlayer player = context.getSender();
             if (player == null) return;
             StockIndex[] indices = StockIndex.values();
-            if (indexOrdinal < 0 || indexOrdinal >= indices.length) return;
+            if (indexOrdinal < 0 || indexOrdinal >= indices.length || scale < 0 || scale > 2) return;
+            StockDataSyncS2CPacket.sendTo(player);
             StockIndex index = indices[indexOrdinal];
             // 在异步线程执行 HTTP 请求，避免阻塞游戏主进程
             CompletableFuture.supplyAsync(() -> StockKLineFetcher.getKLineData(index, scale))
