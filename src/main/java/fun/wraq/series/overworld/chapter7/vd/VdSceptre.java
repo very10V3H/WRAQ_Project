@@ -53,6 +53,11 @@ public class VdSceptre extends WraqSceptre implements ForgeItem, ActiveItem, VdW
     }
 
     @Override
+    public String equipActiveName() {
+        return "解构";
+    }
+
+    @Override
     public void active(Player player) {
         VdWeaponCommon.active(player, this);
     }

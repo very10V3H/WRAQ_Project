@@ -34,7 +34,6 @@ public class CastleLoot extends Item {
         itemAndWeightList.add(new ItemAndWeight(ModItems.CASTLE_BOW_PIECE.get(), 3));
         itemAndWeightList.add(new ItemAndWeight(ModItems.CASTLE_SCEPTRE_PIECE.get(), 3));
         itemAndWeightList.add(new ItemAndWeight(ModItems.CASTLE_ARMOR_PIECE.get(), 8));
-        itemAndWeightList.add(new ItemAndWeight(ModItems.KILL_PAPER_LOOT.get(), 10));
         itemAndWeightList.add(new ItemAndWeight(ModItems.UNCOMMON_LOTTERIES.get(), 25));
         itemAndWeightList.add(new ItemAndWeight(ModItems.CASTLE_PIECE.get(), 100));
     }

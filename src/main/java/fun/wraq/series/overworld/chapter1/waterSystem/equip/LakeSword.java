@@ -56,6 +56,11 @@ public class LakeSword extends WraqSword implements ActiveItem {
     }
 
     @Override
+    public String equipActiveName() {
+        return "出水";
+    }
+
+    @Override
     public void active(Player player) {
         ModNetworking.sendToClient(new UtilsLakeSwordS2CPacket(true), (ServerPlayer) player);
         List.of(ModItems.LAKE_SWORD_0.get())
@@ -64,7 +69,7 @@ public class LakeSword extends WraqSword implements ActiveItem {
                         player.getCooldowns().addCooldown(item, Tick.s(12));
                     } else {
                         player.getCooldowns().addCooldown(item,
-                                (int) (coolDownSeconds[tier] * 20 * (1.0 - PlayerAttributes.coolDownDecrease(player))));
+                                PlayerAttributes.equipmentCooldownTicks(player, coolDownSeconds[tier] * 20));
                     }
                 });
     }

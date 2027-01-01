@@ -59,6 +59,11 @@ public class ForestSword4 extends WraqSword implements ActiveItem, AxeWeapon {
     }
 
     @Override
+    public String equipActiveName() {
+        return "切割/砍伐";
+    }
+
+    @Override
     public void active(Player player) {
         ServerPlayer serverPlayer = (ServerPlayer) player;
         ParticleProvider.VerticleCircleParticle(serverPlayer, 1.5 * 2, 0.25, 12, ParticleTypes.COMPOSTER);
@@ -68,8 +73,8 @@ public class ForestSword4 extends WraqSword implements ActiveItem, AxeWeapon {
         ParticleProvider.VerticleCircleParticle(serverPlayer, 0.5 * 2, 1.25, 28, ParticleTypes.COMPOSTER);
         ParticleProvider.VerticleCircleParticle(serverPlayer, 0.25 * 2, 1.5, 32, ParticleTypes.COMPOSTER);
         ParticleProvider.VerticleCircleParticle(serverPlayer, 0.0 * 2, 1.75, 36, ParticleTypes.COMPOSTER);
-        player.getCooldowns().addCooldown(ModItems.FOREST_SWORD_0.get(), (int) (600 - 600.0 * PlayerAttributes.coolDownDecrease(player)));
-        player.getCooldowns().addCooldown(this, (int) (600 - 600.0 * PlayerAttributes.coolDownDecrease(player)));
+        player.getCooldowns().addCooldown(ModItems.FOREST_SWORD_0.get(), PlayerAttributes.equipmentCooldownTicks(player, 600));
+        player.getCooldowns().addCooldown(this, PlayerAttributes.equipmentCooldownTicks(player, 600));
         MySound.soundToNearPlayer(player, ModSounds.Attack.get());
         StableAttributesModifier.addM(player, StableAttributesModifier.playerDefencePenetrationModifier,
                 "forestSwordDefencePenetration",0.2, Tick.get() + 400);

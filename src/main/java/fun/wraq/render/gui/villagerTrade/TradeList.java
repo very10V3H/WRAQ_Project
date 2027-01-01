@@ -1419,7 +1419,6 @@ public class TradeList {
     public static void Parkour() {
         ItemStack[] itemStacks = {
                 new ItemStack(ModItems.PARKOUR_GLOVES.get(), 1),
-                new ItemStack(ModItems.KILL_PAPER_LOOT.get(), 1),
                 new ItemStack(ModItems.PS_BOTTLE_2.get(), 1),
                 new ItemStack(ModItems.COMPLETE_GEM.get(), 1),
                 new ItemStack(ModItems.REPUTATION_MEDAL.get(), 1)
@@ -1434,10 +1433,7 @@ public class TradeList {
                 case 0 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.PARKOUR_MEDAL.get(), 64));
                 }});
-                case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.PARKOUR_MEDAL.get(), 4));
-                }});
-                case 2, 3, 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 1, 2, 3 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.PARKOUR_MEDAL.get(), 2));
                 }});
             }
@@ -3088,7 +3084,7 @@ public class TradeList {
             MopUpPaper mopUpPaper = (MopUpPaper) stack.getItem();
             if (mopUpPaper.noTeamInstance != null) {
                 tradeRecipeMap.put(stack, new ArrayList<>() {{
-                    int itemCount = mopUpPaper.noTeamInstance.getRewardNeedItemCount()
+                    int itemCount = mopUpPaper.noTeamInstance.getRewardNeedCount()
                             / mopUpPaper.noTeamInstance.getRewardNum();
                     add(new ItemStack(ModItems.GOLD_COIN.get(),
                             itemCount * 8));

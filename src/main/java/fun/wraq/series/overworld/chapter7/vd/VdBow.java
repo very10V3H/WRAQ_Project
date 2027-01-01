@@ -49,6 +49,11 @@ public class VdBow extends WraqBow implements ForgeItem, ActiveItem, VdWeaponCom
     }
 
     @Override
+    public String equipActiveName() {
+        return "解构";
+    }
+
+    @Override
     public void active(Player player) {
         VdWeaponCommon.active(player, this);
     }

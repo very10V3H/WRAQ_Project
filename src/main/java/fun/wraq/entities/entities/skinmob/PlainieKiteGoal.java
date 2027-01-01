@@ -216,6 +216,34 @@ public class PlainieKiteGoal extends Goal {
             destinationZ = playerPos.z + offsetX * sin + offsetZ * cos;
         }
         // y 用玩家的高度：让寻路自己决定爬台阶 / 跳下，而不是把落点按在实体当前 y 上
-        return this.mob.getNavigation().moveTo(destinationX, player.getY(), destinationZ, SPEED);
+        var navigation = mob.getNavigation();
+        if (!mob.hasRestriction()) {
+            return navigation.moveTo(destinationX, player.getY(), destinationZ, SPEED);
+        }
+
+        // 与副本的越界判定一致，只限制相对出生点的水平距离。
+        var center = mob.getRestrictCenter();
+        double radius = mob.getRestrictRadius();
+        double dx = destinationX - center.getX();
+        double dz = destinationZ - center.getZ();
+        double length = Math.hypot(dx, dz);
+        if (length > radius) {
+            destinationX = center.getX() + dx * radius / length;
+            destinationZ = center.getZ() + dz * radius / length;
+        }
+
+        // 目标在圈内时路径仍可能绕到圈外。允许小幅绕障，已在外侧时允许向内返回。
+        var path = navigation.createPath(destinationX, player.getY(), destinationZ, 1);
+        if (path == null) return false;
+        double limit = Math.max(radius + 2, Math.hypot(mob.getX() - center.getX(), mob.getZ() - center.getZ()));
+        for (int i = path.getNextNodeIndex(); i < path.getNodeCount(); i++) {
+            Vec3 node = path.getEntityPosAtNode(mob, i);
+            double x = node.x - center.getX(), z = node.z - center.getZ();
+            if (x * x + z * z > limit * limit) {
+                navigation.stop();
+                return false;
+            }
+        }
+        return navigation.moveTo(path, SPEED);
     }
 }

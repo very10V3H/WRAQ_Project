@@ -335,7 +335,7 @@ public class MoonInstance extends NoTeamInstance {
     }
 
     @Override
-    public int getRewardNeedItemCount() {
+    public int getRewardNeedCount() {
         return 2;
     }
 

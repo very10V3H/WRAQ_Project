@@ -1,9 +1,30 @@
 package fun.wraq.render.hud.main;
 
 import fun.wraq.common.util.Utils;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+
 public class HudUtils {
+    public static String formatHundredths(double value) {
+        return BigDecimal.valueOf(value).movePointRight(2).setScale(2, RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString();
+    }
+
+    public static void drawAttributeValue(GuiGraphics graphics, Font font, String value, int x, int y,
+                                          int color, int maxWidth, boolean centered) {
+        int width = font.width(value);
+        float scale = Math.min(1f, (float) maxWidth / Math.max(1, width));
+        graphics.pose().pushPose();
+        graphics.pose().translate(x, y + (1 - scale) * font.lineHeight / 2, 0);
+        graphics.pose().scale(scale, scale, 1);
+        graphics.drawString(font, value, centered ? -width / 2 : 0, 0, color, true);
+        graphics.pose().popPose();
+    }
+
     public static final ResourceLocation ATTACK = new ResourceLocation(Utils.MOD_ID,
             "textures/hud/attack0.png");
     public static final ResourceLocation DEFENCE_PENETRATION = new ResourceLocation(Utils.MOD_ID,
