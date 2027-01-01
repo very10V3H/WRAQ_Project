@@ -37,6 +37,7 @@ final class ComputeHtmlScreen extends Screen implements HtmlScreen, ComputeScree
     private Path page;
     private String icons;
     private int ticks;
+    private long refreshAt;
     private long lastCommand;
     private boolean ready;
 
@@ -109,10 +110,13 @@ final class ComputeHtmlScreen extends Screen implements HtmlScreen, ComputeScree
             }
         }
         if (!ready && ticks >= 160) minecraft.setScreen(new ComputeScreen());
-        else if (ready && ticks % 40 == 0) ModNetworking.sendToServer(new ComputePackets.Request(VIEW, 0, 0));
+        else if (ready && System.currentTimeMillis() >= refreshAt) {
+            refreshAt = System.currentTimeMillis() + 5000;
+            ModNetworking.sendToServer(new ComputePackets.Request(VIEW, 0, 0));
+        }
     }
 
-    private record Row(String title, String mob, int kills, QuotaLedger.Job job) {}
+    private record Row(String title, String mob, int kills, int due, QuotaLedger.Job job) {}
     private record Model(int quota, int price, int slots, int today, int previous, int completed,
                          int efficiency, boolean manual,
                          long now, long reset, boolean sunday, String message, int required,
@@ -121,10 +125,11 @@ final class ComputeHtmlScreen extends Screen implements HtmlScreen, ComputeScree
     @Override
     public void update(CompoundTag tag) {
         if (!ready || browser == null) return;
+        refreshAt = OriginCompute.nextRefresh(tag);
         var data = OriginCompute.read(tag);
         int[] kills = tag.getIntArray("Kills");
         var rows = Arrays.stream(MATERIALS)
-                .map(m -> new Row(m.title, m.mob, kills[m.ordinal()], data.jobs[m.ordinal()])).toList();
+                .map(m -> new Row(m.title, m.mob, kills[m.ordinal()], data.jobs[m.ordinal()].due(data.price()), data.jobs[m.ordinal()])).toList();
         var model = new Model(data.quota, data.price(), data.slots(), data.today, data.previousBest,
                 data.completed, data.efficiency(), data.efficiencyOverride >= 0, tag.getLong("Now"), tag.getLong("Reset"),
                 LocalDate.ofEpochDay(data.day + 1).getDayOfWeek() == DayOfWeek.SUNDAY,

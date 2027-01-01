@@ -87,12 +87,17 @@ public class WraqMixture extends WraqPassiveEquip implements ActiveItem {
     public static Map<Player, Integer> effectLastTickMap = new WeakHashMap<>();
 
     @Override
+    public String equipActiveName() {
+        return "Essence之力";
+    }
+
+    @Override
     public void active(Player player) {
         if (player.experienceLevel < Utils.levelRequire.get(this)) return;
         effectLastTickMap.put(player, (int) (Tick.get() + lastSecond * 20));
         BuffSystem.sendEffectLastTime(player, this, (int) (lastSecond * 20));
         MixtureItems.ITEMS.getEntries().forEach(item -> {
-            Compute.playerItemCoolDown(player, item.get(), coolDownSecond);
+            Compute.equipmentActiveCooldown(player, item.get(), coolDownSecond);
         });
     }
 

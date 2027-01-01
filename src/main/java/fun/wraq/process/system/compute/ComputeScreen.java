@@ -29,7 +29,8 @@ public final class ComputeScreen extends Screen {
     private QuotaLedger data;
     private int[] kills;
     private int page, taskPage, editing = -1, quantity = 1, confirm = -1, waste;
-    private int left, top, cols, rows, taskCols, w, h, mx, my, ticks;
+    private int left, top, cols, rows, taskCols, w, h, mx, my;
+    private long refreshAt;
     private long now, reset, received, messageUntil;
     private String message = "";
     private float scale;
@@ -104,6 +105,7 @@ public final class ComputeScreen extends Screen {
             s.editing = -1;
         }
         s.kills = tag.getIntArray("Kills");
+        s.refreshAt = OriginCompute.nextRefresh(tag);
         s.now = tag.getLong("Now");
         s.reset = tag.getLong("Reset");
         s.received = System.currentTimeMillis();
@@ -116,7 +118,10 @@ public final class ComputeScreen extends Screen {
 
     @Override
     public void tick() {
-        if (++ticks % 40 == 0) request(VIEW, 0, 0);
+        if (System.currentTimeMillis() >= refreshAt) {
+            refreshAt = System.currentTimeMillis() + 5000;
+            request(VIEW, 0, 0);
+        }
     }
 
     @Override
@@ -200,13 +205,13 @@ public final class ComputeScreen extends Screen {
             g.renderItem(new ItemStack(MATERIALS[id].item.get()), x + 4, y + 3);
             text(g, MATERIALS[id].title, x + 24, y + 7, AQUA);
             text(g, "剩余 " + job.remaining + " 个", x + 5, y + 23, TEXT);
-            int due = Math.min(100, (job.price == 0 ? data.price() : job.price) - job.paid);
+            int due = job.due(data.price());
             if (data.quota < due) text(g, "配额不足 · 暂停", x + 5, y + 36, WARN);
             else text(g, "下次 " + time(job.next), x + 5, y + 36, MUTED);
             button(g, x + 4, y + 47, TASK - 12, progress(job) + "  查看", () -> { page = id / size; editing = -1; });
         }
-        String footer = editing >= 0 ? "每分钟最多消耗 0.1% · 按住 Shift 点击加减可调整 10 个 · 单项上限 999 个"
-                : "每项每分钟 0.1% · 每解码 100 个增加 1 个并行位 · 距下次还差 " + (100 - data.completed % 100) + " 个";
+        String footer = editing >= 0 ? "每5秒结算 · 每分钟0.1% · 按住 Shift 点击加减可调整 10 个 · 单项上限 999 个"
+                : "每5秒结算 · 每项每分钟0.1% · 每解码 100 个增加 1 个并行位 · 距下次还差 " + (100 - data.completed % 100) + " 个";
         boolean notice = System.currentTimeMillis() < messageUntil;
         text(g, notice ? message : footer, 10, h - 16, notice ? WARN : MUTED);
     }

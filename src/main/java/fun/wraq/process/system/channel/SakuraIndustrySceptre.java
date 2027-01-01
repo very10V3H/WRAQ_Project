@@ -56,9 +56,14 @@ public class SakuraIndustrySceptre extends WraqMainHandEquip implements ActiveIt
     }
 
     @Override
+    public String equipActiveName() {
+        return "经纬位移";
+    }
+
+    @Override
     public void active(Player player) {
         SakuraIslandChannel.onPlayerUse(player);
-        player.getCooldowns().addCooldown(this, 50);
+        player.getCooldowns().addCooldown(this, fun.wraq.common.attribute.PlayerAttributes.equipmentCooldownTicks(player, 50));
         MySound.soundToPlayer(player, SoundEvents.PORTAL_TRIGGER);
     }
 

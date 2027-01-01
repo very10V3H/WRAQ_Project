@@ -159,19 +159,14 @@ public class MobSpawn {
         overWolrdList.add(SkyVexSpawnController.getInstance(overWorld));
         overWolrdList.add(SkySkeletonSpawnController.getInstance(overWorld));
         overWolrdList.add(SearedSpiritSpawnController.getInstance(overWorld));
-        overWolrdList.add(SearedSpirit2SpawnController.getInstance(overWorld));
         overWolrdList.add(EvokerSpawnController.getInstance(overWorld));
         overWolrdList.add(HuskSpawnController.getInstance(overWorld));
         overWolrdList.add(HuskEx0SpawnController.getInstance(overWorld));
         overWolrdList.add(HuskEx1SpawnController.getInstance(overWorld));
         overWolrdList.add(HuskEx2SpawnController.getInstance(overWorld));
-        overWolrdList.add(LumberJackSpawnController.getInstance(overWorld));
-        overWolrdList.add(DreadHoundSpawnController.getInstance(overWorld));
         overWolrdList.add(GuardianSpawnController.getInstance(overWorld));
         overWolrdList.add(LightningZombieController.getInstance(overWorld));
         overWolrdList.add(WindSkeletonSpawnController.getInstance(overWorld));
-        overWolrdList.add(SlimeSpawnController.getInstance(overWorld));
-        overWolrdList.add(SnowStraySpawnController.getInstance(overWorld));
         overWolrdList.add(SakuraMobSpawnController.getInstance(overWorld));
         overWolrdList.add(SakuraMob2SpawnController.getInstance(overWorld));
         overWolrdList.add(EarthManaSpawnController.getInstance(overWorld));
@@ -264,6 +259,8 @@ public class MobSpawn {
     public static Map<String, String> mobNameChineseToDataKeyMap = new HashMap<>();
     public static Map<String, String> getMobNameChineseToDataKeyMap() {
         if (mobNameChineseToDataKeyMap.isEmpty()) {
+            // 保留已停刷怪物的历史击杀计数，用于旧称号。
+            mobNameChineseToDataKeyMap.put("冰川流浪者", StringUtils.MobName.SnowStray);
             getAllControllers(true).forEach(mobSpawnController -> {
                 mobNameChineseToDataKeyMap.put(mobSpawnController.mobName.getString(),
                         mobSpawnController.getKillCountDataKey());
