@@ -6,6 +6,12 @@ import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import fun.wraq.common.Compute;
+import fun.wraq.events.mob.instance.NoTeamInstanceModule;
+import fun.wraq.events.mob.instance.instances.element.PlainInstance;
+import net.minecraft.core.BlockPos;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.level.ServerLevel;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.networking.ModNetworking;
@@ -111,7 +117,77 @@ public class WaypointTeleportHandler {
     /** 玩家名 → {目标坐标, 锚点名} */
     private static final Map<String, PendingTeleport> pendingTeleports = new HashMap<>();
 
-    private record PendingTeleport(Vec3 pos, String name) {}
+    private record PendingTeleport(Vec3 pos, String name, ResourceKey<Level> bossDimension) {}
+
+    public static void requestBoss(ServerPlayer player, ResourceLocation dimension, BlockPos marker) {
+        // 客户端只指定星标，实际维度、落点和朝向均取自服务器领主注册表。
+        for (var entry : NoTeamInstanceModule.getMap().entrySet()) {
+            if (!entry.getKey().location().equals(dimension)) continue;
+            for (var boss : entry.getValue()) {
+                if (!BlockPos.containing(boss.pos).equals(marker)) continue;
+                var request = new PendingTeleport(boss.pos, boss.name.getString(), entry.getKey());
+                String key = player.getName().getString();
+                if (GateWay.playerTPCooldownMap.getOrDefault(key, 0) > Tick.get()) {
+                    pendingTeleports.put(key, request);
+                    player.sendSystemMessage(Component.literal("冷却结束后将自动传送至 " + request.name()));
+                } else {
+                    pendingTeleports.remove(key);
+                    teleportBoss(player, request);
+                }
+                return;
+            }
+        }
+    }
+
+    // 兼容旧版普莱尼独立锚点和地图的 /tp @s 坐标入口。
+    private static boolean tryBossMarker(ServerPlayer player, Vec3 target) {
+        if (player.level().dimension().equals(Level.OVERWORLD)
+                && BlockPos.containing(target).equals(BlockPos.containing(PlainInstance.WAYPOINT_POS))) {
+            requestBoss(player, Level.OVERWORLD.location(), BlockPos.containing(PlainInstance.POS));
+            return true;
+        }
+        // /tp @s 可能携带地表高度或 32767（地图高度未知），只在当前维度做水平吸附。
+        // 跨维度星标使用 BossTeleportRequest，仍兼容精确的旧坐标。
+        BlockPos clicked = BlockPos.containing(target);
+        BlockPos nearest = null;
+        double best = 12 * 12;
+        for (var entry : NoTeamInstanceModule.getMap().entrySet()) {
+            for (var boss : entry.getValue()) {
+                BlockPos marker = BlockPos.containing(boss.pos);
+                if (marker.equals(clicked)) {
+                    requestBoss(player, entry.getKey().location(), marker);
+                    return true;
+                }
+                if (!entry.getKey().equals(player.level().dimension())) continue;
+                double dx = (double) clicked.getX() - marker.getX();
+                double dz = (double) clicked.getZ() - marker.getZ();
+                double distance = dx * dx + dz * dz;
+                if (distance <= best) {
+                    best = distance;
+                    nearest = marker;
+                }
+            }
+        }
+        if (nearest == null || matchWaypointName(target) != null) return false;
+        requestBoss(player, player.level().dimension().location(), nearest);
+        return true;
+    }
+
+    private static void teleportBoss(ServerPlayer player, PendingTeleport request) {
+        ServerLevel level = player.server.getLevel(request.bossDimension());
+        if (level == null) return;
+        Vec3 spawn = request.pos();
+        Vec3 landing = spawn.add(0, 0, 8);
+        var arrival = arrivalInfo(player, request.name());
+        float pitch = (float) Math.toDegrees(Math.atan2(landing.y + player.getEyeHeight() - spawn.y, landing.z - spawn.z));
+        player.teleportTo(level, landing.x, landing.y, landing.z, 180F, pitch);
+        if (player.level() != level || player.position().distanceToSqr(landing) >= 1) return;
+        GateWay.playerTPCooldownMap.put(player.getName().getString(), Tick.get() + 60);
+        notifyArrival(player, arrival);
+        MainQuestHelper.recordMapTeleport(player, request.name());
+        player.sendSystemMessage(Component.literal("已传送至 " + request.name() + " 南侧").withStyle(ChatFormatting.GREEN));
+    }
+
 
     @SubscribeEvent
     public static void onServerTick(net.minecraftforge.event.TickEvent.ServerTickEvent event) {
@@ -137,6 +213,11 @@ public class WaypointTeleportHandler {
             if (tick >= cooldownEnd) {
                 ServerPlayer player = Tick.server.getPlayerList().getPlayerByName(pName);
                 if (player != null && player.isAlive()) {
+                    if (pending.bossDimension() != null) {
+                        it.remove();
+                        teleportBoss(player, pending);
+                        continue;
+                    }
                     Vec3 target = pending.pos();
                     teleportToWaypoint(player, target, pending.name());
                     // 冷却结束后补传：同样计入主线「使用世界地图传送」
@@ -379,8 +460,13 @@ public class WaypointTeleportHandler {
         String cmdName = nodesIter.next().getNode().getName();
         if (!"tp".equals(cmdName)) return;
 
-        // OP 玩家 → 放行 (完整 /tp 权限)
-        /*if (player.hasPermissions(2)) return;*/
+        String fullInput = event.getParseResults().getReader().getString();
+        Matcher matcher = TP_SELF_COORDS_PATTERN.matcher(fullInput.trim());
+        if (matcher.matches() && tryBossMarker(player, new Vec3(Double.parseDouble(matcher.group(1)),
+                Double.parseDouble(matcher.group(2)), Double.parseDouble(matcher.group(3))))) {
+            event.setCanceled(true);
+            return;
+        }
         if (player.isCreative()) {
             // 创造模式直接放行，但世界地图右键传送（/tp @s 锚点坐标）仍要记录主线进度，方便测试
             recordCreativeTeleport(event, player);
@@ -389,9 +475,6 @@ public class WaypointTeleportHandler {
 
         // 非 OP 玩家 → 拒绝执行，改为 VMD 的受控传送流
         event.setCanceled(true);
-
-        String fullInput = event.getParseResults().getReader().getString();
-        Matcher matcher = TP_SELF_COORDS_PATTERN.matcher(fullInput.trim());
 
         if (!matcher.matches()) {
             source.sendFailure(Component.literal("你没有权限使用此命令").withStyle(ChatFormatting.RED));
@@ -436,7 +519,7 @@ public class WaypointTeleportHandler {
         int cooldownEnd = GateWay.playerTPCooldownMap.getOrDefault(pName, 0);
         if (tick < cooldownEnd) {
             // 记录待传送目标，冷却结束后自动传送（存注册点坐标，补传才不会落回点击的原始坐标）
-            pendingTeleports.put(pName, new PendingTeleport(destination, matchedName));
+            pendingTeleports.put(pName, new PendingTeleport(destination, matchedName, null));
             Compute.sendFormatMSG(player,
                     Component.literal("传送").withStyle(CustomStyle.styleOfEnd),
                     Te.s("传送冷却中，剩余 ", String.valueOf((cooldownEnd - tick) / 20 + 1), " 秒",
@@ -486,7 +569,7 @@ public class WaypointTeleportHandler {
             double z = DoubleArgumentType.getDouble(context, "z");
 
             Vec3 target = new Vec3(x, y, z);
-
+            if (tryBossMarker(player, target)) return 1;
             Map.Entry<String, WaypointInfo> resolved = resolveTeleportTarget(target);
 
             if (resolved == null) {
@@ -557,9 +640,11 @@ public class WaypointTeleportHandler {
     }
 
     private static String regionOf(String waypoint) {
+        if (waypoint.endsWith("轻轨站") || waypoint.endsWith("地铁站")) {
+            return waypoint.substring(0, waypoint.length() - 3);
+        }
         return switch (waypoint) {
             case "潮汐城中央广场", "潮汐城东北门" -> "潮汐城";
-            case "雨林村轻轨站" -> "雨林村";
             default -> waypoint;
         };
     }

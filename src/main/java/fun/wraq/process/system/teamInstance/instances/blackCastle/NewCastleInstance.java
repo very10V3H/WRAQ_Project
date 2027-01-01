@@ -46,7 +46,7 @@ public class NewCastleInstance extends NewTeamInstance {
         if (instance == null)
             instance = new NewCastleInstance(false, new Vec3(2417, 152, -1372),
                     Te.s("暗黑城堡", CustomStyle.styleOfCastle),
-                    Te.s("暗黑城堡", CustomStyle.styleOfCastle), 5, 180);
+                    Te.s("暗黑城堡", CustomStyle.styleOfCastle), 5, 80);
         return instance;
     }
 
@@ -189,7 +189,7 @@ public class NewCastleInstance extends NewTeamInstance {
         InventoryOperation.giveItemStack(player, soul);
         if (InventoryOperation.checkItemRemoveIfHas(player, List.of(new ItemStack(ModItems.NOTE_PAPER.get(), 4)))) {
             getRewardList().forEach(itemAndRate -> {
-                itemAndRate.sendWithMSG(player, 4);
+                itemAndRate.sendBossReward(player, "BlackCastle", 4, null);
             });
             MyExpSystem.givePercentExpToPlayer(player, 4, PlayerAttributes.expUp(player), 180);
         } else {

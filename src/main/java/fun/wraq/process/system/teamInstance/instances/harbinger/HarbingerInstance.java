@@ -280,7 +280,7 @@ public class HarbingerInstance extends NewTeamInstance {
     public void reward(Player player) {
         Random random = new Random();
         getRewardList().forEach(itemAndRate -> {
-            itemAndRate.sendWithMSG(player, 1, (stack -> {
+            itemAndRate.sendBossReward(player, "Harbinger", 1, (stack -> {
                 if (stack.getItem() instanceof HarbingerWeaponMaterial) {
                     int tier = 0;
                     if (random.nextDouble() < 0.2) {

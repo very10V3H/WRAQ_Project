@@ -81,6 +81,11 @@ public class SilverDragonAssassinPickaxe extends WraqSword implements ActiveItem
     }
 
     @Override
+    public String equipActiveName() {
+        return tier < 2 ? "" : "刺杀";
+    }
+
+    @Override
     public void active(Player player) {
         if (tier < 2) {
             return;
@@ -105,7 +110,7 @@ public class SilverDragonAssassinPickaxe extends WraqSword implements ActiveItem
                     yRot > 0 ? yRot - 180 : yRot + 180, -xRot);
             EnhanceNormalAttackModifier.addModifier(player,
                     new EnhanceNormalAttackModifier("SilverDragonAssassinPickaxeActive", getRate(), 0));
-            Compute.playerItemCoolDown(player, this, 4);
+            Compute.equipmentActiveCooldown(player, this, 4);
         }
     }
 

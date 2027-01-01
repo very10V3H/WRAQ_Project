@@ -80,6 +80,11 @@ public class DeepSeaLegendary extends WraqSceptre implements ActiveItem, InCurio
     }
 
     @Override
+    public String equipActiveName() {
+        return tier < 2 ? "" : "幽闭深海";
+    }
+
+    @Override
     public void active(Player player) {
         if (tier < 2) {
             return;
@@ -99,7 +104,7 @@ public class DeepSeaLegendary extends WraqSceptre implements ActiveItem, InCurio
             }
         }, 10, Tick.s(3));
         ParticleProvider.createSpaceEffectParticle(player.level(), pos, 8, 100, getMainStyle(), Tick.s(3));
-        Compute.playerItemCoolDown(player, this, 10);
+        Compute.equipmentActiveCooldown(player, this, 10);
     }
 
     @Override
