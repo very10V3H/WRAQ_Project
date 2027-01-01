@@ -30,6 +30,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public abstract class MobSpawnController {
+    private static final int LOCAL_SPAWN_RADIUS = 16;
+    private static final int LOCAL_SPAWN_THRESHOLD = 16;
+
     public final Component mobName;
     public List<Mob> mobList = new ArrayList<>();
     public List<Vec3> canSpawnPos;
@@ -262,11 +265,8 @@ public abstract class MobSpawnController {
             if (spawnedPos.contains(pos)) {
                 return;
             }
-            // 若该点附近8格内怪物数量大于8，则不生成
-            if (level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos,
-                            16, 16, 16))
-                    .stream().filter(mob
-                            -> MobSpawn.getMobOriginName(mob).equals(mobName.getString())).count() >= 8) {
+            // 只检查玩家附近的刷新点，避免对远处节点做实体查询。
+            if (players.stream().noneMatch(player -> player.position().distanceToSqr(pos) < 48 * 48)) {
                 return;
             }
             // 该点探测附近玩家列表
@@ -276,14 +276,28 @@ public abstract class MobSpawnController {
                     .anyMatch(player -> player.position().distanceTo(pos) < preventRefreshDistance)) {
                 return;
             }
-            // 若没有玩家距离该点在48格内，则不生成
-            if (players.stream().noneMatch(player -> player.position().distanceTo(pos) < 48)) {
+            if (isSpawnPointCrowded(pos)) {
                 return;
             }
             // 满足条件。开始生成怪物，并将该点标记为已生成。
             spawnedPos.add(pos);
             spawnMob(playerList, pos);
         });
+    }
+
+    private boolean isSpawnPointCrowded(Vec3 pos) {
+        // 共用一次查询，保留原有中心 16×16×16 方盒内的防堆积判定。
+        AABB core = AABB.ofSize(pos, 16, 16, 16);
+        int diameter = LOCAL_SPAWN_RADIUS * 2;
+        String name = mobName.getString();
+        int coreCount = 0, nearbyCount = 0;
+        for (Mob mob : level.getEntitiesOfClass(Mob.class, AABB.ofSize(pos, diameter, diameter, diameter))) {
+            if (!mob.isAlive() || !name.equals(MobSpawn.getMobOriginName(mob))) continue;
+            if (core.intersects(mob.getBoundingBox()) && ++coreCount >= 8) return true;
+            if (mob.distanceToSqr(pos) <= LOCAL_SPAWN_RADIUS * LOCAL_SPAWN_RADIUS
+                    && ++nearbyCount > LOCAL_SPAWN_THRESHOLD) return true;
+        }
+        return false;
     }
 
     private void judgeOverBoundary() {

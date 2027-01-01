@@ -314,6 +314,7 @@ public final class ItemAttributeCommand {
         addDouble(fields, "healthRecover", Utils.healthRecover);
         addDouble(fields, "healingAmplification", Utils.healingAmplification);
         addDouble(fields, "coolDownDecrease", Utils.coolDownDecrease);
+        addDouble(fields, "equipmentSkillHaste", Utils.equipmentSkillHaste);
         addDouble(fields, "manaDamage", Utils.manaDamage);
         addDouble(fields, "xpLevelManaDamage", Utils.xpLevelManaDamage);
         addDouble(fields, "percentManaDamageEnhance", Utils.percentManaDamageEnhance);

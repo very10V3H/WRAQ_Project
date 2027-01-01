@@ -88,6 +88,7 @@ public class MineSkeletonSpawnController extends MobSpawnController {
                 new ItemAndRate(ModItems.COPPER_COIN.get(), 3),
                 new ItemAndRate(ModItems.GEM_PIECE.get(), 0.01),
                 // 以下为矿石掉落
+                new ItemAndRate(Items.COAL, 0.4),
                 new ItemAndRate(Items.RAW_COPPER, 0.2),
                 new ItemAndRate(Items.RAW_IRON, 0.2),
                 new ItemAndRate(Items.RAW_GOLD, 0.05),
