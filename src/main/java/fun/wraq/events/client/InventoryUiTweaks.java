@@ -21,6 +21,7 @@ import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
@@ -62,9 +63,8 @@ public final class InventoryUiTweaks {
     private static final int PANEL_HEIGHT = 166;
     private static final int BAR_WIDTH = 196;
     private static final int BAR_HEIGHT = 20;
-    private static final int BUTTON_WIDTH = 38;
+    private static final int BAR_BORDER = 2;
     private static final int BUTTON_HEIGHT = 16;
-    private static final int BUTTON_STEP = 38;
 
     /** 新旧身份卡底色的中间值，避免过深或过白。 */
     private static final int CARD_BG = 0xF2A7E6FF;
@@ -119,12 +119,28 @@ public final class InventoryUiTweaks {
             }
         }
         addIdCardUi(screen, event);
+        Minecraft mc = Minecraft.getInstance();
+        if (screen instanceof EquipBagScreen && mc.player != null && mc.player.isCreative()) {
+            int x = Math.max(screen.getGuiLeft() + screen.getXSize() + 4, (screen.width + BAR_WIDTH) / 2 + 4);
+            int y = Math.max(2, screen.getGuiTop() - 20);
+            if (x + 58 > screen.width || screen.getGuiTop() < 18) {
+                x = 4;
+                y = Math.max(2, screen.height - BUTTON_HEIGHT - 4);
+            }
+            addButton(event, x, y, 58, "创造物品栏", ChatFormatting.AQUA, button -> {
+                var player = mc.player;
+                if (player == null || !player.isCreative() || !screen.getMenu().getCarried().isEmpty()) return;
+                player.closeContainer();
+                mc.setScreen(new CreativeModeInventoryScreen(player, player.level().enabledFeatures(),
+                        mc.options.operatorItemsTab().get()));
+            });
+        }
     }
 
     /**
      * 布局：
      * <pre>
-     *             [研发采购][全球市场][VP商店][声望商店]     ← 上方横排
+     *             [研发采购][全球市场][VP商店][声望商店][本源计算][股市]     ← 上方横排
      *  ┌────────────────────┐   ┌──────────────┐
      *  │ 原版/Curios 物品栏  │   │ 身份卡       │
      *  │                    │   │ 精通五路径概览│
@@ -132,7 +148,7 @@ public final class InventoryUiTweaks {
      *  │                    │   │ 每日补给 [物] │
      *  │                    │   │ [领取补给]   │
      *  └────────────────────┘   └──────────────┘
-     *             [图鉴][本源回廊][任务列表][组队副本]        ← 下方横排
+     *             [图鉴][本源回廊][任务列表][组队副本][成就]        ← 下方横排
      * </pre>
      */
     private static void addIdCardUi(AbstractContainerScreen<?> screen, ScreenEvent.Init.Post event) {
@@ -163,16 +179,19 @@ public final class InventoryUiTweaks {
         event.addListener(new IdCardBarWidget(barX, barBottomY, BAR_WIDTH, BAR_HEIGHT));
 
         // 上方横排
-        addButton(event, barX + 4, barTopY + 2, BUTTON_WIDTH, "研发采购",
+        addBarButton(event, barX, barTopY, 6, 0, "研发采购",
                 CustomStyle.styleOfWorld, b -> IdCardActions.openResearch());
-        addButton(event, barX + 4 + BUTTON_STEP, barTopY + 2, BUTTON_WIDTH, "全球市场",
+        addBarButton(event, barX, barTopY, 6, 1, "全球市场",
                 ChatFormatting.GOLD, b -> IdCardActions.openMarket());
-        addButton(event, barX + 4 + BUTTON_STEP * 2, barTopY + 2, BUTTON_WIDTH, "VP商店",
+        addBarButton(event, barX, barTopY, 6, 2, "VP商店",
                 ChatFormatting.AQUA, b -> IdCardActions.openVpStore());
-        addButton(event, barX + 4 + BUTTON_STEP * 3, barTopY + 2, BUTTON_WIDTH, "声望商店",
+        addBarButton(event, barX, barTopY, 6, 3, "声望商店",
                 ChatFormatting.YELLOW, b -> IdCardActions.openReputation());
-        addButton(event, barX + 4 + BUTTON_STEP * 4, barTopY + 2, BUTTON_WIDTH, "本源计算",
+        addBarButton(event, barX, barTopY, 6, 4, "本源计算",
                 CustomStyle.styleOfWorld, b -> ComputeScreen.open());
+
+        addBarButton(event, barX, barTopY, 6, 5, "股市",
+                ChatFormatting.GREEN, b -> IdCardActions.openStock());
 
         // 右侧：精通 + 每日补给
         addButton(event, panelX + 4, panelY + 102, 92, "精通",
@@ -180,15 +199,15 @@ public final class InventoryUiTweaks {
         event.addListener(panel.claimButton);
 
         // 下方横排
-        addButton(event, barX + 4, barBottomY + 2, BUTTON_WIDTH, "图鉴",
+        addBarButton(event, barX, barBottomY, 5, 0, "图鉴",
                 CustomStyle.styleOfSunIsland, b -> IdCardActions.openIllustrate());
-        addButton(event, barX + 4 + BUTTON_STEP, barBottomY + 2, BUTTON_WIDTH, "本源回廊",
+        addBarButton(event, barX, barBottomY, 5, 1, "本源回廊",
                 CustomStyle.styleOfWorld, b -> IdCardActions.openTower());
-        addButton(event, barX + 4 + BUTTON_STEP * 2, barBottomY + 2, BUTTON_WIDTH, "任务列表",
+        addBarButton(event, barX, barBottomY, 5, 2, "任务列表",
                 CustomStyle.styleOfKaze, b -> IdCardActions.openMissions());
-        addButton(event, barX + 4 + BUTTON_STEP * 3, barBottomY + 2, BUTTON_WIDTH, "组队副本",
+        addBarButton(event, barX, barBottomY, 5, 3, "组队副本",
                 ChatFormatting.AQUA, b -> IdCardActions.openTeam());
-        addButton(event, barX + 4 + BUTTON_STEP * 4, barBottomY + 2, BUTTON_WIDTH, "成就",
+        addBarButton(event, barX, barBottomY, 5, 4, "成就",
                 CustomStyle.styleOfGold, b -> IdCardActions.openAchievements());
 
         // tooltip 最后加入，保证鼠标停在补给物品上时不会被按钮覆盖。
@@ -208,6 +227,26 @@ public final class InventoryUiTweaks {
         return -1;
     }
 
+    private static void addBarButton(ScreenEvent.Init.Post event, int barX, int barY, int columns, int column,
+                                     String label, Object style, Button.OnPress onPress) {
+        // 按相邻分界点计算宽度，余数分摊到各按钮，两端紧贴边框内沿。
+        int innerWidth = BAR_WIDTH - 2 * BAR_BORDER;
+        int start = innerWidth * column / columns;
+        int end = innerWidth * (column + 1) / columns;
+        event.addListener(new Button(barX + BAR_BORDER + start, barY + BAR_BORDER, end - start,
+                BUTTON_HEIGHT, Te.s(label, style), onPress, button -> button.get()) {
+            @Override
+            public void renderString(GuiGraphics g, Font font, int color) {
+                float scale = Math.min(1f, (getWidth() - 4f) / font.width(getMessage()));
+                g.pose().pushPose();
+                g.pose().translate(getX() + getWidth() / 2f, getY() + getHeight() / 2f, 0);
+                g.pose().scale(scale, scale, 1);
+                g.drawCenteredString(font, getMessage(), 0, -4, color);
+                g.pose().popPose();
+            }
+        });
+    }
+
     private static void addButton(ScreenEvent.Init.Post event, int x, int y, int width,
                                   String label, Object style, Button.OnPress onPress) {
         event.addListener(Button.builder(Te.s(label, style), onPress)
@@ -216,6 +255,8 @@ public final class InventoryUiTweaks {
 
     /** 极高 GUI Scale 下放不下完整布局：保留一个「身份卡」入口，打开旧界面。 */
     private static void addFallbackButton(AbstractContainerScreen<?> screen, ScreenEvent.Init.Post event) {
+        addButton(event, Math.max(4, screen.width - 52), 40, 48, "股市",
+                ChatFormatting.GREEN, b -> IdCardActions.openStock());
         addButton(event, Math.max(4, screen.width - 52), 22, 48, "本源计算",
                 CustomStyle.styleOfWorld, b -> ComputeScreen.open());
         event.addListener(Button.builder(Te.s("身份卡", Style.EMPTY.withColor(CARD_TEXT)),
@@ -357,10 +398,10 @@ public final class InventoryUiTweaks {
             int right = x + getWidth();
             int bottom = y + getHeight();
             graphics.fill(x, y, right, bottom, CARD_BG);
-            graphics.fill(x, y, right, y + 2, CARD_LINE);
-            graphics.fill(x, bottom - 2, right, bottom, CARD_LINE);
-            graphics.fill(x, y, x + 2, bottom, CARD_LINE);
-            graphics.fill(right - 2, y, right, bottom, CARD_LINE);
+            graphics.fill(x, y, right, y + BAR_BORDER, CARD_LINE);
+            graphics.fill(x, bottom - BAR_BORDER, right, bottom, CARD_LINE);
+            graphics.fill(x, y, x + BAR_BORDER, bottom, CARD_LINE);
+            graphics.fill(right - BAR_BORDER, y, right, bottom, CARD_LINE);
         }
 
         @Override

@@ -26,6 +26,7 @@ import fun.wraq.process.system.skill.skillv2.SkillV2Screen;
 import fun.wraq.process.system.skill.skillv2.network.SkillV2PlayerTryToReleaseSkillC2SPacket;
 import fun.wraq.process.system.smelt.SmeltRecipeScreen;
 import fun.wraq.process.system.tower.TowerScreen;
+import fun.wraq.process.system.stock.StockScreen;
 import fun.wraq.process.system.vp.VpStoreScreen;
 import fun.wraq.render.gui.equipbag.OpenEquipBagC2SPacket;
 import fun.wraq.render.gui.illustrate.Illustrate;
@@ -242,7 +243,7 @@ public class KeyInput {
         return screen instanceof Illustrate
                 || screen instanceof AchievementScreen || screen instanceof MasteryScreen
                 || screen instanceof HtmlScreen
-                || screen instanceof MarketScreen
+                || screen instanceof MarketScreen || screen instanceof StockScreen
                 || screen instanceof SmartPhone || screen instanceof OldMissionScreen
                 || screen instanceof ReputationStore || screen instanceof IdCardGui
                 || screen instanceof InstanceScreen

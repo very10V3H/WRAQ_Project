@@ -90,6 +90,13 @@ public final class IdCardActions {
         ModNetworking.sendToServer(new MissionScreenOpenC2SPacket(2));
     }
 
+    public static void openStock() {
+        var connection = Minecraft.getInstance().getConnection();
+        if (connection == null) return;
+        recordInventoryOrigin();
+        connection.sendCommand(fun.wraq.common.util.Utils.MOD_ID + " stock");
+    }
+
     public static void openMarket() {
         recordInventoryOrigin();
         ModNetworking.sendToServer(new MarketScreenC2SPacket(0));

@@ -30,6 +30,7 @@ public final class InventoryMusic {
     private static boolean enabled = true;
     private static boolean paused;
     private static boolean resumeRequested;
+    private static boolean suspended;
     private static Song sound;
     private static long elapsed, lastTick;
     private static String error = "";
@@ -63,21 +64,28 @@ public final class InventoryMusic {
     }
 
     static MusicLibrary.Track track() { return TRACKS.isEmpty() ? null : TRACKS.get(index); }
-    static boolean playing() { return sound != null && !paused; }
+    static boolean playing() { return sound != null && !paused && !suspended && !muted(); }
     static boolean enabled() { return enabled; }
     static int volume() { return volume; }
     static long elapsed() { return elapsed; }
     static String position() { return TRACKS.isEmpty() ? "" : (index + 1) + " / " + TRACKS.size(); }
 
+    private static boolean muted() {
+        var options = Minecraft.getInstance().options;
+        return volume == 0 || options.getSoundSourceVolume(SoundSource.RECORDS) <= 0
+                || options.getSoundSourceVolume(SoundSource.MASTER) <= 0;
+    }
+
     static String status() {
         if (!enabled) return "音乐已关闭";
         if (track() == null) return "曲库为空";
+        if (muted()) return "音乐已静音";
         if (!error.isEmpty()) return error;
         return playing() ? "正在播放" : paused ? "已暂停" : nextSong > clock ? "间奏" : "待播放";
     }
 
     static String stripTitle() {
-        return enabled && track() != null && error.isEmpty() ? track().title() : status();
+        return enabled && track() != null && error.isEmpty() && !muted() ? track().title() : status();
     }
 
     static void setVolume(int value) {
@@ -163,7 +171,7 @@ public final class InventoryMusic {
         if (fading != null) manager.stop(fading);
         fading = null;
         if (sound != null) {
-            if (paused || ms <= 0) manager.stop(sound);
+            if (paused || suspended || ms <= 0) manager.stop(sound);
             else {
                 fading = sound;
                 fadeOutMs = ms;
@@ -172,7 +180,7 @@ public final class InventoryMusic {
         sound = null;
         battleTrack = false;
         elapsed = 0;
-        paused = resumeRequested = false;
+        paused = resumeRequested = suspended = false;
         error = "";
     }
 
@@ -190,6 +198,7 @@ public final class InventoryMusic {
 
     static void toggle() {
         if (!enabled) toggleEnabled();
+        if (muted()) return;
         if (sound == null) {
             paused = false;
             if (mode == 0 && RULES != null && scene != null) {
@@ -222,7 +231,8 @@ public final class InventoryMusic {
         battleTrack = transition.equals("battle");
         elapsed = offset;
         sound = new Song(new ResourceLocation(track().id()), offset, ms);
-        Minecraft.getInstance().getSoundManager().play(sound);
+        suspended = muted();
+        if (!suspended) Minecraft.getInstance().getSoundManager().play(sound);
         recent.add(0, index);
         if (recent.size() > 10) recent.remove(10);
         nextSong = clock;
@@ -422,6 +432,19 @@ public final class InventoryMusic {
             delta = 0;
         }
         if (mc.player.isDeadOrDying()) onDeath(false);
+        // 原版会在唱片音量归零时释放声道。保留曲目与进度，避免按异常结束反复选曲。
+        if (muted()) {
+            if (fading != null) {
+                mc.getSoundManager().stop(fading);
+                fading = null;
+            }
+            if (sound != null && !suspended) {
+                mc.getSoundManager().stop(sound);
+                suspended = true;
+                resumeRequested = false;
+            }
+            return;
+        }
         if (awaitingRespawn || gamePaused) return;
         clock += delta;
         if (fading != null) {
@@ -432,6 +455,14 @@ public final class InventoryMusic {
             }
         }
         if (sound != null) {
+            if (suspended) {
+                if (paused) return;
+                sound = new Song(new ResourceLocation(track().id()), elapsed, sound.fadeMs);
+                suspended = resumeRequested = false;
+                mc.getSoundManager().play(sound);
+                nextSample = clock;
+                return;
+            }
             var channel = channels.get(sound);
             if (channel == null || channel.isStopped()) finish(elapsed >= track().durationMs() - 1500);
             else if (paused) channel.execute(Channel::pause);
