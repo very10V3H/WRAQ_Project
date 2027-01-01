@@ -21,7 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class IceSceptre extends WraqSceptre implements OnPowerCauseDamageEquip, ForgeItem {
+public class IceSceptre extends WraqSceptre implements OnPowerCauseDamageEquip, ForgeItem, IceWeapon {
 
     private final int tier;
     public IceSceptre(Properties properties, int tier) {

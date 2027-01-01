@@ -44,6 +44,8 @@ import fun.wraq.series.gems.passive.impl.GemCommonDamageEnhanceRateModifier;
 import fun.wraq.series.gems.passive.impl.GemWithstandDamageRateModifier;
 import fun.wraq.series.holy.ice.curio.IceHolyRune;
 import fun.wraq.series.holy.ice.curio.IceHolySword;
+import fun.wraq.series.instance.series.castle.CastleAttackArmor;
+import fun.wraq.series.instance.series.castle.CastleSwiftArmor;
 import fun.wraq.series.instance.series.purple.EnhancePurpleIronArmor;
 import fun.wraq.series.instance.series.taboo.TabooAttackArmor;
 import fun.wraq.series.newrunes.chapter1.MineNewRune;
@@ -194,7 +196,6 @@ public class DamageInfluence {
 
     public static double getMonsterControlDamageEffect(Player player, Mob mob) {
         double rate = 1;
-        rate += TowerMob.playerIsChallenging3FloorAndInFire(player) ? -0.5 : 0;
         rate -= TowerMob.playerIsChallenging5FloorDamageDecrease(player);
         if (Tower.mobIsTowerMob(mob) != -1 && Tower.playerIsChallengingTower(player) != Tower.mobIsTowerMob(mob)) {
             return 0;
@@ -231,6 +232,17 @@ public class DamageInfluence {
         rate *= (1 + WardenInstance.modifyPlayerWithstandDamageRate(player, mob));
         rate *= (1 + GemWithstandDamageRateModifier.modifyPlayerWithstandDamageRate(player, mob, damage));
         rate *= (1 + TabooAttackArmor.modifyPlayerWithstandDamageRate(player));
+        // 近卫和警备按攻击者与玩家的距离分别结算，同类防具只计一次。
+        boolean guard = false, sentry = false;
+        for (var stack : PlayerAttributes.getAllEquipSlotItems(player)) {
+            guard |= stack.getItem() instanceof CastleAttackArmor;
+            sentry |= stack.getItem() instanceof CastleSwiftArmor;
+        }
+        if (guard || sentry) {
+            double far = Math.max(0, Math.min(1, (player.distanceTo(mob) - 4.0) / 12.0));
+            if (guard) rate *= 1 - 0.30 * (1 - far);
+            if (sentry) rate *= 1 - 0.20 * far;
+        }
         return rate;
     }
 

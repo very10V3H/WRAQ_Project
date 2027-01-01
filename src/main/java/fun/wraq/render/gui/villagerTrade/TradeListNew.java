@@ -846,20 +846,10 @@ public class TradeListNew {
         ItemStack soulBowRepaired = new ItemStack(ModItems.CASTLE_SOUL_BOW.get());
         ItemStack soulSceptreRepaired = new ItemStack(ModItems.CASTLE_SOUL_SCEPTRE.get());
 
-        ItemStack soulAttackBoots = new ItemStack(ModItems.CASTLE_ATTACK_SOUL_BOOTS.get());
-        ItemStack soulSwiftBoots = new ItemStack(ModItems.CASTLE_SWIFT_SOUL_BOOTS.get());
-        ItemStack soulManaBoots = new ItemStack(ModItems.CASTLE_MANA_SOUL_BOOTS.get());
-
-        ItemStack soulAttackBootsRepaired = new ItemStack(ModItems.CASTLE_ATTACK_SOUL_BOOTS.get());
-        ItemStack soulSwiftBootsRepaired = new ItemStack(ModItems.CASTLE_SWIFT_SOUL_BOOTS.get());
-        ItemStack soulManaBootsRepaired = new ItemStack(ModItems.CASTLE_MANA_SOUL_BOOTS.get());
-
         List<ItemStack> stacks = List.of(
                 tinkerStone, soulBrick,
                 soulSword, soulBow, soulSceptre,
-                soulAttackBoots, soulSwiftBoots, soulManaBoots,
-                soulSwordRepaired, soulBowRepaired, soulSceptreRepaired,
-                soulAttackBootsRepaired, soulSwiftBootsRepaired, soulManaBootsRepaired
+                soulSwordRepaired, soulBowRepaired, soulSceptreRepaired
         );
 
         MyVillagerData.setMyVillagerData("魂化装备工匠", "castleSoulEquip",
@@ -881,16 +871,6 @@ public class TradeListNew {
                 List.of(new ItemStack(ModItems.TREE_RUNE.get(), 2),
                         new ItemStack(ModItems.CASTLE_INGOT.get(), 4)));
 
-        TradeList.tradeRecipeMap.put(soulAttackBoots,
-                List.of(new ItemStack(ModItems.BLAZE_RUNE.get(), 1),
-                        new ItemStack(ModItems.CASTLE_INGOT.get(), 3)));
-        TradeList.tradeRecipeMap.put(soulSwiftBoots,
-                List.of(new ItemStack(ModItems.BEACON_RUNE.get(), 1),
-                        new ItemStack(ModItems.CASTLE_INGOT.get(), 3)));
-        TradeList.tradeRecipeMap.put(soulManaBoots,
-                List.of(new ItemStack(ModItems.TREE_RUNE.get(), 1),
-                        new ItemStack(ModItems.CASTLE_INGOT.get(), 3)));
-
         TradeList.tradeRecipeMap.put(soulSwordRepaired,
                 List.of(new ItemStack(ModItems.CASTLE_INGOT.get(), 4),
                         new ItemStack(ModItems.CASTLE_SOUL_SWORD.get(), 1)));
@@ -900,15 +880,5 @@ public class TradeListNew {
         TradeList.tradeRecipeMap.put(soulSceptreRepaired,
                 List.of(new ItemStack(ModItems.CASTLE_INGOT.get(), 4),
                         new ItemStack(ModItems.CASTLE_SOUL_SCEPTRE.get(), 1)));
-
-        TradeList.tradeRecipeMap.put(soulAttackBootsRepaired,
-                List.of(new ItemStack(ModItems.CASTLE_INGOT.get(), 3),
-                        new ItemStack(ModItems.CASTLE_ATTACK_SOUL_BOOTS.get(), 1)));
-        TradeList.tradeRecipeMap.put(soulSwiftBootsRepaired,
-                List.of(new ItemStack(ModItems.CASTLE_INGOT.get(), 3),
-                        new ItemStack(ModItems.CASTLE_SWIFT_SOUL_BOOTS.get(), 1)));
-        TradeList.tradeRecipeMap.put(soulManaBootsRepaired,
-                List.of(new ItemStack(ModItems.CASTLE_INGOT.get(), 3),
-                        new ItemStack(ModItems.CASTLE_MANA_SOUL_BOOTS.get(), 1)));
     }
 }

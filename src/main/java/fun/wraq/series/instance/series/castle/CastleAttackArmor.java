@@ -34,12 +34,21 @@ public class CastleAttackArmor extends WraqArmor implements ForgeItem {
         Utils.maxHealth.put(this, 600d);
         Utils.defence.put(this, 60d);
         Utils.manaDefence.put(this, 60d);
-        Utils.levelRequire.put(this, 180);
+        Utils.levelRequire.put(this, 80);
     }
 
     @Override
     public Style getMainStyle() {
         return CustomStyle.styleOfCastle;
+    }
+
+    @Override
+    public List<Component> getAdditionalComponents(ItemStack stack) {
+        List<Component> components = new ArrayList<>();
+        ComponentUtils.descriptionPassive(components, Te.s("近卫", getMainStyle()));
+        components.add(Te.s(" 距离攻击者4格内，获得", ComponentUtils.AttributeDescription.damageDirectDecrease("30%")));
+        components.add(Te.s(" 随距离增大线性衰减，16格及以外为0。"));
+        return components;
     }
 
     @Override

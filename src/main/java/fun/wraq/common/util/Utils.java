@@ -699,7 +699,8 @@ public class Utils {
             reordered.addAll(lastCastle + 1, sakura);
         }
 
-        List<Item> wind = extractWeapons(reordered, key -> key.startsWith("wind_sword"));
+        List<Item> wind = extractWeapons(reordered, key -> key.equals("ice_book") || key.startsWith("wind_sword")
+                || key.matches("castle_(soul_)?(sword|bow|sceptre)"));
         int lastIce = indexOfLast(reordered, key ->
                 key.startsWith("ice_holy_sword") || key.startsWith("ice_holy_sceptre") || key.startsWith("ice_holy_bow")
                         || key.startsWith("ice_sword") || key.startsWith("ice_bow") || key.startsWith("ice_sceptre")

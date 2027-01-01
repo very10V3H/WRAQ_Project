@@ -25,10 +25,6 @@ public class ExpiredInfo {
             expiredTypeMap.put(ModItems.CASTLE_SOUL_BOW.get(), disabled);
             expiredTypeMap.put(ModItems.CASTLE_SOUL_SCEPTRE.get(), disabled);
 
-            expiredTypeMap.put(ModItems.CASTLE_ATTACK_SOUL_BOOTS.get(), disabled);
-            expiredTypeMap.put(ModItems.CASTLE_SWIFT_SOUL_BOOTS.get(), disabled);
-            expiredTypeMap.put(ModItems.CASTLE_MANA_SOUL_BOOTS.get(), disabled);
-
             expiredTypeMap.put(ModItems.MOON_SWORD_BELL.get(), disabled);
             expiredTypeMap.put(ModItems.MOON_BOW_BELL.get(), disabled);
             expiredTypeMap.put(ModItems.MOON_HELMET_BELL.get(), disabled);
@@ -53,10 +49,6 @@ public class ExpiredInfo {
             expiredHours.put(ModItems.CASTLE_SOUL_SWORD.get(), 14);
             expiredHours.put(ModItems.CASTLE_SOUL_BOW.get(), 14);
             expiredHours.put(ModItems.CASTLE_SOUL_SCEPTRE.get(), 14);
-
-            expiredHours.put(ModItems.CASTLE_ATTACK_SOUL_BOOTS.get(), 14);
-            expiredHours.put(ModItems.CASTLE_SWIFT_SOUL_BOOTS.get(), 14);
-            expiredHours.put(ModItems.CASTLE_MANA_SOUL_BOOTS.get(), 14);
 
             expiredHours.put(ModItems.MOON_SWORD_BELL.get(), 18);
             expiredHours.put(ModItems.MOON_BOW_BELL.get(), 18);

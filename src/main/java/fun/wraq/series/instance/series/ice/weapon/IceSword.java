@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class IceSword extends WraqSword implements OnHitEffectEquip, OnCritHitEffectEquip,
-        ForgeItem {
+        ForgeItem, IceWeapon {
     private final int tier;
 
     public IceSword(Properties properties, int tier) {

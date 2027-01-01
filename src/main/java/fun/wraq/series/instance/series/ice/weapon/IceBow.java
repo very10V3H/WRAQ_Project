@@ -18,11 +18,12 @@ import net.minecraft.world.item.ItemStack;
 import java.util.ArrayList;
 import java.util.List;
 
-public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffectEquip, ForgeItem {
+public class IceBow extends WraqBow implements OnHitEffectEquip, OnCritHitEffectEquip, ForgeItem, IceWeapon {
 
     private final int tier;
     public IceBow(Properties properties, int tier) {
         super(properties);
+        Utils.attackDamage.put(this, 40d);
         Utils.attackSpeedEnhance.put(this, 0.15);
         Utils.critRate.put(this, 0.15);
         Utils.defencePenetration.put(this, 0.15);

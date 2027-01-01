@@ -1,11 +1,14 @@
 package fun.wraq.series.instance.series.castle;
 
 
+import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.fast.Tick;
+import fun.wraq.process.func.StableAttributesModifier;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -34,7 +37,7 @@ public class CastleManaArmor extends WraqArmor implements ForgeItem {
         super(Material, Slots, itemProperties);
         Utils.maxHealth.put(this, 600d);
         Utils.manaDefence.put(this, 90d);
-        Utils.levelRequire.put(this, 180);
+        Utils.levelRequire.put(this, 80);
     }
 
     @Override
@@ -43,8 +46,27 @@ public class CastleManaArmor extends WraqArmor implements ForgeItem {
     }
 
     @Override
+    public List<Component> getAdditionalComponents(ItemStack stack) {
+        List<Component> components = new ArrayList<>();
+        ComponentUtils.descriptionPassive(components, Te.s("转化", getMainStyle()));
+        components.add(Te.s(" 受到魔法伤害时，获得持续5s的"));
+        components.add(Te.s(" ", ComponentUtils.AttributeDescription.healthRecover("1%"), "与",
+                ComponentUtils.AttributeDescription.manaRecover("1%"), "。"));
+        return components;
+    }
+
+    @Override
     public Component getSuffix() {
         return ComponentUtils.getSuffixOfCastle();
+    }
+
+    public static void onMagicDamage(Player player) {
+        if (PlayerAttributes.getAllEquipSlotItems(player).stream().noneMatch(stack -> stack.is(ModItems.CASTLE_MANA_LEGGINGS.get()))) return;
+        int end = Tick.get() + Tick.s(5);
+        StableAttributesModifier.addM(player, StableAttributesModifier.playerPercentHealthRecoverModifier,
+                "castle_conversion", 0.01, end, ModItems.CASTLE_MANA_LEGGINGS.get());
+        StableAttributesModifier.addM(player, StableAttributesModifier.playerPercentManaRecoverModifier,
+                "castle_conversion", 0.01, end);
     }
 
     public static String attributeType = "attributeType"; // 锁定类型

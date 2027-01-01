@@ -21,7 +21,7 @@ import java.util.List;
 public class CastleNecklace extends WraqCurios implements RandomCurios, UsageOrGetWayDescriptionItem, Decomposable {
     public CastleNecklace(Properties properties) {
         super(properties);
-        Utils.levelRequire.put(this, 180);
+        Utils.levelRequire.put(this, 80);
     }
 
     @Override

@@ -81,7 +81,6 @@ import fun.wraq.series.instance.series.castle.*;
 import fun.wraq.series.instance.series.devil.*;
 import fun.wraq.series.instance.series.ice.IceArmor;
 import fun.wraq.series.instance.series.ice.IceBelt;
-import fun.wraq.series.instance.series.ice.IceBook;
 import fun.wraq.series.instance.series.ice.weapon.IceBow;
 import fun.wraq.series.instance.series.ice.weapon.IceSceptre;
 import fun.wraq.series.instance.series.ice.weapon.IceSword;
@@ -173,6 +172,7 @@ import fun.wraq.series.overworld.sakura.Scarecrow.Wheat;
 import fun.wraq.series.overworld.sakura.Scarecrow.WheatChest;
 import fun.wraq.series.overworld.sakura.Slime.SlimeBoots;
 import fun.wraq.series.overworld.wind.KazeCore;
+import fun.wraq.series.overworld.wind.WindItems;
 import fun.wraq.series.worldsoul.*;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -1041,8 +1041,13 @@ public class ModItems {
             () -> new IceSceptre(new Item.Properties().rarity(CustomStyle.IceItalic), 0));
     public static final RegistryObject<Item> ICE_POWER = ITEMS.register("ice_power",
             () -> new IcePower(new Item.Properties().rarity(CustomStyle.IceBold)));
-    public static final RegistryObject<Item> ICE_BOOK = ITEMS.register("ice_book",
-            () -> new IceBook(new Item.Properties().rarity(CustomStyle.IceItalic)));
+    public static final RegistryObject<Item> ICE_BOOK = WindItems.ICE_BOOK;
+    public static final RegistryObject<Item> CASTLE_SWORD = WindItems.CASTLE_SWORD;
+    public static final RegistryObject<Item> CASTLE_SOUL_SWORD = WindItems.CASTLE_SOUL_SWORD;
+    public static final RegistryObject<Item> CASTLE_BOW = WindItems.CASTLE_BOW;
+    public static final RegistryObject<Item> CASTLE_SOUL_BOW = WindItems.CASTLE_SOUL_BOW;
+    public static final RegistryObject<Item> CASTLE_SCEPTRE = WindItems.CASTLE_SCEPTRE;
+    public static final RegistryObject<Item> CASTLE_SOUL_SCEPTRE = WindItems.CASTLE_SOUL_SCEPTRE;
 
     public static final RegistryObject<Item> U_DISK = ITEMS.register("u_disk",
             () -> new UDisk(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
@@ -1148,8 +1153,34 @@ public class ModItems {
     public static final RegistryObject<Item> EARTH_BOOK = ITEMS.register("earth_book",
             () -> new EarthBook(new Item.Properties().rarity(CustomStyle.JacarandaItalic)));
 
+    // 防具构造时会读取锻造配方，材料须先完成注册。
+    public static final RegistryObject<Item> BEACON_RUNE = ITEMS.register("beacon_rune",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.MagmaBold)));
+
+    public static final RegistryObject<Item> BLAZE_RUNE = ITEMS.register("blaze_rune",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.MagmaBold)));
+
+    public static final RegistryObject<Item> TREE_RUNE = ITEMS.register("tree_rune",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.LifeBold)));
+
+    public static final RegistryObject<Item> CASTLE_PIECE = ITEMS.register("castle_piece",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Castle)));
+
+    public static final RegistryObject<Item> CASTLE_ARMOR_PIECE = ITEMS.register("castle_armor_piece",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.CastleBold)));
+
     public static final RegistryObject<Item> ICE_CHEST = ITEMS.register("ice_armor_chest",
             () -> new IceArmor(ModArmorMaterials.ArmorIce, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(CustomStyle.IceItalic)));
+
+    public static final RegistryObject<Item> CASTLE_ATTACK_CHEST = ITEMS.register("castle_attack_chest",
+            () -> new CastleAttackArmor(ModArmorMaterials.Castle, ArmorItem.Type.CHESTPLATE,
+                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
+    public static final RegistryObject<Item> CASTLE_SWIFT_HELMET = ITEMS.register("castle_swift_helmet",
+            () -> new CastleSwiftArmor(ModArmorMaterials.Castle, ArmorItem.Type.HELMET,
+                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
+    public static final RegistryObject<Item> CASTLE_MANA_LEGGINGS = ITEMS.register("castle_mana_leggings",
+            () -> new CastleManaArmor(ModArmorMaterials.Castle, ArmorItem.Type.LEGGINGS,
+                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
 
     public static final RegistryObject<Item> GOLDEN_SHIELD = ITEMS.register("golden_shield",
             () -> new GoldenAttackOffhand(new Item.Properties().rarity(CustomStyle.GoldItalic).stacksTo(1),
@@ -1976,19 +2007,10 @@ public class ModItems {
 
     public static final RegistryObject<Item> BEACON_SOUL = ITEMS.register("beacon_soul",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Magma)));
-    public static final RegistryObject<Item> BEACON_RUNE = ITEMS.register("beacon_rune",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.MagmaBold)));
-
     public static final RegistryObject<Item> BLAZE_SOUL = ITEMS.register("blaze_soul",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Magma)));
-    public static final RegistryObject<Item> BLAZE_RUNE = ITEMS.register("blaze_rune",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.MagmaBold)));
-
     public static final RegistryObject<Item> TREE_SOUL = ITEMS.register("tree_soul",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Life)));
-    public static final RegistryObject<Item> TREE_RUNE = ITEMS.register("tree_rune",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.LifeBold)));
-
     public static final RegistryObject<Item> MOB_ARMOR_BLACK_CASTLE_ONE_FLOOR_MANA_HELMET = ITEMS.register("mob_armor_black_castle_one_floor_mana_helmet",
             () -> new MobArmor(ModArmorMaterials.Castle, ArmorItem.Type.HELMET, StringUtils.MobName.BlackCastleOneFloorMana));
     public static final RegistryObject<Item> MOB_ARMOR_BLACK_CASTLE_ONE_FLOOR_ATTACK_HELMET = ITEMS.register("mob_armor_black_castle_one_floor_attack_helmet",
@@ -2000,9 +2022,6 @@ public class ModItems {
     public static final RegistryObject<Item> MOB_ARMOR_BLACK_CASTLE_ONE_FLOOR_BOOTS = ITEMS.register("mob_armor_black_castle_one_floor_boots",
             () -> new MobArmor(ModArmorMaterials.Castle, ArmorItem.Type.BOOTS, StringUtils.MobName.NoAttribute));
 
-    public static final RegistryObject<Item> CASTLE_PIECE = ITEMS.register("castle_piece",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Castle)));
-
     public static final RegistryObject<Item> CASTLE_INGOT = ITEMS.register("castle_ingot",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.CastleBold)));
 
@@ -2012,72 +2031,6 @@ public class ModItems {
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.CastleBold)));
     public static final RegistryObject<Item> CASTLE_SCEPTRE_PIECE = ITEMS.register("castle_sceptre_piece",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.CastleBold)));
-
-    public static final RegistryObject<Item> CASTLE_ARMOR_PIECE = ITEMS.register("castle_armor_piece",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.CastleBold)));
-
-    public static final RegistryObject<Item> CASTLE_LOOT = ITEMS.register("castle_loot",
-            () -> new CastleLoot(new Item.Properties().rarity(CustomStyle.CastleBold)));
-
-    public static final RegistryObject<Item> CASTLE_SWORD = ITEMS.register("castle_sword",
-            () -> new CastleSword(new Item.Properties().stacksTo(1).rarity(CustomStyle.CastleItalic), 0));
-    public static final RegistryObject<Item> CASTLE_SOUL_SWORD = ITEMS.register("castle_soul_sword",
-            () -> new CastleSword(new Item.Properties().stacksTo(1).rarity(CustomStyle.CastleItalic), 0));
-    public static final RegistryObject<Item> CASTLE_BOW = ITEMS.register("castle_bow",
-            () -> new CastleBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.CastleItalic), 0));
-    public static final RegistryObject<Item> CASTLE_SOUL_BOW = ITEMS.register("castle_soul_bow",
-            () -> new CastleBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.CastleItalic), 0));
-    public static final RegistryObject<Item> CASTLE_SCEPTRE = ITEMS.register("castle_sceptre",
-            () -> new CastleSceptre(new Item.Properties().rarity(CustomStyle.CastleItalic), 0));
-    public static final RegistryObject<Item> CASTLE_SOUL_SCEPTRE = ITEMS.register("castle_soul_sceptre",
-            () -> new CastleSceptre(new Item.Properties().rarity(CustomStyle.CastleItalic), 0));
-    public static final RegistryObject<Item> CASTLE_ATTACK_HELMET = ITEMS.register("castle_attack_helmet",
-            () -> new CastleAttackArmor(ModArmorMaterials.Castle, ArmorItem.Type.HELMET,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_ATTACK_CHEST = ITEMS.register("castle_attack_chest",
-            () -> new CastleAttackArmor(ModArmorMaterials.Castle, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_ATTACK_LEGGINGS = ITEMS.register("castle_attack_leggings",
-            () -> new CastleAttackArmor(ModArmorMaterials.Castle, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_ATTACK_BOOTS = ITEMS.register("castle_attack_boots",
-            () -> new CastleAttackArmor(ModArmorMaterials.Castle, ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_ATTACK_SOUL_BOOTS = ITEMS.register("castle_attack_soul_boots",
-            () -> new CastleAttackArmor(ModArmorMaterials.Castle, ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-
-    public static final RegistryObject<Item> CASTLE_SWIFT_HELMET = ITEMS.register("castle_swift_helmet",
-            () -> new CastleSwiftArmor(ModArmorMaterials.Castle, ArmorItem.Type.HELMET,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_SWIFT_CHEST = ITEMS.register("castle_swift_chest",
-            () -> new CastleSwiftArmor(ModArmorMaterials.Castle, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_SWIFT_LEGGINGS = ITEMS.register("castle_swift_leggings",
-            () -> new CastleSwiftArmor(ModArmorMaterials.Castle, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_SWIFT_BOOTS = ITEMS.register("castle_swift_boots",
-            () -> new CastleSwiftArmor(ModArmorMaterials.Castle, ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_SWIFT_SOUL_BOOTS = ITEMS.register("castle_swift_soul_boots",
-            () -> new CastleSwiftArmor(ModArmorMaterials.Castle, ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-
-    public static final RegistryObject<Item> CASTLE_MANA_HELMET = ITEMS.register("castle_mana_helmet",
-            () -> new CastleManaArmor(ModArmorMaterials.Castle, ArmorItem.Type.HELMET,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_MANA_CHEST = ITEMS.register("castle_mana_chest",
-            () -> new CastleManaArmor(ModArmorMaterials.Castle, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_MANA_LEGGINGS = ITEMS.register("castle_mana_leggings",
-            () -> new CastleManaArmor(ModArmorMaterials.Castle, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_MANA_BOOTS = ITEMS.register("castle_mana_boots",
-            () -> new CastleManaArmor(ModArmorMaterials.Castle, ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
-    public static final RegistryObject<Item> CASTLE_MANA_SOUL_BOOTS = ITEMS.register("castle_mana_soul_boots",
-            () -> new CastleManaArmor(ModArmorMaterials.Castle, ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(CustomStyle.CastleItalic)));
 
     public static final RegistryObject<Item> SKIN_TEMPLATE_PAPER = ITEMS.register("skin_template_paper",
             () -> new SimpleFoiledItem(new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -2428,6 +2381,16 @@ public class ModItems {
                     new NewLotteries.Loot(ICE_COMPLETE_GEM.get().getDefaultInstance(), 0.01),
                     new NewLotteries.Loot(ICE_BOSS_SOUL.get().getDefaultInstance(), 0.475),
                     new NewLotteries.Loot(UNCOMMON_LOTTERIES.get().getDefaultInstance(), 0.50)
+            )), null, null, true));
+
+    public static final RegistryObject<Item> CASTLE_LOOT = LATE_CURIOS.register("castle_loot",
+            () -> new NewLotteries(new Item.Properties().rarity(CustomStyle.CastleBold), new ArrayList<>(List.of(
+                    new NewLotteries.Loot(CASTLE_SWORD_PIECE.get().getDefaultInstance(), 0.02),
+                    new NewLotteries.Loot(CASTLE_BOW_PIECE.get().getDefaultInstance(), 0.02),
+                    new NewLotteries.Loot(CASTLE_SCEPTRE_PIECE.get().getDefaultInstance(), 0.02),
+                    new NewLotteries.Loot(CASTLE_ARMOR_PIECE.get().getDefaultInstance(), 0.04),
+                    new NewLotteries.Loot(UNCOMMON_LOTTERIES.get().getDefaultInstance(), 0.20),
+                    new NewLotteries.Loot(CASTLE_PIECE.get().getDefaultInstance(), 0.70)
             )), null, null, true));
 
     public static final RegistryObject<Item> FANTASY_MEDAL_1 = LATE_CURIOS.register("fantasy_medal_1",

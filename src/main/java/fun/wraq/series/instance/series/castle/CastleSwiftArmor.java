@@ -33,12 +33,21 @@ public class CastleSwiftArmor extends WraqArmor implements ForgeItem {
         super(Material, Slots, itemProperties);
         Utils.maxHealth.put(this, 600d);
         Utils.defence.put(this, 90d);
-        Utils.levelRequire.put(this, 180);
+        Utils.levelRequire.put(this, 80);
     }
 
     @Override
     public Style getMainStyle() {
         return CustomStyle.styleOfCastle;
+    }
+
+    @Override
+    public List<Component> getAdditionalComponents(ItemStack stack) {
+        List<Component> components = new ArrayList<>();
+        ComponentUtils.descriptionPassive(components, Te.s("警备", getMainStyle()));
+        components.add(Te.s(" 距离攻击者16格及以外，获得", ComponentUtils.AttributeDescription.damageDirectDecrease("20%")));
+        components.add(Te.s(" 随距离缩短线性衰减，4格内为0。"));
+        return components;
     }
 
     @Override

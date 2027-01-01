@@ -8,6 +8,7 @@ import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.damage.OnWithStandDamageCurios;
 import fun.wraq.common.impl.damage.OnWithStandDamageEquip;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.series.instance.series.castle.CastleManaArmor;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
@@ -51,6 +52,10 @@ import java.util.Random;
 public class MonsterAttackEvent {
 
     public static void mobAttack(Mob mob, Player player, double damage) {
+        mobAttack(mob, player, damage, false);
+    }
+
+    public static void mobAttack(Mob mob, Player player, double damage, boolean magic) {
         if (fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.active(player)) return;
         if (damage > 0 && fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_0.blockMob(player, mob)) return;
         CompoundTag data = player.getPersistentData();
@@ -105,7 +110,11 @@ public class MonsterAttackEvent {
                 player.sendSystemMessage(Component.literal("" + finalDamage));
             } else {
                 if (finalDamage > 0 && player.isAlive()) {
+                    float healthBefore = player.getHealth();
                     Damage.causeDirectDamageToPlayer(mob, player, finalDamage);
+                    if (magic && player.isAlive() && player.getHealth() < healthBefore) {
+                        CastleManaArmor.onMagicDamage(player);
+                    }
                     // 精通：受到伤害后触发反伤/战斗状态
                     fun.wraq.process.system.mastery.MasteryCombat.onPlayerHurt(player, mob, finalDamage);
                     player.hurtTime = 10;
