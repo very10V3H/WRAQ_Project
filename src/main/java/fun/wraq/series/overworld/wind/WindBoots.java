@@ -51,7 +51,7 @@ public class WindBoots extends WraqArmor implements ForgeItem {
     }
 
     /**
-     * 是否免疫风之高地环境的「风」。风环境系统尚未实现，此方法供环境系统接入时调用。
+     * 是否免疫风之高地环境的「风」
      */
     public static boolean isImmuneToWind(Player player) {
         return player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof WindBoots;

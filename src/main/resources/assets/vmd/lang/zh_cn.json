@@ -1,5 +1,6 @@
 {
   "entity.vmd.ice_knight": "冰霜骑士",
+  "effect.vmd.ice_knight_chill": "极寒风暴",
   "entity.vmd.frost_icicle": "霜晶冰锥",
   "item.vmd.sword1": "初心之刃",
   "item.vmd.sword2": "初心之刃",
@@ -594,7 +595,6 @@
   "item.vmd.volcanoblaze_killpaper": "熔岩征讨券",
   "item.vmd.minezombie_killpaper": "矿洞僵尸征讨券",
   "item.vmd.mineskeleton_killpaper": "矿洞骷髅征讨券",
-  "item.vmd.snowstray_killpaper": "冰川流浪者征讨券",
   "item.vmd.skyvex_killpaper": "天空守卫者征讨券",
   "item.vmd.evoker_killpaper": "唤魔者征讨券",
   "item.vmd.evokermaster_killpaper": "唤魔大师征讨券",
@@ -959,8 +959,6 @@
   "item.vmd.yuanshiren_curios_paper": "毁灭拓展获取券",
   "item.vmd.black_feisa_curios3": "神鹰黑手哥",
   "item.vmd.black_feisa_curios3_paper": "神鹰黑手哥获取券",
-  "item.vmd.kill_paper_loot": "随机征讨券-获取券",
-  "item.vmd.kill_paper_loot_l": "大型随机征讨券-获取券",
   "item.vmd.parkour_gloves": "跑者手套",
   "item.vmd.sora_curios": "黑桃A",
   "item.vmd.sora_curios_paper": "黑桃A获取券",
@@ -1395,8 +1393,6 @@
 
   "item.vmd.note_paper": "地质学家的笔记书页",
 
-  "item.vmd.kill_paper": "征讨券",
-  "item.vmd.kill_paper_l": "征讨券 - 大",
 
   "item.vmd.wolf_leather": "森林狼皮",
 
@@ -1653,6 +1649,7 @@
 
   "item.vmd.open_slot": "铁制开孔刃",
 
+  "item.vmd.nether_knife": "朱雀翎",
   "item.vmd.nether_knife_e": "朱雀锐翎",
   "item.vmd.phoenix_leather": "朱雀翎羽",
   "item.vmd.nether_sword_e": "玄武锐岩",
@@ -2754,7 +2751,8 @@
   "key.vmd.navigate_set": "启用准星标定",
   "key.vmd.mission_list": "打开任务列表",
   "key.vmd.guide": "打开/关闭附加界面",
-  "key.vmd.element_roulette": "打开元素轮盘",
+  "key.vmd.element_roulette_ctrl": "打开元素轮盘",
+  "key.vmd.equip_active": "选择八槽主动效果",
   "key.vmd.team_gui_open": "打开队伍界面",
   "key.vmd.html_prototype": "打开 HTML 界面原型",
 

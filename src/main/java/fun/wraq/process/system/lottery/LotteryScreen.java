@@ -5,6 +5,7 @@ import fun.wraq.blocks.blocks.forge.ForgeRecipe;
 import fun.wraq.common.util.Utils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.item.InventoryOperation;
+import fun.wraq.render.gui.trade.TradeUi;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.process.system.forge.networking.ForgeC2SPacket;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -103,7 +104,8 @@ public class LotteryScreen extends Screen {
                     List<Component> components = new ArrayList<>() {{
                         add(Component.literal("「材料清单」").withStyle(ChatFormatting.AQUA));
                         materialList.forEach(material -> {
-                            int playerInventoryHasNum = InventoryOperation.itemStackCount(mc.player, material.getItem());
+                            int playerInventoryHasNum = TradeUi.materialAmount(material,
+                                    InventoryOperation.itemStackCount(mc.player, material.getItem()));
                             if (playerInventoryHasNum >= material.getCount()) {
                                 add(Component.literal("").append(material.getDisplayName()).
                                         append(Component.literal(" (")).withStyle(ChatFormatting.WHITE).
@@ -115,7 +117,7 @@ public class LotteryScreen extends Screen {
                             } else {
                                 add(Component.literal("").append(material.getDisplayName()).
                                         append(Component.literal(" (")).withStyle(ChatFormatting.WHITE).
-                                        append(Component.literal("" + playerInventoryHasNum).withStyle(ChatFormatting.AQUA)).
+                                        append(Component.literal("" + playerInventoryHasNum).withStyle(ChatFormatting.RED)).
                                         append(Component.literal("/").withStyle(ChatFormatting.WHITE)).
                                         append(Component.literal("" + material.getCount()).withStyle(CustomStyle.styleOfMoon)).
                                         append(Component.literal(")").withStyle(ChatFormatting.WHITE)).

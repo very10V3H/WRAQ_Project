@@ -56,8 +56,13 @@ public class WraqKanata extends WraqMainHandEquip implements ActiveItem {
     }
 
     @Override
+    public String equipActiveName() {
+        return "急行军";
+    }
+
+    @Override
     public void active(Player player) {
-        Compute.playerItemCoolDown(player, this, 45);
+        Compute.equipmentActiveCooldown(player, this, 45);
         Compute.getNearEntity(player, Player.class, 8)
                 .stream().map(entity -> (Player) entity)
                 .forEach(eachPlayer -> {

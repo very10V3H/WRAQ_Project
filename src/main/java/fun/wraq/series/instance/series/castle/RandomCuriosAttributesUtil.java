@@ -9,6 +9,11 @@ import java.util.*;
 
 public class RandomCuriosAttributesUtil {
 
+    // 随机饰品的 NBT 存储词条倍率，结算与物品说明共用同一换算。
+    public static double rolledValue(CompoundTag data, String key) {
+        return data.getDouble(key) * attributeValueMap.getOrDefault(key, 0d);
+    }
+
     public static Map<String, Double> attributeValueMap = new HashMap<>() {{
         put(StringUtils.RandomAttributes.attackDamage, 25d);
         put(StringUtils.RandomAttributes.manaDamage, 25d);

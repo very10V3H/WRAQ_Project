@@ -196,6 +196,7 @@ public class ForgeEquipUtils {
                 ModItems.MAGMA_SCEPTRE_0.get(),
                 ModItems.NETHER_POWER.get(),
                 ModItems.NETHER_BOW.get(),
+                ModItems.NETHER_KNIFE.get(),
                 ModItems.QUARTZ_SWORD.get(),
                 ModItems.QUARTZ_SABRE.get(),
                 ModItems.NETHER_SCEPTRE.get(),

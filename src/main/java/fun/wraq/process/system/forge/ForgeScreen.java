@@ -1,5 +1,7 @@
 package fun.wraq.process.system.forge;
 
+import fun.wraq.render.gui.trade.TradeUi;
+
 import fun.wraq.blocks.blocks.forge.ForgeRecipe;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.equip.WraqMainHandEquip;
@@ -432,7 +434,7 @@ public class ForgeScreen extends WraqScreen {
         int centerX = iconX + 8;
         int midY = iconY + 22;
         int lineColor = 0xFF2C5A7A;
-        int spacing = 21;
+        int spacing = 32;
         int halfSpan = (Math.min(MATERIAL_COLUMNS, visible) - 1) * spacing / 2;
         guiGraphics.fill(centerX, iconY + 16, centerX + 1, midY, lineColor);
         guiGraphics.fill(centerX - halfSpan, midY, centerX + halfSpan + 1, midY + 1, lineColor);
@@ -442,19 +444,18 @@ public class ForgeScreen extends WraqScreen {
             int row = i / MATERIAL_COLUMNS;
             int columns = Math.min(MATERIAL_COLUMNS, visible - row * MATERIAL_COLUMNS);
             int childX = iconX + (2 * (i % MATERIAL_COLUMNS) - columns + 1) * spacing / 2;
-            int childY = iconY + 27 + row * 20;
+            int childY = iconY + 27 + row * 22;
             if (row == 0) guiGraphics.fill(childX + 8, midY, childX + 9, childY, lineColor);
             ItemStack stack = materials.get(i);
-            guiGraphics.renderItem(stack, childX, childY);
-            guiGraphics.renderItemDecorations(fontRenderer, stack, childX, childY, String.valueOf(stack.getCount()));
-            if (mouseX >= childX && mouseX < childX + 16 && mouseY >= childY && mouseY < childY + 16) {
+            TradeUi.drawMaterial(guiGraphics, stack, childX, childY, materialCount(stack));
+            if (inside(mouseX, mouseY, childX - 8, childY, 32, 20)) {
                 hoveredIndex = i;
             }
         }
         boolean ellipsisHovered = false;
         if (materials.size() > MAX_MATERIALS) {
             int left = centerX - fontRenderer.width("[...]") / 2;
-            int top = iconY + 66;
+            int top = iconY + 72;
             guiGraphics.drawString(fontRenderer, "[...]", left, top, 0xFF1E3A5F, false);
             ellipsisHovered = mouseX >= left - 2 && mouseX < left + fontRenderer.width("[...]") + 2
                     && mouseY >= top - 1 && mouseY < top + fontRenderer.lineHeight + 1;
@@ -484,24 +485,25 @@ public class ForgeScreen extends WraqScreen {
                 || Utils.customizedList.contains(item);
     }
 
+    private int materialCount(ItemStack material) {
+        if (material.is(ModItems.GOLDEN_VB.get())) return (int) ClientUtils.VBNUM;
+        return mc.player == null ? 0 : ForgeMaterials.count(mc.player, material.getItem());
+    }
+
     private List<Component> materialTooltip(ItemStack material) {
         List<Component> lines = new ArrayList<>();
         int need = material.getCount();
-        int have;
-        if (material.is(ModItems.GOLDEN_VB.get())) {
-            have = (int) ClientUtils.VBNUM;
-        } else {
-            have = mc.player == null ? 0 : ForgeMaterials.count(mc.player, material.getItem());
-        }
-        int coinValue = InventoryOperation.coinVbValue(material.getItem());
-        if (have < need && coinValue > 0 && ClientUtils.VBNUM >= (double) need * coinValue) {
-            lines.add(Te.s(material, " (", have, "/", need, ")  可用 ", (long) need * coinValue,
+        int owned = materialCount(material);
+        int have = TradeUi.materialAmount(material, owned);
+        if (owned < need && have >= need) {
+            int coinValue = InventoryOperation.coinVbValue(material.getItem());
+            lines.add(Te.s(material, " (", have, ChatFormatting.AQUA, "/", need, ")  可用 ", (long) need * coinValue,
                     " VB 抵扣", ChatFormatting.GREEN));
         } else if (have >= need) {
             lines.add(Te.s(material, " (", have, ChatFormatting.AQUA, "/", need,
                     CustomStyle.styleOfMoon, ")", " √", ChatFormatting.GREEN));
         } else {
-            lines.add(Te.s(material, " (", have, ChatFormatting.AQUA, "/", need,
+            lines.add(Te.s(material, " (", have, ChatFormatting.RED, "/", need,
                     CustomStyle.styleOfMoon, ")", " -", ChatFormatting.WHITE));
         }
         if (material.is(ModItems.COLLEGE_SENIOR_EQUIP_TICKET.get())) {

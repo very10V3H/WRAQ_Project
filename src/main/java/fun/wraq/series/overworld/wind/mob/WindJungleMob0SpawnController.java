@@ -24,7 +24,7 @@ public class WindJungleMob0SpawnController extends JungleMobSpawnController {
 
     public static final String MOB_NAME = "唤风者仆从";
     public static final Style STYLE = CustomStyle.styleOfWind;
-    public static final int XP_LEVEL = 200;
+    public static final int XP_LEVEL = 70;
     public static final Vec3 spawnPos = new Vec3(1813, 159, -1553);
 
     public static WindJungleMob0SpawnController instance;
@@ -54,7 +54,7 @@ public class WindJungleMob0SpawnController extends JungleMobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(2800, 240, 240, 0.4, 3, 0.4, 80, 25, 400 * Math.pow(10, 4), 0.4);
+        return new MobAttributes(700, 100, 100, 0, 0, 0.3, 50, 0, 24000, 0.3, 100, 0);
     }
 
     @Override
@@ -75,11 +75,11 @@ public class WindJungleMob0SpawnController extends JungleMobSpawnController {
     @Override
     public List<ItemAndRate> getRewardItemList() {
         return List.of(
-                new ItemAndRate(WindItems.WIND_CRYSTAL_0.get(), 0.8),
-                new ItemAndRate(WindItems.WIND_SOUL.get(), 8),
+                new ItemAndRate(WindItems.WIND_CRYSTAL_0.get(), 0.1),
+                new ItemAndRate(WindItems.WIND_SOUL.get(), 1),
                 new ItemAndRate(WindItems.WIND_BOOTS_0.get(), 0.01),
                 new ItemAndRate(ModItems.GOLD_COIN.get(), 1),
-                new ItemAndRate(ModItems.GEM_PIECE.get(), 3)
+                new ItemAndRate(ModItems.GEM_PIECE.get(), 1)
         );
     }
 }

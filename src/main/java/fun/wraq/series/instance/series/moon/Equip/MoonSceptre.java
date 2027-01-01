@@ -98,8 +98,13 @@ public class MoonSceptre extends WraqSceptre implements ActiveItem, OnHitEffectE
     }
 
     @Override
+    public String equipActiveName() {
+        return "噬星之月";
+    }
+
+    @Override
     public void active(Player player) {
-        Compute.playerItemCoolDown(player, this, 27);
+        Compute.equipmentActiveCooldown(player, this, 27);
         EnhanceNormalAttackModifier.addModifier(player, new EnhanceNormalAttackModifier("moonSceptreActive", 2, new EnhanceNormalAttack() {
             @Override
             public void hit(Player player, Mob mob) {

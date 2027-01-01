@@ -5,7 +5,8 @@ import java.util.Arrays;
 
 /** 时间取服务端本地日历，整数单位为 0.001% 配额。 */
 final class QuotaLedger {
-    static final int FULL = 100_000, LIMIT = 125_000, MINUTE_COST = 100, BASE = 500;
+    static final int FULL = 100_000, LIMIT = 125_000, BASE = 500;
+    static final long STEP = 5_000L;
     static final long MINUTE = 60_000L;
     static final int MAX_QUEUE = 999;
     final Job[] jobs;
@@ -19,7 +20,7 @@ final class QuotaLedger {
 
         boolean add(int count, long now) {
             if (count < 1 || count > MAX_QUEUE - remaining) return false;
-            if (remaining == 0) next = now + MINUTE;
+            if (remaining == 0) next = now + STEP;
             remaining += count;
             return true;
         }
@@ -29,6 +30,11 @@ final class QuotaLedger {
             if (remaining == 0 || delta < 1 - remaining || delta > MAX_QUEUE - remaining) return false;
             remaining += delta;
             return true;
+        }
+
+        // 每 15 秒共 25 个千分之一百分点，按 8、9、8 分摊，整分钟无舍入误差。
+        int due(int currentPrice) {
+            return Math.min(paid % 25 == 8 ? 9 : 8, (price == 0 ? currentPrice : price) - paid);
         }
 
         void cancel() {
@@ -66,7 +72,7 @@ final class QuotaLedger {
         return LocalDate.ofEpochDay(day).atTime(4, 0).atZone(zone).toInstant().toEpochMilli();
     }
 
-    // 离线与在线走同一时间线。跨日先刷新，再扣恰好在刷新时刻到期的分钟。
+    // 离线与在线走同一时间线。跨日先刷新，再结算刷新时刻到期的任务。
     void advance(long now, ZoneId zone) {
         long target = dayAt(now, zone);
         while (day < target) {
@@ -92,17 +98,17 @@ final class QuotaLedger {
                 }
             }
             if (first == null) return;
-            // 每件首次扣费时锁定成本，跨日不追扣。最后一分钟只收余款。
+            // 每件首次扣费时锁定成本，跨日不追扣。最后一次只收余款。
             int price = first.price == 0 ? price() : first.price;
-            int debit = Math.min(MINUTE_COST, price - first.paid);
+            int debit = first.due(price);
             if (quota < debit) {
-                first.next += ((until - first.next) / MINUTE + 1) * MINUTE;
+                first.next += ((until - first.next) / STEP + 1) * STEP;
                 continue;
             }
             first.price = price;
             quota -= debit;
             first.paid += debit;
-            first.next += MINUTE;
+            first.next += STEP;
             if (first.paid == price) {
                 first.stored++;
                 completed++;

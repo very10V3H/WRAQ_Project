@@ -109,9 +109,14 @@ public class WaterElementSword extends WraqSword implements ActiveItem {
 
 
     @Override
+    public String equipActiveName() {
+        return "水皆缥碧";
+    }
+
+    @Override
     public void active(Player player) {
         if (Compute.PlayerUseWithHud(player, playerActiveCoolDownMap, ModItems.WATER_ELEMENT_SWORD.get(), 0, 25)) {
-            Compute.playerItemCoolDown(player, this, 25);
+            Compute.equipmentActiveCooldown(player, this, 25);
             Vec3 pos = Compute.MyPlayerPickLocation(player, 15);
             Compute.getNearMob(player.level(), pos, 6).forEach(mob -> {
                 Element.ElementEffectAddToEntity(player, mob, Element.water,

@@ -52,6 +52,11 @@ public class VdSword extends WraqSword implements ForgeItem, ActiveItem, VdWeapo
     }
 
     @Override
+    public String equipActiveName() {
+        return "解构";
+    }
+
+    @Override
     public void active(Player player) {
         VdWeaponCommon.active(player, this);
     }

@@ -31,7 +31,6 @@ public class DevilLoot extends Item {
 
     private void setItemAndWeightList() {
         itemAndWeightList.add(new ItemAndWeight(ModItems.DEVIL_BLOOD.get(), 4));
-        itemAndWeightList.add(new ItemAndWeight(ModItems.KILL_PAPER_LOOT.get(), 10));
         itemAndWeightList.add(new ItemAndWeight(ModItems.UNCOMMON_LOTTERIES.get(), 25));
         itemAndWeightList.add(new ItemAndWeight(ModItems.DEVIL_ATTACK_SOUL.get(), 25));
         itemAndWeightList.add(new ItemAndWeight(ModItems.DEVIL_SWIFT_SOUL.get(), 25));

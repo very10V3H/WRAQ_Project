@@ -57,7 +57,7 @@ public class BunkerInstance extends NoTeamInstance {
     }
 
     @Override
-    public int getRewardNeedItemCount() {
+    public int getRewardNeedCount() {
         return 5;
     }
 

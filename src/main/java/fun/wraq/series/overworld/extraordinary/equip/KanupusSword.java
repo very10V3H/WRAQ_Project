@@ -62,10 +62,15 @@ public class KanupusSword extends WraqSword implements ActiveItem, ForgeItem {
     }
 
     @Override
+    public String equipActiveName() {
+        return "右神力";
+    }
+
+    @Override
     public void active(Player player) {
         EvokerSceptre evokerSceptre = (EvokerSceptre) ModItems.EVOKER_SWORD.get();
         evokerSceptre.shootManaArrow(player, 0.5, true);
-        Compute.playerItemCoolDown(player, this, 1);
+        Compute.equipmentActiveCooldown(player, this, 1);
     }
 
     @Override

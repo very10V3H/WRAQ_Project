@@ -292,7 +292,27 @@ public class MyWayPoint {
         add(new MyWayPoint(new Vec3(4021, 119, 3158), "项潮林", colorMap.get(green), CustomStyle.styleOfWorld, 0));
         add(new MyWayPoint(new Vec3(3725, 69, 2976), "苍岩隘口", colorMap.get(gray), CustomStyle.styleOfStone, 0));
         add(new MyWayPoint(new Vec3(3759, 81, 3902), "熔岩废墟", colorMap.get(red), CustomStyle.styleOfVolcano, 0));
+
+        // 轻轨，雨林村沿用当前版本的站内落点。
+        add(new MyWayPoint(new Vec3(2343, 130, 31), "东洋塔轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
+        add(new MyWayPoint(new Vec3(1800, 72, 274), "旭升岛轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
         add(new MyWayPoint(new Vec3(1218, 85, 56), "雨林村轻轨站", colorMap.get(darkGreen), CustomStyle.styleOfForest, 0));
+        add(new MyWayPoint(new Vec3(1003, 226, 0), "天空城轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
+        add(new MyWayPoint(new Vec3(948, 79, -423), "海岸村轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
+        add(new MyWayPoint(new Vec3(1071, 80, -1328), "薰曦村轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
+        add(new MyWayPoint(new Vec3(1270, 72, -1622), "北洋村轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
+        add(new MyWayPoint(new Vec3(2472, 170, -1374), "暗黑城堡轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
+        add(new MyWayPoint(new Vec3(2496, 149, -486), "火山村轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
+        add(new MyWayPoint(new Vec3(1908, 162, -1655), "风之高地轻轨站", colorMap.get(yellow), CustomStyle.styleOfSunIsland, 0));
+
+        // 地铁
+        add(new MyWayPoint(new Vec3(1898, 78, 1664), "沙岸村地铁站", colorMap.get(purple), CustomStyle.styleOfSakura, 0));
+        add(new MyWayPoint(new Vec3(1759, 68, 1232), "雷光岛地铁站", colorMap.get(purple), CustomStyle.styleOfSakura, 0));
+        add(new MyWayPoint(new Vec3(1797, 74, 318), "旭升岛地铁站", colorMap.get(purple), CustomStyle.styleOfSakura, 0));
+        add(new MyWayPoint(new Vec3(1880, 147, -451), "月影坡地铁站", colorMap.get(purple), CustomStyle.styleOfSakura, 0));
+        add(new MyWayPoint(new Vec3(1916, 151, -943), "望山据点地铁站", colorMap.get(purple), CustomStyle.styleOfSakura, 0));
+        add(new MyWayPoint(new Vec3(1900, 158, -1648), "风之高地地铁站", colorMap.get(purple), CustomStyle.styleOfSakura, 0));
+
         add(new MyWayPoint(new Vec3(1493, 76, -125), "唤魔湖畔", colorMap.get(darkPurple), CustomStyle.styleOfMana, 0));
         add(new MyWayPoint(new Vec3(1171, -36, -140), "紫晶洞穴", colorMap.get(purple), CustomStyle.styleOfPurpleIron, 0));
         // 普莱尼出生点 Z-20，可右键路径点传送
@@ -356,7 +376,7 @@ public class MyWayPoint {
         LOGGER.info("[VMD-路径点] 已把 {} 个路径点同步到当前维度/世界地图", points.size());
     }
 
-    /** 当前维度应该显示的路径点：主世界 = 村落 + 潮汐城，下界 = netherPointList，其它维度不同步 */
+    /** 主世界同步村落和公共路径点（含车站），下界同步 netherPointList。 */
     private static List<MyWayPoint> getDimensionWayPoints(Player player) {
         if (player.level().dimension().equals(Level.OVERWORLD)) {
             List<MyWayPoint> points = new ArrayList<>(VillageWayPoint.getAllVillageWayPoints());

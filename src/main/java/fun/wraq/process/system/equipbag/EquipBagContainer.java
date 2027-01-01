@@ -1,6 +1,9 @@
 package fun.wraq.process.system.equipbag;
 
+import fun.wraq.process.func.damage.Damage;
+import fun.wraq.process.system.forge.networking.ForgeBagS2CPacket;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
@@ -45,6 +48,9 @@ public class EquipBagContainer extends SimpleContainer {
         saving = true;
         try {
             EquipBagStorage.save(player, this);
+            if (player instanceof ServerPlayer server && Damage.playerIsInBattle(server)) {
+                ForgeBagS2CPacket.send(server, false);
+            }
         } finally {
             saving = false;
         }

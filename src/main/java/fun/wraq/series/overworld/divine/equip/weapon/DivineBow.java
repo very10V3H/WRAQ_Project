@@ -75,6 +75,11 @@ public class DivineBow extends WraqBow implements DivineWeaponCommon, PreventLef
     }
 
     @Override
+    public String equipActiveName() {
+        return "透体圣光";
+    }
+
+    @Override
     public void active(Player player) {
         DivineWeaponCommon.active(player, maxActiveDistance);
     }

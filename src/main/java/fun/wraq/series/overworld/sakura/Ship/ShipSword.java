@@ -73,9 +73,14 @@ public class ShipSword extends WraqSword implements ActiveItem {
     }
 
     @Override
+    public String equipActiveName() {
+        return "锚定";
+    }
+
+    @Override
     public void active(Player player) {
         Level dimension = player.level();
-        Compute.playerItemCoolDown(player, this, 12);
+        Compute.equipmentActiveCooldown(player, this, 12);
         Vec3 desPos = player.position();
         List<Mob> mobList = dimension.getEntitiesOfClass(Mob.class,
                         AABB.ofSize(player.position(), 20, 20, 20))

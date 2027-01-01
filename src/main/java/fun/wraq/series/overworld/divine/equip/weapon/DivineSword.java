@@ -73,6 +73,11 @@ public class DivineSword extends WraqSword implements DivineWeaponCommon {
     }
 
     @Override
+    public String equipActiveName() {
+        return "透体圣光";
+    }
+
+    @Override
     public void active(Player player) {
         DivineWeaponCommon.active(player, maxActiveDistance);
     }
