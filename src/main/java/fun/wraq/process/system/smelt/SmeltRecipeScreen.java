@@ -36,7 +36,16 @@ public class SmeltRecipeScreen extends Screen {
     private static final EnumSet<SmeltRecipe> CONSUMABLES = EnumSet.range(
             SmeltRecipe.HEAT_INJECTION_0, SmeltRecipe.MIXTURE_PENETRATION0_0);
     private static final List<SmeltRecipe> MATERIALS = Arrays.stream(SmeltRecipe.values())
-            .filter(recipe -> !CONSUMABLES.contains(recipe)).toList();
+            .filter(recipe -> !CONSUMABLES.contains(recipe))
+            .sorted(java.util.Comparator.comparingInt(SmeltRecipeScreen::catalogOrder)).toList();
+
+    private static int catalogOrder(SmeltRecipe recipe) {
+        return switch (recipe) {
+            case PLAIN_COMPLETE_GEM_SINGLE -> SmeltRecipe.PLAIN_COMPLETE_GEM.ordinal() * 2 + 1;
+            case ICE_COMPLETE_GEM_SINGLE -> SmeltRecipe.ICE_COMPLETE_GEM.ordinal() * 2 + 1;
+            default -> recipe.ordinal() * 2;
+        };
+    }
 
     private enum Tab {
         MATERIAL("材料", MATERIALS), CONSUMABLE("消耗品", List.copyOf(CONSUMABLES)),
@@ -66,6 +75,60 @@ public class SmeltRecipeScreen extends Screen {
     private ItemStack tooltip;
     private final Map<Item, Integer> materialCounts = new HashMap<>();
     private SmeltRecipe recipeTooltip;
+    private boolean expanded, switchHovered;
+    private Item substitute;
+
+    void resetChoice() {
+        expanded = false;
+        substitute = null;
+    }
+
+    private List<Integer> availableSlots(SmeltRecipe recipe, Item item) {
+        List<Integer> slots = new ArrayList<>();
+        if (minecraft.player != null) {
+            for (int i = 0; i < minecraft.player.getInventory().items.size(); i++) {
+                if (recipe.eligible(minecraft.player, i, item)) slots.add(i);
+            }
+        }
+        return slots;
+    }
+
+    private int count(SmeltRecipe recipe, ItemStack stack) {
+        if (recipe.substitutes.contains(stack.getItem())) return availableSlots(recipe, stack.getItem()).size();
+        return materialCounts.computeIfAbsent(stack.getItem(), item ->
+                minecraft.player == null ? 0 : InventoryOperation.itemStackCount(minecraft.player, item));
+    }
+
+    private boolean overSwitch(SmeltRecipe recipe, double x, double y) {
+        int cx = center - (Math.min(4, recipe.needMaterialList.size()) - 1) * 16;
+        return x >= cx - 16 && x < cx + 16 && y >= top + 70 && y < top + 94;
+    }
+
+    private int optionX(int index) {
+        return center + (2 * index - selected.substitutes.size()) * 14;
+    }
+
+    private int optionAt(double x, double y) {
+        if (y >= top + 106 && y < top + 129) {
+            for (int i = 0; i <= selected.substitutes.size(); i++) {
+                if (x >= optionX(i) - 14 && x < optionX(i) + 14) return i;
+            }
+        }
+        return -1;
+    }
+
+    private void drawOptions(GuiGraphics g, int mx, int my) {
+        g.drawCenteredString(font, "可替换材料", center, top + 96, AQUA);
+        int hover = optionAt(mx, my);
+        for (int i = 0; i <= selected.substitutes.size(); i++) {
+            Item item = i == 0 ? null : selected.substitutes.get(i - 1);
+            ItemStack stack = item == null ? selected.needMaterialList.get(0) : new ItemStack(item);
+            int cx = optionX(i);
+            frame(g, cx - 13, top + 106, 26, 23, substitute == item, hover == i);
+            TradeUi.drawMaterial(g, stack, cx - 8, top + 108, count(selected, stack));
+            if (hover == i) tooltip = stack;
+        }
+    }
 
     public SmeltRecipeScreen() {
         super(Component.literal("炼造台"));
@@ -100,6 +163,7 @@ public class SmeltRecipeScreen extends Screen {
     }
 
     private void selectTab(Tab target) {
+        resetChoice();
         tab = target;
         page = 0;
         if (tab == Tab.PROGRESS) {
@@ -123,6 +187,7 @@ public class SmeltRecipeScreen extends Screen {
     private void changePage(int delta) {
         int target = Math.max(0, Math.min(pages() - 1, page + delta));
         if (target == page) return;
+        resetChoice();
         page = target;
         if (tab == Tab.PROGRESS) job = jobs.get(page * ROWS);
         else selected = tab.recipes.get(page * pageSize());
@@ -155,7 +220,18 @@ public class SmeltRecipeScreen extends Screen {
             return;
         }
         if (tab != Tab.PROGRESS) {
-            ModNetworking.sendToServer(new SmeltRequestC2SPacket(selected.ordinal()));
+            expanded = false;
+            if (substitute == null) {
+                ModNetworking.sendToServer(new SmeltRequestC2SPacket(selected.ordinal()));
+            } else if (minecraft.player != null) {
+                var choices = availableSlots(selected, substitute);
+                if (choices.isEmpty()) {
+                    minecraft.player.displayClientMessage(Component.literal("背包中没有可用的该装备，请检查主手和装备栏"), true);
+                    expanded = true;
+                    return;
+                }
+                minecraft.setScreen(new SmeltEquipmentScreen(this, selected, choices));
+            }
         } else if (job != null) {
             if (finished(job)) ModNetworking.sendToServer(new SmeltHarvestC2SPacket(job.slot));
             else ModNetworking.sendToServer(new SmeltProgressCancelC2SPacket(job.slot));
@@ -219,10 +295,27 @@ public class SmeltRecipeScreen extends Screen {
 
     @Override
     public boolean mouseClicked(double x, double y, int button) {
+        if (button == 0 && tab != Tab.PROGRESS && !selected.substitutes.isEmpty()) {
+            if (overSwitch(selected, x, y)) {
+                expanded = !expanded;
+                return true;
+            }
+            if (expanded) {
+                expanded = false;
+                int option = optionAt(x, y);
+                if (option >= 0) {
+                    substitute = option == 0 ? null : selected.substitutes.get(option - 1);
+                    return true;
+                }
+            }
+        }
         int index = entryAt(x, y);
         if (button != 0 || index < 0) return super.mouseClicked(x, y, button);
         if (tab == Tab.PROGRESS) job = jobs.get(index);
-        else selected = tab.recipes.get(index);
+        else {
+            resetChoice();
+            selected = tab.recipes.get(index);
+        }
         updateButtons();
         return true;
     }
@@ -252,7 +345,12 @@ public class SmeltRecipeScreen extends Screen {
             int x = gridX() + i % COLUMNS * CELL;
             int y = top + 48 + i / COLUMNS * CELL;
             frame(g, x, y, 22, 22, recipe == selected, hover == start + i);
-            g.renderItem(recipe.productList.get(0), x + 3, y + 3);
+            ItemStack product = recipe.productList.get(0);
+            g.renderItem(product, x + 3, y + 3);
+            switch (recipe) {
+                case PLAIN_COMPLETE_GEM, PLAIN_COMPLETE_GEM_SINGLE, ICE_COMPLETE_GEM, ICE_COMPLETE_GEM_SINGLE ->
+                        g.renderItemDecorations(font, product, x + 3, y + 3, String.valueOf(product.getCount()));
+            }
             if (hover == start + i) recipeTooltip = recipe;
         }
     }
@@ -296,9 +394,22 @@ public class SmeltRecipeScreen extends Screen {
             int sy = y + 30 + row * 22;
             if (row == 0) g.fill(x, y + 24, x + 1, sy, MUTED);
             ItemStack stack = materials.get(i);
-            int have = materialCounts.computeIfAbsent(stack.getItem(), item ->
-                    minecraft.player == null ? 0 : InventoryOperation.itemStackCount(minecraft.player, item));
-            TradeUi.drawMaterial(g, stack, x - 8, sy, have);
+            boolean replaceable = i == 0 && !recipe.substitutes.isEmpty();
+            if (replaceable && tab == Tab.PROGRESS) {
+                ItemStack paid = Smelt.equipment(snapshot, job.slot + 1);
+                if (!paid.isEmpty()) stack = paid;
+            } else if (replaceable) {
+                if (substitute != null) stack = new ItemStack(substitute);
+                switchHovered = overSwitch(recipe, mx, my);
+                frame(g, x - 15, sy - 3, 30, 24, expanded || substitute != null, switchHovered);
+                // 像素双箭头，避免字库缺少切换符号。
+                g.fill(x - 14, sy, x - 7, sy + 1, AQUA);
+                g.fill(x - 9, sy - 1, x - 8, sy + 2, AQUA);
+                g.fill(x - 14, sy + 4, x - 7, sy + 5, AQUA);
+                g.fill(x - 13, sy + 3, x - 12, sy + 6, AQUA);
+                if (switchHovered) tooltip = stack;
+            }
+            TradeUi.drawMaterial(g, stack, x - 8, sy, count(recipe, stack));
             if (mx >= x - 16 && mx < x + 16 && my >= sy && my < sy + 20) tooltip = stack;
         }
     }
@@ -307,10 +418,13 @@ public class SmeltRecipeScreen extends Screen {
         String name = recipe.name.getString();
         g.drawCenteredString(font, font.plainSubstrByWidth(name, 136), center, top + 26, WHITE);
         drawTree(g, recipe, mx, my);
-        g.drawCenteredString(font, "所需材料", center, top + 116, MUTED);
+        if (expanded && tab != Tab.PROGRESS) drawOptions(g, mx, my);
+        else if (tab != Tab.PROGRESS && !recipe.substitutes.isEmpty()) {
+            g.drawCenteredString(font, "点击双箭头切换材料", center, top + 110, AQUA);
+        } else g.drawCenteredString(font, "所需材料", center, top + 116, MUTED);
         g.fill(split + 10, top + 130, split + 138, top + 131, EDGE);
-        g.drawCenteredString(font, "副产物", center, top + 136, MUTED);
         int count = recipe.exProductList.size();
+        g.drawCenteredString(font, count == 0 ? "无副产物" : "副产物", center, top + 136, MUTED);
         for (int i = 0; i < count; i++) {
             ItemAndRate extra = recipe.exProductList.get(i);
             int x = center + (2 * i - count + 1) * 30 - 24;
@@ -338,6 +452,7 @@ public class SmeltRecipeScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mx, int my, float partialTick) {
         renderBackground(g);
+        switchHovered = false;
         tooltip = null;
         recipeTooltip = null;
         int right = split + 148;
@@ -368,7 +483,11 @@ public class SmeltRecipeScreen extends Screen {
         g.drawCenteredString(font, "完成 " + done, mid, bottom - 20, GREEN);
         g.drawCenteredString(font, "空闲 " + idle(), mid + gap, bottom - 20, WHITE);
         super.render(g, mx, my, partialTick);
-        if (tooltip != null) g.renderTooltip(font, tooltip, mx, my);
+        if (tooltip != null && switchHovered) {
+            List<Component> lines = new ArrayList<>(getTooltipFromItem(minecraft, tooltip));
+            lines.add(Component.literal("点击切换替代材料").withStyle(net.minecraft.ChatFormatting.AQUA));
+            g.renderComponentTooltip(font, lines, mx, my);
+        } else if (tooltip != null) g.renderTooltip(font, tooltip, mx, my);
         if (recipeTooltip != null) g.renderComponentTooltip(font, recipeTooltip.getDescription(), mx, my);
     }
 

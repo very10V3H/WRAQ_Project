@@ -111,7 +111,7 @@ public final class WeeklyStorePanel {
         for (int i = 0; i < selected.costs.size(); i++) {
             ItemStack material = selected.costs.get(i);
             owned[i] = InventoryOperation.itemStackCount(MC.player, material.getItem());
-            if (owned[i] < material.getCount()) enough = false;
+            if (materialAmount(material, owned[i]) < material.getCount()) enough = false;
         }
         boolean synced = WeeklyStorePlayerData.clientPlayerChangedCount.containsKey(selected.key);
         boolean canAfford = enough || MC.player.isCreative();

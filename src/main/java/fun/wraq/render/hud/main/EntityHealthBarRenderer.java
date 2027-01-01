@@ -101,8 +101,6 @@ public class EntityHealthBarRenderer {
     private static final int EMPTY_COLOR = 0xFF202020;
     private static final int FILL_COLOR_FULL = 0xFFE84848;
     private static final int FILL_COLOR_LOW = 0xFF7A1414;
-    /** 护盾段颜色（白色，紧接生命值右侧） */
-    private static final int SHIELD_COLOR = 0xFFFFFFFF;
     private static final int TEXT_COLOR = 0xFFFFFFFF;
     /** 刻度线颜色（细黑线，压在填充和底槽上） */
     private static final int TICK_COLOR = 0xFF101010;
@@ -241,7 +239,8 @@ public class EntityHealthBarRenderer {
             float left = -HALF_WIDTH + healthWidth;
             boolean reachesEnd = healthWidth + shieldWidth >= fullWidth - 0.01F;
             roundedRect(builder, mat, left, -HALF_HEIGHT, left + shieldWidth, HALF_HEIGHT,
-                    reachesEnd ? CORNER_RADIUS : 0.0F, SHIELD_COLOR, false, reachesEnd);
+                    reachesEnd ? CORNER_RADIUS : 0.0F, 0xFF000000 | ShieldBarrierRenderer.shieldRgb(living),
+                    false, reachesEnd);
         }
 
         // 10% / 25% / 50% / 75% 刻度：上下各一小段细黑线，各占血条高度约 15%，中间留空

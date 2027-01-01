@@ -39,6 +39,11 @@ final class MusicScene {
         event = area = candidate = "";
     }
 
+    void respawn(long now) {
+        arrive(now, false);
+        arrivalAt = now;
+    }
+
     boolean waiting(long now) { return arrivalAt > now; }
 
     boolean arrived(long now) { return arrivalAt >= 0 && now >= arrivalAt; }

@@ -76,6 +76,11 @@ public class INaRiBow extends WraqBow implements ActiveItem {
     }
 
     @Override
+    public String equipActiveName() {
+        return tier < 2 ? "" : "稻荷神赋";
+    }
+
+    @Override
     public void active(Player player) {
         if (tier < 2) {
             return;
@@ -96,7 +101,7 @@ public class INaRiBow extends WraqBow implements ActiveItem {
             }
         }, 10, Tick.s(3));
         ParticleProvider.createSpaceEffectParticle(player.level(), pos, 8, 100, getMainStyle(), Tick.s(3));
-        Compute.playerItemCoolDown(player, this, 8);
+        Compute.equipmentActiveCooldown(player, this, 8);
     }
 
     @Override

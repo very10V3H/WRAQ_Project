@@ -3,8 +3,8 @@ package fun.wraq.events.client;
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.equip.WraqMainHandEquip;
-import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.registry.KeyBoradInput;
+import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.struct.ClientPlayerTeam;
@@ -25,6 +25,7 @@ import fun.wraq.networking.unSorted.UdiskWorldSoulC2SPacket;
 import fun.wraq.process.func.effect.SpecialEffectOnPlayer;
 import fun.wraq.process.func.item.InventoryOperation;
 import fun.wraq.process.func.particle.ParticleProvider;
+import fun.wraq.process.system.afk.AfkScreen;
 import fun.wraq.process.system.bgm.WraqBgm;
 import fun.wraq.process.system.cold.ColdSystem;
 import fun.wraq.process.system.cooking.item.FoodCoinStore;
@@ -32,13 +33,13 @@ import fun.wraq.process.system.element.networking.ElementPieceC2SPacket;
 import fun.wraq.process.system.element.piece.ElementPieceGui;
 import fun.wraq.process.system.element.piece.ElementPieceRecipe;
 import fun.wraq.process.system.endlessinstance.DailyEndlessInstance;
-import fun.wraq.process.system.entrustment.mob.MobKillEntrustmentHud;
 import fun.wraq.process.system.endlessinstance.EndlessCoreScreen;
+import fun.wraq.process.system.entrustment.mob.MobKillEntrustmentHud;
 import fun.wraq.process.system.forge.ForgeScreen;
-import fun.wraq.process.system.afk.AfkScreen;
 import fun.wraq.process.system.missions.MissionScreen;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
 import fun.wraq.process.system.smelt.SmeltRecipeScreen;
+import fun.wraq.process.system.stock.StockScreen;
 import fun.wraq.render.entity.PlayerActionAnimation;
 import fun.wraq.render.gui.dialog.DialogScreen;
 import fun.wraq.render.gui.market.MarketScreen;
@@ -52,10 +53,10 @@ import fun.wraq.render.gui.villagerTrade.TradeScreen;
 import fun.wraq.render.hud.main.ItemAndExpGetHud;
 import fun.wraq.render.hud.networking.AttributeDataC2SPacket;
 import fun.wraq.render.particles.ModParticles;
-import fun.wraq.process.system.stock.StockScreen;
 import fun.wraq.series.crystal.CrystalScreen;
 import fun.wraq.series.overworld.cold.sc4.BlizzardBoots;
 import fun.wraq.series.overworld.sakura.EarthMana.EarthPower;
+import fun.wraq.series.overworld.wind.WindBoots;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.GenericDirtMessageScreen;
@@ -64,7 +65,6 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -74,7 +74,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
@@ -83,7 +82,6 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
-import java.util.List;
 import java.util.Random;
 
 @Mod.EventBusSubscriber(Dist.CLIENT)
@@ -451,13 +449,18 @@ public class ClientPlayerTickEvent {
         lastMainHandItem = null;
     }
 
+    // 风之高地位移影响
     private static void windLand(Player player) {
+        if (WindBoots.isImmuneToWind(player)) {
+            return;
+        }
         if (!player.isCreative() && player.level().dimension().equals(Level.OVERWORLD)
                 && player.position().distanceTo(new Vec3(1813, 159, -1553)) < 100) {
             if (player.tickCount % 100 == 0) {
                 Random random = new Random();
-                windVec = new Vec3(-0.1 + random.nextDouble(0.2),
-                        0, -0.1 + random.nextDouble(0.2));
+                double rate = 0.03;
+                windVec = new Vec3(-rate + random.nextDouble(rate * 2),
+                        0, -rate + random.nextDouble(rate * 2));
             }
             player.setDeltaMovement(player.getDeltaMovement().add(windVec));
         }
