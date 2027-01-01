@@ -99,7 +99,7 @@ public class FrostInstance extends NoTeamInstance {
     }
 
     @Override
-    public int getRewardNeedItemCount() {
+    public int getRewardNeedCount() {
         return 8;
     }
 

@@ -10,6 +10,8 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import fun.wraq.render.hud.ClientShieldData;
+import fun.wraq.entities.entities.skinmob.IceKnight;
+import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
@@ -42,6 +44,9 @@ import java.util.List;
  */
 @Mod.EventBusSubscriber(value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class ShieldBarrierRenderer {
+    static int shieldRgb(LivingEntity living) {
+        return living instanceof IceKnight ? CustomStyle.styleOfIce.getColor().getValue() : 0xFFFFFF;
+    }
 
     /** 最大显示距离（方块） */
     private static final double MAX_DISTANCE = 32.0D;
@@ -107,6 +112,7 @@ public class ShieldBarrierRenderer {
 
     private static void appendBarrierSphere(BufferBuilder builder, PoseStack poseStack, Vec3 camPos,
                                             LivingEntity living, float partialTick, float time) {
+        int rgb = shieldRgb(living);
         Vec3 pos = living.getPosition(partialTick);
         double centerX = pos.x;
         double centerY = pos.y + living.getBbHeight() * 0.5;
@@ -162,7 +168,7 @@ public class ShieldBarrierRenderer {
                 double rim = 1.0 - Math.max(0.0, facing);
                 double alpha = (CENTER_ALPHA + (RIM_ALPHA - CENTER_ALPHA) * rim * rim) * pulse;
                 int alphaInt = Mth.clamp((int) Math.round(alpha * 255.0), 0, 255);
-                int color = (alphaInt << 24) | 0xFFFFFF;
+                int color = (alphaInt << 24) | rgb;
 
                 vertex(builder, mat, x00 * radius, y00 * radius, z00 * radius, color);
                 vertex(builder, mat, x01 * radius, y01 * radius, z01 * radius, color);
