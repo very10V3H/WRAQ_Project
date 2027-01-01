@@ -37,7 +37,7 @@ public class TreeSpawnController extends MobSpawnController {
                     new Vec3(2362, 154, -1446),
                     new Vec3(2373, 154, -1453)
             );
-            instance = new TreeSpawnController(spawnPos, 2413, -1409, 2351, -1474, world, 180);
+            instance = new TreeSpawnController(spawnPos, 2413, -1409, 2351, -1474, world, 80);
         }
         return instance;
     }
@@ -50,7 +50,7 @@ public class TreeSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(2000, 130, 160, 0.4, 3, 0.25, 55, 20, 300 * Math.pow(10, 4), 0.35);
+        return new MobAttributes(800, 60, 120, 0.2, 1, 0, 20, 1, 6000, 0.35);
     }
 
     @Override
@@ -72,10 +72,10 @@ public class TreeSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.TREE_SOUL.get(), 0.8));
-            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.58));
-            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.06));
-            add(new ItemAndRate(ModItems.LIFE_ELEMENT_PIECE_0.get(), 0.4));
+            add(new ItemAndRate(ModItems.TREE_SOUL.get(), 0.1));
+            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.7));
+            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.03));
+            add(ItemAndRate.ofExp(9, averageLevel));
         }};
     }
 

@@ -37,7 +37,7 @@ public class BlazeSpawnController extends MobSpawnController {
                     new Vec3(2461, 152, -1409),
                     new Vec3(2447, 152, -1402)
             );
-            instance = new BlazeSpawnController(spawnPos, 2476, -1395, 2420, -1448, world, 180);
+            instance = new BlazeSpawnController(spawnPos, 2476, -1395, 2420, -1448, world, 80);
         }
         return instance;
     }
@@ -50,7 +50,7 @@ public class BlazeSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(2000, 160, 130, 0.4, 3, 0.25, 55, 20, 300 * Math.pow(10, 4), 0.35);
+        return new MobAttributes(1000, 60, 60, 0.2, 1, 0, 20, 1, 4500, 0.35);
     }
 
     @Override
@@ -72,10 +72,10 @@ public class BlazeSpawnController extends MobSpawnController {
     @Override
     public List<ItemAndRate> getDropList() {
         return new ArrayList<>() {{
-            add(new ItemAndRate(ModItems.BLAZE_SOUL.get(), 0.8));
-            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.58));
-            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.06));
-            add(new ItemAndRate(ModItems.FIRE_ELEMENT_PIECE_0.get(), 0.4));
+            add(new ItemAndRate(ModItems.BLAZE_SOUL.get(), 0.1));
+            add(new ItemAndRate(ModItems.SILVER_COIN.get(), 0.7));
+            add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.03));
+            add(ItemAndRate.ofExp(9, averageLevel));
         }};
     }
 

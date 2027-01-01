@@ -7,6 +7,8 @@ import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.func.plan.DailySupply;
+import fun.wraq.process.func.rank.RankData;
+import fun.wraq.process.system.reason.Reason;
 import fun.wraq.process.system.mastery.MasteryAllocation;
 import fun.wraq.process.system.mastery.MasteryClientData;
 import fun.wraq.process.system.mastery.MasteryTree;
@@ -155,7 +157,8 @@ public final class InventoryUiTweaks {
             return;
         }
 
-        event.addListener(new IdCardPanelWidget(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT));
+        IdCardPanelWidget panel = new IdCardPanelWidget(panelX, panelY, PANEL_WIDTH, PANEL_HEIGHT);
+        event.addListener(panel);
         event.addListener(new IdCardBarWidget(barX, barTopY, BAR_WIDTH, BAR_HEIGHT));
         event.addListener(new IdCardBarWidget(barX, barBottomY, BAR_WIDTH, BAR_HEIGHT));
 
@@ -174,8 +177,7 @@ public final class InventoryUiTweaks {
         // 右侧：精通 + 每日补给
         addButton(event, panelX + 4, panelY + 102, 92, "精通",
                 CustomStyle.styleOfWorld, b -> IdCardActions.openMastery(screen));
-        addButton(event, panelX + 24, panelY + 132, 72, "领取补给",
-                ChatFormatting.GOLD, b -> IdCardActions.claimSupply());
+        event.addListener(panel.claimButton);
 
         // 下方横排
         addButton(event, barX + 4, barBottomY + 2, BUTTON_WIDTH, "图鉴",
@@ -190,7 +192,7 @@ public final class InventoryUiTweaks {
                 CustomStyle.styleOfGold, b -> IdCardActions.openAchievements());
 
         // tooltip 最后加入，保证鼠标停在补给物品上时不会被按钮覆盖。
-        event.addListener(new DailySupplyTooltipWidget(panelX + 4, panelY + 132));
+        event.addListener(new SupplyOrReasonTooltip(panelX, panelY + 119));
     }
 
     private static int findPanelX(AbstractContainerScreen<?> screen) {
@@ -227,14 +229,19 @@ public final class InventoryUiTweaks {
                 .getOrDefault(DailySupply.clientSupplyStatus, ItemStack.EMPTY);
     }
 
-    /** 右侧身份卡面板：精通五路径概览 + 每日补给物品。 */
+    /** 右侧身份卡面板，领取每日补给后原位展示理智。 */
     private static final class IdCardPanelWidget extends AbstractWidget {
         private static final int ROW_START = 18;
         private static final int ROW_STEP = 16;
+        private final Button claimButton;
 
         private IdCardPanelWidget(int x, int y, int width, int height) {
             super(x, y, width, height, Component.empty());
             this.active = false;
+            claimButton = Button.builder(Te.s("领取补给", ChatFormatting.GOLD), b -> {
+                if (DailySupply.clientSupplyStatus >= 0) IdCardActions.claimSupply();
+            }).pos(x + 24, y + 132).size(72, BUTTON_HEIGHT).build();
+            claimButton.visible = DailySupply.clientSupplyStatus >= 0;
         }
 
         @Override
@@ -269,12 +276,17 @@ public final class InventoryUiTweaks {
                         x + 82, rowY + 4, 0xFF2F2F4F);
             }
 
-            graphics.drawString(font, Component.literal("每日补给"),
-                    x + 4, y + 120, CARD_TEXT, false);
-            ItemStack supply = dailySupplyItem();
-            if (!supply.isEmpty()) {
-                graphics.renderItem(supply, x + 4, y + 132);
-                graphics.renderItemDecorations(font, supply, x + 4, y + 132);
+            claimButton.visible = DailySupply.clientSupplyStatus >= 0;
+            if (claimButton.visible) {
+                graphics.drawString(font, Component.literal("每日补给"),
+                        x + 4, y + 120, CARD_TEXT, false);
+                ItemStack supply = dailySupplyItem();
+                if (!supply.isEmpty()) {
+                    graphics.renderItem(supply, x + 4, y + 132);
+                    graphics.renderItemDecorations(font, supply, x + 4, y + 132);
+                }
+            } else {
+                drawReason(graphics, x + 4, y + 122, getWidth() - 8);
             }
 
             int middle = x + getWidth() / 2;
@@ -282,6 +294,27 @@ public final class InventoryUiTweaks {
             graphics.fill(middle, y + 152, middle + 1, bottom - 4, CARD_LINE);
             drawBalance(graphics, x + 4, y + 157, middle - x - 6, "VB", ClientUtils.VBNUM, 0xFF894500);
             drawBalance(graphics, middle + 2, y + 157, right - middle - 6, "VP", VpDataHandler.clientVpValue, 0xFF006078);
+        }
+
+        private static void drawReason(GuiGraphics graphics, int x, int y, int width) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.player == null) return;
+            String rank = RankData.clientPlayerCurrentRankMap.getOrDefault(mc.player.getUUID(), "null");
+            int limit = Reason.getReasonUpperLimitByRank(RankData.getRankSerial(rank));
+            int current = Reason.clientReasonValue;
+            String value = current + " / " + limit;
+            graphics.drawString(mc.font, "理智", x, y, CARD_TEXT, false);
+            graphics.drawString(mc.font, value, x + width - mc.font.width(value), y,
+                    current > limit ? 0xFF6240A0 : CARD_TEXT, false);
+
+            int filled = Math.round((width - 2) * Math.min(1F, Math.max(0, current) / (float) limit));
+            graphics.fill(x, y + 13, x + width, y + 21, CARD_TEXT);
+            graphics.fill(x + 1, y + 14, x + width - 1, y + 20, CARD_HEADER);
+            if (filled > 0) {
+                int end = x + 1 + filled;
+                graphics.fill(x + 1, y + 14, end, y + 20, 0xFF098596);
+                graphics.fill(x + 1, y + 14, end, y + 16, 0xFF4DE5DD);
+            }
         }
 
         private static void drawBalance(GuiGraphics graphics, int x, int centerY, int width,
@@ -335,10 +368,10 @@ public final class InventoryUiTweaks {
         }
     }
 
-    /** 最后渲染的每日补给 tooltip，避免被领取按钮覆盖。 */
-    private static final class DailySupplyTooltipWidget extends AbstractWidget {
-        private DailySupplyTooltipWidget(int x, int y) {
-            super(x, y, 16, 16, Component.empty());
+    /** 补给物品与领取后的理智区域共用最后一层提示。 */
+    private static final class SupplyOrReasonTooltip extends AbstractWidget {
+        private SupplyOrReasonTooltip(int x, int y) {
+            super(x, y, PANEL_WIDTH, 31, Component.empty());
             this.active = false;
         }
 
@@ -348,6 +381,16 @@ public final class InventoryUiTweaks {
                     || mouseY < getY() || mouseY >= getY() + getHeight()) {
                 return;
             }
+            if (DailySupply.clientSupplyStatus < 0) {
+                graphics.renderComponentTooltip(Minecraft.getInstance().font, java.util.List.of(
+                        Te.s("理智", CustomStyle.styleOfFlexible, "（服务器时间）", ChatFormatting.GRAY),
+                        Te.s("下次补充  ", Reason.clientNextRecovery, ChatFormatting.AQUA),
+                        Te.s("下次重置  ", Reason.clientNextReset, ChatFormatting.GOLD)
+                ), mouseX, mouseY);
+                return;
+            }
+            int itemX = getX() + 4, itemY = getY() + 13;
+            if (mouseX < itemX || mouseX >= itemX + 16 || mouseY < itemY || mouseY >= itemY + 16) return;
             ItemStack supply = dailySupplyItem();
             if (!supply.isEmpty()) {
                 graphics.renderTooltip(Minecraft.getInstance().font, supply, mouseX, mouseY);

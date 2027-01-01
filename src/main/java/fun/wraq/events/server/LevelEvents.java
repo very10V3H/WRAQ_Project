@@ -2,6 +2,7 @@ package fun.wraq.events.server;
 
 import fun.wraq.commands.changeable.PrefixCommand;
 import fun.wraq.common.Compute;
+import fun.wraq.process.func.plan.DailySupply;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.MySound;
@@ -270,6 +271,13 @@ public class LevelEvents {
                     Compute.formatBroad(level, Component.literal("时间").withStyle(ChatFormatting.AQUA),
                             Component.literal("夜深了，似乎该洗澡休息了呢。").withStyle(ChatFormatting.WHITE));
                     Utils.TimeEventFlag = 0;
+                    for (ServerPlayer player : playerList) {
+                        try {
+                            DailySupply.sendStatusToClient(player);
+                        } catch (ParseException e) {
+                            com.mojang.logging.LogUtils.getLogger().warn("无法刷新玩家 {} 的每日补给", player.getUUID(), e);
+                        }
+                    }
                     playerList.forEach(serverPlayer -> {
                         Compute.VBIncomeAndMSGSend(serverPlayer, serverPlayer.experienceLevel * 5);
                     });

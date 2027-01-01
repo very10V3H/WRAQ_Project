@@ -55,7 +55,7 @@ public class SkySkeletonSpawnController extends MobSpawnController {
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(450, 50, 50, 0.2, 1, 0, 20, 1, 1500, 0.3);
+        return new MobAttributes(450, 100, 100, 0.2, 1, 0, 20, 1, 3000, 0.3);
     }
 
     @Override

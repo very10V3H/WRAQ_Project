@@ -227,10 +227,10 @@ public abstract class NoTeamInstance {
     }
 
     public Item getRewardNeedItem() {
-        return ModItems.NOTE_PAPER.get();
+        return ModItems.REASON.get();
     }
 
-    public int getRewardNeedItemCount() {
+    public int getRewardNeedCount() {
         return 1;
     }
 
@@ -240,7 +240,7 @@ public abstract class NoTeamInstance {
 
     private boolean checkReason(Player player) {
         if (getRewardNeedItem().equals(ModItems.REASON.get())) {
-            return Reason.getPlayerReasonValue(player) >= getRewardNeedItemCount();
+            return Reason.getPlayerReasonValue(player) >= getRewardNeedCount();
         }
         return false;
     }
@@ -257,10 +257,10 @@ public abstract class NoTeamInstance {
                     return;
                 }
                 if (InventoryOperation.checkItemRemoveIfHas(player,
-                        List.of(new ItemStack(getRewardNeedItem(), getRewardNeedItemCount())))
+                        List.of(new ItemStack(getRewardNeedItem(), getRewardNeedCount())))
                         || checkReason(player)) {
                     if (checkReason(player)) {
-                        Reason.addOrCostPlayerReasonValue(player, -getRewardNeedItemCount());
+                        Reason.addOrCostPlayerReasonValue(player, -getRewardNeedCount());
                     }
                     List<ItemAndRate> rewardList = getRewardList();
                     rewardList.forEach(itemAndRate -> {
@@ -271,7 +271,7 @@ public abstract class NoTeamInstance {
                         };
                         boolean isEquip
                                 = Utils.mainHandTag.containsKey(copyItem) || Utils.armorTag.containsKey(copyItem);
-                        ItemStack rewardStack = itemAndRate.sendWithMSG(player, getRewardNum(),
+                        ItemStack rewardStack = itemAndRate.sendBossReward(player, getKillCountDataKey(), getRewardNum(),
                                 isEquip ? adjustStackBeforeGive : null);
                         boolean reward = !rewardStack.is(Items.AIR);
                         if (itemAndRate.getRate() <= 0.01 && reward) {
@@ -293,13 +293,13 @@ public abstract class NoTeamInstance {
                 } else {
                     if (getRewardNeedItem().equals(ModItems.REASON.get()) && !checkReason(player)) {
                         Compute.sendFormatMSG(player, Te.s("副本", CustomStyle.styleOfRed),
-                                Te.s("需要至少", getRewardNeedItemCount() + "理智",
+                                Te.s("需要至少", getRewardNeedCount() + "理智",
                                         CustomStyle.styleOfFlexible, "才能获取奖励."));
                     } else {
                         Compute.sendFormatMSG(player, Component.literal("副本").withStyle(ChatFormatting.RED),
                                 Component.literal("你的背包中没有 ").withStyle(ChatFormatting.WHITE).
                                         append(getRewardNeedItem().getDefaultInstance().getDisplayName()).
-                                        append(Te.s(" * " + getRewardNeedItemCount(), ChatFormatting.AQUA)).
+                                        append(Te.s(" * " + getRewardNeedCount(), ChatFormatting.AQUA)).
                                         append(Component.literal(" 因此你无法获得奖励").withStyle(ChatFormatting.WHITE)));
                     }
                 }
@@ -353,10 +353,10 @@ public abstract class NoTeamInstance {
                             getSummonNeedItem().getDefaultInstance().getDisplayName(),
                             "右键以召唤", ChatFormatting.AQUA));
                 }
-                if (getRewardNeedItem().equals(ModItems.REASON.get()) && getRewardNeedItemCount() > 0) {
+                if (getRewardNeedItem().equals(ModItems.REASON.get()) && getRewardNeedCount() > 0) {
                     summonArmorStand(level, new Vec3(0, -0.25 * count, 0),
                             Te.s("获取奖励需要消耗",
-                                    getRewardNeedItemCount() + "理智", CustomStyle.styleOfFlexible));
+                                    getRewardNeedCount() + "理智", CustomStyle.styleOfFlexible));
                     count ++;
                 }
                 if (getExtraInfo() != null) {
@@ -474,7 +474,12 @@ public abstract class NoTeamInstance {
         if (player.getPersistentData().getBoolean(key)) {
             return;
         }
-        rewards.forEach(reward -> reward.sendWithMSG(player, 1));
+        rewards.forEach(reward -> {
+            ItemStack given = reward.sendWithMSG(player, 1);
+            if (given.getItem() instanceof fun.wraq.common.equip.impl.RandomCurios) {
+                ItemAndRate.claimDailyCurio(player, getKillCountDataKey());
+            }
+        });
         player.getPersistentData().putBoolean(key, true);
         Compute.sendFormatMSG(player, prefix(), Te.s("首次通关额外奖励已发放。"));
     }
