@@ -1,6 +1,6 @@
 package fun.wraq.common.registry;
 
-import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.annotation.ExcludeFromClientJar;
 import fun.wraq.common.util.Utils;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -12,6 +12,7 @@ import net.minecraftforge.common.data.ExistingFileHelper;
 import javax.annotation.Nullable;
 import java.util.concurrent.CompletableFuture;
 
+@ExcludeFromClientJar
 public class ModItemTagGenerator extends ItemTagsProvider {
 
     public ModItemTagGenerator(PackOutput p_275343_, CompletableFuture<HolderLookup.Provider> p_275729_,

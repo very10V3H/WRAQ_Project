@@ -328,6 +328,29 @@ reobf {
 
 tasks.jarJar.finalizedBy('reobfJarJar')
 
+// gradlew.bat jar -PclientJar=true 或 gradlew.bat jarJar -PclientJar=true
+if (providers.gradleProperty('clientJar').map { it.toBoolean() }.getOrElse(false)) {
+    def classFiles = sourceSets.main.output.classesDirs.asFileTree.matching {
+        include '**/*.class'
+    }
+    def marker = 'Lfun/wraq/common/annotation/ExcludeFromClientJar;'
+    tasks.withType(Jar).matching { it.name in ['jar', 'jarJar'] }.configureEach { archive ->
+        archive.archiveClassifier.set(archive.name == 'jar' ? 'client' : 'client-all')
+        archive.doFirst {
+            classFiles.each { file ->
+                def reader = new org.objectweb.asm.ClassReader(file.bytes)
+                def node = new org.objectweb.asm.tree.ClassNode()
+                reader.accept(node, org.objectweb.asm.ClassReader.SKIP_CODE |
+                        org.objectweb.asm.ClassReader.SKIP_DEBUG | org.objectweb.asm.ClassReader.SKIP_FRAMES)
+                if (node.invisibleAnnotations?.any { it.desc == marker }) {
+                    archive.exclude(node.name + '.class', node.name + '$*.class')
+                    logger.lifecycle("客户端 JAR 排除 ${node.name}")
+                }
+            }
+        }
+    }
+}
+
 // 将依赖路径写入参数文件，避免 Windows 的进程命令行长度限制。
 tasks.withType(net.minecraftforge.gradle.userdev.tasks.RenameJarInPlace).configureEach {
     useArgsFile()
