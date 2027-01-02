@@ -5,6 +5,7 @@ import com.github.L_Ender.cataclysm.entity.AnimationMonster.BossMonsters.Ignited
 import com.github.L_Ender.cataclysm.entity.projectile.Amethyst_Cluster_Projectile_Entity;
 import com.github.L_Ender.cataclysm.entity.projectile.Blazing_Bone_Entity;
 import fun.wraq.events.fight.MonsterAttackEvent;
+import fun.wraq.process.system.teamInstance.instances.blackCastle.NewCastleInstance.CastleArrow;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Blaze;
@@ -32,7 +33,8 @@ public final class BossProjectiles {
     private static final Map<Blazing_Bone_Entity, Long> BONES = new HashMap<>();
 
     static boolean handles(Projectile projectile) {
-        return projectile instanceof Amethyst_Cluster_Projectile_Entity
+        return projectile instanceof CastleArrow
+                || projectile instanceof Amethyst_Cluster_Projectile_Entity
                 || projectile instanceof Blazing_Bone_Entity
                 || (projectile instanceof SmallFireball && projectile.getOwner() instanceof Blaze);
     }
@@ -50,8 +52,8 @@ public final class BossProjectiles {
                 || !player.isAlive() || player.isSpectator() || player.isCreative()
                 || !(owner instanceof Mob boss) || !boss.isAlive()) return true;
 
-        // Each Blaze fireball is a separate shot, not a multi-projectile boss burst.
-        if (shot instanceof SmallFireball) {
+        // 单次射击独立结算，不受多弹幕命中间隔限制。
+        if (shot instanceof SmallFireball || shot instanceof CastleArrow) {
             MonsterAttackEvent.causeRangedAttackToPlayer(boss, player, 1);
             return true;
         }

@@ -109,6 +109,7 @@ import fun.wraq.process.system.teamInstance.networking.NewTeamInstanceClearS2CPa
 import fun.wraq.process.system.teamInstance.networking.NewTeamInstanceJoinedPlayerInfoS2CPacket;
 import fun.wraq.process.system.teamInstance.networking.NewTeamInstancePrepareInfoS2CPacket;
 import fun.wraq.process.system.tower.TowerChallengeC2SPacket;
+import fun.wraq.process.system.teamInstance.instances.blackCastle.CastleLordStatus;
 import fun.wraq.process.system.tower.TowerBoard;
 import fun.wraq.process.system.tower.TowerStatusS2CPacket;
 import fun.wraq.process.system.tp.networking.WaypointTeleportS2CPacket;
@@ -1723,6 +1724,10 @@ public class ModNetworking {
                 .decoder(TowerBoard::new).encoder(TowerBoard::write)
                 .consumerMainThread(TowerBoard::handle).add();
         V2_PACKAGE_CLASS.add(TowerBoard.class);
+        netV2.messageBuilder(CastleLordStatus.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(CastleLordStatus::new).encoder(CastleLordStatus::write)
+                .consumerMainThread(CastleLordStatus::handle).add();
+        V2_PACKAGE_CLASS.add(CastleLordStatus.class);
     }
 
     @SuppressWarnings("unchecked")

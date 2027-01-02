@@ -3,6 +3,7 @@ package fun.wraq.common.util;
 
 import fun.wraq.common.fast.PlayerHashMap;
 import fun.wraq.common.fast.Tick;
+import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import net.mcreator.borninchaosv.init.BornInChaosV1ModEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,6 +32,10 @@ public class EntityQueryUtil {
 
     private static final Set<EntityType<?>> bornInChaosMobTypeSet = new HashSet<>();
     private static final PlayerHashMap<Mob> playerMainAttackTarget = new PlayerHashMap<>();
+
+    private static boolean untargetable(Entity entity) {
+        return entity instanceof VmdSkinMonster monster && monster.isCastleLordDancing();
+    }
 
     // ---- Basic entity queries ----
 
@@ -117,7 +122,8 @@ public class EntityQueryUtil {
             Vec3 checkPos = eyePos.add(lookVec.scale(i));
             List<Mob> mobList = level.getEntitiesOfClass(Mob.class,
                     AABB.ofSize(checkPos, detectRange, detectRange, detectRange))
-                    .stream().filter(EntityQueryUtil::isWraqMob).toList();
+                    .stream().filter(mob -> mob.isAlive() && !mob.isDeadOrDying())
+                    .filter(EntityQueryUtil::isWraqMob).toList();
             mobs.addAll(mobList);
         }
         return new MobRay(eyePos, lookVec, effectiveDistance, mobs);
@@ -132,7 +138,7 @@ public class EntityQueryUtil {
         for (double i = 0; i < Distance; i += 0.5) {
             List<Mob> mobList1 = level.getEntitiesOfClass(Mob.class, AABB.ofSize(StartPos.add(PosVec.scale(i)), 0.5, 0.5, 0.5));
             for (Mob mob : mobList1) {
-                return mob;
+                if (!untargetable(mob)) return mob;
             }
         }
         return null;
@@ -148,7 +154,7 @@ public class EntityQueryUtil {
             List<? extends Entity> entities = level.getEntitiesOfClass(clazz, AABB.ofSize(StartPos.add(PosVec.scale(i)),
                     i > range ? range : 0.5, i > range ? range : 0.5, i > range ? range : 0.5));
             for (Entity entity : entities) {
-                if (!entity.equals(player)) return entity;
+                if (!entity.equals(player) && !untargetable(entity)) return entity;
             }
         }
         return null;
@@ -163,7 +169,7 @@ public class EntityQueryUtil {
             int finalI = i;
             player.level().getEntitiesOfClass(Mob.class,
                             AABB.ofSize(pickPos, i * 2, i * 2, i * 2))
-                    .stream().filter(mob -> mob.position().distanceTo(pickPos) < finalI)
+                    .stream().filter(mob -> !untargetable(mob) && mob.position().distanceTo(pickPos) < finalI)
                     .forEach(mobSet::add);
         }
         return mobSet;
@@ -207,7 +213,7 @@ public class EntityQueryUtil {
         if (mob == null) {
             return false;
         }
-        if (mob instanceof Allay) {
+        if (mob instanceof Allay || untargetable(mob)) {
             return false;
         }
         boolean isBornInChaosMob = getBornInChaosMobType().contains(mob.getType());
@@ -237,7 +243,7 @@ public class EntityQueryUtil {
     @Nullable
     public static Mob getPlayerMainAttackTarget(Player player) {
         Mob mob = playerMainAttackTarget.getOrDefault(player, null);
-        if (mob == null || !mob.isAlive()) {
+        if (mob == null || !mob.isAlive() || untargetable(mob)) {
             return null;
         }
         return mob;

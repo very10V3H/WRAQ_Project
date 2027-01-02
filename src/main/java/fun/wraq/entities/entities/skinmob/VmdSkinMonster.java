@@ -366,6 +366,20 @@ public class VmdSkinMonster extends Monster implements SkinSource, ActionSource 
     // 动作：服务端写、客户端读；seq 递增即「重播」
     // ------------------------------------------------------------------
 
+    public boolean isCastleLordDancing() {
+        return "blade_dance".equals(getActionId()) && "castle_lord".equals(getSkinFile());
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !isCastleLordDancing() && super.isPickable();
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return !isCastleLordDancing() && super.isAttackable();
+    }
+
     @Override
     public String getActionId() {
         return this.entityData.get(DATA_ACTION);
@@ -376,7 +390,7 @@ public class VmdSkinMonster extends Monster implements SkinSource, ActionSource 
         return this.entityData.get(DATA_ACTION_SEQ);
     }
 
-    /** 服务端调用：切换动作。同 id 重复调用也会重播（靠 seq 变化）。 */
+    /** 服务端切换动作，同一动作通过序号变化重播。 */
     public void playAction(String id) {
         if (this.level().isClientSide) {
             return;

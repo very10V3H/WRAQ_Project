@@ -1,12 +1,13 @@
 package fun.wraq.process.system.teamInstance.instances.blackCastle;
 
-import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.MobAttributes;
-import fun.wraq.common.attribute.PlayerAttributes;
+import fun.wraq.common.equip.WraqSceptre;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.registry.ModEntityType;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.util.TitleUtil;
 import fun.wraq.common.util.items.ItemAndRate;
+import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.chapter6_castle.BeaconSpawnController;
 import fun.wraq.events.mob.instance.NoTeamInstanceModule;
@@ -22,11 +23,11 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.protocol.game.ClientboundSetSubtitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.level.TicketType;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
@@ -34,10 +35,13 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.animal.horse.SkeletonHorse;
-import net.minecraft.world.entity.monster.WitherSkeleton;
+import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.Arrow;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
@@ -46,13 +50,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class NewCastleInstance extends NewTeamInstance {
 
@@ -70,21 +68,23 @@ public class NewCastleInstance extends NewTeamInstance {
                              MutableComponent mutableComponent, MutableComponent regionDescription,
                              double detectRange, int levelRequire) {
         super(inChallenging, prepareCenterPos, mutableComponent, regionDescription, detectRange, levelRequire,
-                1, 8, 300, Level.OVERWORLD, new Vec2(90, -10));
+                1, 8, 300, Level.OVERWORLD, new Vec2(90, -10), 5);
     }
 
     public static final String mobNameOf1StageMana = "暗黑城堡遗魂 - 术士";
-    public static final String mobNameOf1StageAttack = "暗黑城堡遗魂 - 骑士";
+    public static final String mobNameOf1StageAttack = "暗黑城堡遗魂 - 近卫";
 
     private enum Stage { GATE_GUARDS, LORD, ESCAPE, REINFORCEMENTS }
     private enum Role {
         // 以骑兵为烽火台哨卫基准，其余兵种沿用相对骑兵的攻防与生命倍率。
         RIDER("暗黑城堡禁军 - 骑兵", 1, 1, 1, 1, 0.42),
+        MOUNTED_ARCHER("暗黑城堡禁军 - 弓骑兵", 1, 1, 1, 1, 0.42),
+        ARCHER("暗黑城堡禁军 - 弓手", 1, 1, 1, 1, 0.3),
         GUARD("暗黑城堡禁军 - 重甲兵", 1, 17d / 15, 17d / 15, 1.6, 0.28),
-        MAGE(mobNameOf1StageMana, 1, 16d / 15, 8d / 15, 0.6, 0.3),
+        MAGE(mobNameOf1StageMana, 0.6, 16d / 15, 8d / 15, 0.6, 0.3),
         KNIGHT(mobNameOf1StageAttack, 1, 8d / 15, 16d / 15, 1, 0.3),
-        LORD("暗黑城堡城主", 4d / 3, 1.2, 1.2, 4, 0.35),
-        ESCORT("暗黑城堡禁军 - 护卫", 1, 17d / 15, 17d / 15, 1.6, 0.35),
+        LORD("暗黑城堡城主", 4d / 3, 1.2, 1.2, 4, 0.18),
+        ESCORT("暗黑城堡禁军 - 护卫", 1, 17d / 15, 17d / 15, 1, 0.35),
         COMMANDER("暗黑城堡禁军 - 统领", 7d / 6, 17d / 15, 17d / 15, 2, 0.35);
 
         final String name;
@@ -100,12 +100,17 @@ public class NewCastleInstance extends NewTeamInstance {
             this.speed = speed;
         }
 
+        boolean isArcher() {
+            return this == MOUNTED_ARCHER || this == ARCHER;
+        }
+
         MobAttributes attributes(MobAttributes base, int playerCount) {
             double groupRate = 1 + 0.75 * Math.max(0, playerCount - 1);
             return new MobAttributes(base.attackDamage * attackRate, base.defence * defenceRate,
                     base.manaDefence * manaDefenceRate, base.critRate, base.critDamage,
-                    base.defencePenetration, base.defencePenetration0, base.healthSteal,
-                    base.maxHealth * healthRate * groupRate, speed, base.healthRecover, base.percentHealthRecover);
+                    0.30, 50, base.healthSteal, // 与冰霜骑士、唤风者共用相同的双穿数值
+                    this == ESCORT ? 8000 : base.maxHealth * healthRate * groupRate,
+                    speed, base.healthRecover, base.percentHealthRecover);
         }
     }
 
@@ -122,11 +127,12 @@ public class NewCastleInstance extends NewTeamInstance {
     private static final TicketType<ChunkPos> CASTLE_TICKET =
             TicketType.create("vmd_castle", Comparator.comparingLong(ChunkPos::toLong));
 
+    private CastleLordFight lordFight;
     private Stage stage;
     private ServerLevel arena;
     private final Map<Mob, Role> roles = new LinkedHashMap<>();
     private final Map<Mob, SkeletonHorse> mounts = new HashMap<>();
-    private final Set<ManaArrow> projectiles = new HashSet<>();
+    private final Set<AbstractArrow> projectiles = new HashSet<>();
     private final Set<Mob> objectives = new HashSet<>();
     private final Set<Mob> outlined = new HashSet<>();
     private final Map<BlockPos, BlockState> replacedBlocks = new HashMap<>();
@@ -149,11 +155,12 @@ public class NewCastleInstance extends NewTeamInstance {
         keepArenaActive(true);
         stage = Stage.GATE_GUARDS;
         spawn(Role.RIDER, new Vec3(2382, 160, -1374));
-        spawn(Role.RIDER, new Vec3(2382, 160, -1370));
+        spawn(Role.MOUNTED_ARCHER, new Vec3(2382, 160, -1370));
         spawn(Role.GUARD, new Vec3(2372, 160, -1384));
         spawn(Role.GUARD, new Vec3(2372, 160, -1363));
         for (Vec3 center : MAGE_CENTERS) {
-            for (Vec3 offset : OFFSETS) spawn(Role.MAGE, center.add(offset));
+            spawn(Role.MAGE, center.add(0, 0, 1));
+            spawn(Role.MAGE, center.add(0, 0, -1));
         }
         for (Vec3 center : KNIGHT_CENTERS) {
             spawn(Role.KNIGHT, center.add(OFFSETS.get(level.random.nextInt(OFFSETS.size()))));
@@ -163,8 +170,12 @@ public class NewCastleInstance extends NewTeamInstance {
     private void spawn(Role role, Vec3 pos) {
         if (spawnFailed) return;
         boolean mage = role == Role.MAGE;
-        PathfinderMob mob = mage || role == Role.KNIGHT || role == Role.LORD
-                ? new WitherSkeleton(EntityType.WITHER_SKELETON, arena) : new Zombie(EntityType.ZOMBIE, arena);
+        boolean mounted = role == Role.RIDER || role == Role.MOUNTED_ARCHER;
+        // 两侧房间有净高两格的门洞，凋零骷髅无法通过。
+        boolean support = mage || role == Role.KNIGHT;
+        PathfinderMob mob = role == Role.LORD ? new VmdSkinMonster(ModEntityType.SKIN_MONSTER.get(), arena)
+                : role.isArcher() || support ? new Skeleton(EntityType.SKELETON, arena)
+                : new Zombie(EntityType.ZOMBIE, arena);
         MobAttributes base = BeaconSpawnController.getInstance(arena).getMobAttributes();
         MobSpawn.MobBaseAttributes.setMobBaseAttributes(mob, Te.s(role.name, CustomStyle.styleOfCastle),
                 levelRequire, role.attributes(base, players.size()));
@@ -176,17 +187,27 @@ public class NewCastleInstance extends NewTeamInstance {
         mob.setItemSlot(EquipmentSlot.LEGS, ModItems.MOB_ARMOR_BLACK_CASTLE_ONE_FLOOR_LEGGINGS.get().getDefaultInstance());
         mob.setItemSlot(EquipmentSlot.FEET, ModItems.MOB_ARMOR_BLACK_CASTLE_ONE_FLOOR_BOOTS.get().getDefaultInstance());
         mob.setItemSlot(EquipmentSlot.MAINHAND, switch (role) {
-            case MAGE -> ModItems.CASTLE_SCEPTRE.get().getDefaultInstance();
-            case LORD -> ModItems.CASTLE_SOUL_SWORD.get().getDefaultInstance();
+            case ARCHER, MOUNTED_ARCHER -> Items.BOW.getDefaultInstance();
+            case MAGE, LORD -> ModItems.CASTLE_SCEPTRE.get().getDefaultInstance();
             default -> ModItems.CASTLE_SWORD.get().getDefaultInstance();
         });
-        mob.setItemSlot(EquipmentSlot.OFFHAND, mage ? ModItems.WITHER_BOOK.get().getDefaultInstance()
+        mob.setItemSlot(EquipmentSlot.OFFHAND, role == Role.LORD || role.isArcher() ? ItemStack.EMPTY : mage ? ModItems.WITHER_BOOK.get().getDefaultInstance()
                 : ModItems.MINE_SHIELD.get().getDefaultInstance());
         mob.setPersistenceRequired();
         mob.getAttribute(Attributes.FOLLOW_RANGE).setBaseValue(160);
         mob.targetSelector.removeAllGoals(goal -> true);
         mob.goalSelector.removeAllGoals(goal -> true);
-        mob.goalSelector.addGoal(1, new MeleeAttackGoal(mob, 1, true));
+        if (mob instanceof VmdSkinMonster lord) {
+            lord.setSkinFile("castle_lord");
+            lordFight = new CastleLordFight(lord, players);
+        } else if (!mage && !role.isArcher()) {
+            mob.goalSelector.addGoal(1, new MeleeAttackGoal(mob, 1, true));
+        }
+        if (support) {
+            // 出生点取方块中心，避免与旁边的祭坛相交。给长距离绕墙寻路留出节点预算。
+            pos = pos.add(.5, 0, .5);
+            mob.getNavigation().setMaxVisitedNodesMultiplier(3.0F);
+        }
         mob.moveTo(pos);
         if (!arena.addFreshEntity(mob)) {
             spawnFailed = true;
@@ -196,7 +217,7 @@ public class NewCastleInstance extends NewTeamInstance {
         mobList.add(new ConditionSummonMob(0, mob, pos, 0));
         hasSummonedMobs.add(mob);
         if (role != Role.MAGE && role != Role.KNIGHT) objectives.add(mob);
-        if (role == Role.RIDER) {
+        if (mounted) {
             SkeletonHorse horse = new SkeletonHorse(EntityType.SKELETON_HORSE, arena);
             horse.setPersistenceRequired();
             horse.setInvulnerable(true);
@@ -212,7 +233,7 @@ public class NewCastleInstance extends NewTeamInstance {
             mounts.put(mob, horse);
         }
         updateMobTarget(mob);
-        if (role == Role.RIDER && mob.getTarget() != null) mob.getNavigation().moveTo(mob.getTarget(), 1);
+        if (mounted && mob.getTarget() != null) mob.getNavigation().moveTo(mob.getTarget(), 1);
         outline(mob, 60);
         outlined.add(mob);
     }
@@ -251,13 +272,17 @@ public class NewCastleInstance extends NewTeamInstance {
             return true;
         });
         objectives.removeIf(Mob::isDeadOrDying);
-        projectiles.removeIf(ManaArrow::isRemoved);
+        projectiles.removeIf(AbstractArrow::isRemoved);
         if (lastTick % 20 == 19) outlined.forEach(mob -> outline(mob, 60));
+        int mages = 0, guards = 0;
         for (Mob mob : outlined) {
-            if (roles.get(mob) == Role.MAGE && mob.tickCount % 30 == 0
-                    && mob.getTarget() instanceof Player player && activePlayer(player)
-                    && mob.distanceToSqr(player) <= 32 * 32 && mob.hasLineOfSight(player)) {
-                shootManaArrow(mob, player);
+            if (roles.get(mob) == Role.MAGE) {
+                mages++;
+                tickMage(mob);
+            } else if (roles.get(mob).isArcher()) {
+                tickArcher(mob);
+            } else if (roles.get(mob) == Role.KNIGHT) {
+                guards++;
             }
         }
         switch (stage) {
@@ -265,13 +290,22 @@ public class NewCastleInstance extends NewTeamInstance {
                 if (objectives.isEmpty()) {
                     stage = Stage.LORD;
                     spawn(Role.LORD, new Vec3(2350, 160, -1368));
-                    if (!spawnFailed) announce("城主现身", "前往城内，击杀城主！");
+                    if (!spawnFailed) {
+                        lordFight.support(mages, guards);
+                        lordFight.syncBar();
+                        announce("城主现身", "前往城内，击杀城主！");
+                    }
                 }
             }
             case LORD -> {
                 if (objectives.isEmpty()) {
+                    lordFight.clear();
+                    lordFight = null;
                     stage = Stage.ESCAPE;
-                    announce("城主已倒下", "返回正门撤离！ 2382, 160, -1372");
+                    announce("城主已倒下", "返回正门撤离！");
+                } else {
+                    lordFight.tick(mages, guards);
+                    lordFight.syncBar();
                 }
             }
             case ESCAPE -> {
@@ -283,7 +317,9 @@ public class NewCastleInstance extends NewTeamInstance {
                     }
                     spawn(Role.COMMANDER, new Vec3(2370, 160, -1374));
                     spawn(Role.COMMANDER, new Vec3(2370, 160, -1370));
-                    if (!spawnFailed) announce("正门已封锁", "清理六名援军，突破封锁！");
+                    spawn(Role.ARCHER, new Vec3(2367, 160, -1376));
+                    spawn(Role.ARCHER, new Vec3(2367, 160, -1368));
+                    if (!spawnFailed) announce("正门已封锁", "清理八名援军，突破封锁！");
                 }
             }
             case REINFORCEMENTS -> { /* 由通关判定检查援军，不等待其他遗魂。 */ }
@@ -309,29 +345,32 @@ public class NewCastleInstance extends NewTeamInstance {
 
     @Override
     protected Component startObjective() {
-        return Component.literal("击败两名骑兵和两名重甲兵").withStyle(ChatFormatting.RED);
+        return Component.literal("击败骑兵、弓骑兵和两名重甲兵").withStyle(ChatFormatting.RED);
     }
 
     @Override
     protected Component progressMessage() {
         return Component.literal(switch (stage) {
-            case GATE_GUARDS -> "击败骑兵和重甲兵，剩余 " + objectives.size() + " 名";
+            case GATE_GUARDS -> "击败骑兵、弓骑兵和重甲兵，剩余 " + objectives.size() + " 名";
             case LORD -> "击杀暗黑城堡城主";
-            case ESCAPE -> "返回正门撤离（2382, 160, -1372）";
+            case ESCAPE -> "返回正门撤离";
             case REINFORCEMENTS -> "清理正门援军，剩余 " + objectives.size() + " 名";
         }).withStyle(ChatFormatting.AQUA);
     }
 
+    @Override
+    protected void showTitle(ServerPlayer player, Component title, Component subtitle) {
+        TitleUtil.setPlayerShortTitleAndSubTitle(player, title, subtitle);
+    }
+
     private void announce(String title, String hint) {
         for (Player player : players) {
-            ServerPlayer serverPlayer = (ServerPlayer) player;
-            serverPlayer.connection.send(new ClientboundSetSubtitleTextPacket(Te.s(hint, ChatFormatting.AQUA)));
-            serverPlayer.connection.send(new ClientboundSetTitleTextPacket(Te.s(title, CustomStyle.styleOfCastle)));
+            showTitle((ServerPlayer) player, Te.s(title, CustomStyle.styleOfCastle), Te.s(hint, ChatFormatting.AQUA));
         }
     }
 
     private void outline(Mob mob, int ticks) {
-        int color = CustomStyle.styleOfCastle.getColor().getValue();
+        int color = (roles.get(mob) == Role.LORD ? CustomStyle.styleOfPower : CustomStyle.styleOfCastle).getColor().getValue();
         for (Player player : players) {
             ModNetworking.sendToClient(new ColoredGlowS2CPacket(mob.getId(), color, ticks, true), (ServerPlayer) player);
         }
@@ -359,17 +398,18 @@ public class NewCastleInstance extends NewTeamInstance {
 
     @Override
     protected List<Component> guideSteps() {
-        return List.of(Te.s("1. 击败两名骑兵和两名重甲兵，引出城主。"),
+        return List.of(Te.s("1. 击败骑兵、弓骑兵和两名重甲兵，引出城主。"),
                 Te.s("2. 击杀城主，任一队员返回正门触发封锁。"),
-                Te.s("3. 清除正门的六名援军，立即通关。"),
-                Te.s("开局的术士与骑士不影响通关。", ChatFormatting.GRAY));
+                Te.s("3. 清除正门的四名护卫、两名统领和两名弓手，立即通关。"),
+                Te.s("每名存活术士使城主每秒回复200生命。"),
+                Te.s("每名存活近卫为城主增加30护甲和魔抗。"),
+                Te.s("城主依次使用圣杖、烈弓、烬刃，每次转阶段获得50%最大生命值的护盾。"),
+                Te.s("生命降至10%时，城主会释放刀光剑影。"));
     }
 
     @Override
     protected List<Component> rewardNotes() {
-        return List.of(Te.s("达标后获得暗黑城堡遗魂 ×4，有效期14天。"),
-                Te.s("额外消耗地质学家的笔记书页 ×4，"),
-                Te.s("才能获得图鉴所列掉落和经验。"));
+        return List.of(Te.s("获得暗黑城堡遗魂 ×4（有效期14天）、图鉴掉落和经验。"));
     }
 
     @Override
@@ -377,40 +417,41 @@ public class NewCastleInstance extends NewTeamInstance {
         ItemStack soul = new ItemStack(ModItems.CASTLE_SOUL.get(), 4);
         ExpiredSystem.setStackExpiredDate(soul, 14, ExpiredSystem.ExpiredType.DISAPPEARED);
         InventoryOperation.giveItemStack(player, soul);
-        if (InventoryOperation.checkItemRemoveIfHas(player, List.of(new ItemStack(ModItems.NOTE_PAPER.get(), 4)))) {
-            getRewardList().forEach(itemAndRate -> {
-                itemAndRate.sendBossReward(player, "BlackCastle", 4, null);
-            });
-            MyExpSystem.givePercentExpToPlayer(player, 4, PlayerAttributes.expUp(player), 180);
-        } else {
-            Compute.sendFormatMSG(player, Component.literal("副本").withStyle(ChatFormatting.RED),
-                    Component.literal("你的背包中没有 ").withStyle(ChatFormatting.WHITE).
-                            append(ModItems.NOTE_PAPER.get().getDefaultInstance().getDisplayName()).
-                            append(Te.s(" * 4", ChatFormatting.AQUA)).
-                            append(Component.literal(" 因此你无法获得奖励").withStyle(ChatFormatting.WHITE)));
-        }
+        getRewardList().forEach(drop -> drop.sendBossReward(player, "BlackCastle", 1, null));
     }
 
     @Override
     public boolean allowReward(Player player) {
-        return NoTeamInstanceModule.getPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.moon);
+        // 旧版锻造冰霜武器时已保存樱岛前置，沿用这份历史记录。
+        return NoTeamInstanceModule.getPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.frostEquipment)
+                || NoTeamInstanceModule.getPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.sakuraBoss);
     }
 
     @Override
     public Component allowRewardCondition() {
-        return Component.literal("需要至少").withStyle(ChatFormatting.WHITE).
-                append(Component.literal("锻造").withStyle(ChatFormatting.GRAY)).
-                append(Component.literal("过").withStyle(ChatFormatting.WHITE)).
-                append(Component.literal("1件").withStyle(ChatFormatting.AQUA)).
-                append(Component.literal("魔王武器").withStyle(CustomStyle.styleOfDemon)).
-                append(Component.literal("，方能获取奖励。").withStyle(ChatFormatting.WHITE));
+        return Te.s("需锻造以下任意一件装备才能领奖：", ModItems.ICE_SWORD.get().getDefaultInstance(),
+                "、", ModItems.ICE_BOW.get().getDefaultInstance(), "、", ModItems.ICE_SCEPTRE.get().getDefaultInstance(),
+                "、", ModItems.ICE_CHEST.get().getDefaultInstance());
     }
 
     public List<ItemAndRate> getRewardList() {
-        return List.of(new ItemAndRate(ModItems.CASTLE_LOOT.get(), 1),
+        return List.of(new ItemAndRate(ModItems.CASTLE_LOOT.get(), 2),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
                 new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
-                new ItemAndRate(ModItems.CASTLE_NECKLACE.get(), 0.08));
+                new ItemAndRate(ModItems.CASTLE_NECKLACE.get(), 0.08),
+                ItemAndRate.ofExp(200));
+    }
+
+    public static void rewardKill(Mob mob, Player killer) {
+        if (instance instanceof NewCastleInstance castle && castle.roles.containsKey(mob)) {
+            MyExpSystem.giveFixedExpToPlayer(killer, 15);
+        }
+    }
+
+    public static double applyLordShields(Mob mob, double damage) {
+        if (instance instanceof NewCastleInstance castle && castle.lordFight != null
+                && castle.lordFight.controls(mob)) return castle.lordFight.phaseDamage(damage);
+        return damage;
     }
 
     @Override
@@ -420,10 +461,14 @@ public class NewCastleInstance extends NewTeamInstance {
 
     @Override
     public void clear() {
+        if (lordFight != null) {
+            lordFight.clear();
+            lordFight = null;
+        }
         if (arena != null) {
             restoreGate();
             outlined.forEach(mob -> outline(mob, 0));
-            projectiles.forEach(ManaArrow::discard);
+            projectiles.forEach(AbstractArrow::discard);
             mounts.values().forEach(SkeletonHorse::discard);
             // 未击杀的遗魂直接移除，避免清场触发死亡反击及额外掉落。
             roles.keySet().forEach(Mob::discard);
@@ -441,13 +486,78 @@ public class NewCastleInstance extends NewTeamInstance {
         super.clear();
     }
 
-    private void shootManaArrow(Mob mob, Player player) {
-        ManaArrow arrow = new ManaArrow(ModEntityType.NEW_ARROW.get(), mob, mob.level(), 1);
-        Vec3 direction = player.getBoundingBox().getCenter().subtract(arrow.position());
-        arrow.shoot(direction.x, direction.y, direction.z, 1.5f, 1);
-        arrow.setSilent(true);
-        arrow.setNoGravity(true);
-        if (mob.level().addFreshEntity(arrow)) projectiles.add(arrow);
+    public final class CastleArrow extends Arrow {
+        private CastleArrow(Mob shooter) {
+            super(arena, shooter);
+            pickup = Pickup.DISALLOWED;
+            setNoGravity(true);
+        }
+
+        @Override
+        protected boolean canHitEntity(Entity entity) {
+            return entity instanceof Player player && players.contains(player) && activePlayer(player)
+                    && !player.isCreative() && super.canHitEntity(entity);
+        }
+
+        @Override
+        public void tick() {
+            if (tickCount >= 60) discard();
+            else super.tick();
+        }
+    }
+
+    private void tickArcher(Mob archer) {
+        if (!(archer.getTarget() instanceof Player target) || !activePlayer(target)
+                || target.isCreative() || !players.contains(target)) {
+            archer.stopUsingItem();
+            archer.setAggressive(false);
+            archer.getNavigation().stop();
+            return;
+        }
+        archer.getLookControl().setLookAt(target, 45, 45);
+        if (archer.distanceToSqr(target) > 20 * 20 || !archer.hasLineOfSight(target)) {
+            archer.stopUsingItem();
+            archer.setAggressive(false);
+            if (archer.tickCount % 10 == 0) archer.getNavigation().moveTo(target, 1);
+            return;
+        }
+        archer.getNavigation().stop();
+        if (!archer.isUsingItem()) {
+            if (archer.tickCount % 40 == 10) {
+                archer.setAggressive(true);
+                archer.startUsingItem(InteractionHand.MAIN_HAND);
+            }
+            return;
+        }
+        if (archer.getTicksUsingItem() < 10) return;
+        archer.stopUsingItem();
+        archer.setAggressive(false);
+        CastleArrow arrow = new CastleArrow(archer);
+        Vec3 aim = target.getBoundingBox().getCenter().subtract(arrow.position());
+        arrow.shoot(aim.x, aim.y, aim.z, 1.6f, 0);
+        if (arena.addFreshEntity(arrow)) {
+            projectiles.add(arrow);
+            archer.playSound(net.minecraft.sounds.SoundEvents.SKELETON_SHOOT, 1, 1);
+        }
+    }
+
+    private void tickMage(Mob mage) {
+        if (!(mage.getTarget() instanceof Player target) || !activePlayer(target)
+                || target.isCreative() || !players.contains(target)) {
+            mage.getNavigation().stop();
+            return;
+        }
+        mage.getLookControl().setLookAt(target, 45, 45);
+        if (mage.distanceToSqr(target) > 32 * 32 || !mage.hasLineOfSight(target)) {
+            if (mage.tickCount % 10 == 0) mage.getNavigation().moveTo(target, 1);
+            return;
+        }
+        mage.getNavigation().stop();
+        if (mage.tickCount % 30 != 0 || !(mage.getMainHandItem().getItem() instanceof WraqSceptre staff)) return;
+        mage.swing(InteractionHand.MAIN_HAND);
+        ManaArrow arrow = staff.shootMobManaArrow(mage, target, 0.5F,
+                0xFF000000 | CustomStyle.styleOfCastle.getColor().getValue());
+        if (arrow != null) projectiles.add(arrow);
     }
 
     @Override

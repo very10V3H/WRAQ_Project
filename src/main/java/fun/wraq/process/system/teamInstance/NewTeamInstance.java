@@ -1,6 +1,7 @@
 package fun.wraq.process.system.teamInstance;
 
 import fun.wraq.common.Compute;
+import fun.wraq.process.func.damage.Damage;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
@@ -96,7 +97,7 @@ public abstract class NewTeamInstance {
             // 1.判断等级需求
             if (tickCount % 100 == 0) {
                 playerList.forEach(player -> {
-                    if (player.experienceLevel < levelRequire && player.isShiftKeyDown()) {
+                    if (player.experienceLevel < levelRequire && player.isShiftKeyDown() && !Damage.playerIsInBattle(player)) {
                         Compute.sendFormatMSG(player, Component.literal("组队副本").withStyle(ChatFormatting.RED),
                                 Component.literal("你似乎没有达到进入副本的等级需求: ").withStyle(ChatFormatting.WHITE).
                                         append(Component.literal("Lv." + levelRequire).withStyle(Utils.levelStyleList.get(levelRequire / 25))));
@@ -154,18 +155,11 @@ public abstract class NewTeamInstance {
                             initMobList(level);
                             inChallenging = true;
                             startCount = 0;
-                            players.forEach(player -> {
-                                ServerPlayer serverPlayer = (ServerPlayer) player;
-                                ClientboundSetTitleTextPacket clientboundSetTitleTextPacket =
-                                        new ClientboundSetTitleTextPacket(description);
-                                ClientboundSetSubtitleTextPacket clientboundSetSubtitleTextPacket =
-                                        new ClientboundSetSubtitleTextPacket(startObjective());
-                                serverPlayer.connection.send(clientboundSetTitleTextPacket);
-                                serverPlayer.connection.send(clientboundSetSubtitleTextPacket);
-                            });
+                            players.forEach(player -> showTitle((ServerPlayer) player, description, startObjective()));
                         } else {
                             // 向玩家们发送计时
                             playerList.forEach(player -> {
+                                if (Damage.playerIsInBattle(player)) return;
                                 if (players.isEmpty() && !(preparedPlayers.size() >= minPlayerNum && preparedPlayers.size() <= maxPlayerNum)) {
                                     Compute.sendFormatMSG(player, Component.literal("组队副本").withStyle(ChatFormatting.RED),
                                             Component.literal("当前玩家人数不符合副本的人数要求").withStyle(ChatFormatting.WHITE));
@@ -179,15 +173,9 @@ public abstract class NewTeamInstance {
 
                             players.forEach(player -> {
                                 if (startCount >= 5) {
-                                    ServerPlayer serverPlayer = (ServerPlayer) player;
-                                    ClientboundSetTitleTextPacket clientboundSetTitleTextPacket =
-                                            new ClientboundSetTitleTextPacket(description);
-                                    ClientboundSetSubtitleTextPacket clientboundSetSubtitleTextPacket =
-                                            new ClientboundSetSubtitleTextPacket(Component.literal("将在").withStyle(ChatFormatting.AQUA).
-                                                    append(Component.literal((10 - startCount) + "s").withStyle(ChatFormatting.AQUA)).
-                                                    append(Component.literal("后开始").withStyle(ChatFormatting.AQUA)));
-                                    serverPlayer.connection.send(clientboundSetTitleTextPacket);
-                                    serverPlayer.connection.send(clientboundSetSubtitleTextPacket);
+                                    showTitle((ServerPlayer) player, description, Component.literal("将在")
+                                            .withStyle(ChatFormatting.AQUA)
+                                            .append((10 - startCount) + "s后开始"));
                                     MySound.soundToPlayer(player, SoundEvents.ARROW_HIT_PLAYER);
                                 }
                             });
@@ -222,6 +210,7 @@ public abstract class NewTeamInstance {
             });
             if (tickCount % 200 == 8) {
                 players.forEach(player -> {
+                    if (Damage.playerIsInBattle(player)) return;
                     Compute.sendFormatMSG(player, Component.literal("团队副本").withStyle(ChatFormatting.RED),
                             progressMessage());
                 });
@@ -290,6 +279,11 @@ public abstract class NewTeamInstance {
             }
         }
         if (tickCount % 20 == 0) armorStandForDisplay(level);
+    }
+
+    protected void showTitle(ServerPlayer player, Component title, Component subtitle) {
+        player.connection.send(new ClientboundSetTitleTextPacket(title));
+        player.connection.send(new ClientboundSetSubtitleTextPacket(subtitle));
     }
 
     protected Component startObjective() {

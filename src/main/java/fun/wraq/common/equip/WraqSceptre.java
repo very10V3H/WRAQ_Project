@@ -1,6 +1,7 @@
 package fun.wraq.common.equip;
 
 import fun.wraq.common.Compute;
+import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.impl.onshoot.OnShootManaArrowCurios;
 import fun.wraq.common.impl.onshoot.OnShootManaArrowEquip;
@@ -21,6 +22,7 @@ import fun.wraq.render.hud.Mana;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -108,15 +110,34 @@ public abstract class WraqSceptre extends WraqMainHandEquip implements SceptreAt
         return 3;
     }
 
+    /** 怪物沿用手中法杖的普攻法球，伤害仍由怪物属性结算。 */
+    public ManaArrow shootMobManaArrow(Mob caster, Player target) {
+        return shootMobManaArrow(caster, target, 1.0F, getStyle());
+    }
+
+    public ManaArrow shootMobManaArrow(Mob caster, Player target, float speedMultiplier, int color) {
+        ManaArrow arrow = new ManaArrow(getArrowType(), caster, caster.level(), 1) {
+            @Override
+            protected boolean canHitEntity(Entity entity) {
+                return entity instanceof Player && super.canHitEntity(entity);
+            }
+        };
+        arrow.setStyle(color);
+        arrow.setMobDamage(MobAttributes.attackDamage(caster), MobAttributes.defencePenetration(caster),
+                MobAttributes.defencePenetration0(caster));
+        arrow.moveTo(caster.distanceToSqr(target) < 4 ? caster.getEyePosition()
+                : Compute.getPlayerHandItemPos(caster, true));
+        Vec3 delta = target.getBoundingBox().getCenter().subtract(arrow.position());
+        if (!launchManaArrow(arrow, delta, getManaArrowSpeed() * speedMultiplier)) return null;
+        caster.playSound(SoundEvents.PARROT_IMITATE_EVOKER, .5F, 1);
+        return arrow;
+    }
+
     protected ManaArrow summonManaArrow(Player player, double rate) {
         Level level = player.level();
         ManaArrow manaArrow = new ManaArrow(getArrowType(), player, level, rate,
                 PlayerAttributes.manaPenetration(player), PlayerAttributes.manaPenetration0(player),
                 getStyle());
-        manaArrow.setSilent(true);
-        manaArrow.setNoGravity(true);
-/*        manaArrow.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f,
-                getManaArrowSpeed() + PlayerAttributes.getManaArrowExFlySpeed(player), 1.0f);*/
         Vec3 targetPos = Compute.getPickLocationIgnoreBlock(player, 32);
         Vec3 startPos = player.getEyePosition();
         Vec3 delta = targetPos.subtract(startPos);
@@ -135,11 +156,16 @@ public abstract class WraqSceptre extends WraqMainHandEquip implements SceptreAt
                 delta = mob.getEyePosition().subtract(Compute.getPlayerHandItemPos(player, true));
             }
         }
-        manaArrow.shoot(delta.x, delta.y, delta.z,
-                getManaArrowSpeed() + PlayerAttributes.getManaArrowExFlySpeed(player), 1);
-        ProjectileUtil.rotateTowardsMovement(manaArrow, 0);
-        level.addFreshEntity(manaArrow);
+        launchManaArrow(manaArrow, delta, getManaArrowSpeed() + PlayerAttributes.getManaArrowExFlySpeed(player));
         return manaArrow;
+    }
+
+    private static boolean launchManaArrow(ManaArrow arrow, Vec3 delta, float speed) {
+        arrow.setSilent(true);
+        arrow.setNoGravity(true);
+        arrow.shoot(delta.x, delta.y, delta.z, speed, 1);
+        ProjectileUtil.rotateTowardsMovement(arrow, 0);
+        return arrow.level().addFreshEntity(arrow);
     }
 
     public static void playShootAnimationAndHandleTrig(Player player) {
