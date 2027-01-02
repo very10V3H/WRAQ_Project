@@ -17,6 +17,7 @@ import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
 import fun.wraq.process.system.missions.mission2.MissionV2Helper;
 import fun.wraq.process.system.reason.Reason;
+import fun.wraq.process.system.worldtext.WorldTextDataManager;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.instance.series.purple.PurpleIronCommon;
 import net.minecraft.ChatFormatting;
@@ -28,7 +29,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -56,8 +56,11 @@ public abstract class NoTeamInstance {
     public final MutableComponent name;
     private static final int MARKER_RADIUS = 16;
     private static final int MARKER_DELAY = 60;
+    // 望山阁不同楼层的领主范围重叠，只清除本实例登记的文字。
+    private final Set<Vec3> worldTextPositions = new HashSet<>();
     private BossSummonMarker marker;
     private int markerSummonTick = -1;
+    private UUID markerClicker;
     boolean ready;
     public final int level;
     public Set<Player> players = new CopyOnWriteArraySet<>();
@@ -84,12 +87,16 @@ public abstract class NoTeamInstance {
     }
 
     /** 主 Boss 死亡即记录主线通关目标，信徒仍存活也不阻止记录。 */
+    protected boolean mainBossDefeated() {
+        return !mobList.get(0).isAlive();
+    }
+
     private void recordMainBossDefeat() {
         if (mainBossRecorded || mobList.isEmpty()) {
             return;
         }
         Mob mainBoss = mobList.get(0);
-        if (mainBoss == null || mainBoss.isAlive()) {
+        if (mainBoss == null || !mainBossDefeated()) {
             return;
         }
         mainBossRecorded = true;
@@ -106,16 +113,21 @@ public abstract class NoTeamInstance {
             if (tick < markerSummonTick) {
                 return false;
             }
-            markerSummonTick = -1;
+            UUID clicker = markerClicker;
+            clearMarker();
+            if (requiresMarkerClick()) {
+                Player player = clicker == null ? null : level.getPlayerByUUID(clicker);
+                return player != null && isInRange(player) && allowSummon(player);
+            }
             return level.players().stream().anyMatch(player -> isInRange(player) && allowSummon(player));
         }
         if (!allowAutoStart()) {
             return ready;
         }
-        if (level.players().stream().anyMatch(this::isNearMarker)) {
+        if (requiresMarkerClick() || level.players().stream().anyMatch(this::isNearMarker)) {
             if (marker == null || !marker.isActive()) {
                 clearMarker();
-                marker = new BossSummonMarker(level, pos);
+                marker = new BossSummonMarker(level, pos, getMarkerItem());
                 summonLeftSecondsArmorStand(level);
             }
             return false;
@@ -150,6 +162,7 @@ public abstract class NoTeamInstance {
         }
         marker.dissolve(level);
         marker = null;
+        markerClicker = player.getUUID();
         markerSummonTick = tick + MARKER_DELAY;
         ready = false;
         summonLeftSecondsArmorStand(level);
@@ -162,6 +175,7 @@ public abstract class NoTeamInstance {
             marker = null;
         }
         markerSummonTick = -1;
+        markerClicker = null;
     }
 
     public void detectAndSummonThenHandleTick(ServerLevel level) {
@@ -230,6 +244,14 @@ public abstract class NoTeamInstance {
 
     public int getRewardNeedCount() {
         return 1;
+    }
+
+    public Component getRewardCostDescription() {
+        if (getRewardNeedItem() == ModItems.REASON.get()) {
+            return Te.s(getRewardNeedCount() + "理智", CustomStyle.styleOfFlexible);
+        }
+        return Te.s(getRewardNeedCount() + " 个", CustomStyle.styleOfFlexible,
+                getRewardNeedItem().getDefaultInstance().getHoverName());
     }
 
     public int getRewardNum() {
@@ -328,10 +350,8 @@ public abstract class NoTeamInstance {
     }
 
     public void summonLeftSecondsArmorStand(Level level) {
+        clearWorldText(level);
         if (!getNearPlayers(level).isEmpty() && !inChallenge) {
-            List<ArmorStand> armorStandList = level.getEntitiesOfClass(ArmorStand.class, AABB.ofSize(armorStandPos,
-                    8, 8, 8));
-            armorStandList.forEach(armorStand -> armorStand.remove(Entity.RemovalReason.KILLED));
             int tick = Tick.get();
             int count = 2;
             if (tick >= summonTick) {
@@ -339,7 +359,8 @@ public abstract class NoTeamInstance {
                     int seconds = remainingSeconds(markerSummonTick, tick);
                     summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("领主将在 ", seconds + " 秒后出现", ChatFormatting.AQUA));
                 } else if (marker != null) {
-                    summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("点击玉泽，3秒后召唤领主", ChatFormatting.AQUA));
+                    summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("点击", ChatFormatting.AQUA,
+                            getMarkerItem().getDefaultInstance().getHoverName(), "，3秒后召唤领主", ChatFormatting.AQUA));
                 } else if (allowAutoStart()) {
                     summonArmorStand(level, new Vec3(0, -0.25, 0), Te.s("领主即将出现", ChatFormatting.AQUA));
                 } else if (getSummonNeedItem().equals(ModItems.REASON.get())) {
@@ -350,10 +371,9 @@ public abstract class NoTeamInstance {
                             getSummonNeedItem().getDefaultInstance().getDisplayName(),
                             "右键以召唤", ChatFormatting.AQUA));
                 }
-                if (getRewardNeedItem().equals(ModItems.REASON.get()) && getRewardNeedCount() > 0) {
+                if (getRewardNeedCount() > 0) {
                     summonArmorStand(level, new Vec3(0, -0.25 * count, 0),
-                            Te.s("获取奖励需要消耗",
-                                    getRewardNeedCount() + "理智", CustomStyle.styleOfFlexible));
+                            Te.s("获取奖励需要消耗", getRewardCostDescription()));
                     count ++;
                 }
                 if (getExtraInfo() != null) {
@@ -365,11 +385,6 @@ public abstract class NoTeamInstance {
                         append(Component.literal("秒").withStyle(ChatFormatting.WHITE)));
             }
             summonArmorStand(level, new Vec3(0, 0, 0), Te.s(prefix(), ":", name));
-        } else if (inChallenge) {
-            Compute.removeNearArmorStand(level, armorStandPos, range * 2);
-        } else {
-            // 无人且未挑战时也要同时清掉世界文字，只删盔甲架无法清除客户端文字缓存。
-            Compute.removeNearArmorStand(level, armorStandPos, range * 2);
         }
     }
 
@@ -378,9 +393,13 @@ public abstract class NoTeamInstance {
     }
 
     public void summonArmorStand(Level level, Vec3 offset, Component name) {
-        // 世界文字会额外上移 1.5 格。把领主的整组文字放在玉泽上方。
+        // 世界文字会额外上移 1.5 格。把领主的整组文字放在召唤标记上方。
         Vec3 anchor = allowAutoStart() ? new Vec3(armorStandPos.x, Math.max(armorStandPos.y, pos.y + 1.65), armorStandPos.z) : armorStandPos;
-        Compute.renderTextInLevel(level, anchor.add(offset), name);
+        if (level instanceof ServerLevel serverLevel) {
+            Vec3 textPos = anchor.add(offset).add(0, 1.5, 0);
+            worldTextPositions.add(textPos);
+            WorldTextDataManager.addEntry(serverLevel, textPos, name);
+        }
     }
 
     public void exReward(Player player) {
@@ -451,7 +470,10 @@ public abstract class NoTeamInstance {
      * 使用 armorStandPos + range * 2，与原有盔甲架搜索范围保持一致，避免误删其它副本。
      */
     public void clearWorldText(Level level) {
-        Compute.removeNearArmorStand(level, armorStandPos, range * 2);
+        if (level instanceof ServerLevel serverLevel && !worldTextPositions.isEmpty()) {
+            WorldTextDataManager.removeEntriesAt(serverLevel, worldTextPositions);
+            worldTextPositions.clear();
+        }
     }
 
     public abstract List<ItemAndRate> getRewardList();
@@ -547,6 +569,14 @@ public abstract class NoTeamInstance {
 
     protected Component prefix() {
         return Te.s("领主级怪物", CustomStyle.styleOfRed);
+    }
+
+    protected Item getMarkerItem() {
+        return ModItems.WORLD_SOUL_4.get();
+    }
+
+    protected boolean requiresMarkerClick() {
+        return false;
     }
 
     protected boolean allowAutoStart() {

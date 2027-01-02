@@ -59,12 +59,17 @@ public class WindJungleMob0SpawnController extends JungleMobSpawnController {
 
     @Override
     public void spawnMob(Level level) {
+        WindCallerServant mob = createCaller(level, spawnPos);
+        level.addFreshEntity(mob);
+        mobs.add(mob);
+    }
+
+    public WindCallerServant createCaller(Level level, Vec3 point) {
         WindCallerServant mob = new WindCallerServant(ModEntityType.WIND_CALLER_SERVANT.get(), level);
         MobSpawn.MobBaseAttributes.setMobBaseAttributes(mob, Te.s(name, STYLE), XP_LEVEL, getMobAttributes());
         MobSpawn.setStainArmorOnMob(mob, STYLE);
-        mob.moveTo(spawnPos);
-        level.addFreshEntity(mob);
-        mobs.add(mob);
+        mob.moveTo(point);
+        return mob;
     }
 
     @Override

@@ -1,6 +1,5 @@
 package fun.wraq.events.mob.instance;
 
-import fun.wraq.common.registry.ModItems;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -10,6 +9,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Interaction;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.event.entity.player.AttackEntityEvent;
@@ -20,20 +20,20 @@ import net.minecraftforge.fml.common.Mod;
 
 import java.util.List;
 
-/** 玉泽只用于展示，交互实体负责接收点击。两者随领主刷新状态一起清理。 */
+/** 召唤标记只用于展示，交互实体负责接收点击。两者随领主刷新状态一起清理。 */
 @Mod.EventBusSubscriber
 public final class BossSummonMarker {
     private static final String MARKER_TAG = "vmd_boss_summon_marker";
     private final Display.ItemDisplay display;
     private final Interaction hitbox;
 
-    BossSummonMarker(ServerLevel level, Vec3 pos) {
+    BossSummonMarker(ServerLevel level, Vec3 pos, Item markerItem) {
         display = new Display.ItemDisplay(EntityType.ITEM_DISPLAY, level);
         CompoundTag render = new CompoundTag();
         render.putString("billboard", "center");
         render.putString("item_display", "gui");
         display.load(render);
-        display.getSlot(0).set(ModItems.WORLD_SOUL_4.get().getDefaultInstance());
+        display.getSlot(0).set(markerItem.getDefaultInstance());
         display.setPos(pos.add(0, 1.5, 0));
         display.addTag(MARKER_TAG);
 
@@ -69,7 +69,7 @@ public final class BossSummonMarker {
         hitbox.discard();
     }
 
-    // 区块重载后由刷新逻辑重建玉泽，丢弃存档中的旧展示和点击区域。
+    // 区块重载后由刷新逻辑重建召唤标记，丢弃存档中的旧展示和点击区域。
     @SubscribeEvent
     public static void onEntityLoad(EntityJoinLevelEvent event) {
         if (event.loadedFromDisk() && event.getEntity().getTags().contains(MARKER_TAG)) {

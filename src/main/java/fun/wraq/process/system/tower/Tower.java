@@ -60,8 +60,12 @@ public class Tower {
 
     public static final String[] numToRoma = {"I", "II", "III", "IV", "V", "VI"};
     /*, "VII", "VIII", "IX", "X"*/
-    public static final int[] levelRequire = {20, 40, 60, 120, 160, 200};
-    static final int LIMIT = 240 * 20;
+    public static final int[] levelRequire = {20, 40, 60, 80, 160, 200};
+    static final int FOUR_STAR_SECONDS = 20;
+    static final int THREE_STAR_SECONDS = 40;
+    static final int TWO_STAR_SECONDS = 60;
+    static final int ONE_STAR_SECONDS = 120;
+    static final int LIMIT = ONE_STAR_SECONDS * 20;
     static final int ICE_FLOOR = 2;
     private ServerBossEvent iceBar;
 
@@ -168,6 +172,8 @@ public class Tower {
                         Mob knight = tower.mobList.get(0);
                         tower.iceBar.setProgress(knight.getHealth() / knight.getMaxHealth());
                         Element.provideElement(knight, Element.ice, 4);
+                    } else if (serialNum == 3) {
+                        fun.wraq.process.system.teamInstance.instances.blackCastle.NewCastleInstance.tickCorridor();
                     } else if (serialNum < 5) {
                         // 冰霜骑士使用自己的法杖与冰锥，不额外发射回廊法球。
                         Player target = tower.currentPlayer;
@@ -193,7 +199,7 @@ public class Tower {
                             }
                         }
                     }
-                    if (serialNum > ICE_FLOOR) {
+                    if (serialNum > 3) {
                         String[] elementType = {Element.life, Element.water, Element.fire,
                                 Element.stone, Element.ice, Element.lightning};
                         tower.mobList.forEach(mob -> {
@@ -239,6 +245,7 @@ public class Tower {
     }
 
     private void reset() {
+        if (this == instanceList.get(3)) fun.wraq.process.system.teamInstance.instances.blackCastle.NewCastleInstance.endCorridor();
         if (iceBar != null) {
             iceBar.removeAllPlayers();
             iceBar = null;
@@ -265,7 +272,11 @@ public class Tower {
     }
 
     static int starsFor(int ticks) {
-        return 4 - Math.min(3, ticks / 1200);
+        if (ticks <= 0 || ticks > LIMIT) return 0;
+        if (ticks <= FOUR_STAR_SECONDS * 20) return 4;
+        if (ticks <= THREE_STAR_SECONDS * 20) return 3;
+        if (ticks <= TWO_STAR_SECONDS * 20) return 2;
+        return 1;
     }
 
     private void reward() {

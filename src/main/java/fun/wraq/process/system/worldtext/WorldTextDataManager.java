@@ -46,6 +46,13 @@ public class WorldTextDataManager {
         DIRTY.add(dim);
     }
 
+    public static void removeEntriesAt(ServerLevel level, Set<Vec3> positions) {
+        List<Entry> entries = ENTRIES.get(level.dimension());
+        if (entries != null && entries.removeIf(entry -> positions.contains(entry.pos()))) {
+            DIRTY.add(level.dimension());
+        }
+    }
+
     public static void removeEntriesInRadius(ServerLevel level, Vec3 pos, double radius) {
         ResourceKey<Level> dim = level.dimension();
         List<Entry> list = ENTRIES.get(dim);

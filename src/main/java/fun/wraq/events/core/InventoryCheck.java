@@ -206,7 +206,6 @@ public class InventoryCheck {
                 ModItems.SUPPLY_BOX_TIER_1.get(),
                 ModItems.SUPPLY_BOX_TIER_2.get(),
                 ModItems.SUPPLY_BOX_TIER_3.get(),
-                EndlessInstanceItems.EASTERN_TOWER_PAPER.get(),
                 EndlessInstanceItems.ENDLESS_INSTANCE_CORE.get(),
                 ModItems.TP_TICKET.get(),
                 ModItems.SENIOR_POTION_SUPPLY.get(),

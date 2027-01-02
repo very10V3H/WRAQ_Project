@@ -24,8 +24,8 @@ public class TowerScreen extends Screen {
     private static final int[] MEDALS = {0xFFAC6300, 0xFF526B85, 0xFFA44520};
     private static final List<Component> STARS = List.of(
             Component.literal("今日星级 · 每日刷新").withStyle(ChatFormatting.AQUA),
-            Component.literal("四星 < 60 秒    三星 < 120 秒"),
-            Component.literal("二星 < 180 秒   一星 ≤ 240 秒"),
+            Component.literal("四星 ≤ " + Tower.FOUR_STAR_SECONDS + " 秒    三星 ≤ " + Tower.THREE_STAR_SECONDS + " 秒"),
+            Component.literal("二星 ≤ " + Tower.TWO_STAR_SECONDS + " 秒    一星 ≤ " + Tower.ONE_STAR_SECONDS + " 秒"),
             Component.literal("满星后可继续竞速，不重复发放星级奖励"));
     private int left, right, split, top, selected, ticks, lastUpdate;
     private int requested = -1;
@@ -117,7 +117,7 @@ public class TowerScreen extends Screen {
                 dx + 6, top + 31, INK);
         fit(g, preview.first().getString(), dx + 6, top + 45, end - dx - 60, INK);
         fit(g, preview.second().getString(), dx + 6, top + 56, end - dx - 60, INK);
-        text(g, "限时 240 秒", dx + 6, top + 68, TEAL);
+        text(g, "限时 " + Tower.ONE_STAR_SECONDS + " 秒", dx + 6, top + 68, TEAL);
         drawPortrait(g, end - 27, top + 74, x, y);
         if (x >= dx && x < end && y >= top + 26 && y < top + 79) tooltip = preview.details();
 
@@ -205,11 +205,15 @@ public class TowerScreen extends Screen {
                 case 0 -> ModEntityType.PLAINIE.get().create(level);
                 case 1 -> ModEntities.IGNITED_REVENANT.get().create(level);
                 case 2 -> ModEntityType.ICE_KNIGHT.get().create(level);
-                case 3 -> EntityType.SKELETON.create(level);
+                case 3 -> ModEntityType.SKIN_MONSTER.get().create(level);
                 default -> EntityType.ZOMBIE.create(level);
             };
             if (portrait == null) return;
-            if (selected >= 3) {
+            if (selected == 3) {
+                ((fun.wraq.entities.entities.skinmob.VmdSkinMonster) portrait).setSkinFile("castle_lord");
+                portrait.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND, ModItems.CASTLE_SCEPTRE.get().getDefaultInstance());
+            }
+            if (selected > 3) {
                 var helmet = switch (selected) {
                     case 3 -> ModItems.MOB_ARMOR_TOWER_4_FLOOR_HELMET.get();
                     case 4 -> ModItems.MOB_ARMOR_TOWER_5_FLOOR_HELMET.get();
@@ -266,8 +270,10 @@ public class TowerScreen extends Screen {
                     wave(1, "冰霜骑士 ×1"),
                     Component.literal("生命降至 50% 时，引导 3 秒后释放暴风雪"),
                     Component.literal("生命低于 25% 时，获得最大生命值 40% 的护盾"))),
-            new ChallengePreview(wave(1, "本源层岩元素 ×4"), wave(2, "本源层岩元素 ×4"),
-                    List.of(Component.literal("共两波，每波击败 4 只本源层岩元素"))),
+            new ChallengePreview(wave(1, "怀德风骨 ×12、唤风者 ×4"), wave(2, "城主与八名援军"),
+                    List.of(wave(1, "四个刷新点，每处怀德风骨 ×3、唤风者 ×1"),
+                            wave(2, "暗黑城堡城主、护卫 ×4、统领 ×2、弓手 ×2"),
+                            Component.literal("击败城主和所有援军后通关"))),
             new ChallengePreview(wave(1, "本源凛冰元素 ×12"), wave(2, "本源凛冰元素 ×12"),
                     List.of(Component.literal("共两波，每波击败 12 只本源凛冰元素"),
                             Component.literal("挑战时间越长，你造成的伤害越低"))),

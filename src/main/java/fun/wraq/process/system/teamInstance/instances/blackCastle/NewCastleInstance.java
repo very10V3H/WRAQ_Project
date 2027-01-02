@@ -167,6 +167,62 @@ public class NewCastleInstance extends NewTeamInstance {
         }
     }
 
+    // 回廊第四层独立管理怪物和投射物，不触发组队副本的门、区块票或奖励。
+    private static NewCastleInstance corridor;
+
+    public static void startCorridor(ServerLevel level, Player challenger, Vec3 center, List<Mob> mobs) {
+        endCorridor();
+        var wave = new NewCastleInstance(true, center, Te.s("回廊 IV"), Te.s("回廊 IV"), 0, 80);
+        corridor = wave;
+        wave.arena = level;
+        wave.players.add(challenger);
+        wave.spawn(Role.LORD, center);
+        for (int x : new int[]{-6, -2, 2, 6}) wave.spawn(Role.ESCORT, center.add(x, 0, -4));
+        for (int side : new int[]{-1, 1}) {
+            wave.spawn(Role.COMMANDER, center.add(side * 4, 0, 0));
+            wave.spawn(Role.ARCHER, center.add(side * 6, 0, 5));
+        }
+        if (wave.spawnFailed) {
+            endCorridor();
+            return;
+        }
+        mobs.addAll(wave.roles.keySet());
+        wave.lordFight.support(0, 0);
+        wave.lordFight.syncBar();
+    }
+
+    public static void tickCorridor() {
+        var wave = corridor;
+        if (wave == null) return;
+        wave.lastTick++;
+        wave.projectiles.removeIf(AbstractArrow::isRemoved);
+        for (var entry : wave.roles.entrySet()) {
+            Mob mob = entry.getKey();
+            if (!mob.isAlive()) {
+                if (entry.getValue() == Role.LORD && wave.lordFight != null) {
+                    wave.lordFight.clear();
+                    wave.lordFight = null;
+                }
+                continue;
+            }
+            wave.updateMobTarget(mob);
+            if (wave.lastTick % 20 == 0) wave.outline(mob, 60);
+            if (entry.getValue().isArcher()) wave.tickArcher(mob);
+            if (entry.getValue() == Role.LORD) {
+                wave.lordFight.tick(0, 0);
+                wave.lordFight.syncBar();
+            }
+        }
+    }
+
+    public static void endCorridor() {
+        if (corridor == null) return;
+        if (corridor.lordFight != null) corridor.lordFight.clear();
+        corridor.projectiles.forEach(AbstractArrow::discard);
+        corridor.roles.keySet().forEach(Mob::discard);
+        corridor = null;
+    }
+
     private void spawn(Role role, Vec3 pos) {
         if (spawnFailed) return;
         boolean mage = role == Role.MAGE;
@@ -209,6 +265,7 @@ public class NewCastleInstance extends NewTeamInstance {
             mob.getNavigation().setMaxVisitedNodesMultiplier(3.0F);
         }
         mob.moveTo(pos);
+        if (this == corridor) mob.getPersistentData().putBoolean(MobSpawn.TOWER_MOB_TAG, true);
         if (!arena.addFreshEntity(mob)) {
             spawnFailed = true;
             return;
@@ -449,6 +506,8 @@ public class NewCastleInstance extends NewTeamInstance {
     }
 
     public static double applyLordShields(Mob mob, double damage) {
+        if (corridor != null && corridor.lordFight != null && corridor.lordFight.controls(mob))
+            return corridor.lordFight.phaseDamage(damage);
         if (instance instanceof NewCastleInstance castle && castle.lordFight != null
                 && castle.lordFight.controls(mob)) return castle.lordFight.phaseDamage(damage);
         return damage;

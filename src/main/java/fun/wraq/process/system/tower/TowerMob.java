@@ -181,23 +181,21 @@ public class TowerMob {
         }
     }
 
-    public static void summon4FloorMob(Level level, List<Mob> mobList, List<Vec3> posList) {
-        for (Vec3 pos : posList) {
-            Skeleton skeleton = new Skeleton(EntityType.SKELETON, level);
-
-            Item helmet = ModItems.MOB_ARMOR_TOWER_4_FLOOR_HELMET.get();
-
-            MobSpawn.setMobCustomName(skeleton, helmet, Component.literal("本源层岩元素").withStyle(CustomStyle.styleOfStone));
-            equipElement(skeleton, 3, helmet);
-
-            MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(skeleton), 160);
-            MobSpawn.MobBaseAttributes.setMobBaseAttributes(skeleton, 2000, 150, 150,
-                    0.5, 5, 0.35, 55, 25, 600 * Math.pow(10, 4), 0.45);
-
-            skeleton.setHealth(skeleton.getMaxHealth());
-
-            skeleton.moveTo(pos);
-            addTowerMob(level, mobList, skeleton);
+    public static void summon4FloorMob(Level level, List<Mob> mobs, List<Vec3> points, int wave) {
+        Player challenger = Tower.instanceList.get(3).getCurrentPlayer();
+        if (challenger == null) return;
+        if (wave == 1) {
+            var bones = fun.wraq.series.overworld.wind.mob.WindSkeletonSpawnController.getInstance(level);
+            var callers = fun.wraq.series.overworld.wind.mob.WindJungleMob0SpawnController.getInstance();
+            for (Vec3 point : points) {
+                spawnGroup(level, mobs, point, bones, -1);
+                addTowerMob(level, mobs, callers.createCaller(level, point.add(0, 0, 1)));
+            }
+            for (Mob mob : mobs) mob.setTarget(challenger);
+        } else {
+            Vec3 center = points.get(0).lerp(points.get(2), .5);
+            fun.wraq.process.system.teamInstance.instances.blackCastle.NewCastleInstance.startCorridor(
+                    (net.minecraft.server.level.ServerLevel) level, challenger, center, mobs);
         }
     }
 
@@ -257,7 +255,8 @@ public class TowerMob {
         fun.wraq.process.system.tower.Tower tower = fun.wraq.process.system.tower.Tower.instanceList.get(4);
         if (tower != null && tower.getCurrentPlayer() != null) {
             if (player.equals(tower.getCurrentPlayer()))
-                return (double) Math.max(0, Tick.get() - tower.getStartTime()) / Tower.LIMIT;
+                // 第五层按原速衰减，调整星级时限不改变同一时刻的伤害。
+                return (double) Math.max(0, Tick.get() - tower.getStartTime()) / (240 * 20);
         }
         return 0;
     }
@@ -282,7 +281,7 @@ public class TowerMob {
             case 0 -> summon1FloorMob(level, mobList, posList, wave);
             case 1 -> summon2FloorMob(level, mobList, posList, wave);
             case Tower.ICE_FLOOR -> summon3FloorMob(level, mobList, posList);
-            case 3 -> summon4FloorMob(level, mobList, posList);
+            case 3 -> summon4FloorMob(level, mobList, posList, wave);
             case 4 -> summon5FloorMob(level, mobList, posList);
             case 5 -> summon6FloorMob(level, mobList, posList);
         }
