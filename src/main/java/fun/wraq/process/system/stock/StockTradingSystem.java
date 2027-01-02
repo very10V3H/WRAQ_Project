@@ -19,7 +19,7 @@ public class StockTradingSystem {
 
     public static final int[] LEVERAGE_OPTIONS = {3, 10, 100};
 
-    public static String buy(ServerPlayer player, StockIndex index, int leverage, int quantity, String currencyType) {
+    public static String buy(ServerPlayer player, StockIndex index, int leverage, int quantity, String currencyType, boolean shortSide) {
         if (StockMarketData.marketPaused) {
             return "§c股市已暂停交易，请稍后再试。";
         }
@@ -65,10 +65,10 @@ public class StockTradingSystem {
         }
 
         StockPosition position = new StockPosition(index, leverage, currentPrice, quantity,
-                currencyType, System.currentTimeMillis(), totalCost);
+                currencyType, System.currentTimeMillis(), totalCost, shortSide);
         StockPlayerData.addPosition(player, position);
 
-        String msg = "§a[股市] 买入成功！§f" + index.getDisplayName()
+        String msg = "§a[股市] 开" + position.side() + "成功！§f" + index.getDisplayName()
                 + " §e" + leverage + "x§f 杠杆 | 数量: §e" + quantity
                 + "§f | 单价: §e" + String.format("%.2f", currentPrice)
                 + "§f | 投资: §e" + String.format("%.2f", totalCost)
@@ -85,7 +85,7 @@ public class StockTradingSystem {
         if (position == null) return "§c持仓数据异常。";
 
         if (StockMarketData.marketPaused) {
-            return "§c股市已暂停交易，无法卖出。";
+            return "§c股市已暂停交易，无法平仓。";
         }
 
         long now = System.currentTimeMillis();
@@ -93,20 +93,19 @@ public class StockTradingSystem {
         long heldMs = now - position.getBuyTimestamp();
         if (heldMs < cooldownMs) {
             long remainingSec = (cooldownMs - heldMs) / 1000;
-            return "§c买入后需等待 §e" + remainingSec + "§c 秒才能卖出（2倍API刷新间隔）。";
+            return "§c开仓后需等待 §e" + remainingSec + "§c 秒才能平仓（2倍API刷新间隔）。";
         }
 
         StockPriceData priceData = StockMarketData.getPrice(position.getIndex());
         if (priceData == null || !priceData.isAvailable()) {
-            return "§c该指数当前无价格数据，无法卖出。";
+            return "§c该指数当前无价格数据，无法平仓。";
         }
         double currentPrice = priceData.getCurrentPrice();
         if (currentPrice <= 0) {
-            return "§c价格数据异常，无法卖出。";
+            return "§c价格数据异常，无法平仓。";
         }
 
-        double priceChange = (currentPrice - position.getBuyPrice()) / position.getBuyPrice();
-        double profit = priceChange * position.getInvestment() * position.getLeverage();
+        double profit = position.profit(currentPrice);
         double returnAmount = position.getInvestment() + profit;
         // Clamp: cannot lose more than invested
         if (returnAmount < 0) returnAmount = 0;
@@ -121,7 +120,7 @@ public class StockTradingSystem {
         StockPlayerData.removePosition(player, positionIndex);
 
         String profitStr = profit >= 0 ? "§a+" + String.format("%.2f", profit) : "§c" + String.format("%.2f", profit);
-        String msg = "§a[股市] 卖出成功！§f" + position.getIndex().getDisplayName()
+        String msg = "§a[股市] 平仓成功！§f" + position.getIndex().getDisplayName()
                 + " | 盈亏: " + profitStr
                 + "§f | 返还: §e" + String.format("%.2f", returnAmount)
                 + " §f(" + position.getCurrencyType() + ")";
@@ -137,13 +136,12 @@ public class StockTradingSystem {
             if (priceData == null || !priceData.isAvailable()) continue;
             double currentPrice = priceData.getCurrentPrice();
             if (currentPrice <= 0) continue;
-            double priceChange = (currentPrice - pos.getBuyPrice()) / pos.getBuyPrice();
-            double loss = -priceChange * pos.getInvestment() * pos.getLeverage();
+            double loss = -pos.profit(currentPrice);
             // Liquidate when loss >= investment
             if (loss >= pos.getInvestment()) {
                 toRemove.add(i);
                 player.sendSystemMessage(Te.s("§c[股市] §f" + pos.getIndex().getDisplayName()
-                        + " §c" + pos.getLeverage() + "x 合约已自动平仓！")
+                        + " §c" + pos.getLeverage() + "x " + pos.side() + "单已自动平仓！")
                         .withStyle(CustomStyle.styleOfHealth));
             }
         }

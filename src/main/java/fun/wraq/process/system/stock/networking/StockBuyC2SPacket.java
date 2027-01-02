@@ -15,9 +15,11 @@ public class StockBuyC2SPacket {
     private final int stockIndexOrdinal;
     private final int leverage;
     private final int quantity;
+    private final boolean shortSide;
     private final int currencyType; // 0=VB, 1=VP
 
-    public StockBuyC2SPacket(int stockIndexOrdinal, int leverage, int quantity, int currencyType) {
+    public StockBuyC2SPacket(int stockIndexOrdinal, int leverage, int quantity, int currencyType, boolean shortSide) {
+        this.shortSide = shortSide;
         this.stockIndexOrdinal = stockIndexOrdinal;
         this.leverage = leverage;
         this.quantity = quantity;
@@ -29,6 +31,7 @@ public class StockBuyC2SPacket {
         this.leverage = buf.readInt();
         this.quantity = buf.readInt();
         this.currencyType = buf.readInt();
+        shortSide = buf.readBoolean();
     }
 
     public void toBytes(FriendlyByteBuf buf) {
@@ -36,6 +39,7 @@ public class StockBuyC2SPacket {
         buf.writeInt(leverage);
         buf.writeInt(quantity);
         buf.writeInt(currencyType);
+        buf.writeBoolean(shortSide);
     }
 
     public boolean handle(Supplier<NetworkEvent.Context> supplier) {
@@ -50,7 +54,7 @@ public class StockBuyC2SPacket {
             }
             StockIndex index = indices[stockIndexOrdinal];
             String currency = currencyType == 0 ? "VB" : "VP";
-            String result = StockTradingSystem.buy(player, index, leverage, quantity, currency);
+            String result = StockTradingSystem.buy(player, index, leverage, quantity, currency, shortSide);
             player.sendSystemMessage(Te.s(result));
             StockPortfolioSyncS2CPacket.sendTo(player);
         });

@@ -9,9 +9,19 @@ public class StockPosition {
     private String currencyType;
     private long buyTimestamp;
     private double investment;
+    private final boolean shortSide;
+
+    public boolean isShort() { return shortSide; }
+    public String side() { return shortSide ? "空" : "多"; }
+
+    public double profit(double price) {
+        double change = (price - buyPrice) / buyPrice;
+        return Math.max(-investment, (shortSide ? -change : change) * investment * leverage);
+    }
 
     public StockPosition(StockIndex index, int leverage, double buyPrice, int quantity,
-                         String currencyType, long buyTimestamp, double investment) {
+                         String currencyType, long buyTimestamp, double investment, boolean shortSide) {
+        this.shortSide = shortSide;
         this.index = index;
         this.leverage = leverage;
         this.buyPrice = buyPrice;

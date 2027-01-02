@@ -33,10 +33,11 @@ public class StockPortfolioSyncS2CPacket {
             byte currencyByte = buf.readByte();
             long buyTimestamp = buf.readLong();
             double investment = buf.readDouble();
+            boolean shortSide = buf.readBoolean();
             if (indexOrdinal >= 0 && indexOrdinal < indices.length) {
                 String currencyType = currencyByte == 0 ? "VB" : "VP";
                 positions.add(new StockPosition(indices[indexOrdinal], leverage, buyPrice, quantity,
-                        currencyType, buyTimestamp, investment));
+                        currencyType, buyTimestamp, investment, shortSide));
             }
         }
     }
@@ -51,6 +52,7 @@ public class StockPortfolioSyncS2CPacket {
             buf.writeByte((byte) ("VB".equals(pos.getCurrencyType()) ? 0 : 1));
             buf.writeLong(pos.getBuyTimestamp());
             buf.writeDouble(pos.getInvestment());
+            buf.writeBoolean(pos.isShort());
         }
     }
 

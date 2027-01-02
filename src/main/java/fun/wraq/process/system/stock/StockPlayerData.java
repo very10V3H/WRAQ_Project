@@ -33,7 +33,7 @@ public class StockPlayerData {
             long buyTimestamp = tag.getLong("buyTimestamp");
             double investment = tag.getDouble("investment");
             positions.add(new StockPosition(index, leverage, buyPrice, quantity,
-                    currencyType, buyTimestamp, investment));
+                    currencyType, buyTimestamp, investment, tag.getBoolean("shortSide")));
         }
         return positions;
     }
@@ -43,6 +43,7 @@ public class StockPlayerData {
         ListTag list = stockData.getList(POSITIONS_KEY, Tag.TAG_COMPOUND);
         CompoundTag tag = new CompoundTag();
         tag.putString("index", position.getIndex().name());
+        tag.putBoolean("shortSide", position.isShort());
         tag.putInt("leverage", position.getLeverage());
         tag.putDouble("buyPrice", position.getBuyPrice());
         tag.putInt("quantity", position.getQuantity());

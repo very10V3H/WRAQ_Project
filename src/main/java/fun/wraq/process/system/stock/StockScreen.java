@@ -34,6 +34,7 @@ public class StockScreen extends WraqScreen {
     private int page, ticks, requestAt, nextTrade;
     private List<StockPosition> shown = List.of();
     private Button buy;
+    private boolean shortSide;
 
     public StockScreen() {
         super(Component.literal("股市"));
@@ -80,10 +81,12 @@ public class StockScreen extends WraqScreen {
         tab(right - 33, top + 157, 26, "VP", () -> currency == 1, () -> currency = 1);
         tab(x + 21, top + 176, 16, "−", () -> false, () -> adjust(-1));
         tab(x + 90, top + 176, 16, "+", () -> false, () -> adjust(1));
-        buy = addRenderableWidget(new FlatButton(right - 74, top + 198, 67, 21, "确认买入", () -> true, () -> {
+        tab(right - 69, top + 176, 30, "开多", () -> !shortSide, () -> shortSide = false);
+        tab(right - 37, top + 176, 30, "开空", () -> shortSide, () -> shortSide = true);
+        buy = addRenderableWidget(new FlatButton(right - 74, top + 198, 67, 21, "确认开多", () -> true, () -> {
             if (buyState() != null) return;
             nextTrade = ticks + 12;
-            ModNetworking.sendToServer(new StockBuyC2SPacket(selected, leverage, quantity, currency));
+            ModNetworking.sendToServer(new StockBuyC2SPacket(selected, leverage, quantity, currency, shortSide));
         }));
     }
 
@@ -204,7 +207,6 @@ public class StockScreen extends WraqScreen {
         text(g, "数量", x, top + 180, INK);
         g.fill(x + 39, top + 176, x + 88, top + 191, 0xCEFFFFFF);
         center(g, String.valueOf(quantity), x + 63, top + 180, INK);
-        rightText(g, "Shift ±10", right - 7, top + 180, right - x - 117, DIM);
         g.fill(x, top + 195, right - 7, top + 222, 0xAEFFFFFF);
         var quote = price(INDICES[selected]);
         double cost = quote == null ? 0 : quote.price * quantity;
@@ -215,7 +217,7 @@ public class StockScreen extends WraqScreen {
         fit(g, "合计  " + (quote == null ? "--" : number(cost + fee) + unit), x + 4, top + 210, width, INK);
         String state = buyState();
         buy.active = state == null;
-        buy.setMessage(Component.literal(state == null ? "确认买入" : state));
+        buy.setMessage(Component.literal(state == null ? (shortSide ? "确认开空" : "确认开多") : state));
         if (mx >= x && mx < right - 76 && my >= top + 195 && my < top + 222 && quote != null) {
             g.renderTooltip(font, Component.literal("投资 " + number(cost) + unit + "  ·  手续费 " + number(fee) + unit), mx, my);
         }
@@ -236,7 +238,7 @@ public class StockScreen extends WraqScreen {
             int index = page * PAGE_SIZE + row;
             StockPosition position = shown.get(index);
             sell[row] = addRenderableWidget(new FlatButton(right - 61, top + 47 + row * 26, 50, 17,
-                    "卖出", () -> true, () -> {
+                    "平仓", () -> true, () -> {
                 if (!shown.equals(ClientStockData.positions) || sellState(position) != null) return;
                 nextTrade = ticks + 12;
                 ModNetworking.sendToServer(new StockSellC2SPacket(index));
@@ -252,7 +254,7 @@ public class StockScreen extends WraqScreen {
         int cell = (right - left - 80) / 3;
         int x = left + 12;
         text(g, "持仓 / 杠杆", x, top + 30, INK);
-        text(g, "买入价 / 现价", x + cell, top + 30, INK);
+        text(g, "开仓价 / 现价", x + cell, top + 30, INK);
         text(g, "浮动盈亏", x + cell * 2, top + 30, INK);
         center(g, "操作", right - 36, top + 30, INK);
         for (int row = 0; row < PAGE_SIZE && page * PAGE_SIZE + row < shown.size(); row++) {
@@ -261,17 +263,16 @@ public class StockScreen extends WraqScreen {
             var quote = price(pos.getIndex());
             g.fill(left + 6, y, right - 6, y + 24, 0xBFFFFFFF);
             fit(g, pos.getIndex().getDisplayName(), x, y + 3, cell - 5, INK);
-            fit(g, pos.getLeverage() + "×  ·  " + pos.getQuantity() + " 份", x, y + 14, cell - 5, DIM);
+            fit(g, pos.side() + " " + pos.getLeverage() + "×  ·  " + pos.getQuantity() + " 份", x, y + 14, cell - 5, DIM);
             fit(g, number(pos.getBuyPrice()), x + cell, y + 3, cell - 5, DIM);
             fit(g, quote == null ? "--" : number(quote.price), x + cell, y + 14, cell - 5, INK);
-            double profit = quote == null ? 0 : (quote.price - pos.getBuyPrice()) / pos.getBuyPrice()
-                    * pos.getInvestment() * pos.getLeverage();
+            double profit = quote == null ? 0 : pos.profit(quote.price);
             String unit = " " + pos.getCurrencyType();
             fit(g, quote == null ? "--" : signed(profit) + unit, x + cell * 2, y + 3, cell - 6, color(profit));
             fit(g, "本金 " + number(pos.getInvestment()) + unit, x + cell * 2, y + 14, cell - 6, DIM);
             String state = sellState(pos);
             sell[row].active = state == null;
-            sell[row].setMessage(Component.literal(state == null ? "卖出" : state));
+            sell[row].setMessage(Component.literal(state == null ? "平仓" : state));
         }
         if (shown.isEmpty()) center(g, "暂无持仓", mid, top + 109, DIM);
         center(g, (page + 1) + " / " + pages(), mid, top + 209, INK);
