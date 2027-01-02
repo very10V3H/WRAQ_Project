@@ -13,14 +13,22 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import top.theillusivec4.curios.api.SlotContext;
 import org.apache.commons.lang3.RandomUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class MoontainCurios extends WraqCurios implements RandomCurios, Decomposable {
+    public static final double MIN_ROLL_RATE = 0.8;
+    public static final double INITIAL_LIMIT = 1.5;
+    public static final double MAX_RATE = 3.0;
+
     public MoontainCurios(Properties properties) {
         super(properties);
+        Utils.levelRequire.put(this, 100);
     }
 
     @Override
@@ -47,23 +55,41 @@ public class MoontainCurios extends WraqCurios implements RandomCurios, Decompos
 
     @Override
     public void setAttribute(ItemStack stack) {
-        switch (RandomUtils.nextInt(0, 3)) {
-            case 0 -> {
-                RandomCuriosAttributesUtil.randomAttackAttributeProvide(stack, 3, 2, true);
-                RandomCurios.setTypeDescriptionByTag(stack, Type.ATTACK);
-                RandomCurios.setFullRateByTag(stack, 2);
-            }
-            case 1 -> {
-                RandomCuriosAttributesUtil.randomDefenceAttributeProvide(stack, 3, 2, true);
-                RandomCurios.setTypeDescriptionByTag(stack, Type.DEFENCE);
-                RandomCurios.setFullRateByTag(stack, 2);
-            }
-            case 2 -> {
-                RandomCuriosAttributesUtil.randomFunctionAttributeProvide(stack, 3, 2, true);
-                RandomCurios.setTypeDescriptionByTag(stack, Type.FUNCTION);
-                RandomCurios.setFullRateByTag(stack, 2);
-            }
+        String type = switch (RandomUtils.nextInt(0, 3)) {
+            case 0 -> Type.ATTACK;
+            case 1 -> Type.DEFENCE;
+            default -> Type.FUNCTION;
+        };
+        List<String> pool = switch (type) {
+            case Type.ATTACK -> RandomCuriosAttributesUtil.ATTACK_POOL;
+            case Type.DEFENCE -> RandomCuriosAttributesUtil.DEFENCE_POOL;
+            default -> RandomCuriosAttributesUtil.FUNCTION_POOL;
+        };
+        RandomCuriosAttributesUtil.provideRandomAttributeFromList(3, MIN_ROLL_RATE, INITIAL_LIMIT, true,
+                stack.getOrCreateTagElement(Utils.MOD_ID), pool);
+        RandomCurios.setTypeDescriptionByTag(stack, type);
+        RandomCurios.setFullRateByTag(stack, INITIAL_LIMIT);
+    }
+
+    private static void capLegacyRates(ItemStack stack) {
+        if (RandomCurios.getFullRateByTag(stack) <= MAX_RATE) return;
+        CompoundTag data = stack.getOrCreateTagElement(Utils.MOD_ID);
+        for (String key : RandomCuriosAttributesUtil.attributeValueMap.keySet()) {
+            if (data.getDouble(key) > MAX_RATE) data.putDouble(key, MAX_RATE);
         }
+        RandomCurios.setFullRateByTag(stack, MAX_RATE);
+    }
+
+    @Override
+    public void inventoryTick(ItemStack stack, Level level, Entity entity, int slot, boolean selected) {
+        super.inventoryTick(stack, level, entity, slot, selected);
+        if (!level.isClientSide) capLegacyRates(stack);
+    }
+
+    @Override
+    public void curioTick(SlotContext context, ItemStack stack) {
+        if (!context.entity().level().isClientSide) capLegacyRates(stack);
+        super.curioTick(context, stack);
     }
 
     // 将使用Tag来存储类型与百分比的数值
@@ -97,7 +123,8 @@ public class MoontainCurios extends WraqCurios implements RandomCurios, Decompos
     public static void enhanceAttributesFullRate(ItemStack stack, double enhanceRate) {
         double fullRate = RandomCurios.getFullRateByTag(stack);
         if (fullRate != 0) {
-            RandomCurios.setFullRateByTag(stack, fullRate + enhanceRate);
+            double next = Math.round((fullRate + enhanceRate) * 10) / 10.0;
+            RandomCurios.setFullRateByTag(stack, Math.min(MAX_RATE, next));
             CompoundTag tag = stack.getOrCreateTagElement(Utils.MOD_ID);
             tag.putInt(ENHANCE_FULL_RATE_TIMES_KEY, tag.getInt(ENHANCE_FULL_RATE_TIMES_KEY) + 1);
         }

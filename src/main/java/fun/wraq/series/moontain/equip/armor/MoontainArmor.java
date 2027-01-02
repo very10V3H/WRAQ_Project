@@ -38,7 +38,7 @@ public class MoontainArmor extends WraqArmor implements ExBaseAttributeValueEqui
         if (type.equals(Type.BOOTS)) {
             Utils.movementSpeedCommon.put(this, 0.18);
         }
-        Utils.levelRequire.put(this, 210);
+        Utils.levelRequire.put(this, 100);
     }
 
     @Override
@@ -54,13 +54,14 @@ public class MoontainArmor extends WraqArmor implements ExBaseAttributeValueEqui
     @Override
     public Map<Map<Item, Double>, TagAndEachTierValue> getTagAndRateMap() {
         if (type.equals(Type.HELMET)) {
-            return Map.of(Utils.healthRecover, new TagAndEachTierValue(MoontainUtils.MOONTAIN_HEALTH_RECOVER_TAG_KEY, 10));
+            return Map.of(Utils.healthRecover, new TagAndEachTierValue(MoontainUtils.MOONTAIN_HEALTH_RECOVER_TAG_KEY, 5));
         }
         if (type.equals(Type.CHESTPLATE)) {
-            return Map.of(Utils.defence, new TagAndEachTierValue(MoontainUtils.MOONTAIN_DEFENCE_TAG_KEY, 5));
+            TagAndEachTierValue tier = new TagAndEachTierValue(MoontainUtils.MOONTAIN_DEFENCE_TAG_KEY, 3);
+            return Map.of(Utils.defence, tier, Utils.manaDefence, tier);
         }
         if (type.equals(Type.LEGGINGS)) {
-            return Map.of(Utils.maxHealth, new TagAndEachTierValue(MoontainUtils.MOONTAIN_MAX_HEALTH_TAG_KEY, 2000d));
+            return Map.of(Utils.maxHealth, new TagAndEachTierValue(MoontainUtils.MOONTAIN_MAX_HEALTH_TAG_KEY, 50));
         }
         if (type.equals(Type.BOOTS)) {
             return Map.of(Utils.movementSpeedCommon, new TagAndEachTierValue(MoontainUtils.MOONTAIN_MOVEMENT_SPEED_TAG_KEY, 0.01));

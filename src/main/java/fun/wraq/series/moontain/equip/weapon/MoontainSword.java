@@ -26,7 +26,7 @@ public class MoontainSword extends WraqSword implements ExBaseAttributeValueEqui
     public MoontainSword(Properties properties) {
         super(properties);
         Utils.attackDamage.put(this, 100d);
-        Utils.levelRequire.put(this, 210);
+        Utils.levelRequire.put(this, 100);
     }
 
     @Override
@@ -61,7 +61,7 @@ public class MoontainSword extends WraqSword implements ExBaseAttributeValueEqui
     @Override
     public Map<Map<Item, Double>, TagAndEachTierValue> getTagAndRateMap() {
         return new HashMap<>() {{
-            put(Utils.attackDamage, new TagAndEachTierValue(MoontainUtils.MOONTAIN_ATTACK_TAG_KEY, 100));
+            put(Utils.attackDamage, new TagAndEachTierValue(MoontainUtils.MOONTAIN_ATTACK_TAG_KEY, 5));
         }};
     }
 

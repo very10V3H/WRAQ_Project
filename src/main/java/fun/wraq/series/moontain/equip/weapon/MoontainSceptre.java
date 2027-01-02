@@ -26,7 +26,7 @@ public class MoontainSceptre extends WraqSceptre implements ExBaseAttributeValue
     public MoontainSceptre(Properties properties) {
         super(properties);
         Utils.manaDamage.put(this, 100d);
-        Utils.levelRequire.put(this, 210);
+        Utils.levelRequire.put(this, 100);
     }
 
     @Override
@@ -62,7 +62,7 @@ public class MoontainSceptre extends WraqSceptre implements ExBaseAttributeValue
     @Override
     public Map<Map<Item, Double>, TagAndEachTierValue> getTagAndRateMap() {
         return new HashMap<>() {{
-            put(Utils.manaDamage, new TagAndEachTierValue(MoontainUtils.MOONTAIN_MANA_ATTACK_TAG_KEY, 300));
+            put(Utils.manaDamage, new TagAndEachTierValue(MoontainUtils.MOONTAIN_MANA_ATTACK_TAG_KEY, 5));
         }};
     }
 

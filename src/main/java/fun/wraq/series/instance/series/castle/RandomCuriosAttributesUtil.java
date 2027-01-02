@@ -125,6 +125,11 @@ public class RandomCuriosAttributesUtil {
 
     public static void provideRandomAttributeFromList(int attributeNum, double rate, boolean distinct,
                                                       CompoundTag data, List<String> attributeList) {
+        provideRandomAttributeFromList(attributeNum, MIN_ROLL * rate, rate, distinct, data, attributeList);
+    }
+
+    public static void provideRandomAttributeFromList(int attributeNum, double min, double max, boolean distinct,
+                                                      CompoundTag data, List<String> attributeList) {
         Random random = new Random();
         Set<Integer> set = new HashSet<>();
         for (int i = 0; i < attributeNum; i++) {
@@ -139,7 +144,7 @@ public class RandomCuriosAttributesUtil {
                 set.add(randomIndex);
             }
             String attribute = attributeList.get(randomIndex);
-            data.putDouble(attribute, data.getDouble(attribute) + random.nextDouble(MIN_ROLL, 1) * rate);
+            data.putDouble(attribute, data.getDouble(attribute) + min + random.nextDouble() * (max - min));
         }
     }
 

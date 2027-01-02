@@ -86,7 +86,7 @@ final class RandomCuriosPreview {
             rule = "随机 6 次，同名叠加";
         } else if (item instanceof IceBelt || item instanceof MoontainCurios) {
             boolean belt = item instanceof IceBelt;
-            rate = belt ? rate : 2;
+            rate = belt ? rate : MoontainCurios.INITIAL_LIMIT;
             rule = belt ? "攻、防、功能各 2 次，同名叠加" : "随机一种类型，抽取 3 个不同属性";
             keys = java.util.stream.Stream.of(ATTACK_POOL, DEFENCE_POOL, FUNCTION_POOL)
                     .flatMap(List::stream).toList();
@@ -115,7 +115,8 @@ final class RandomCuriosPreview {
             double max = fixed ? SuperColdDragonCurio.attributeValueMap.get(key) : attributeValueMap.get(key) * rate;
             // 技能急速按点数显示，1 点对应原始值 0.01。
             if (stat.percent || key.equals(coolDown)) max *= 100;
-            double min = max * (key.equals(finalDamageEnhance) ? 0.5 : MIN_ROLL);
+            double min = max * (item instanceof MoontainCurios ? MoontainCurios.MIN_ROLL_RATE / rate
+                    : key.equals(finalDamageEnhance) ? 0.5 : MIN_ROLL);
             String suffix = key.equals(healthSteal) || key.equals(manaHealthSteal) ? "‰" : stat.percent ? "%" : "";
             String range = fixed ? format(max) + suffix : format(min) + suffix + " ~ " + format(max) + suffix;
             lines.add(AttributeIcons.line(stat.icon, " " + stat.name + " ",
