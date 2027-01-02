@@ -4,6 +4,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import fun.wraq.common.attribute.BasicAttributeDescription;
 import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.fast.Te;
+import fun.wraq.common.util.AttributeIcons;
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.items.ItemAndRate;
@@ -173,45 +174,19 @@ public class MobInfoGui extends Screen {
                             attributes = snapshot.get(target.boss, target.id).applyTo(attributes);
                             if (editable) description.add(Te.s("左键编辑属性", ChatFormatting.GOLD));
                         }
-                        description.add(Te.s(" · 最大生命值 ", CustomStyle.styleOfLife,
-                                String.format("%.0f", attributes.maxHealth)));
-                        description.add(Te.s(" · 生命回复 ", CustomStyle.styleOfLife,
-                                String.format("%.1f%%", attributes.percentHealthRecover * 100),
-                                "/s 最大生命值"));
-                        description.add(Te.s(" · 基础攻击 ", CustomStyle.styleOfVolcano,
-                                String.format("%.0f", attributes.attackDamage)));
-                        description.add(Te.s(" · 基础护甲 ", CustomStyle.styleOfStone,
-                                String.format("%.0f", attributes.defence)));
-                        description.add(Te.s(" - 以你目前的穿透属性，对其造成的物理伤害倍率为",
+                        addAttributeRows(description, attributes);
+                        description.add(Te.s(" - 对其物理伤害倍率 ",
                                 String.format("%.1f%%", Damage.defenceDamageDecreaseRate(attributes.defence,
                                         ClientUtils.BreakDefenceC, ClientUtils.BreakDefence0C) * 100),
                                 CustomStyle.styleOfVolcano));
-                        description.add(Te.s(" · 基础魔抗 ", ChatFormatting.BLUE,
-                                String.format("%.0f", attributes.manaDefence)));
-                        description.add(Te.s(" - 以你目前的穿透属性，对其造成的魔法伤害倍率为",
+                        description.add(Te.s(" - 对其魔法伤害倍率 ",
                                 String.format("%.1f%%", Damage.defenceDamageDecreaseRate(attributes.defence,
                                         ClientUtils.BreakManaDefenceC, ClientUtils.BreakManaDefence0C) * 100),
                                 CustomStyle.styleOfMana));
-                        description.add(Te.s(" · 暴击几率 ", ChatFormatting.LIGHT_PURPLE,
-                                String.format("%.0f%%", attributes.critRate * 100)));
-                        description.add(Te.s(" · 暴击伤害 ", ChatFormatting.BLUE,
-                                String.format("%.0f%%", attributes.critDamage * 100)));
-                        description.add(Te.s(" · 护甲穿透 ", CustomStyle.styleOfStone,
-                                String.format("%.0f%%", attributes.defencePenetration * 100)));
-                        description.add(Te.s(" · 护甲穿透 ", CustomStyle.styleOfStone,
-                                String.format("%.0f", attributes.defencePenetration0)));
-                        description.add(Te.s(" - 以你目前的抗性，其对你造成的物理伤害倍率为",
+                        description.add(Te.s(" - 受到其物理伤害倍率 ",
                                 String.format("%.1f%%", Damage.defenceDamageDecreaseRate(ClientUtils.DefenceC,
                                         attributes.defencePenetration, attributes.defencePenetration0) * 100),
                                 CustomStyle.styleOfVolcano));
-                        description.add(Te.s(" · 生命偷取 ", CustomStyle.styleOfRed,
-                                String.format("%.0f%%", attributes.healthSteal * 100)));
-                        if (attributes.healthRecover > 0) {
-                            description.add(Te.s(" · 生命回复 ", CustomStyle.styleOfLife,
-                                    String.format("%.1f", attributes.healthRecover), "/s"));
-                        }
-                        description.add(Te.s(" · 移动速度 ", CustomStyle.styleOfFlexible,
-                                BasicAttributeDescription.getDecimal(attributes.movementSpeed, 4)));
                         description.add(Te.s(" - 若想更精确比对穿透数值，可以将主武器放在物品栏第一位"));
                         description.add(Te.s(" - 打开身份卡时会自动将当前选定物品切换至物品栏第一格"));
                         guiGraphics.renderComponentTooltip(fontRenderer, description, x, y);
@@ -237,6 +212,44 @@ public class MobInfoGui extends Screen {
                 .withStyle(ChatFormatting.WHITE), this.width / 2 + 5, this.height / 2 - 22 + 105, 0);
         this.nameSearchBox.render(guiGraphics, x, y, v);
         super.render(p_96310_, x, y, v);
+    }
+
+    private record AttributeRow(Component left, Component right) {
+    }
+
+    private static void addAttributeRows(List<Component> description, MobAttributes attributes) {
+        List<AttributeRow> rows = List.of(
+                new AttributeRow(
+                        attribute(AttributeIcons.MAXHEALTH, "最大生命", String.format("%.0f", attributes.maxHealth)),
+                        attribute(AttributeIcons.ATTACK, "基础攻击", String.format("%.0f", attributes.attackDamage))),
+                new AttributeRow(
+                        attribute(AttributeIcons.DEFENCE, "基础护甲", String.format("%.0f", attributes.defence)),
+                        attribute(AttributeIcons.MANADEFENCE, "基础魔抗", String.format("%.0f", attributes.manaDefence))),
+                new AttributeRow(
+                        attribute(AttributeIcons.CRITRATE, "暴击几率", String.format("%.0f%%", attributes.critRate * 100)),
+                        attribute(AttributeIcons.CRITDAMAGE, "暴击伤害", String.format("%.0f%%", attributes.critDamage * 100))),
+                new AttributeRow(
+                        attribute(AttributeIcons.BREAKDEFENCE, "百分比穿透", String.format("%.0f%%", attributes.defencePenetration * 100)),
+                        attribute(AttributeIcons.BREAKDEFENCE, "固定穿透", String.format("%.0f", attributes.defencePenetration0))),
+                new AttributeRow(
+                        attribute(AttributeIcons.HEALSTEAL, "生命偷取", String.format("%.0f%%", attributes.healthSteal * 100)),
+                        attribute(AttributeIcons.SPEED, "移动速度", BasicAttributeDescription.getDecimal(attributes.movementSpeed, 4))),
+                new AttributeRow(
+                        attribute(AttributeIcons.HEALTHRECOVER, "生命回复", String.format("%.1f%%/秒", attributes.percentHealthRecover * 100)),
+                        attributes.healthRecover > 0
+                                ? attribute(AttributeIcons.HEALTHRECOVER, "固定回复", String.format("%.1f/秒", attributes.healthRecover))
+                                : Component.empty()));
+        int spaceWidth = fontRenderer.width(" ");
+        int widestLeft = rows.stream().mapToInt(row -> fontRenderer.width(row.left())).max().orElse(0);
+        int columnStart = widestLeft + 12;
+        for (AttributeRow row : rows) {
+            int padding = (columnStart - fontRenderer.width(row.left()) + spaceWidth - 1) / spaceWidth;
+            description.add(Component.empty().append(row.left()).append(" ".repeat(padding)).append(row.right()));
+        }
+    }
+
+    private static Component attribute(String icon, String label, String value) {
+        return AttributeIcons.line(icon, " ", Component.literal(label).withStyle(ChatFormatting.GRAY), " ", value);
     }
 
     private void renderDropPreview(GuiGraphics graphics, MobInfo mobInfo, int centerX, int rowY, int mouseX, int mouseY) {
