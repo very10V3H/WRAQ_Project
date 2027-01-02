@@ -45,6 +45,18 @@ public class MobAttributesHud {
                     guiGraphics.blit(new ResourceLocation(Utils.MOD_ID, "textures/" + effect.url() + ".png"),
                             count * 15 + offsetX, 60 + offsetY, 0, 0, 16, 16, 16, 16);
                     if (effect.forever()) time = 12;
+                    if ("mastery_netherfire".equals(effect.tag()) || "mastery_wound".equals(effect.tag())) {
+                        int ticks = effect.lastTick() - (ClientUtils.clientPlayerTick - effect.startTick());
+                        if (ticks > 0) {
+                            MasteryHud.drawRing(guiGraphics, count * 15 + offsetX, 60 + offsetY,
+                                    ticks, effect.lastTick(), effect.level() == 0);
+                            String label = effect.level() > 0 ? Integer.toString(effect.level())
+                                    : Double.toString(((ticks + 1) / 2) / 10.0);
+                            MasteryHud.drawLabel(guiGraphics, label, count * 15 + offsetX, 60 + offsetY, 0xffffffff);
+                        }
+                        count++;
+                        continue;
+                    }
                     guiGraphics.blit(ClientUtils.CdResourceLocation[time],
                             count * 15 + offsetX, 60 + offsetY, 0, 0, 16, 16, 16, 16);
                     if (effect.level() > 0) {

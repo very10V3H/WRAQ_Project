@@ -63,6 +63,10 @@ public class Shield {
     }
 
     public static void providePlayerShield(Player player, int tick, double value) {
+        grantShield(player, tick, value);
+    }
+
+    public static Shield grantShield(Player player, int tick, double value) {
         value *= 1 + fun.wraq.process.system.mastery.MasteryBonusCache.stats(player)
                 .value(fun.wraq.process.system.mastery.MasteryStat.SHIELD_POWER);
         Shield shield = new Shield(tick, value);
@@ -75,6 +79,7 @@ public class Shield {
             shieldQueue.add(shield);
         }
         computePlayerShield(player);
+        return shield;
     }
 
     public static double computePlayerShield(Player player) {

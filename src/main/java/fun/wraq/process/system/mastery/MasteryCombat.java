@@ -9,6 +9,13 @@ import fun.wraq.common.util.struct.Shield;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.process.func.damage.Damage;
 import fun.wraq.render.hud.Mana;
+import fun.wraq.networking.ModNetworking;
+import fun.wraq.networking.misc.MasteryPackets.MasteryHudS2CPacket;
+import fun.wraq.networking.misc.MasteryPackets.MasteryHudS2CPacket.Entry;
+import fun.wraq.networking.misc.MasteryPackets.MasteryHudS2CPacket.Mode;
+import fun.wraq.networking.misc.USE.MobEffectHudS2CPacket;
+import net.minecraft.server.level.ServerPlayer;
+import java.util.ArrayList;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -16,7 +23,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
 import fun.wraq.common.attribute.PlayerAttributes;
+import fun.wraq.common.equip.BowAttribute;
 import fun.wraq.common.equip.SceptreAttribute;
+import fun.wraq.common.equip.SwordAttribute;
 import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import java.util.List;
 import java.util.Map;
@@ -46,6 +55,10 @@ public final class MasteryCombat {
     private static final int AMBUSH_OUT_OF_COMBAT = 600; // 30s
     private static final int AMBUSH_BUFF_DURATION = 1200; // 60s
     private static final int PERIODIC_SHIELD_INTERVAL = 200; // 10s
+    private static final int EMPOWER_COOLDOWN = 100;
+    private static final int THUNDER_COOLDOWN = 160;
+    private static final int BURST_DURATION = 300;
+    private static final int WOUND_COOLDOWN = 30;
     private static final int OUT_OF_COMBAT_BASE = 100; // 5s
     private static final int OUT_OF_COMBAT_TALENTED = 160; // 8s
 
@@ -90,6 +103,8 @@ public final class MasteryCombat {
 
         // 坚决
         private long nextPeriodicShieldTick;
+        private Shield guardian;
+        private List<Entry> lastHud = List.of();
         private long undyingReady;
 
         // 启迪
@@ -170,11 +185,12 @@ public final class MasteryCombat {
             Burn burn = s.burns.computeIfAbsent(target, key -> new Burn(now));
             burn.stacks = Math.min(200, burn.stacks + 1);
             burn.expires = now + NETHERFIRE_DURATION;
+            showTargetEffect(player, target, "netherfire", NETHERFIRE_DURATION, burn.stacks);
         }
         if (keystoneLevel(player, MasteryEffectId.D_THIRD_HIT) == 0 || now < s.thunderReady) return;
         if (s.thunderHits.merge(target, 1, Integer::sum) < 3) return;
         s.thunderHits.remove(target);
-        s.thunderReady = now + 160 - (target.isDeadOrDying() ? 20 : 0);
+        s.thunderReady = now + THUNDER_COOLDOWN - (target.isDeadOrDying() ? 20 : 0);
         SkillVisualS2CPacket.lightning(target.level(), target.position(), true);
         for (Mob enemy : target.level().getEntitiesOfClass(Mob.class, target.getBoundingBox().inflate(6),
                 mob -> mob.distanceToSqr(target) <= 36 && mob.isAlive() && Compute.isWraqMob(mob))) {
@@ -225,7 +241,7 @@ public final class MasteryCombat {
         s.manaSpent += spent;
         if (s.manaSpent >= max) {
             s.manaSpent %= max;
-            s.manaBurstUntil = Tick.get() + 300;
+            s.manaBurstUntil = Tick.get() + BURST_DURATION;
         }
     }
 
@@ -313,7 +329,7 @@ public final class MasteryCombat {
 
         if (state.pendingEmpower) {
             state.pendingEmpower = false;
-            state.periodicEmpowerReady = now + 100;
+            state.periodicEmpowerReady = now + EMPOWER_COOLDOWN;
         }
     }
 
@@ -529,6 +545,14 @@ public final class MasteryCombat {
         return state.conquerorStacks >= 30 + 3 * level ? 0.001 : 0;
     }
 
+    private static double missingHealthAdaptivePower(Player player) {
+        if (keystoneLevel(player, MasteryEffectId.R_MISSING_HEALTH) <= 0 || !player.isAlive()) {
+            return 0;
+        }
+        double maxHealth = player.getMaxHealth();
+        return maxHealth > 0 ? 0.30 * Math.max(0, 1 - player.getHealth() / maxHealth) : 0;
+    }
+
     public static double percentAttack(Player player) {
         if (player.level().isClientSide) {
             return 0;
@@ -536,7 +560,8 @@ public final class MasteryCombat {
         State state = state(player);
         long now = Tick.get();
         cleanup(state, now);
-        double rate = 0;
+        double rate = SwordAttribute.isHandling(player) || BowAttribute.isHandling(player)
+                ? missingHealthAdaptivePower(player) : 0;
         int castLevel = level(player, MasteryEffectId.S_CAST_STACKS);
         if (castLevel > 0) {
             rate += state.castStacks * 0.005;
@@ -555,7 +580,7 @@ public final class MasteryCombat {
         State state = state(player);
         long now = Tick.get();
         cleanup(state, now);
-        double rate = 0;
+        double rate = SceptreAttribute.isHandling(player) ? missingHealthAdaptivePower(player) : 0;
         int castLevel = level(player, MasteryEffectId.S_CAST_STACKS);
         if (castLevel > 0) {
             rate += state.castStacks * 0.005;
@@ -723,7 +748,8 @@ public final class MasteryCombat {
         long now = Tick.get();
         if (now < s.woundReady.getOrDefault(target, 0L)) return;
         // 先登记冷却，防止额外伤害再次触发。
-        s.woundReady.put(target, now + 30);
+        s.woundReady.put(target, now + WOUND_COOLDOWN);
+        showTargetEffect(player, target, "wound", WOUND_COOLDOWN, 0);
         adaptive(player, target, 0, target.getMaxHealth() * .05);
     }
 
@@ -751,7 +777,8 @@ public final class MasteryCombat {
         long now = Tick.get();
         cleanup(state, now);
         tickBurns(player, state, now);
-        if (Damage.playerIsInBattle(player)) state.lastCombatTick = now;
+        boolean inBattle = Damage.playerIsInBattle(player);
+        if (inBattle) state.lastCombatTick = now;
         if (now - state.lastCombatTick >= AMBUSH_OUT_OF_COMBAT) state.ambushReady = true;
         // 移动积攒盈能
         int energizedLevel = level(player, MasteryEffectId.D_ENERGIZED);
@@ -767,6 +794,7 @@ public final class MasteryCombat {
         }
 
         if (player.tickCount % 20 != 0) {
+            syncHud(player, state, now, inBattle);
             return;
         }
 
@@ -774,7 +802,7 @@ public final class MasteryCombat {
         int shieldLevel = keystoneLevel(player, MasteryEffectId.R_PERIODIC_SHIELD);
         if (shieldLevel > 0 && now >= state.nextPeriodicShieldTick) {
             state.nextPeriodicShieldTick = now + PERIODIC_SHIELD_INTERVAL;
-            Shield.providePlayerShield(player, PERIODIC_SHIELD_INTERVAL,
+            state.guardian = Shield.grantShield(player, PERIODIC_SHIELD_INTERVAL,
                     player.getMaxHealth() * 0.15);
         }
 
@@ -796,6 +824,77 @@ public final class MasteryCombat {
         // 巫术：脱战 10 秒后清空法力爆发累计
         if (now - state.lastCombatTick >= 200) {
             state.manaSpent = 0;
+        }
+        syncHud(player, state, now, inBattle);
+    }
+
+    // 两种状态都按施加者独立结算，只同步给本人。
+    private static void showTargetEffect(Player player, Mob target, String name, int ticks, int stacks) {
+        if (player instanceof ServerPlayer viewer) {
+            ModNetworking.sendToClient(new MobEffectHudS2CPacket(target.getId(), "hud/mastery/" + name,
+                    "mastery_" + name, ticks, stacks, false), viewer);
+        }
+    }
+
+    private static void addCooldown(List<Entry> icons, MasteryEffectId id, long now, long end, int duration) {
+        icons.add(end > now ? new Entry(id, Mode.COOLDOWN, end, duration, 0)
+                : new Entry(id, Mode.READY, 0, 0, 0));
+    }
+
+    private static void syncHud(Player player, State s, long now, boolean inBattle) {
+        if (!(player instanceof ServerPlayer viewer)) return;
+        List<Entry> icons = new ArrayList<>();
+        int conqueror = keystoneLevel(player, MasteryEffectId.CONQUEROR);
+        if (conqueror > 0 && s.conquerorStacks > 0) {
+            icons.add(new Entry(MasteryEffectId.CONQUEROR, s.conquerorStacks >= 30 + 3 * conqueror
+                    ? Mode.FULL : Mode.STACKS, s.conquerorUntil, CONQUEROR_DURATION, s.conquerorStacks));
+        }
+        int tempo = keystoneLevel(player, MasteryEffectId.LETHAL_TEMPO);
+        if (tempo > 0 && s.lethalTempoStacks > 0) {
+            icons.add(new Entry(MasteryEffectId.LETHAL_TEMPO, s.lethalTempoStacks >= 20 + 2 * tempo
+                    ? Mode.FULL : Mode.STACKS, s.lethalTempoUntil, LETHAL_TEMPO_DURATION, s.lethalTempoStacks));
+        }
+        if (keystoneLevel(player, MasteryEffectId.D_AMBUSH) > 0) {
+            if (s.ambushBuffUntil > now) {
+                icons.add(new Entry(MasteryEffectId.D_AMBUSH, s.ambushReady ? Mode.ACTIVE_READY : Mode.ACTIVE,
+                        s.ambushBuffUntil, AMBUSH_BUFF_DURATION, 0));
+            } else if (!s.ambushReady && inBattle) {
+                icons.add(new Entry(MasteryEffectId.D_AMBUSH, Mode.COOLDOWN, 0, 0, 0));
+            } else {
+                addCooldown(icons, MasteryEffectId.D_AMBUSH, now,
+                        s.ambushReady ? 0 : s.lastCombatTick + AMBUSH_OUT_OF_COMBAT, AMBUSH_OUT_OF_COMBAT);
+            }
+        }
+        if (keystoneLevel(player, MasteryEffectId.D_THIRD_HIT) > 0) {
+            addCooldown(icons, MasteryEffectId.D_THIRD_HIT, now, s.thunderReady, THUNDER_COOLDOWN);
+        }
+        if (keystoneLevel(player, MasteryEffectId.S_PERIODIC_EMPOWER) > 0) {
+            addCooldown(icons, MasteryEffectId.S_PERIODIC_EMPOWER, now, s.periodicEmpowerReady, EMPOWER_COOLDOWN);
+        }
+        if (keystoneLevel(player, MasteryEffectId.S_MANA_BURST) > 0) {
+            if (s.manaBurstUntil > now) {
+                icons.add(new Entry(MasteryEffectId.S_MANA_BURST, Mode.ACTIVE, s.manaBurstUntil, BURST_DURATION, 0));
+            } else if (s.manaSpent > 0) {
+                double max = Mana.getPlayerMaxManaNum(player);
+                if (max > 0) icons.add(new Entry(MasteryEffectId.S_MANA_BURST, Mode.CHARGE, 0, 0,
+                        Math.min(100, (int) (100 * s.manaSpent / max))));
+            }
+        }
+        if (keystoneLevel(player, MasteryEffectId.R_PERIODIC_SHIELD) > 0 && s.guardian != null) {
+            boolean intact = s.guardian.getValue() > 0 && s.guardian.getTick() > 0;
+            icons.add(new Entry(MasteryEffectId.R_PERIODIC_SHIELD, intact ? Mode.ACTIVE : Mode.COOLDOWN,
+                    s.nextPeriodicShieldTick, PERIODIC_SHIELD_INTERVAL, 0));
+        }
+        double bonus = missingHealthAdaptivePower(player);
+        if (bonus > 0) icons.add(new Entry(MasteryEffectId.R_MISSING_HEALTH, Mode.BONUS, 0, 0,
+                (int) Math.round(bonus * 1000)));
+        int undying = keystoneLevel(player, MasteryEffectId.R_UNDYING);
+        if (undying > 0) {
+            addCooldown(icons, MasteryEffectId.R_UNDYING, now, s.undyingReady, (200 - 10 * undying) * 20);
+        }
+        if (!icons.equals(s.lastHud) || (!icons.isEmpty() && player.tickCount % 40 == 0)) {
+            s.lastHud = icons;
+            ModNetworking.sendToClient(new MasteryHudS2CPacket(icons), viewer);
         }
     }
 

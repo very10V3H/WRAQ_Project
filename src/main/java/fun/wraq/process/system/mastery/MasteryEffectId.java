@@ -393,8 +393,9 @@ public enum MasteryEffectId {
             case R_PERIODIC_SHIELD -> list(
                     ComponentUtils.AttributeDescription.shieldPower("+20%"),
                     condition("每 10 秒获得相当于最大生命值 15% 的护盾，持续 10 秒"));
-            case R_MISSING_HEALTH -> one(ComponentUtils.AttributeDescription.healthRecover(
-                    "每秒回复已损失生命值的 1%"));
+            case R_MISSING_HEALTH -> list(
+                    ComponentUtils.AttributeDescription.healthRecover("每秒回复已损失生命值的 1%"),
+                    ComponentUtils.AttributeDescription.adaptivePower("每损失 1% 生命值，获得 0.3%", false));
             case R_UNDYING -> list(
                     condition("受到致命伤害时触发"),
                     attribute(AttributeIcons.HEALTHRECOVER, "生命值恢复至 50%", ChatFormatting.GREEN),

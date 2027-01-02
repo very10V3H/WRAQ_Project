@@ -115,6 +115,7 @@ import fun.wraq.process.system.tower.TowerStatusS2CPacket;
 import fun.wraq.process.system.tp.networking.WaypointTeleportS2CPacket;
 import fun.wraq.process.system.tp.networking.MapArrivalS2CPacket;
 import fun.wraq.series.overworld.chapter2.sky.Armor.SkyJump;
+import fun.wraq.series.instance.series.moon.Equip.MoonAbilities;
 import fun.wraq.process.system.equipbag.EquipActiveRequest;
 import fun.wraq.process.system.tp.networking.BossTeleportRequest;
 import fun.wraq.events.mob.attribute.MobAttributeSync;
@@ -1700,6 +1701,10 @@ public class ModNetworking {
                 .decoder(SkyJump.Request::new).encoder(SkyJump.Request::write)
                 .consumerMainThread(SkyJump.Request::handle).add();
         V2_PACKAGE_CLASS.add(SkyJump.Request.class);
+        netV2.messageBuilder(MoonAbilities.Request.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
+                .decoder(MoonAbilities.Request::new).encoder(MoonAbilities.Request::write)
+                .consumerMainThread(MoonAbilities.Request::handle).add();
+        V2_PACKAGE_CLASS.add(MoonAbilities.Request.class);
         netV2.messageBuilder(EquipActiveRequest.class, idV2(), NetworkDirection.PLAY_TO_SERVER)
                 .decoder(EquipActiveRequest::new).encoder(EquipActiveRequest::write)
                 .consumerMainThread(EquipActiveRequest::handle).add();
@@ -1728,6 +1733,10 @@ public class ModNetworking {
                 .decoder(CastleLordStatus::new).encoder(CastleLordStatus::write)
                 .consumerMainThread(CastleLordStatus::handle).add();
         V2_PACKAGE_CLASS.add(CastleLordStatus.class);
+        netV2.messageBuilder(MasteryHudS2CPacket.class, idV2(), NetworkDirection.PLAY_TO_CLIENT)
+                .decoder(MasteryHudS2CPacket::new).encoder(MasteryHudS2CPacket::write)
+                .consumerMainThread(MasteryHudS2CPacket::handle).add();
+        V2_PACKAGE_CLASS.add(MasteryHudS2CPacket.class);
     }
 
     @SuppressWarnings("unchecked")

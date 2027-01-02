@@ -52,6 +52,9 @@ public class BuffHud {
 
         int count = 0;
         int XXOffset = 95;
+        MasteryHud.Offset offset = MasteryHud.render(guiGraphics, x + XXOffset, y - 60, width - x - XXOffset);
+        XXOffset += offset.x();
+        y += offset.y();
 
         for (int i = 1; i <= 15; i++) {
             if (ClientUtils.Rune_Image[i] != null) {
@@ -97,12 +100,14 @@ public class BuffHud {
             }
         });
 
+        int rowWidth = Math.max(1, (width - x - XXOffset) / 16);
+        int buffColumns = Math.max(1, Math.min(6, rowWidth - count));
         int yOffset = 0;
 
         for (int i = 0; i < ClientUtils.effectTimeLasts.size(); i++) {
             HudIcon hudIcon = ClientUtils.effectTimeLasts.get(i);
-            int xOffset0 = i / 6 * (-96);
-            int yOffset0 = i / 6 * -16;
+            int xOffset0 = i / buffColumns * (-16 * buffColumns);
+            int yOffset0 = i / buffColumns * -16;
             guiGraphics.blit(new ResourceLocation(Utils.MOD_ID, "textures/" + hudIcon.url + ".png"),
                     x + XXOffset + xOffset0 + count * 16, y - 60 + yOffset + yOffset0,
                     0, 0, 16, 16, 16, 16);
@@ -139,12 +144,18 @@ public class BuffHud {
             }
             count++;
         }
-        if (ClientUtils.effectTimeLasts.size() > 6) {
-            count -= (ClientUtils.effectTimeLasts.size() - 6);
+        if (ClientUtils.effectTimeLasts.size() > buffColumns) {
+            count -= (ClientUtils.effectTimeLasts.size() - buffColumns);
         }
         count++;
+        int nextRow = -16 * Math.max(1, (ClientUtils.effectTimeLasts.size() + buffColumns - 1) / buffColumns);
 
         for (HudIcon hudIcon : ClientUtils.coolDownTimes) {
+            if (count >= rowWidth) {
+                count = 0;
+                yOffset = nextRow;
+                nextRow -= 16;
+            }
             guiGraphics.blit(new ResourceLocation(Utils.MOD_ID, "textures/" + hudIcon.url + ".png"),
                     x + XXOffset + count * 16, y - 60 + yOffset, 0, 0, 16, 16, 16, 16);
             int Time = (int) (12 - hudIcon.lastTick * 12.0f / hudIcon.maxTick);
@@ -159,6 +170,11 @@ public class BuffHud {
         count++;
 
         for (HudIcon hudIcon : ClientUtils.debuffTimes) {
+            if (count >= rowWidth) {
+                count = 0;
+                yOffset = nextRow;
+                nextRow -= 16;
+            }
             guiGraphics.blit(new ResourceLocation(Utils.MOD_ID, "textures/" + hudIcon.url + ".png"),
                     x + XXOffset + count * 16, y - 60 + yOffset, 0, 0,
                     16, 16, 16, 16);
