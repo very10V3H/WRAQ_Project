@@ -65,8 +65,8 @@ public enum MasteryEffectId {
     D_CONTROLLED(MasteryTree.DOMINATION, 4, 2, "压制"),
 
     D_AMBUSH(MasteryTree.DOMINATION, 5, 0, "暗影突袭"),
-    D_TEN_HITS(MasteryTree.DOMINATION, 5, 1, "连环打击"),
-    D_THIRD_HIT(MasteryTree.DOMINATION, 5, 2, "三重奏"),
+    D_TEN_HITS(MasteryTree.DOMINATION, 5, 1, "恶意重伤"),
+    D_THIRD_HIT(MasteryTree.DOMINATION, 5, 2, "雷霆领主"),
 
     // ------------------------------------------------------------------
     // 巫术
@@ -172,6 +172,16 @@ public enum MasteryEffectId {
     }
 
     public List<Component> description(int level) {
+        if (row == MasteryAllocation.ROW_COUNT - 1) {
+            int cap = MasteryAllocation.rowCap(row);
+            if (level > 0 && level < cap) {
+                List<Component> preview = new java.util.ArrayList<>();
+                preview.add(line("投入 " + cap + " 点后生效，当前 " + level + " 点", ChatFormatting.GOLD));
+                preview.addAll(description(cap));
+                return preview;
+            }
+            level = cap;
+        }
         return switch (this) {
             // 精密
             case ALACRITY -> one(ComponentUtils.AttributeDescription.getAttackSpeed(
@@ -199,7 +209,7 @@ public enum MasteryEffectId {
             case FERVOR -> list(
                     ComponentUtils.AttributeDescription.commonDamage(
                             "+" + pct((5 + level) * 0.01) + "（满层）"),
-                    condition("普攻命中叠层，每层 +1%，持续 2 秒"));
+                    condition("普攻命中叠层，每层 +1%，持续 2 秒，最多 " + (5 + level) + " 层"));
             case BULLY -> list(
                     ComponentUtils.AttributeDescription.commonDamage(
                             "+" + pct((0.01 + 0.002 * level) * 5) + "（50% 差值满层）"),
@@ -215,13 +225,13 @@ public enum MasteryEffectId {
                     ComponentUtils.AttributeDescription.commonDamage(
                             "+" + pct((30 + 3 * level) * 0.003) + "（满层）"),
                     ComponentUtils.AttributeDescription.skillHealthSteal("+0.10%（满层）"),
-                    condition("技能释放 +2 层，普攻 +1 层，持续 5 秒"));
+                    condition("技能释放 +2 层，普攻 +1 层，持续 5 秒，最多 " + (30 + 3 * level) + " 层"));
             case PRESS_THE_ATTACK -> one(AttributeIcons.line(AttributeIcons.ATTACK,
-                    " 每第三次普攻，基础倍率提升50%。").withStyle(CustomStyle.styleOfPower));
+                    " 每第三次普攻，基础倍率提升60%。").withStyle(CustomStyle.styleOfPower));
             case LETHAL_TEMPO -> list(
                     ComponentUtils.AttributeDescription.getAttackSpeed(
                             "+" + pct((20 + 2 * level) * 0.005) + "（满层）"),
-                    condition("普攻命中 +1 层，每层 +0.5%，持续 3 秒"));
+                    condition("普攻命中 +1 层，每层 +0.5%，持续 3 秒，最多 " + (20 + 2 * level) + " 层"));
 
             // 主宰
             case D_FIXED_PEN -> list(
@@ -254,14 +264,14 @@ public enum MasteryEffectId {
                     ComponentUtils.AttributeDescription.manaDamage(
                             "+" + pct(level * 0.01) + "（每级 +1%）"));
             case D_DASH -> list(
-                    attribute(AttributeIcons.COOLDOWN, "位移技能冷却 -" + pct(0.10 + 0.02 * level), ChatFormatting.AQUA),
+                    attribute(AttributeIcons.COOLDOWN, "踏前斩冷却 -" + pct(0.10 + 0.02 * level), ChatFormatting.AQUA),
                     ComponentUtils.AttributeDescription.defencePenetration(
                             "位移后固定 +" + (5 + 2 * level)),
-                    condition("位移后 3 秒内获得固定穿透"));
+                    condition("踏前斩后 3 秒内获得等量固定双穿"));
             case D_ENERGIZED -> list(
                     ComponentUtils.AttributeDescription.finalDamage(
                             "下一次攻击/技能 +" + pct(0.20 + 0.02 * level)),
-                    condition("移动、攻击、施法积攒层数，满层后消耗"));
+                    condition("移动、攻击、施法积攒层数，满 20 层后消耗"));
             case D_SURROUND_MANY -> list(
                     ComponentUtils.AttributeDescription.finalDamage(
                             "最多 +" + pct(0.10 + 0.01 * level)),
@@ -275,24 +285,20 @@ public enum MasteryEffectId {
                             "+" + pct(0.10 + 0.01 * level)),
                     condition("对减速、控制中的目标生效"));
             case D_AMBUSH -> list(
-                    ComponentUtils.AttributeDescription.skillDamage(
-                            "首次终极 +" + pct(2.0 + 0.2 * level) + "（总倍率 "
-                                    + pct(3.0 + 0.2 * level) + "）"),
+                    condition("首次释放终极技能后触发，脱战 30 秒后重置"),
+                    ComponentUtils.AttributeDescription.skillDamage("本次终极技能 +300%"),
                     condition("随后 60 秒获得以下加成"),
-                    ComponentUtils.AttributeDescription.attackDamage("+" + pct(0.10 + 0.01 * level)),
-                    ComponentUtils.AttributeDescription.manaDamage("+" + pct(0.10 + 0.01 * level)),
-                    ComponentUtils.AttributeDescription.movementSpeed("+" + pct(0.10 + 0.01 * level)),
-                    condition("脱离战斗 30 秒后首次释放终极触发"));
+                    ComponentUtils.AttributeDescription.attackDamage("+15%"),
+                    ComponentUtils.AttributeDescription.manaDamage("+15%"),
+                    ComponentUtils.AttributeDescription.movementSpeed("+15%"));
             case D_TEN_HITS -> list(
-                    ComponentUtils.AttributeDescription.commonDamage(
-                            "第 10 次攻击后 +" + pct(0.50 + 0.05 * level)
-                                    + " 范围普攻"),
-                    condition("半径 5 格，命中主目标附近敌人"));
+                    condition("对生命值低于 50% 的目标造成伤害时"),
+                    condition("额外造成目标最大生命值 5% 的自适应伤害"),
+                    condition("每个目标独立冷却 1.5 秒"));
             case D_THIRD_HIT -> list(
-                    ComponentUtils.AttributeDescription.commonDamage(
-                            "每 3 次普攻 +" + pct(0.10 + 0.01 * level)
-                                    + " 范围普攻"),
-                    condition("命中目标及其周围敌人"));
+                    condition("普攻或技能累计命中同一目标 3 次时"),
+                    condition("对目标及其周围 6 格内的敌人造成 100% 自适应伤害"),
+                    condition("冷却 8 秒，每击杀一个目标减少 1 秒冷却"));
 
             // 巫术
             case S_SKILL1 -> one(ComponentUtils.AttributeDescription.skillDamage(
@@ -332,22 +338,19 @@ public enum MasteryEffectId {
             case S_MANA_REGEN -> one(ComponentUtils.AttributeDescription.manaRecover(
                     "+" + (level * 2) + "（每级 +2）"));
             case S_HASTE -> one(ComponentUtils.AttributeDescription.coolDown(
-                    "+" + pct(level * 0.015) + "（每级 +1.5 点）"));
+                    "+" + String.format("%.1f", level * 1.5) + " 点（每级 +1.5 点）"));
             case S_NETHERFIRE -> list(
-                    ComponentUtils.AttributeDescription.skillDamage(
-                            "每层 +" + pct(0.01 + 0.001 * level) + " 魔法伤害"),
-                    condition("技能命中叠层，持续 5 秒，可无限叠加"));
+                    condition("技能命中施加 1 层冥火，持续 5 秒，最多 200 层"),
+                    condition("每层每 0.5 秒造成 0.75% 自适应伤害"));
             case S_PERIODIC_EMPOWER -> list(
                     ComponentUtils.AttributeDescription.skillDamage(
                             "下一次技能 +" + pct(2.0 + 0.10 * level)),
                     condition("同时无法力消耗，冷却 5 秒"));
             case S_MANA_BURST -> list(
-                    ComponentUtils.AttributeDescription.manaDamage(
-                            "+" + pct(0.10 + 0.01 * level)),
-                    ComponentUtils.AttributeDescription.manaPenetration(
-                            "+" + pct(0.10 + 0.01 * level)),
-                    condition("累计消耗 100% 最大法力，持续 "
-                            + (10 + level) + " 秒；脱战 10 秒后清空累计"));
+                    condition("累计消耗 100% 最大法力值时，提供"),
+                    ComponentUtils.AttributeDescription.manaDamage("+15%"),
+                    ComponentUtils.AttributeDescription.manaPenetration("+15%"),
+                    condition("持续 15 秒，脱战 10 秒后清空累计消耗"));
 
             // 坚决
             case R_DEFENSES -> list(
@@ -388,20 +391,15 @@ public enum MasteryEffectId {
             case R_HEAL_POWER -> one(ComponentUtils.AttributeDescription.healAmplification(
                     "+" + pct(level * 0.01) + "（每级 +1%）"));
             case R_PERIODIC_SHIELD -> list(
-                    ComponentUtils.AttributeDescription.shieldPower(
-                            "每 10 秒获得 " + pct(0.10 + 0.01 * level)
-                                    + " 最大生命护盾，持续 10 秒"),
-                    condition("护盾值受护盾强度影响"));
-            case R_MISSING_HEALTH -> list(
-                    ComponentUtils.AttributeDescription.commonDamage(
-                            "每损失 2% 生命 +" + pct(0.01 + 0.001 * level)),
-                    ComponentUtils.AttributeDescription.healthRecover(
-                            "每秒回复 " + pct(0.005 + 0.0005 * level) + " 已损失生命"));
+                    ComponentUtils.AttributeDescription.shieldPower("+20%"),
+                    condition("每 10 秒获得相当于最大生命值 15% 的护盾，持续 10 秒"));
+            case R_MISSING_HEALTH -> one(ComponentUtils.AttributeDescription.healthRecover(
+                    "每秒回复已损失生命值的 1%"));
             case R_UNDYING -> list(
                     condition("受到致命伤害时触发"),
-                    attribute(AttributeIcons.HEALTHRECOVER, "回复 50% 最大生命", ChatFormatting.GREEN),
-                    attribute(AttributeIcons.MANAREPLY, "回复 50% 最大法力", ChatFormatting.AQUA),
-                    condition("冷却 " + (200 - 10 * level) + " 秒，每级 -10 秒"));
+                    attribute(AttributeIcons.HEALTHRECOVER, "生命值恢复至 50%", ChatFormatting.GREEN),
+                    attribute(AttributeIcons.MANAREPLY, "法力值恢复至 50%", ChatFormatting.AQUA),
+                    condition("冷却 " + (200 - 10 * level) + " 秒"));
 
             // 启迪
             case I_XP -> one(ComponentUtils.AttributeDescription.experienceBonus(
@@ -426,20 +424,19 @@ public enum MasteryEffectId {
                     "+" + pct(level * 0.01) + "（每级 +1%）"));
             case I_KILL_GOLD -> one(line("击杀有 " + pct(0.025 + 0.005 * level)
                     + " 概率额外获得铜币", ChatFormatting.GOLD));
-            case I_EQUIP_PASSIVE -> one(ComponentUtils.AttributeDescription.equipmentPower(
-                    "+" + pct(level * 0.01) + "（每级 +1%）"));
+            case I_EQUIP_PASSIVE -> one(attribute(AttributeIcons.EQUIP, "装备被动效果 +" + pct(level * 0.01), ChatFormatting.AQUA));
             case I_EQUIP_HASTE -> one(attribute(AttributeIcons.COOLDOWN, "装备技能急速 +"
                     + level * 2 + "（每级 +2）", ChatFormatting.AQUA));
-            case I_EQUIP_STATS -> one(ComponentUtils.AttributeDescription.equipmentPower(
-                    "基础数值 +" + pct(level * 0.01) + "（每级 +1%）"));
+            case I_EQUIP_STATS -> one(attribute(AttributeIcons.EQUIP, "装备基础数值 +" + pct(level * 0.01), ChatFormatting.AQUA));
             case I_TRAVELER -> one(ComponentUtils.AttributeDescription.movementSpeed(
-                    "未释放终极时 +" + pct(level * 0.03) + "（每级 +3%）"));
+                    "未释放终极技能时 +30%"));
             case I_FIRST_STRIKE -> list(
-                    ComponentUtils.AttributeDescription.firstStrike(
-                            "+" + pct(0.05 + 0.005 * level)),
-                    condition("对每只怪物的第一次攻击生效"));
-            case I_SLOW_IMMUNE -> one(ComponentUtils.AttributeDescription.slowResist(
-                    "+" + pct(level * 0.03) + "（每级 +3%）"));
+                    condition("首次攻击每个目标时"),
+                    ComponentUtils.AttributeDescription.commonDamage("+30%"));
+            case I_SLOW_IMMUNE -> list(
+                    ComponentUtils.AttributeDescription.slowResist("+15%"),
+                    attribute(AttributeIcons.SWIFT, "体力回复 +15%", ChatFormatting.AQUA),
+                    ComponentUtils.AttributeDescription.dodgeRate("+15%"));
         };
     }
 

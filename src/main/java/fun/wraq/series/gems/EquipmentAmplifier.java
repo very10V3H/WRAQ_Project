@@ -22,6 +22,17 @@ public interface EquipmentAmplifier {
         return value + bonus(stack, attribute, source, value, false, null);
     }
 
+    static double passive(net.minecraft.world.entity.player.Player player, double value) {
+        if (value <= 0) return value;
+        return value * (1 + fun.wraq.process.system.mastery.MasteryBonusCache.stats(player)
+                .value(fun.wraq.process.system.mastery.MasteryStat.EQUIP_PASSIVE));
+    }
+
+    static double passive(net.minecraft.world.entity.player.Player player, ItemStack stack,
+                          Map<Item, Double> attribute, double value) {
+        return passive(player, apply(stack, attribute, Source.PASSIVE, value));
+    }
+
     static MutableComponent suffix(ItemStack stack, Map<Item, Double> attribute, Source source,
                                    double value, boolean percent) {
         MutableComponent result = Component.empty();

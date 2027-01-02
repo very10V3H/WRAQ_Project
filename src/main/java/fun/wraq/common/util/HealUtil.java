@@ -23,8 +23,7 @@ public class HealUtil {
     public static void playerHeal(Player player, double num) {
         if (num <= 0) return;
         double healNum = num * (PlayerAttributes.getHealingAmplification(player))
-                * (1 + MasteryBonusCache.stats(player).value(MasteryStat.HEAL_POWER)
-                + MasteryBonusCache.stats(player).value(MasteryStat.EQUIP_PASSIVE));
+                * (1 + MasteryBonusCache.stats(player).value(MasteryStat.HEAL_POWER));
         if (healNum < 0) {
             return;
         }

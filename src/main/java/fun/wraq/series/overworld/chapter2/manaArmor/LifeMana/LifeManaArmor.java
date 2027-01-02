@@ -116,7 +116,7 @@ public class LifeManaArmor extends WraqArmor implements ForgeItem {
             return 0;
         }
         return player.getHealth() / player.getMaxHealth() < 0.5
-                ? EquipmentAmplifier.apply(player.getItemBySlot(EquipmentSlot.CHEST), Utils.defence, Source.PASSIVE, 20) : 0;
+                ? EquipmentAmplifier.passive(player, player.getItemBySlot(EquipmentSlot.CHEST), Utils.defence, 20) : 0;
     }
 
     public static double getLowHealthManaDefence(Player player) {
@@ -124,7 +124,7 @@ public class LifeManaArmor extends WraqArmor implements ForgeItem {
             return 0;
         }
         return player.getHealth() / player.getMaxHealth() < 0.5
-                ? EquipmentAmplifier.apply(player.getItemBySlot(EquipmentSlot.CHEST), Utils.manaDefence, Source.PASSIVE, 20) : 0;
+                ? EquipmentAmplifier.passive(player, player.getItemBySlot(EquipmentSlot.CHEST), Utils.manaDefence, 20) : 0;
     }
 
     public static double getMissingHealthMovementSpeed(Player player) {

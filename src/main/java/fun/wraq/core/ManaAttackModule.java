@@ -67,6 +67,9 @@ public class ManaAttackModule {
         Utils.PlayerFireWorkFightCoolDown.put(player, Tick.get() + 200);
 
         double rate = manaArrow.rate;
+        if (mainShoot && !manaArrow.skillShot) {
+            rate *= fun.wraq.process.system.mastery.MasteryCombat.onNormalAttack(player, mob);
+        }
         rate += DamageInfluence.getPlayerNormalAttackBaseDamageEnhance(player, 2);
         double damage = PlayerAttributes.manaDamage(player) * rate;
         double defence = MobAttributes.manaDefence(mob);

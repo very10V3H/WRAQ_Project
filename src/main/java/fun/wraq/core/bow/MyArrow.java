@@ -54,6 +54,7 @@ public class MyArrow extends AbstractArrow {
     public double BaseDamage;
     private final boolean whetherShootByPlayer;
     public boolean mainShoot = true;
+    public boolean skillShot;
     public boolean certainlyCritical = false;
     public MyArrowHitBlock myArrowHitBlock;
     public MyArrowHitBlock myArrowHitBlockEntity;
@@ -248,8 +249,6 @@ public class MyArrow extends AbstractArrow {
         trueDamage *= (1 + ElementDamageEnhance) * ElementDamageEffect;
         Damage.beforeCauseDamage(player, mob, damage + trueDamage);
         Damage.causeDirectDamageToMob(player, entity, damage + trueDamage);
-        // 精通：主宰 10 次/每 3 次普攻的范围伤害
-        MasteryCombat.onNormalAttackAoE(player, mob, damage + trueDamage);
         if (critFlag)
             Compute.summonValue(player, mob, damage + trueDamage, CustomStyle.styleOfPower, 0);
         else
@@ -260,7 +259,7 @@ public class MyArrow extends AbstractArrow {
             Compute.additionEffects(player, mob, damage + trueDamage, 0);
             OnHitEffectEquip.hit(player, mob);
             // 蓄力箭和连射箭每次命中也施加一次普攻特效，不受 mainShoot 限制。
-            AttackEffectHelper.triggerNormalAttack(player, mob);
+            AttackEffectHelper.triggerArrow(player, mob, myArrow.skillShot);
             OnHitEffectCurios.hit(player, mob);
             OnArrowHitEffectCurios.hit(player, mob);
             SameTypeModule.onNormalAttackHitMob(player, mob, 0, damage + trueDamage);

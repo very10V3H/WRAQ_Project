@@ -76,6 +76,11 @@ public abstract class SkillV2 {
 
     protected abstract boolean canRelease(Player player);
 
+    // 准星只提示技能自身条件，不随其他技能的蓄力、动作锁或动画槽闪烁。
+    protected boolean meetsPreviewConditions(Player player) {
+        return true;
+    }
+
     protected abstract List<Component> getReleaseConditionDescription();
 
     protected abstract void releaseOperation(Player player);
@@ -108,7 +113,7 @@ public abstract class SkillV2 {
         enhanceRate += GemEnhanceSkillRate.getEnhanceRate(player, skillType);
         enhanceRate += IceHolySceptre.getExSkillDamageRate(player);
         enhanceRate += ModifySkillDamageRateCurios.getModifiedSkillDamageRate(player);
-        // 精通：巫术技能伤害/暴击转化/冥火/盈能/暗影突袭
+        // 精通：巫术技能伤害/暴击转化/盈能/暗影突袭
         enhanceRate += MasteryCombat.skillDamage(player, skillType);
         return enhanceRate;
     }
@@ -584,7 +589,7 @@ public abstract class SkillV2 {
         if (!player.isAlive() || player.isSpectator() || getProfessionType(player) < 0) return 0;
         String name = player.getName().getString();
         var cooldowns = playerSkillV2AllowReleaseTickMap.getOrDefault(name, Map.of());
-        boolean locked = SwordNewSkillFinal1.locksActions(player) || SpecialEffectOnPlayer.inSilent(player);
+        boolean locked = SpecialEffectOnPlayer.inSilent(player);
         boolean free = MasteryCombat.hasFreeSkill(player);
         double mana = Mana.getPlayerCurrentManaNum(player);
         int packed = 0;
@@ -594,20 +599,17 @@ public abstract class SkillV2 {
             int level = skill.getPlayerSkillLevel(player);
             if (level < 0) continue;
             SlotState state;
-            int held = SkillCharge.heldTicks(player, skill);
+            int held = Math.max(0, SkillCharge.heldTicks(player, skill));
             if (cooldowns.getOrDefault(skill, 0) > Tick.get()) {
                 state = SlotState.COOLING;
-            } else if (locked || held < 0 || (skill instanceof SkillCharge.Chargeable charge
+            } else if (locked || (skill instanceof SkillCharge.Chargeable charge
                     && !charge.accepts(player.getMainHandItem()))) {
                 state = SlotState.BLOCKED;
             } else if (!free && mana < MasteryCombat.modifySkillManaCost(player, slot,
                     (int) skill.castManaCost(player, level, held))) {
                 state = SlotState.LOW_MANA;
-            } else if (!(skill instanceof SkillV2InstantCast) && DelayOperationWithAnimation.hasActiveOperation(player)
-                    && !skill.canInterruptAttack(player)) {
-                state = SlotState.BLOCKED;
             } else {
-                state = skill instanceof SkillV2AllowReleaseAnyTime || skill.canRelease(player)
+                state = skill instanceof SkillV2AllowReleaseAnyTime || skill.meetsPreviewConditions(player)
                         ? SlotState.READY : SlotState.BLOCKED;
             }
             packed |= state.ordinal() << (3 * (slot - 1));
@@ -641,7 +643,7 @@ public abstract class SkillV2 {
         }
         double manaCostValue = castManaCost(player, getPlayerSkillLevel(player), heldTicks);
         // 精通：奥术涌动免蓝、魔力燃烧增耗
-        boolean freeSkill = MasteryCombat.beginSkillRelease(player, skillType);
+        boolean freeSkill = MasteryCombat.hasFreeSkill(player);
         if (freeSkill) {
             manaCostValue = 0;
         } else {
@@ -663,6 +665,7 @@ public abstract class SkillV2 {
         }
         if ((this instanceof SkillV2AllowReleaseAnyTime || canRelease(player))
                 && Mana.getPlayerCurrentManaNum(player) >= manaCostValue) {
+            MasteryCombat.beginSkillRelease(player, skillType);
             Mana.addOrCostPlayerMana(player, -manaCostValue);
             int cooldownAfterModify = getBaseCooldownTicks(heldTicks);
             if (professionType == 2) {
@@ -681,7 +684,7 @@ public abstract class SkillV2 {
             if (this instanceof SkillCharge.Chargeable charged) charged.releaseCharged(player, heldTicks);
             else releaseOperation(player, movementYaw);
             // 精通：技能释放后的叠层/冷却/蓝耗/终极判定
-            MasteryCombat.onSkillRelease(player, skillType, afterDecreaseCooldownTick, manaCostValue);
+            MasteryCombat.onSkillRelease(player, skillType, afterDecreaseCooldownTick);
             // 引导系统：检测剑术技能释放
             if (this.professionType == 0) {
                 Guide.trigV2(player, Guide.StageV2.CHOOSE_SWORD_SKILL);

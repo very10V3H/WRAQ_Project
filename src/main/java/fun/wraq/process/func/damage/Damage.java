@@ -52,11 +52,13 @@ import fun.wraq.process.system.profession.pet.allay.AllayPet;
 import fun.wraq.process.system.randomevent.RandomEventsHandler;
 import fun.wraq.process.system.randomevent.impl.killmob.SlimeKingEvent;
 import fun.wraq.process.system.randomevent.impl.special.SpringMobEvent;
+import fun.wraq.process.system.respawn.MyRespawnRule;
 import fun.wraq.process.system.skill.skillv2.bow.BowNewSkillBase2_0;
 import fun.wraq.process.system.skill.skillv2.mana.ManaNewSkillPassive0;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase2_1;
 import fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillBase3_0;
 import fun.wraq.process.system.teamInstance.NewTeamInstanceHandler;
+import fun.wraq.process.system.teamInstance.instances.blackCastle.NewCastleInstance;
 import fun.wraq.process.system.tower.Tower;
 import fun.wraq.render.hud.ColdData;
 import fun.wraq.render.hud.networking.PlayerIsInBattleS2CPacket;
@@ -611,8 +613,7 @@ public class Damage {
             damage = NewTeamInstanceHandler.judgeDamage(player, mob, damage);
             damage *= NoTeamInstanceModule.onMobWithstandDamageRate(player, mob);
             damage = Summer2025.getMobWithstandModifiedDamage(player, mob, damage);
-            // 精通：启迪先手（每只怪物一次）
-            damage *= MasteryCombat.firstStrikeMultiplier(player, mob);
+            boolean belowHalf = mob.getHealth() < mob.getMaxHealth() * .5f;
 
             double finalDamage = damage;
             finalDamage *= getAfterScornAdjustRate(player, mob);
@@ -624,6 +625,7 @@ public class Damage {
 
             // AI-Generated, 2026-10-25 怪物护盾优先吸收伤害（扣完护盾才扣血，全吸收则不会触发击杀/掉落）
             finalDamage = MobShield.absorbDamage(mob, finalDamage);
+            finalDamage = NewCastleInstance.applyLordShields(mob, finalDamage);
 
             if (mob.getHealth() <= finalDamage && !MoontainBoss3Instance.beforeKill(mob)) return;
             if (!(mob instanceof Civil)) {
@@ -632,6 +634,7 @@ public class Damage {
                     MobDeadModule.deadModule(mob);
                     mob.kill();
                     mob.setHealth((float) (mob.getHealth() - finalDamage));
+                    NewCastleInstance.rewardKill(mob, player);
                     MobSpawn.drop(mob, player);
                     MasteryCombat.onKill(player);
                     NetherNewRune.onKill(player, mob);
@@ -668,6 +671,7 @@ public class Damage {
             JungleMobSpawn.onMobWithstandDamage(mob, player, damage);
             ManaCurios4.onCauseDamage(player);
             RandomEventsHandler.onCauseDamageToMob(player, mob);
+            if (finalDamage > 0) MasteryCombat.onDamage(player, mob, belowHalf);
         }
     }
 
@@ -771,6 +775,7 @@ public class Damage {
 
     // 自定义伤害直接清空生命值，不一定触发 LivingDeathEvent。
     public static void endCombatOnDeath(ServerPlayer player) {
+        MyRespawnRule.prepareDeathRespawn(player);
         boolean fighting = playerIsInBattle(player);
         StarBottle.playerLastBattleTick.remove(player);
         ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(fighting

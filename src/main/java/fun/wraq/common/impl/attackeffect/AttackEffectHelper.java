@@ -12,10 +12,15 @@ import java.util.List;
 
 /** 同一次命中先汇总效能，再结算全部装备，避免额外扣蓝、消耗充能或递归。 */
 public final class AttackEffectHelper {
-    private enum Hit { NORMAL, SKILL, FIXED }
+    private enum Hit { NORMAL, SKILL_ARROW, SKILL, FIXED }
     private static final ThreadLocal<Boolean> TRIGGERING = ThreadLocal.withInitial(() -> false);
 
     private AttackEffectHelper() {
+    }
+
+    // 技能箭仍按普攻结算装备特效，精通按技能命中计一次。
+    public static void triggerArrow(Player player, Mob target, boolean skillShot) {
+        trigger(player, target, skillShot ? Hit.SKILL_ARROW : Hit.NORMAL, 1);
     }
 
     public static void triggerNormalAttack(Player player, LivingEntity target) {
@@ -23,7 +28,7 @@ public final class AttackEffectHelper {
     }
 
     public static void triggerNormalAttack(Player player, LivingEntity target, double rate) {
-        if (rate > 0) trigger(player, target, Hit.NORMAL, rate);
+        trigger(player, target, Hit.NORMAL, rate);
     }
 
     /** 固定效能的溅射等派生攻击不再获得普攻加成。 */
@@ -43,12 +48,15 @@ public final class AttackEffectHelper {
     private static void trigger(Player player, LivingEntity target, Hit hit, double baseRate) {
         if (player == null || target == null || player.level().isClientSide || TRIGGERING.get()) return;
         List<AttackEffectEquip> effects = getAttackEffects(player);
-        if (effects.isEmpty()) return;
         TRIGGERING.set(true);
         try {
+            if (hit != Hit.FIXED && target instanceof Mob mob) {
+                fun.wraq.process.system.mastery.MasteryCombat.onHit(player, mob, hit == Hit.SKILL || hit == Hit.SKILL_ARROW);
+            }
+            if (effects.isEmpty() || (hit == Hit.NORMAL && baseRate <= 0)) return;
             double rate = baseRate;
             for (AttackEffectEquip effect : effects) {
-                if (hit == Hit.NORMAL) rate += baseRate * effect.normalAttackEffectBonus();
+                if (hit == Hit.NORMAL || hit == Hit.SKILL_ARROW) rate += baseRate * effect.normalAttackEffectBonus();
                 if (hit == Hit.SKILL) rate += effect.skillHitEffectRate();
             }
             double damage = 0;
@@ -66,7 +74,7 @@ public final class AttackEffectHelper {
                     if (effect.triggerableBySkillHit()) effect.onSkillHitEffect(player, target, 1.0);
                 }
             }
-            causeAttackEffectDamage(player, target, damage * rate);
+            causeAttackEffectDamage(player, target, fun.wraq.series.gems.EquipmentAmplifier.passive(player, damage) * rate);
         } finally {
             TRIGGERING.remove();
         }

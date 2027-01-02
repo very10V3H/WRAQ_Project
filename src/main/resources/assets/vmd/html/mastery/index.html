@@ -1130,7 +1130,7 @@
 
     /* 基石弹窗 */
     .keystone-modal { width: 560px; }
-    .km-body { padding: 4px 18px 2px; }
+    .km-body { padding: 4px 18px 2px; min-height: 0; overflow-y: auto; }
 
     .km-options {
         display: grid;
@@ -1188,8 +1188,6 @@
     .km-desc {
         margin-top: 8px;
         min-height: 78px;
-        max-height: 132px;
-        overflow: hidden;
         padding: 8px 10px;
         border-radius: 8px;
         border: 1px solid rgba(126, 160, 210, 0.12);
@@ -1412,7 +1410,7 @@
     .compact .km-options { gap: 4px; padding: 2px 0; }
     .compact .km-option { gap: 4px; padding: 6px 2px 5px; border-radius: 8px; }
     .compact .km-name { font-size: 9.5px; }
-    .compact .km-desc { min-height: 52px; max-height: 84px; margin-top: 4px; padding: 6px 8px; font-size: 9.5px; }
+    .compact .km-desc { min-height: 52px; margin-top: 4px; padding: 6px 8px; font-size: 9.5px; }
     .compact .km-desc-name { font-size: 10.5px; }
     .compact .km-desc-meta { font-size: 8.5px; }
     .compact .km-note { font-size: 8.5px; margin-top: 3px; }
@@ -3625,6 +3623,8 @@
     }
 
     function onWheel(e) {
+        // 在说明区保留原生滚动，只有悬停选项时才用滚轮切换基石。
+        if (e.target.closest && e.target.closest('.km-body') && !e.target.closest('.km-option')) return;
         e.preventDefault();
         if (!state) return;
         if (state.modal.keystone.open) {
@@ -3886,40 +3886,36 @@
 
         var keystoneNames = [
             ['征服者', '强攻', '致命节奏'],
-            ['暗影突袭', '连环打击', '三重奏'],
+            ['暗影突袭', '恶意重伤', '雷霆领主'],
             ['冥火', '奥术涌动', '法力爆发'],
             ['守护者', '背水一战', '不死图腾'],
             ['旅行者', '先手', '自由']
         ];
         var keystoneDescs = [
             [
-                [[demoRun('技能释放 +2 层，普攻 +1 层，持续 5 秒。', '#9FB2C9')], [demoRun('满层：💥 伤害 +30% · 技能吸血 +0.10%', '#55FF55')]],
-                [[demoRun('每 3 次普攻，下一次单体伤害 ', '#9FB2C9'), demoRun('+35.00%', '#55FF55')]],
-                [[demoRun('普攻命中 +1 层，每层 +1% 攻速，持续 3 秒。', '#9FB2C9')]]
+                [[demoRun('普攻 +1 层，技能 +2 层，最多 45 层，持续 5 秒。满层伤害 +13.5%，全能吸血 +0.1%。')]],
+                [[demoRun('每第三次普攻基础倍率提升 60%。')]],
+                [[demoRun('普攻命中 +1 层，每层 +0.5% 攻速，最多 30 层，持续 3 秒。')]]
             ],
             [
-                [[demoRun('脱战 30 秒后首次终极：💢 技能伤害 +220%。', '#9FB2C9')]],
-                [[demoRun('第 10 次攻击触发范围普攻。', '#9FB2C9')]],
-                [[demoRun('每 3 次普攻附带 💥 范围伤害。', '#9FB2C9')]]
+                ['首次释放终极技能后触发，脱战 30 秒后重置', '本次终极技能伤害 +300%', '随后 60 秒获得以下加成', '攻击力 +15%', '魔法攻击 +15%', '移动速度 +15%'].map(function(s) { return [demoRun(s)]; }),
+                [[demoRun('目标生命低于 50% 时，额外造成其最大生命值 5% 的自适应伤害，每个目标冷却 1.5 秒。')]],
+                [[demoRun('普攻或技能命中同一目标 3 次，造成 6 格范围 100% 自适应伤害。冷却 8 秒，击杀减少 1 秒。')]]
             ],
             [
-                [[demoRun('技能命中叠层，每层 +1% 魔法伤害，持续 5 秒。', '#9FB2C9')]],
-                [[demoRun('每 5 秒下一次技能伤害 +250% 且免消耗。', '#9FB2C9')]],
-                [[demoRun('累计消耗 100% 法力：法力伤害 +15%。', '#9FB2C9')]]
+                [[demoRun('技能命中施加冥火，每层每 0.5 秒造成 0.75% 自适应伤害，持续 5 秒，最多 200 层。')]],
+                [[demoRun('每 5 秒下一次技能伤害 +250% 且免消耗。')]],
+                [[demoRun('累计消耗 100% 最大法力值时，提供')], [demoRun('魔法攻击 +15%')], [demoRun('法术穿透 +15%')], [demoRun('持续 15 秒，脱战 10 秒后清空累计消耗')]]
             ],
             [
-                [[demoRun('每 10 秒获得 15% 最大生命护盾。', '#9FB2C9')]],
-                [[demoRun('每损失 2% 生命，伤害 +1.5%。', '#9FB2C9')]],
-                [[demoRun('致命伤害时回复 50% 生命，冷却 150 秒。', '#9FB2C9')]]
+                [[demoRun('护盾强度 +20%，每 10 秒获得 15% 最大生命护盾。')]],
+                [[demoRun('每秒回复已损失生命值的 1%。')]],
+                [[demoRun('致命伤害时生命和法力恢复至 50%，冷却 150 秒。')]]
             ],
             [
-                [
-                    [demoRun('未释放终极时，移动速度 ', '#9FB2C9'), demoRun('+15.00%', '#55FF55')],
-                    [demoRun('🛡 脱战 3 秒后额外 +5%。', '#55FF55')],
-                    [demoRun('\uE100 攻击力 ', '#4A5B70'), demoRun('+10.00%', '#55FF55'), demoRun(' · \uE101 护甲 ', '#4A5B70'), demoRun('+8', '#55FF55')]
-                ],
-                [[demoRun('对每只怪物的第一次攻击 ', '#9FB2C9'), demoRun('+10.00%', '#55FF55')]],
-                [[demoRun('减速抵抗 ', '#9FB2C9'), demoRun('+15.00%', '#55FF55')]]
+                [[demoRun('未释放终极技能时，移动速度 +30%。')]],
+                [[demoRun('首次攻击每个目标时，普通伤害 +30%。')]],
+                [[demoRun('减速免疫、体力回复、闪避几率各 +15%。')]]
             ]
         ];
 

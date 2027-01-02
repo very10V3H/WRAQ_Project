@@ -64,9 +64,7 @@ public class Shield {
 
     public static void providePlayerShield(Player player, int tick, double value) {
         value *= 1 + fun.wraq.process.system.mastery.MasteryBonusCache.stats(player)
-                .value(fun.wraq.process.system.mastery.MasteryStat.SHIELD_POWER)
-                + fun.wraq.process.system.mastery.MasteryBonusCache.stats(player)
-                .value(fun.wraq.process.system.mastery.MasteryStat.EQUIP_PASSIVE);
+                .value(fun.wraq.process.system.mastery.MasteryStat.SHIELD_POWER);
         Shield shield = new Shield(tick, value);
         List<Shield> shieldQueue = Utils.playerShieldQueue.get(player.getName().getString());
         if (shieldQueue == null) {

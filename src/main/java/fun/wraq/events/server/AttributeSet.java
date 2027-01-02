@@ -92,7 +92,10 @@ public class AttributeSet {
 
             // 敏捷
             if (data.contains(StringUtils.Swift) && data.contains(StringUtils.MaxSwift)) {
-                SwiftData.changePlayerSwift(player, (5 + Math.min(5, PlayerAttributes.extraSwiftness(player))) / 20);
+                double recovery = fun.wraq.process.system.mastery.MasteryBonusCache.stats(player)
+                        .value(fun.wraq.process.system.mastery.MasteryStat.SWIFT_RECOVERY);
+                SwiftData.changePlayerSwift(player, (5 + Math.min(5, PlayerAttributes.extraSwiftness(player)))
+                        * (1 + recovery) / 20);
             }
 
             // 重力调整 - 天空城/尘月之梦

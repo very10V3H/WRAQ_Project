@@ -43,7 +43,8 @@ public final class MasteryStats {
         for (MasteryEffectId effect : MasteryEffectId.values()) {
             int level = allocation[effect.tree().ordinal()]
                     [MasteryAllocation.index(effect.row(), effect.node())];
-            if (level <= 0) {
+            if (level <= 0 || (effect.row() == MasteryAllocation.ROW_COUNT - 1
+                    && level != MasteryAllocation.rowCap(effect.row()))) {
                 continue;
             }
             addStatic(builder, effect, level);
@@ -140,9 +141,14 @@ public final class MasteryStats {
             case I_EQUIP_PASSIVE -> b.add(MasteryStat.EQUIP_PASSIVE, level * 0.01);
             case I_EQUIP_HASTE -> b.add(MasteryStat.EQUIP_HASTE, level * 0.02);
             case I_EQUIP_STATS -> b.add(MasteryStat.EQUIP_STATS, level * 0.01);
-            case I_TRAVELER -> b.add(MasteryStat.TRAVELER_MOVE, level * 0.03);
-            case I_FIRST_STRIKE -> b.add(MasteryStat.FIRST_STRIKE, 0.05 + level * 0.005);
-            case I_SLOW_IMMUNE -> b.add(MasteryStat.SLOW_RESIST, level * 0.03);
+            case R_PERIODIC_SHIELD -> b.add(MasteryStat.SHIELD_POWER, 0.20);
+            case I_TRAVELER -> b.add(MasteryStat.TRAVELER_MOVE, 0.30);
+            case I_FIRST_STRIKE -> b.add(MasteryStat.FIRST_STRIKE, 0.30);
+            case I_SLOW_IMMUNE -> {
+                b.add(MasteryStat.SLOW_RESIST, 0.15);
+                b.add(MasteryStat.SWIFT_RECOVERY, 0.15);
+                b.add(MasteryStat.DODGE, 0.15);
+            }
 
             default -> {
                 // 动态/基石效果由 MasteryCombat 处理

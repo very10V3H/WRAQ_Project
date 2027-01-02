@@ -42,7 +42,7 @@ public class SkyArmor extends WraqArmor implements ForgeItem {
                 && (attribute == Utils.defence || attribute == Utils.manaDefence)) {
             value = 40;
         }
-        return EquipmentAmplifier.apply(chest, attribute, Source.PASSIVE, value);
+        return EquipmentAmplifier.passive(player, chest, attribute, value);
     }
 
     @Override

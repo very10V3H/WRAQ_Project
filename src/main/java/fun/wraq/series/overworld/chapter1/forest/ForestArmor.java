@@ -83,6 +83,6 @@ public class ForestArmor extends WraqArmor implements IgnoreForgeQuality {
             return 0;
         }
         return player.getHealth() / player.getMaxHealth() < 0.5
-                ? EquipmentAmplifier.apply(player.getItemBySlot(EquipmentSlot.CHEST), Utils.defence, Source.PASSIVE, 20) : 0;
+                ? EquipmentAmplifier.passive(player, player.getItemBySlot(EquipmentSlot.CHEST), Utils.defence, 20) : 0;
     }
 }

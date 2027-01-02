@@ -15,11 +15,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 
-import java.util.HashSet;
+import fun.wraq.common.attribute.PlayerAttributes;
+import fun.wraq.common.equip.SceptreAttribute;
+import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
 import java.util.WeakHashMap;
 
 /**
@@ -67,9 +68,10 @@ public final class MasteryCombat {
         private int killStacks;
         private long killUntil;
         private int energizedStacks;
-        private int tenHitCount;
-        private int thirdHitCount;
-        private double pendingAoeRate;
+        private final Map<Mob, Long> woundReady = new WeakHashMap<>();
+        private final Map<Mob, Integer> thunderHits = new WeakHashMap<>();
+        private long thunderReady;
+        private boolean ambushReady = true;
         private long dashPenUntil;
         private long lastCombatTick;
         private long ambushBuffUntil;
@@ -77,11 +79,10 @@ public final class MasteryCombat {
         // 巫术
         private int castStacks;
         private long castUntil;
-        private int netherfireStacks;
-        private long netherfireUntil;
+        private final Map<Mob, Burn> burns = new WeakHashMap<>();
         private long periodicEmpowerReady;
         private boolean pendingEmpower;
-        private boolean pendingEnergized;
+        private final double[] castBonus = new double[5];
         private long skillMoveUntil;
         private double skillMoveRate;
         private double manaSpent;
@@ -93,7 +94,7 @@ public final class MasteryCombat {
 
         // 启迪
         private boolean ultimateReleased;
-        private final Set<UUID> firstStrikeTargets = new HashSet<>();
+        private final Set<Mob> firstStrikeTargets = java.util.Collections.newSetFromMap(new WeakHashMap<>());
         private double lastX = Double.NaN;
         private double lastZ = Double.NaN;
     }
@@ -138,7 +139,7 @@ public final class MasteryCombat {
         state.normalHits++;
         int pressLevel = keystoneLevel(player, MasteryEffectId.PRESS_THE_ATTACK);
         if (pressLevel > 0 && state.normalHits % 3 == 0) {
-            rate += 0.50;
+            rate += 0.60;
         }
 
         // 主宰：盈能
@@ -151,55 +152,81 @@ public final class MasteryCombat {
             state.energizedStacks = Math.min(ENERGIZED_MAX, state.energizedStacks + 1);
         }
 
-        // 主宰：10 次攻击后的下一次强化
-        int tenLevel = keystoneLevel(player, MasteryEffectId.D_TEN_HITS);
-        if (tenLevel > 0) {
-            if (state.tenHitCount >= 10) {
-                state.tenHitCount = 0;
-                rate += 0.50 + 0.05 * tenLevel;
-                state.pendingAoeRate = Math.max(state.pendingAoeRate, 0.50 + 0.05 * tenLevel);
-            } else {
-                state.tenHitCount++;
-            }
-        }
-
-        // 主宰：每第三次攻击
-        int thirdLevel = keystoneLevel(player, MasteryEffectId.D_THIRD_HIT);
-        if (thirdLevel > 0) {
-            state.thirdHitCount++;
-            if (state.thirdHitCount % 3 == 0) {
-                rate += 0.10 + 0.01 * thirdLevel;
-                state.pendingAoeRate = Math.max(state.pendingAoeRate, 0.10 + 0.01 * thirdLevel);
-            }
-        }
         return 1 + rate;
     }
 
-    /**
-     * 主宰基石的范围普攻：在 AttackEvent 结算主目标后调用。
-     * 只对 5 格内、非主目标的最多 8 名敌人造成相同倍率的普通攻击伤害。
-     */
-    public static void onNormalAttackAoE(Player player, Mob primary, double damage) {
-        if (player.level().isClientSide || damage <= 0) {
+    private static final class Burn {
+        int stacks;
+        long next, expires;
+        Burn(long now) { next = now + 10; }
+    }
+
+    public static void onHit(Player player, Mob target, boolean skill) {
+        if (player.level().isClientSide || !player.isAlive() || target.level() != player.level()
+                || (!target.isDeadOrDying() && !Compute.isWraqMob(target))) return;
+        State s = state(player);
+        long now = Tick.get();
+        if (skill && keystoneLevel(player, MasteryEffectId.S_NETHERFIRE) > 0 && target.isAlive()) {
+            Burn burn = s.burns.computeIfAbsent(target, key -> new Burn(now));
+            burn.stacks = Math.min(200, burn.stacks + 1);
+            burn.expires = now + NETHERFIRE_DURATION;
+        }
+        if (keystoneLevel(player, MasteryEffectId.D_THIRD_HIT) == 0 || now < s.thunderReady) return;
+        if (s.thunderHits.merge(target, 1, Integer::sum) < 3) return;
+        s.thunderHits.remove(target);
+        s.thunderReady = now + 160 - (target.isDeadOrDying() ? 20 : 0);
+        SkillVisualS2CPacket.lightning(target.level(), target.position(), true);
+        for (Mob enemy : target.level().getEntitiesOfClass(Mob.class, target.getBoundingBox().inflate(6),
+                mob -> mob.distanceToSqr(target) <= 36 && mob.isAlive() && Compute.isWraqMob(mob))) {
+            adaptive(player, enemy, 1, 0);
+        }
+    }
+
+    private static void adaptive(Player player, Mob mob, double rate, double flat) {
+        if (player.getMainHandItem().getItem() instanceof SceptreAttribute) {
+            Damage.causeManaDamageToMonster_ApDamage_Direct(player, mob,
+                    flat + rate * PlayerAttributes.manaDamage(player), true);
+        } else {
+            Damage.causeAttackDamageToMonster_AdDamage_Direct(player, mob,
+                    flat + rate * PlayerAttributes.attackDamage(player), true);
+        }
+    }
+
+    private static void tickBurns(Player player, State s, long now) {
+        if (s.burns.isEmpty()) return;
+        if (!player.isAlive() || keystoneLevel(player, MasteryEffectId.S_NETHERFIRE) == 0) {
+            s.burns.clear();
             return;
         }
-        State state = state(player);
-        double rate = state.pendingAoeRate;
-        if (rate <= 0) {
-            return;
-        }
-        state.pendingAoeRate = 0;
-        List<Mob> nearby = player.level().getEntitiesOfClass(Mob.class,
-                player.getBoundingBox().inflate(5),
-                mob -> mob != primary && mob.isAlive() && Compute.isWraqMob(mob));
-        for (int i = 0; i < Math.min(8, nearby.size()); i++) {
-            Damage.causeDirectDamageToMob(player, nearby.get(i), damage * rate);
+        for (Mob mob : List.copyOf(s.burns.keySet())) {
+            Burn burn = s.burns.get(mob);
+            if (!mob.isAlive() || mob.level() != player.level() || now > burn.expires) {
+                s.burns.remove(mob);
+                continue;
+            }
+            if (now >= burn.next) {
+                burn.next += 10;
+                adaptive(player, mob, .0075 * burn.stacks, 0);
+            }
+            if (now >= burn.expires) s.burns.remove(mob);
         }
     }
 
     /** 兼容精密旧入口；新代码请使用带 skillType/cooldown 的版本。 */
     public static void onSkillCast(Player player) {
-        onSkillRelease(player, -1, 0, 0);
+        onSkillRelease(player, -1, 0);
+    }
+
+    public static void onManaSpent(Player player, double spent) {
+        if (player.level().isClientSide || !(spent > 0) || keystoneLevel(player, MasteryEffectId.S_MANA_BURST) == 0) return;
+        double max = Mana.getPlayerMaxManaNum(player);
+        if (max <= 0) return;
+        State s = state(player);
+        s.manaSpent += spent;
+        if (s.manaSpent >= max) {
+            s.manaSpent %= max;
+            s.manaBurstUntil = Tick.get() + 300;
+        }
     }
 
     public static boolean hasFreeSkill(Player player) {
@@ -218,17 +245,21 @@ public final class MasteryCombat {
         State state = state(player);
         long now = Tick.get();
         cleanup(state, now);
+        // 各技能独立保存本次释放消耗的增益，延迟命中时仍能读取。
+        if (skillType < 1 || skillType >= state.castBonus.length) return false;
+        state.castBonus[skillType] = 0;
         boolean free = false;
 
         if (hasFreeSkill(player)) {
             state.pendingEmpower = true;
+            state.castBonus[skillType] += 2.0 + 0.10 * keystoneLevel(player, MasteryEffectId.S_PERIODIC_EMPOWER);
             free = true;
         }
 
         int energizedLevel = level(player, MasteryEffectId.D_ENERGIZED);
         if (energizedLevel > 0 && state.energizedStacks >= ENERGIZED_MAX) {
             state.energizedStacks = 0;
-            state.pendingEnergized = true;
+            state.castBonus[skillType] += 0.20 + 0.02 * energizedLevel;
         }
         return free;
     }
@@ -237,16 +268,14 @@ public final class MasteryCombat {
      * 技能释放成功后调用。
      *
      * @param cooldownTicks 实际剩余冷却，用于“疾风咒”
-     * @param manaCost      实际消耗法力，用于“法力爆发”
      */
-    public static void onSkillRelease(Player player, int skillType, int cooldownTicks, double manaCost) {
+    public static void onSkillRelease(Player player, int skillType, int cooldownTicks) {
         if (player.level().isClientSide) {
             return;
         }
         State state = state(player);
         long now = Tick.get();
         cleanup(state, now);
-        boolean outOfCombat = now - state.lastCombatTick >= AMBUSH_OUT_OF_COMBAT;
         state.lastCombatTick = now;
 
         onSkillCastInternal(player, state, now);
@@ -256,13 +285,6 @@ public final class MasteryCombat {
         if (castLevel > 0) {
             state.castStacks = Math.min(10 + 2 * castLevel, state.castStacks + 1);
             state.castUntil = now + CAST_STACK_DURATION;
-        }
-
-        // 巫术：冥火
-        int netherfireLevel = keystoneLevel(player, MasteryEffectId.S_NETHERFIRE);
-        if (netherfireLevel > 0) {
-            state.netherfireStacks = Math.min(9999, state.netherfireStacks + 1);
-            state.netherfireUntil = now + NETHERFIRE_DURATION;
         }
 
         // 主宰：施法获得盈能层数
@@ -277,23 +299,14 @@ public final class MasteryCombat {
             state.skillMoveRate = (cooldownTicks / 20.0) * (0.01 + 0.002 * moveLevel);
         }
 
-        // 巫术：法力爆发
-        int burstLevel = keystoneLevel(player, MasteryEffectId.S_MANA_BURST);
-        if (burstLevel > 0 && manaCost > 0) {
-            state.manaSpent += manaCost;
-            if (state.manaSpent >= fun.wraq.common.attribute.PlayerAttributes.maxMana(player)) {
-                state.manaSpent = 0;
-                state.manaBurstUntil = now + (10 + burstLevel) * 20;
-            }
-        }
-
         // 主宰：暗影突袭
         int ambushLevel = keystoneLevel(player, MasteryEffectId.D_AMBUSH);
-        if (ambushLevel > 0 && skillType == 4 && outOfCombat) {
+        if (ambushLevel > 0 && skillType == 4 && state.ambushReady) {
+            state.ambushReady = false;
             state.ambushBuffUntil = now + AMBUSH_BUFF_DURATION;
         }
 
-        // 启迪：旅行者（释放终极后失效）
+        // 启迪：旅行者（释放终极技能后失效）
         if (skillType == 4) {
             state.ultimateReleased = true;
         }
@@ -302,7 +315,6 @@ public final class MasteryCombat {
             state.pendingEmpower = false;
             state.periodicEmpowerReady = now + 100;
         }
-        state.pendingEnergized = false;
     }
 
     private static void onSkillCastInternal(Player player, State state, long now) {
@@ -339,25 +351,12 @@ public final class MasteryCombat {
             rate += critRate * (1 + critDamage) * 0.10 * convertLevel;
         }
 
-        // 巫术：冥火
-        int netherfireLevel = keystoneLevel(player, MasteryEffectId.S_NETHERFIRE);
-        if (netherfireLevel > 0) {
-            rate += state.netherfireStacks * (0.01 + 0.001 * netherfireLevel);
-        }
+        if (skillType > 0 && skillType < state.castBonus.length) rate += state.castBonus[skillType];
 
-        if (state.pendingEmpower) {
-            int empowerLevel = keystoneLevel(player, MasteryEffectId.S_PERIODIC_EMPOWER);
-            rate += 2.0 + 0.10 * empowerLevel;
-        }
-        if (state.pendingEnergized) {
-            int energizedLevel = level(player, MasteryEffectId.D_ENERGIZED);
-            rate += 0.20 + 0.02 * energizedLevel;
-        }
-
-        // 主宰：暗影突袭的首次终极
+        // 主宰：暗影突袭的首次释放的终极技能
         if (skillType == 4) {
             int ambushLevel = keystoneLevel(player, MasteryEffectId.D_AMBUSH);
-            if (ambushLevel > 0 && now - state.lastCombatTick >= AMBUSH_OUT_OF_COMBAT) {
+            if (ambushLevel > 0 && state.ambushReady) {
                 rate += 2.0 + 0.20 * ambushLevel;
             }
         }
@@ -395,7 +394,7 @@ public final class MasteryCombat {
         double rate = 0;
 
         // 主宰：击杀叠层
-        int killLevel = keystoneLevel(player, MasteryEffectId.D_KILL_STACKS);
+        int killLevel = level(player, MasteryEffectId.D_KILL_STACKS);
         if (killLevel > 0) {
             rate += state.killStacks * 0.005;
         }
@@ -452,14 +451,6 @@ public final class MasteryCombat {
             rate += 0.02 * highLowLevel;
         }
 
-        // 坚决：损失生命增伤
-        int missingLevel = keystoneLevel(player, MasteryEffectId.R_MISSING_HEALTH);
-        if (missingLevel > 0) {
-            double lost = 1 - player.getHealth() / player.getMaxHealth();
-            double steps = Math.min(50, lost / 0.02);
-            rate += steps * (0.01 + 0.001 * missingLevel);
-        }
-
         // 启迪：水下亲和
         int waterLevel = level(player, MasteryEffectId.I_WATER_AFFINITY);
         if (waterLevel > 0 && player.isInWater()) {
@@ -476,7 +467,10 @@ public final class MasteryCombat {
         double selfPercent = player.getHealth() / player.getMaxHealth();
         double targetPercent = target.getHealth() / target.getMaxHealth();
         double rate = 0;
-
+        if (keystoneLevel(player, MasteryEffectId.I_FIRST_STRIKE) > 0
+                && !state(player).firstStrikeTargets.contains(target)) {
+            rate += MasteryBonusCache.stats(player).value(MasteryStat.FIRST_STRIKE);
+        }
         int bullyLevel = level(player, MasteryEffectId.BULLY);
         if (bullyLevel > 0 && selfPercent > targetPercent) {
             int steps = Math.min(5, (int) ((selfPercent - targetPercent) / 0.10));
@@ -661,14 +655,14 @@ public final class MasteryCombat {
         State state = state(player);
         long now = Tick.get();
         cleanup(state, now);
-
+        if (state.thunderReady > now) state.thunderReady = Math.max(now, state.thunderReady - 20);
         int triumphLevel = level(player, MasteryEffectId.TRIUMPH);
         if (triumphLevel > 0) {
             double heal = 10 * triumphLevel + player.getMaxHealth() * 0.0001 * triumphLevel;
             Compute.playerHeal(player, heal);
         }
 
-        int killLevel = keystoneLevel(player, MasteryEffectId.D_KILL_STACKS);
+        int killLevel = level(player, MasteryEffectId.D_KILL_STACKS);
         if (killLevel > 0) {
             state.killStacks = Math.min(10 + killLevel, state.killStacks + 1);
             state.killUntil = now + KILL_STACK_DURATION;
@@ -722,17 +716,15 @@ public final class MasteryCombat {
         return true;
     }
 
-    /** 击杀首只目标时的一次性增伤；由 Damage 在最终伤害前调用。 */
-    public static double firstStrikeMultiplier(Player player, Mob target) {
-        int level = level(player, MasteryEffectId.I_FIRST_STRIKE);
-        if (level <= 0) {
-            return 1;
-        }
-        State state = state(player);
-        if (state.firstStrikeTargets.add(target.getUUID())) {
-            return 1 + 0.05 + 0.005 * level;
-        }
-        return 1;
+    public static void onDamage(Player player, Mob target, boolean belowHalf) {
+        State s = state(player);
+        if (keystoneLevel(player, MasteryEffectId.I_FIRST_STRIKE) > 0) s.firstStrikeTargets.add(target);
+        if (!belowHalf || !target.isAlive() || keystoneLevel(player, MasteryEffectId.D_TEN_HITS) == 0) return;
+        long now = Tick.get();
+        if (now < s.woundReady.getOrDefault(target, 0L)) return;
+        // 先登记冷却，防止额外伤害再次触发。
+        s.woundReady.put(target, now + 30);
+        adaptive(player, target, 0, target.getMaxHealth() * .05);
     }
 
     /** 位移技能释放时调用（供后续接入具体位移技能）。 */
@@ -758,7 +750,9 @@ public final class MasteryCombat {
         State state = state(player);
         long now = Tick.get();
         cleanup(state, now);
-
+        tickBurns(player, state, now);
+        if (Damage.playerIsInBattle(player)) state.lastCombatTick = now;
+        if (now - state.lastCombatTick >= AMBUSH_OUT_OF_COMBAT) state.ambushReady = true;
         // 移动积攒盈能
         int energizedLevel = level(player, MasteryEffectId.D_ENERGIZED);
         if (energizedLevel > 0) {
@@ -781,7 +775,7 @@ public final class MasteryCombat {
         if (shieldLevel > 0 && now >= state.nextPeriodicShieldTick) {
             state.nextPeriodicShieldTick = now + PERIODIC_SHIELD_INTERVAL;
             Shield.providePlayerShield(player, PERIODIC_SHIELD_INTERVAL,
-                    player.getMaxHealth() * (0.10 + 0.01 * shieldLevel));
+                    player.getMaxHealth() * 0.15);
         }
 
         // 坚决：低生命回复
@@ -795,7 +789,7 @@ public final class MasteryCombat {
         if (missingLevel > 0) {
             double lost = player.getMaxHealth() - player.getHealth();
             if (lost > 0) {
-                HealUtil.playerHeal(player, lost * (0.005 + 0.0005 * missingLevel));
+                HealUtil.playerHeal(player, lost * 0.01);
             }
         }
 
@@ -839,7 +833,6 @@ public final class MasteryCombat {
         if (now > state.lethalTempoUntil) state.lethalTempoStacks = 0;
         if (now > state.killUntil) state.killStacks = 0;
         if (now > state.castUntil) state.castStacks = 0;
-        if (now > state.netherfireUntil) state.netherfireStacks = 0;
     }
 
     private static int level(Player player, MasteryEffectId effect) {

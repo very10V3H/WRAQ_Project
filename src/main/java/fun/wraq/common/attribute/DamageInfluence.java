@@ -68,7 +68,7 @@ public class DamageInfluence {
         /*eachTierValue += CastleCurios.DamageEnhance(player, monster); // 随机饰品被动*/
         rate += VdWeaponCommon.damageEnhance(player, monster); // vd weapon
         rate += OnHitDamageInfluenceCurios.damageInfluence(player, monster);
-        rate += OnHitDamageInfluenceEquip.damageInfluence(player, monster);
+        rate += fun.wraq.series.gems.EquipmentAmplifier.passive(player, OnHitDamageInfluenceEquip.damageInfluence(player, monster));
         rate += getPlayerCommonDamageUpOrDown(player);
         // 精通：依赖目标生命比例的条件伤害
         rate += MasteryCombat.commonDamageTarget(player, monster);
@@ -182,9 +182,6 @@ public class DamageInfluence {
         // 精通：主宰的最终伤害面板加成
         rate += MasteryBonusCache.stats(player).value(
                 fun.wraq.process.system.mastery.MasteryStat.FINAL_DAMAGE);
-        // 精通：启迪装备被动效果提升（近似作用于最终伤害）
-        rate += MasteryBonusCache.stats(player).value(
-                fun.wraq.process.system.mastery.MasteryStat.EQUIP_PASSIVE);
         return rate;
     }
 

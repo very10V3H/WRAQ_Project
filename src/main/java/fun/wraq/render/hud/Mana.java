@@ -53,7 +53,9 @@ public class Mana {
             value *= manaCostRate;
             PowerLogic.playerLastTimeReleasePowerManaCost.put(player, value);
             OnCostManaEquip.costMana(player, value);
-            data.putDouble("MANA", Math.max(currentValue + value, 0));
+            double remaining = Math.max(currentValue + value, 0);
+            data.putDouble("MANA", remaining);
+            fun.wraq.process.system.mastery.MasteryCombat.onManaSpent(player, currentValue - remaining);
         }
         updateManaStatus(player);
     }

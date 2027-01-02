@@ -82,7 +82,7 @@ public record StableAttributesModifier(String tag, double value, int stopTick) {
         if (modifiers == playerManaDefenceModifier) attribute = Utils.manaDefence;
         if (modifiers == playerPercentDefenceModifier) attribute = Utils.percentDefenceEnhance;
         if (modifiers == playerPercentManaDefenceModifier) attribute = Utils.percentManaDefenceEnhance;
-        double adjusted = attribute == null ? value : EquipmentAmplifier.apply(source, attribute, Source.PASSIVE, value);
+        double adjusted = attribute == null ? value : EquipmentAmplifier.passive(player, source, attribute, value);
         addM(player, modifiers, tag, adjusted, stopTick);
     }
 

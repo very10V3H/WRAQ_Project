@@ -323,8 +323,6 @@ public class AttackEvent {
         // Final damage cause
         Damage.beforeCauseDamage(player, mob, damage + trueDamage);
         Damage.causeDirectDamageToMob(player, mob, damage + trueDamage);
-        // 精通：主宰 10 次/每 3 次普攻的范围伤害
-        MasteryCombat.onNormalAttackAoE(player, mob, damage + trueDamage);
         // Health steal
         Compute.healByHealthSteal(player, mob, damage);
         // Display

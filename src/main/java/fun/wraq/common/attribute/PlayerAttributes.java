@@ -1515,8 +1515,7 @@ public class PlayerAttributes {
             }
         }
         // 精通：装备基础数值提升 + 装备被动效果提升（近似）
-        totalValue *= 1 + MasteryBonusCache.stats(player).value(MasteryStat.EQUIP_STATS)
-                + MasteryBonusCache.stats(player).value(MasteryStat.EQUIP_PASSIVE);
+        totalValue *= 1 + MasteryBonusCache.stats(player).value(MasteryStat.EQUIP_STATS);
         return totalValue;
     }
 

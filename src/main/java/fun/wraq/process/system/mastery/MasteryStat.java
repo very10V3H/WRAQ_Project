@@ -54,6 +54,7 @@ public enum MasteryStat {
     TRAVELER_MOVE,
     FIRST_STRIKE,
     SLOW_RESIST,
+    SWIFT_RECOVERY,
     SKILL_DAMAGE_1,
     SKILL_DAMAGE_2,
     SKILL_DAMAGE_3,
