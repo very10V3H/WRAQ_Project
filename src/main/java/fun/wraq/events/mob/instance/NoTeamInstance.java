@@ -2,7 +2,6 @@ package fun.wraq.events.mob.instance;
 
 import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.MobAttributes;
-import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.ModItems;
@@ -10,15 +9,14 @@ import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.items.AdjustStackBeforeGive;
 import fun.wraq.common.util.items.ItemAndRate;
 import fun.wraq.events.mob.MobSpawn;
-import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.events.mob.attribute.BossAttributeOverrides;
 import fun.wraq.process.func.item.InventoryOperation;
+import fun.wraq.process.system.achievement.AchievementManager;
 import fun.wraq.process.system.element.Element;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
 import fun.wraq.process.system.missions.mainline.MainQuestHelper;
 import fun.wraq.process.system.missions.mission2.MissionV2Helper;
 import fun.wraq.process.system.reason.Reason;
-import fun.wraq.process.system.xp.MyExpSystem;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.instance.series.purple.PurpleIronCommon;
 import net.minecraft.ChatFormatting;
@@ -288,7 +286,6 @@ public abstract class NoTeamInstance {
                         }
                     });
                     MobSpawn.incrementPlayerKillCount(player, name.getString());
-                    MyExpSystem.givePercentExpToPlayer(player, 0.1, PlayerAttributes.expUp(player), this.level);
                     exReward(player);
                 } else {
                     if (getRewardNeedItem().equals(ModItems.REASON.get()) && !checkReason(player)) {
