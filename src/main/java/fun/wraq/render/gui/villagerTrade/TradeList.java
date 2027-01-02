@@ -1438,9 +1438,6 @@ public class TradeList {
         ItemStack beaconRune = new ItemStack(ModItems.BEACON_RUNE.get(), 1);
         ItemStack blazeRune = new ItemStack(ModItems.BLAZE_RUNE.get(), 1);
         ItemStack treeRune = new ItemStack(ModItems.TREE_RUNE.get(), 1);
-        ItemStack beaconBow = new ItemStack(ModItems.BEACON_BOW.get(), 1);
-        ItemStack blazeSword = new ItemStack(ModItems.BLAZE_SWORD.get(), 1);
-        ItemStack treeSceptre = new ItemStack(ModItems.TREE_SCEPTRE.get(), 1);
         ItemStack castleSwordPiece = new ItemStack(ModItems.CASTLE_SWORD_PIECE.get());
         ItemStack castleBowPiece = new ItemStack(ModItems.CASTLE_BOW_PIECE.get());
         ItemStack castleSceptrePiece = new ItemStack(ModItems.CASTLE_SCEPTRE_PIECE.get());
@@ -1451,7 +1448,6 @@ public class TradeList {
         ItemStack castleArmorGem = new ItemStack(GemItems.CASTLE_ARMOR_GEM.get());
         ItemStack[] itemStacks = {
                 blazeRune, beaconRune, treeRune,
-                blazeSword, beaconBow, treeSceptre,
                 castleSwordPiece, castleBowPiece, castleSceptrePiece,
                 armorPiece1, armorPiece2, armorPiece3,
                 castleWeaponGem, castleArmorGem
@@ -1461,29 +1457,15 @@ public class TradeList {
         tradeContent.put(StringUtils.VillagerName.CastleCommon, contentList);
         tradeRecipeMap.put(blazeRune, List.of(
                 new ItemStack(ModItems.COMPLETE_GEM.get(), 1),
-                new ItemStack(ModItems.REPUTATION_MEDAL.get(), 1),
                 new ItemStack(ModItems.BLAZE_SOUL.get(), 64)
         ));
         tradeRecipeMap.put(beaconRune, List.of(
                 new ItemStack(ModItems.COMPLETE_GEM.get(), 1),
-                new ItemStack(ModItems.REPUTATION_MEDAL.get(), 1),
                 new ItemStack(ModItems.BEACON_SOUL.get(), 64)
         ));
         tradeRecipeMap.put(treeRune, List.of(
                 new ItemStack(ModItems.COMPLETE_GEM.get(), 1),
-                new ItemStack(ModItems.REPUTATION_MEDAL.get(), 1),
                 new ItemStack(ModItems.TREE_SOUL.get(), 64)
-        ));
-        tradeRecipeMap.put(blazeSword, List.of(
-                new ItemStack(ModItems.BLAZE_RUNE.get(), 8)
-        ));
-        tradeRecipeMap.put(beaconBow, List.of(
-                new ItemStack(ModItems.BEACON_RUNE.get(), 8),
-                new ItemStack(ModItems.NETHER_BOW.get(), 1)
-        ));
-        tradeRecipeMap.put(treeSceptre, List.of(
-                new ItemStack(ModItems.TREE_RUNE.get(), 8),
-                new ItemStack(ModItems.LIFE_SCEPTRE_X.get(), 1)
         ));
         tradeRecipeMap.put(castleSwordPiece, List.of(
                 new ItemStack(ModItems.CASTLE_BOW_PIECE.get(), 2),

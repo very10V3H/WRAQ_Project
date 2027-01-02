@@ -1,10 +1,17 @@
 package fun.wraq.series.overworld.wind;
 
+import fun.wraq.series.moontain.equip.weapon.*;
+import fun.wraq.series.instance.series.moon.Equip.MoonSword;
+import fun.wraq.series.instance.series.moon.Equip.MoonBow;
+
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.series.instance.series.castle.CastleBow;
 import fun.wraq.series.instance.series.castle.CastleSceptre;
 import fun.wraq.series.instance.series.castle.CastleSword;
 import fun.wraq.series.instance.series.ice.IceBook;
+import fun.wraq.series.overworld.castle.BeaconBow;
+import fun.wraq.series.overworld.castle.BlazeSword;
+import fun.wraq.series.overworld.castle.TreeSceptre;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.WraqItem;
@@ -63,4 +70,27 @@ public class WindItems {
             () -> new CastleSceptre(new Item.Properties().rarity(CustomStyle.CastleItalic), 0));
     public static final RegistryObject<Item> CASTLE_SOUL_SCEPTRE = ITEMS.register("castle_soul_sceptre",
             () -> new CastleSceptre(new Item.Properties().rarity(CustomStyle.CastleItalic), 0));
+
+    public static final RegistryObject<Item> MOONTAIN_SWORD = ITEMS.register("moontain_sword",
+            () -> new MoontainSword(new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> MOONTAIN_BOW = ITEMS.register("moontain_bow",
+            () -> new MoontainBow(new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> MOONTAIN_SCEPTRE = ITEMS.register("moontain_sceptre",
+            () -> new MoontainSceptre(new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+
+    public static final RegistryObject<Item> MOON_SWORD = ITEMS.register("moon_sword",
+            () -> new MoonSword(new Item.Properties().rarity(CustomStyle.Moon1Italic), 0.1, 0));
+    public static final RegistryObject<Item> MOON_SWORD_BELL = ITEMS.register("moon_sword_bell",
+            () -> new MoonSword(new Item.Properties().rarity(CustomStyle.Moon1Italic), 0.1, 0));
+    public static final RegistryObject<Item> MOON_BOW = ITEMS.register("moon_bow",
+            () -> new MoonBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.Moon1Italic), 0.1, 0));
+    public static final RegistryObject<Item> MOON_BOW_BELL = ITEMS.register("moon_bow_bell",
+            () -> new MoonBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.Moon1Italic), 0.1, 0));
+
+    public static final RegistryObject<Item> BLAZE_SWORD = ITEMS.register("blaze_sword",
+            () -> new BlazeSword(new Item.Properties().rarity(CustomStyle.MagmaItalic)));
+    public static final RegistryObject<Item> BEACON_BOW = ITEMS.register("beacon_bow",
+            () -> new BeaconBow(new Item.Properties().rarity(CustomStyle.MagmaItalic)));
+    public static final RegistryObject<Item> TREE_SCEPTRE = ITEMS.register("tree_sceptre",
+            () -> new TreeSceptre(new Item.Properties().rarity(CustomStyle.LifeItalic)));
 }

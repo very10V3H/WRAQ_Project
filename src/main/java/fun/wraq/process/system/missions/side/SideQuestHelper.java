@@ -252,6 +252,6 @@ public final class SideQuestHelper {
     private static boolean isPlainWeapon(Item item) {
         return item instanceof PlainSword
                 || item instanceof PlainBow
-                || item instanceof LifeSceptre;
+                || item.getClass() == LifeSceptre.class;
     }
 }

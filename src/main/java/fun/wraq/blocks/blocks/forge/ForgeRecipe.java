@@ -26,6 +26,18 @@ public class ForgeRecipe {
     }
 
     public static void forgeDrawRecipeInit() {
+        recipes.put(ModItems.BLAZE_SWORD.get(), List.of(
+                new ItemStack(ModItems.BLAZE_RUNE.get(), 2),
+                new ItemStack(ModItems.VOLCANO_SWORD_0.get()),
+                new ItemStack(ModItems.CASTLE_SWORD_PIECE.get(), 2)));
+        recipes.put(ModItems.BEACON_BOW.get(), List.of(
+                new ItemStack(ModItems.BEACON_RUNE.get(), 2),
+                new ItemStack(ModItems.NETHER_BOW.get()),
+                new ItemStack(ModItems.CASTLE_BOW_PIECE.get(), 2)));
+        recipes.put(ModItems.TREE_SCEPTRE.get(), List.of(
+                new ItemStack(ModItems.TREE_RUNE.get(), 2),
+                new ItemStack(ModItems.LIFE_SCEPTRE_X.get()),
+                new ItemStack(ModItems.CASTLE_SCEPTRE_PIECE.get(), 2)));
         recipes.put(ModItems.MANA_SWORD.get(), List.of(
                 new ItemStack(ModItems.RUBY.get(), 60),
                 new ItemStack(ModItems.NETHER_QUARTZ.get(), 60),
@@ -183,35 +195,35 @@ public class ForgeRecipe {
         }});
 
         recipes.put(ModItems.MOON_SHIELD.get(), new ArrayList<>() {{
-            add(new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 6));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 288));
-            add(new ItemStack(ModItems.COMPLETE_GEM.get(), 12));
-            add(new ItemStack(ModItems.REPUTATION_MEDAL.get(), 48));
-            add(new ItemStack(PickaxeItems.TINKER_IRON.get(), 12));
-            add(new ItemStack(PickaxeItems.TINKER_COPPER.get(), 12));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 4));
+            add(new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 4));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 192));
+            add(new ItemStack(ModItems.COMPLETE_GEM.get(), 8));
+            add(new ItemStack(ModItems.REPUTATION_MEDAL.get(), 32));
+            add(new ItemStack(PickaxeItems.TINKER_IRON.get(), 8));
+            add(new ItemStack(PickaxeItems.TINKER_COPPER.get(), 8));
+            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 3));
         }});
 
         recipes.put(ModItems.MOON_KNIFE.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.MANA_KNIFE.get(), 1));
-            add(new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 6));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 288));
-            add(new ItemStack(ModItems.COMPLETE_GEM.get(), 12));
-            add(new ItemStack(ModItems.REPUTATION_MEDAL.get(), 48));
-            add(new ItemStack(PickaxeItems.TINKER_IRON.get(), 12));
-            add(new ItemStack(PickaxeItems.TINKER_COPPER.get(), 12));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 4));
+            add(new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 4));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 192));
+            add(new ItemStack(ModItems.COMPLETE_GEM.get(), 8));
+            add(new ItemStack(ModItems.REPUTATION_MEDAL.get(), 32));
+            add(new ItemStack(PickaxeItems.TINKER_IRON.get(), 8));
+            add(new ItemStack(PickaxeItems.TINKER_COPPER.get(), 8));
+            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 3));
         }});
 
         recipes.put(ModItems.MOON_BOOK.get(), new ArrayList<>() {{
             add(new ItemStack(ModItems.EARTH_BOOK.get(), 1));
-            add(new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 6));
-            add(new ItemStack(ModItems.GOLD_COIN.get(), 288));
-            add(new ItemStack(ModItems.COMPLETE_GEM.get(), 12));
-            add(new ItemStack(ModItems.REPUTATION_MEDAL.get(), 48));
-            add(new ItemStack(PickaxeItems.TINKER_IRON.get(), 12));
-            add(new ItemStack(PickaxeItems.TINKER_COPPER.get(), 12));
-            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 4));
+            add(new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 4));
+            add(new ItemStack(ModItems.GOLD_COIN.get(), 192));
+            add(new ItemStack(ModItems.COMPLETE_GEM.get(), 8));
+            add(new ItemStack(ModItems.REPUTATION_MEDAL.get(), 32));
+            add(new ItemStack(PickaxeItems.TINKER_IRON.get(), 8));
+            add(new ItemStack(PickaxeItems.TINKER_COPPER.get(), 8));
+            add(new ItemStack(ModItems.WORLD_SOUL_3.get(), 3));
         }});
 
         recipes.put(ModItems.MOON_BELT.get(), new ArrayList<>() {{

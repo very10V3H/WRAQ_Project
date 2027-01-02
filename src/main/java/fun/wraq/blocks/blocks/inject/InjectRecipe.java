@@ -287,42 +287,6 @@ public class InjectRecipe {
                 new InjectingRecipe(ModItems.CONSTRAINT_TABOO.get(), 3,
                         GemItems.MOON_MANA_GEM_D.get()));
 
-        injectingRecipeMap.put(ModItems.BEACON_BOW.get(),
-                new InjectingRecipe(ModItems.BEACON_RUNE.get(), 4,
-                        ModItems.BEACON_BOW_1.get()));
-
-        injectingRecipeMap.put(ModItems.BEACON_BOW_1.get(),
-                new InjectingRecipe(ModItems.BEACON_RUNE.get(), 6,
-                        ModItems.BEACON_BOW_2.get()));
-
-        injectingRecipeMap.put(ModItems.BEACON_BOW_2.get(),
-                new InjectingRecipe(ModItems.BEACON_RUNE.get(), 8,
-                        ModItems.BEACON_BOW_3.get()));
-
-        injectingRecipeMap.put(ModItems.BLAZE_SWORD.get(),
-                new InjectingRecipe(ModItems.BLAZE_RUNE.get(), 4,
-                        ModItems.BLAZE_SWORD_1.get()));
-
-        injectingRecipeMap.put(ModItems.BLAZE_SWORD_1.get(),
-                new InjectingRecipe(ModItems.BLAZE_RUNE.get(), 6,
-                        ModItems.BLAZE_SWORD_2.get()));
-
-        injectingRecipeMap.put(ModItems.BLAZE_SWORD_2.get(),
-                new InjectingRecipe(ModItems.BLAZE_RUNE.get(), 8,
-                        ModItems.BLAZE_SWORD_3.get()));
-
-        injectingRecipeMap.put(ModItems.TREE_SCEPTRE.get(),
-                new InjectingRecipe(ModItems.TREE_RUNE.get(), 4,
-                        ModItems.TREE_SCEPTRE_1.get()));
-
-        injectingRecipeMap.put(ModItems.TREE_SCEPTRE_1.get(),
-                new InjectingRecipe(ModItems.TREE_RUNE.get(), 6,
-                        ModItems.TREE_SCEPTRE_2.get()));
-
-        injectingRecipeMap.put(ModItems.TREE_SCEPTRE_2.get(),
-                new InjectingRecipe(ModItems.TREE_RUNE.get(), 8,
-                        ModItems.TREE_SCEPTRE_3.get()));
-
         injectingRecipeMap.put(ModItems.CASTLE_NECKLACE.get(),
                 new InjectingRecipe(ModItems.CASTLE_NECKLACE.get(), 1,
                         ModItems.CASTLE_NECKLACE.get()));
@@ -495,13 +459,13 @@ public class InjectRecipe {
         injectingRecipeMap.put(WardenItems.WARDEN_SOUL_INGOT.get(),
                 new InjectingRecipe(64, ModItems.REFINED_PIECE.get(), 16, WardenItems.WARDEN_HEART.get()));
 
-        injectingRecipeMap.put(ModItems.BLAZE_SWORD_3.get(),
+        injectingRecipeMap.put(ModItems.BLAZE_SWORD.get(),
                 new InjectingRecipe(DivineIslandItems.GHASTLY_INGOT.get(), 64,
                         DivineIslandItems.GHASTLY_SWORD.get()));
-        injectingRecipeMap.put(ModItems.BEACON_BOW_3.get(),
+        injectingRecipeMap.put(ModItems.BEACON_BOW.get(),
                 new InjectingRecipe(DivineIslandItems.GHASTLY_INGOT.get(), 64,
                         DivineIslandItems.GHASTLY_BOW.get()));
-        injectingRecipeMap.put(ModItems.TREE_SCEPTRE_3.get(),
+        injectingRecipeMap.put(ModItems.TREE_SCEPTRE.get(),
                 new InjectingRecipe(DivineIslandItems.GHASTLY_INGOT.get(), 64,
                         DivineIslandItems.GHASTLY_SCEPTRE.get()));
 

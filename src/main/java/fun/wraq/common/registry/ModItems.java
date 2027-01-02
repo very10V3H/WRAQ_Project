@@ -85,7 +85,7 @@ import fun.wraq.series.instance.series.ice.weapon.IceSceptre;
 import fun.wraq.series.instance.series.ice.weapon.IceSword;
 import fun.wraq.series.instance.series.moon.Equip.*;
 import fun.wraq.series.instance.series.moon.MoonCurios;
-import fun.wraq.series.instance.series.moon.MoonLoot;
+import fun.wraq.series.moontain.equip.armor.MoontainArmor;
 import fun.wraq.series.instance.series.moon.MoonSoul;
 import fun.wraq.series.instance.series.plain.*;
 import fun.wraq.series.instance.series.purple.EnhancePurpleIronArmor;
@@ -112,9 +112,6 @@ import fun.wraq.series.nether.power.MagmaPower;
 import fun.wraq.series.nether.power.PiglinPower;
 import fun.wraq.series.nether.power.WitherBoneMealPower;
 import fun.wraq.series.nether.power.WitherBonePower;
-import fun.wraq.series.overworld.castle.BeaconBow;
-import fun.wraq.series.overworld.castle.BlazeSword;
-import fun.wraq.series.overworld.castle.TreeSceptre;
 import fun.wraq.series.overworld.chapter1.forest.*;
 import fun.wraq.series.overworld.chapter1.mana.ManaNote;
 import fun.wraq.series.overworld.chapter1.mine.*;
@@ -1041,6 +1038,9 @@ public class ModItems {
     public static final RegistryObject<Item> CASTLE_SOUL_BOW = WindItems.CASTLE_SOUL_BOW;
     public static final RegistryObject<Item> CASTLE_SCEPTRE = WindItems.CASTLE_SCEPTRE;
     public static final RegistryObject<Item> CASTLE_SOUL_SCEPTRE = WindItems.CASTLE_SOUL_SCEPTRE;
+    public static final RegistryObject<Item> BLAZE_SWORD = WindItems.BLAZE_SWORD;
+    public static final RegistryObject<Item> BEACON_BOW = WindItems.BEACON_BOW;
+    public static final RegistryObject<Item> TREE_SCEPTRE = WindItems.TREE_SCEPTRE;
 
     public static final RegistryObject<Item> U_DISK = ITEMS.register("u_disk",
             () -> new UDisk(new Item.Properties().stacksTo(1).rarity(Rarity.UNCOMMON)));
@@ -1175,6 +1175,34 @@ public class ModItems {
             () -> new CastleManaArmor(ModArmorMaterials.Castle, ArmorItem.Type.LEGGINGS,
                     new Item.Properties().rarity(CustomStyle.CastleItalic)));
 
+    public static final RegistryObject<Item> MOON_COMPLETE_GEM = ITEMS.register("moon_complete_gem",
+            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.MoonBold)));
+    public static final RegistryObject<Item> MOONTAIN_HELMET = ITEMS.register("moontain_helmet",
+            () -> new MoontainArmor(ModArmorMaterials.MOONTAIN, ArmorItem.Type.HELMET,
+                    new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> MOONTAIN_CHEST = ITEMS.register("moontain_chest",
+            () -> new MoontainArmor(ModArmorMaterials.MOONTAIN, ArmorItem.Type.CHESTPLATE,
+                    new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> MOONTAIN_LEGGINGS = ITEMS.register("moontain_leggings",
+            () -> new MoontainArmor(ModArmorMaterials.MOONTAIN, ArmorItem.Type.LEGGINGS,
+                    new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> MOONTAIN_BOOTS = ITEMS.register("moontain_boots",
+            () -> new MoontainArmor(ModArmorMaterials.MOONTAIN, ArmorItem.Type.BOOTS,
+                    new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> MOON_LEGGINGS = ITEMS.register("moon_leggings",
+            () -> new MoonArmor(ModArmorMaterials.Moon, ArmorItem.Type.LEGGINGS,
+                    new Item.Properties().rarity(CustomStyle.Moon1Italic)));
+    public static final RegistryObject<Item> MOON_LEGGINGS_BELL = ITEMS.register("moon_leggings_bell",
+            () -> new MoonArmor(ModArmorMaterials.Moon, ArmorItem.Type.LEGGINGS,
+                    new Item.Properties().rarity(CustomStyle.Moon1Italic)));
+    public static final RegistryObject<Item> MOON_HELMET = ITEMS.register("moon_helmet",
+            () -> new MoonArmor(ModArmorMaterials.Moon, ArmorItem.Type.HELMET,
+                    new Item.Properties().rarity(CustomStyle.Moon1Italic)));
+    public static final RegistryObject<Item> MOON_HELMET_BELL = ITEMS.register("moon_helmet_bell",
+            () -> new MoonArmor(ModArmorMaterials.Moon, ArmorItem.Type.HELMET,
+                    new Item.Properties().rarity(CustomStyle.Moon1Italic)));
+
+
     public static final RegistryObject<Item> GOLDEN_SHIELD = ITEMS.register("golden_shield",
             () -> new GoldenAttackOffhand(new Item.Properties().rarity(CustomStyle.GoldItalic).stacksTo(1),
                     Component.literal("盾牌").withStyle(CustomStyle.styleOfMine), 0));
@@ -1231,15 +1259,20 @@ public class ModItems {
 
     public static final RegistryObject<Item> MOON_SOUL = ITEMS.register("moon_soul",
             () -> new MoonSoul(new Item.Properties().rarity(CustomStyle.MoonBold)));
-    public static final RegistryObject<Item> MOON_COMPLETE_GEM = ITEMS.register("moon_complete_gem",
-            () -> new WraqItem(new Item.Properties().rarity(CustomStyle.MoonBold)));
+
 
     public static final RegistryObject<Item> MOON_SHIELD = ITEMS.register("moon_shield", MoonShield::new);
     public static final RegistryObject<Item> MOON_KNIFE = ITEMS.register("moon_knife", MoonKnife::new);
+    // 天镜的持杖外观，不加入玩家锻造配方。
+    public static final RegistryObject<Item> MOON_SCEPTRE = ITEMS.register("moon_sceptre",
+            () -> {
+                Item staff = new Item(new Item.Properties().stacksTo(1).rarity(CustomStyle.Moon1Italic));
+                fun.wraq.common.util.Utils.levelRequire.put(staff, 120);
+                return staff;
+            });
     public static final RegistryObject<Item> MOON_BOOK = ITEMS.register("moon_book", MoonBook::new);
 
-    public static final RegistryObject<Item> MOON_LOOT = ITEMS.register("moon_loot",
-            () -> new MoonLoot(new Item.Properties().rarity(CustomStyle.Moon)));
+
 
     public static final RegistryObject<Item> DEVIL_SWORD = ITEMS.register("devil_sword",
             () -> new DevilSword(new Item.Properties().rarity(CustomStyle.BloodManaItalic)));
@@ -1266,27 +1299,15 @@ public class ModItems {
     public static final RegistryObject<Item> TABOO_MANA_BOOTS = ITEMS.register("taboo_mana_boots",
             () -> new TabooManaArmor(ModArmorMaterials.BloodMana, ArmorItem.Type.BOOTS, new Item.Properties().rarity(CustomStyle.BloodManaItalic)));
 
-    public static final RegistryObject<Item> MOON_LEGGINGS = ITEMS.register("moon_leggings",
-            () -> new MoonArmor(ModArmorMaterials.Moon, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().rarity(CustomStyle.Moon1Italic)));
-    public static final RegistryObject<Item> MOON_LEGGINGS_BELL = ITEMS.register("moon_leggings_bell",
-            () -> new MoonArmor(ModArmorMaterials.Moon, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().rarity(CustomStyle.Moon1Italic)));
-    public static final RegistryObject<Item> MOON_HELMET = ITEMS.register("moon_helmet",
-            () -> new MoonArmor(ModArmorMaterials.Moon, ArmorItem.Type.HELMET,
-                    new Item.Properties().rarity(CustomStyle.Moon1Italic)));
-    public static final RegistryObject<Item> MOON_HELMET_BELL = ITEMS.register("moon_helmet_bell",
-            () -> new MoonArmor(ModArmorMaterials.Moon, ArmorItem.Type.HELMET,
-                    new Item.Properties().rarity(CustomStyle.Moon1Italic)));
 
-    public static final RegistryObject<Item> MOON_SWORD = ITEMS.register("moon_sword",
-            () -> new MoonSword(new Item.Properties().rarity(CustomStyle.Moon1Italic), 0.1, 0));
-    public static final RegistryObject<Item> MOON_SWORD_BELL = ITEMS.register("moon_sword_bell",
-            () -> new MoonSword(new Item.Properties().rarity(CustomStyle.Moon1Italic), 0.1, 0));
-    public static final RegistryObject<Item> MOON_BOW = ITEMS.register("moon_bow",
-            () -> new MoonBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.Moon1Italic), 0.1, 0));
-    public static final RegistryObject<Item> MOON_BOW_BELL = ITEMS.register("moon_bow_bell",
-            () -> new MoonBow(new Item.Properties().stacksTo(1).rarity(CustomStyle.Moon1Italic), 0.1, 0));
+
+
+
+
+    public static final RegistryObject<Item> MOON_SWORD = WindItems.MOON_SWORD;
+    public static final RegistryObject<Item> MOON_SWORD_BELL = WindItems.MOON_SWORD_BELL;
+    public static final RegistryObject<Item> MOON_BOW = WindItems.MOON_BOW;
+    public static final RegistryObject<Item> MOON_BOW_BELL = WindItems.MOON_BOW_BELL;
     public static final RegistryObject<Item> MOON_BELT = ITEMS.register("moon_belt",
             () -> new MoonBelt(new Item.Properties().rarity(CustomStyle.Moon1Bold)));
 
@@ -1971,33 +1992,6 @@ public class ModItems {
     public static final RegistryObject<Item> CASTLE_SOUL = ITEMS.register("castle_soul",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Castle)));
 
-    public static final RegistryObject<Item> BEACON_BOW = ITEMS.register("beacon_bow",
-            () -> new BeaconBow(new Item.Properties().rarity(CustomStyle.MagmaItalic), 0));
-    public static final RegistryObject<Item> BEACON_BOW_1 = ITEMS.register("beacon_bow1",
-            () -> new BeaconBow(new Item.Properties().rarity(CustomStyle.MagmaItalic), 1));
-    public static final RegistryObject<Item> BEACON_BOW_2 = ITEMS.register("beacon_bow2",
-            () -> new BeaconBow(new Item.Properties().rarity(CustomStyle.MagmaItalic), 2));
-    public static final RegistryObject<Item> BEACON_BOW_3 = ITEMS.register("beacon_bow3",
-            () -> new BeaconBow(new Item.Properties().rarity(CustomStyle.MagmaItalic), 3));
-
-    public static final RegistryObject<Item> BLAZE_SWORD = ITEMS.register("blaze_sword",
-            () -> new BlazeSword(new Item.Properties().rarity(CustomStyle.MagmaItalic), 0));
-    public static final RegistryObject<Item> BLAZE_SWORD_1 = ITEMS.register("blaze_sword1",
-            () -> new BlazeSword(new Item.Properties().rarity(CustomStyle.MagmaItalic), 1));
-    public static final RegistryObject<Item> BLAZE_SWORD_2 = ITEMS.register("blaze_sword2",
-            () -> new BlazeSword(new Item.Properties().rarity(CustomStyle.MagmaItalic), 2));
-    public static final RegistryObject<Item> BLAZE_SWORD_3 = ITEMS.register("blaze_sword3",
-            () -> new BlazeSword(new Item.Properties().rarity(CustomStyle.MagmaItalic), 3));
-
-    public static final RegistryObject<Item> TREE_SCEPTRE = ITEMS.register("tree_sceptre",
-            () -> new TreeSceptre(new Item.Properties().rarity(CustomStyle.LifeItalic), 0));
-    public static final RegistryObject<Item> TREE_SCEPTRE_1 = ITEMS.register("tree_sceptre1",
-            () -> new TreeSceptre(new Item.Properties().rarity(CustomStyle.LifeItalic), 1));
-    public static final RegistryObject<Item> TREE_SCEPTRE_2 = ITEMS.register("tree_sceptre2",
-            () -> new TreeSceptre(new Item.Properties().rarity(CustomStyle.LifeItalic), 2));
-    public static final RegistryObject<Item> TREE_SCEPTRE_3 = ITEMS.register("tree_sceptre3",
-            () -> new TreeSceptre(new Item.Properties().rarity(CustomStyle.LifeItalic), 3));
-
     public static final RegistryObject<Item> BEACON_SOUL = ITEMS.register("beacon_soul",
             () -> new WraqItem(new Item.Properties().rarity(CustomStyle.Magma)));
     public static final RegistryObject<Item> BLAZE_SOUL = ITEMS.register("blaze_soul",
@@ -2373,6 +2367,17 @@ public class ModItems {
                     new NewLotteries.Loot(ICE_CHEST.get().getDefaultInstance(), 0.005),
                     new NewLotteries.Loot(ICE_COMPLETE_GEM.get().getDefaultInstance(), 0.01),
                     new NewLotteries.Loot(ICE_BOSS_SOUL.get().getDefaultInstance(), 0.475),
+                    new NewLotteries.Loot(UNCOMMON_LOTTERIES.get().getDefaultInstance(), 0.50)
+            )), null, null, true));
+
+    public static final RegistryObject<Item> MOON_LOOT = LATE_CURIOS.register("moon_loot",
+            () -> new NewLotteries(new Item.Properties().rarity(CustomStyle.Moon), new ArrayList<>(List.of(
+                    new NewLotteries.Loot(MOON_SWORD.get().getDefaultInstance(), 0.005),
+                    new NewLotteries.Loot(MOON_BOW.get().getDefaultInstance(), 0.005),
+                    new NewLotteries.Loot(MOON_HELMET.get().getDefaultInstance(), 0.0025),
+                    new NewLotteries.Loot(MOON_LEGGINGS.get().getDefaultInstance(), 0.0025),
+                    new NewLotteries.Loot(MOON_COMPLETE_GEM.get().getDefaultInstance(), 0.01),
+                    new NewLotteries.Loot(MOON_SOUL.get().getDefaultInstance(), 0.475),
                     new NewLotteries.Loot(UNCOMMON_LOTTERIES.get().getDefaultInstance(), 0.50)
             )), null, null, true));
 

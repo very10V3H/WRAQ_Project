@@ -69,9 +69,9 @@ public class IceSword extends WraqSword implements OnHitEffectEquip, OnCritHitEf
     public List<ItemStack> forgeRecipe() {
         if (tier == 0) {
             return List.of(
-                    new ItemStack(ModItems.ICE_COMPLETE_GEM.get(), 8),
-                    new ItemStack(ModItems.GOLD_COIN.get(), 256),
-                    new ItemStack(PickaxeItems.TINKER_DIAMOND.get(), 8)
+                    new ItemStack(ModItems.ICE_COMPLETE_GEM.get(), 7),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 4),
+                    new ItemStack(PickaxeItems.TINKER_DIAMOND.get(), 4)
             );
         }
         return List.of(

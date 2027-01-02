@@ -72,9 +72,9 @@ public class IceSceptre extends WraqSceptre implements OnPowerCauseDamageEquip, 
     public List<ItemStack> forgeRecipe() {
         if (tier == 0) {
             return List.of(
-                    new ItemStack(ModItems.ICE_COMPLETE_GEM.get(), 8),
-                    new ItemStack(ModItems.GOLD_COIN.get(), 256),
-                    new ItemStack(PickaxeItems.TINKER_GOLD.get(), 8)
+                    new ItemStack(ModItems.ICE_COMPLETE_GEM.get(), 7),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 4),
+                    new ItemStack(PickaxeItems.TINKER_GOLD.get(), 4)
             );
         }
         return List.of(

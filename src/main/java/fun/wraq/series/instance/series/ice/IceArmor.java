@@ -111,8 +111,8 @@ public class IceArmor extends WraqArmor implements ForgeItem, ActiveItem {
     public List<ItemStack> forgeRecipe() {
         return List.of(
                 new ItemStack(ModItems.ICE_COMPLETE_GEM.get(), 4),
-                new ItemStack(ModItems.GOLD_COIN.get(), 128),
-                new ItemStack(PickaxeItems.TINKER_DIAMOND.get(), 4)
+                new ItemStack(ModItems.GOLD_COIN.get(), 2),
+                new ItemStack(PickaxeItems.TINKER_DIAMOND.get(), 2)
         );
     }
 }

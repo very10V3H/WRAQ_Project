@@ -68,15 +68,6 @@
   "vmd:backpackticket": [
     "在「背包商人」处获取"
   ],
-  "vmd:beacon_bow1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:beacon_bow2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:beacon_bow3": [
-    "通过灌注台灌注获得"
-  ],
   "vmd:beacon_rune": [
     "在每周商店兑换"
   ],
@@ -119,15 +110,6 @@
   ],
   "vmd:blaze_soul": [
     "击杀「熔岩湖溢出物」概率掉落"
-  ],
-  "vmd:blaze_sword1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:blaze_sword2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:blaze_sword3": [
-    "通过灌注台灌注获得"
   ],
   "vmd:blizzard_boots_0": [
     "在锻造台锻造获得"
@@ -2540,15 +2522,6 @@
   ],
   "vmd:tree_rune": [
     "在每周商店兑换"
-  ],
-  "vmd:tree_sceptre1": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:tree_sceptre2": [
-    "通过灌注台灌注获得"
-  ],
-  "vmd:tree_sceptre3": [
-    "通过灌注台灌注获得"
   ],
   "vmd:tree_soul": [
     "击杀「古树魔能研究者」概率掉落"
