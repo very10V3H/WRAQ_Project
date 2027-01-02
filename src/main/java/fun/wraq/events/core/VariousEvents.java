@@ -59,7 +59,6 @@ import net.minecraft.world.entity.projectile.ThrownPotion;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.client.event.ClientChatReceivedEvent;
 import net.minecraftforge.event.entity.ProjectileImpactEvent;
@@ -173,8 +172,6 @@ public class VariousEvents {
                 StarBottle.playerLastBattleTick.remove(player);
                 StarBottle.playerLastBattleTick.remove(event.getEntity());
                 ModNetworking.sendToClient(new PlayerIsInBattleS2CPacket(false), (ServerPlayer) event.getEntity());
-                serverPlayer.teleportTo(serverPlayer.getServer().getLevel(Level.OVERWORLD),
-                        437.5, 69, 916.6, 0, 0);
                 NewTeamInstanceHandler.getInstances().forEach(instance -> {
                     if (instance.players.contains(player)) {
                         ++instance.deadTimes;

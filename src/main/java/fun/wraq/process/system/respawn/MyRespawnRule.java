@@ -6,6 +6,7 @@ import fun.wraq.items.m.NearestSpawnPointS2CPacket;
 import fun.wraq.networking.ModNetworking;
 import fun.wraq.process.system.dialog.DialogManager;
 import fun.wraq.process.system.npc.NpcIds;
+import fun.wraq.process.system.tp.WaypointTeleportHandler;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -20,7 +21,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class MyRespawnRule {
@@ -104,22 +104,25 @@ public class MyRespawnRule {
         add(new SpawnPoint(1808, 74, 339, 90, Component.literal("旭升岛").withStyle(CustomStyle.styleOfSunIsland)));
     }};
 
-    public static void setPlayerSpawnPoint(Player player) {
-        if (player.tickCount % 20 == 9) {
-            ServerPlayer serverPlayer = (ServerPlayer) player;
-            String name = serverPlayer.getName().getString();
-            Level level = serverPlayer.level();
-            if (level.dimension().equals(Level.OVERWORLD)) {
-                CompletableFuture.runAsync(() -> {
-                    SpawnPoint spawnPoint = findNearestSpawnPoint(player);
-                    serverPlayer.setRespawnPosition(Level.OVERWORLD,
-                            new BlockPos((int) spawnPoint.vec3.x, (int) spawnPoint.vec3.y, (int) spawnPoint.vec3.z),
-                            spawnPoint.rotX, true, false);
-                    playerLastOverWorldPos.put(name, new SpawnPos(player.position(), player.getXRot()));
-                    ModNetworking.sendToClient(new NearestSpawnPointS2CPacket(spawnPoint.zoneName), serverPlayer);
-                });
-            }
+    public static void prepareDeathRespawn(ServerPlayer player) {
+        Vec3 origin = player.position();
+        if (!player.level().dimension().equals(Level.OVERWORLD)) {
+            SpawnPos last = playerLastOverWorldPos.get(player.getName().getString());
+            origin = last == null ? RESPAWN_POS : last.vec3();
         }
+        Vec3 target = WaypointTeleportHandler.resolveDeathDestination(player, origin, RESPAWN_POS);
+        player.setRespawnPosition(Level.OVERWORLD, BlockPos.containing(target), 0, true, false);
+    }
+
+    public static void setPlayerSpawnPoint(Player player) {
+        if (player.tickCount % 20 != 9 || !(player instanceof ServerPlayer serverPlayer)
+                || !player.isAlive() || !player.level().dimension().equals(Level.OVERWORLD)) return;
+        // 回城卷轴仍使用村镇列表。同步执行，防止延迟任务覆盖阵亡时设置的复活点。
+        SpawnPoint spawnPoint = findNearestSpawnPoint(player);
+        serverPlayer.setRespawnPosition(Level.OVERWORLD, BlockPos.containing(spawnPoint.vec3()),
+                spawnPoint.rotX(), true, false);
+        playerLastOverWorldPos.put(player.getName().getString(), new SpawnPos(player.position(), player.getXRot()));
+        ModNetworking.sendToClient(new NearestSpawnPointS2CPacket(spawnPoint.zoneName()), serverPlayer);
     }
 
     public static SpawnPoint findNearestSpawnPoint(Player player) {

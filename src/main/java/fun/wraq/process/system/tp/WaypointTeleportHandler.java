@@ -117,6 +117,22 @@ public class WaypointTeleportHandler {
     /** 玩家名 → {目标坐标, 锚点名} */
     private static final Map<String, PendingTeleport> pendingTeleports = new HashMap<>();
 
+    public static Vec3 resolveDeathDestination(ServerPlayer player, Vec3 origin, Vec3 fallback) {
+        // 阵亡后取消排队中的地图传送，避免冷却结束时再次传走。
+        pendingTeleports.remove(player.getName().getString());
+        Set<BlockPos> excluded = new HashSet<>();
+        excluded.add(BlockPos.containing(PlainInstance.WAYPOINT_POS));
+        for (var boss : NoTeamInstanceModule.getMap().getOrDefault(Level.OVERWORLD, List.of())) {
+            excluded.add(BlockPos.containing(boss.pos));
+        }
+        return ALLOWED_WAYPOINTS.entrySet().stream()
+                .filter(entry -> isWaypointUnlocked(player, entry.getKey()))
+                .map(entry -> entry.getValue().pos())
+                .filter(pos -> !excluded.contains(BlockPos.containing(pos)))
+                .min(Comparator.comparingDouble(origin::distanceToSqr))
+                .orElse(fallback);
+    }
+
     private record PendingTeleport(Vec3 pos, String name, ResourceKey<Level> bossDimension) {}
 
     public static void requestBoss(ServerPlayer player, ResourceLocation dimension, BlockPos marker) {
