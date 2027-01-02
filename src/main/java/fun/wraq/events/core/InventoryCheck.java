@@ -194,7 +194,6 @@ public class InventoryCheck {
                 ModItems.WORLD_SOUL_5.get(),
                 ModItems.WORLD_SOUL_5_POCKET.get(),
                 ModItems.NOTE_PAPER.get(),
-                ModItems.BREWING_NOTE.get(),
                 ModItems.SWORD_LOTTERY.get(),
                 ModItems.BOW_LOTTERY.get(),
                 ModItems.SCEPTRE_LOTTERY.get(),

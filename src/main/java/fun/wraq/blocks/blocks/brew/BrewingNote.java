@@ -1,25 +1,17 @@
 package fun.wraq.blocks.blocks.brew;
 
-import fun.wraq.events.core.InventoryCheck;
 import fun.wraq.common.registry.ModItems;
-import fun.wraq.common.util.Utils;
-import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-public class BrewingNote extends Item {
+public final class BrewingNote {
+    private BrewingNote() {}
 
     public static String brewingLevel = "BrewingLevel";
 
@@ -92,23 +84,6 @@ public class BrewingNote extends Item {
         player.getPersistentData().putInt(brewingLevel, Math.max(level(player), rank(data)));
     }
 
-    public static void importNotes(Player player) {
-        CompoundTag data = player.getPersistentData().getCompound(DATA);
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack stack = player.getInventory().getItem(i);
-            if (!stack.is(ModItems.BREWING_NOTE.get())) continue;
-            CompoundTag old = stack.getTagElement(Utils.MOD_ID);
-            if (old == null) continue;
-            String owner = old.getString(InventoryCheck.owner);
-            if (!owner.isEmpty() && !player.getName().getString().equalsIgnoreCase(owner)) continue;
-            if (owner.isEmpty()) InventoryCheck.addOwnerTagToItemStack(player, stack);
-            for (String key : Keys.ALL) {
-                data.putInt(key, Math.max(data.getInt(key), old.getInt(key)));
-            }
-        }
-        save(player, data);
-    }
-
     public static void award(Player player, BrewingRecipe recipe, int amount) {
         CompoundTag data = player.getPersistentData().getCompound(DATA);
         for (ItemStack material : List.of(recipe.material1, recipe.material2)) {
@@ -116,26 +91,5 @@ public class BrewingNote extends Item {
             if (key != null) data.putInt(key, data.getInt(key) + amount);
         }
         save(player, data);
-    }
-
-    public BrewingNote(Properties p_41383_) {
-        super(p_41383_);
-    }
-
-    @Override
-    public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> components, TooltipFlag flag) {
-        components.add(Component.literal("·材料-酿造").withStyle(CustomStyle.styleOfBrew));
-        components.add(Component.literal("旧版酿造笔记 · 酿造已无需携带"));
-        components.add(Component.literal("携带笔记打开酿造台，或右键使用，导入旧经验。"));
-        super.appendHoverText(itemStack, level, components, flag);
-    }
-
-    @Override
-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
-        if (!level.isClientSide && interactionHand.equals(InteractionHand.MAIN_HAND)) {
-            importNotes(player);
-            player.displayClientMessage(Component.literal("当前等阶 ").append(Utils.BrewingLevelName[level(player)]), true);
-        }
-        return super.use(level, player, interactionHand);
     }
 }

@@ -364,7 +364,6 @@ public class VMD {
         if (event.getTabKey().equals(ModCreativeModeTab.BREWING_TAB.getKey())) {
             event.accept(ModItems.PURIFIER.get().getDefaultInstance());
             event.accept(ModItems.PURIFIED_WATER.get().getDefaultInstance());
-            event.accept(ModItems.BREWING_NOTE.get().getDefaultInstance());
             event.accept(ModItems.PLAIN_SOLIDIFIED_SOUL.get().getDefaultInstance());
             event.accept(ModItems.FOREST_SOLIDIFIED_SOUL.get().getDefaultInstance());
             event.accept(ModItems.LAKE_SOLIDIFIED_SOUL.get().getDefaultInstance());

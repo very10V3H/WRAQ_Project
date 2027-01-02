@@ -1,14 +1,11 @@
 package fun.wraq.events.core;
 
-import fun.wraq.blocks.blocks.brew.BrewingNote;
 import fun.wraq.blocks.entity.Decomposable;
-import fun.wraq.blocks.entity.HBrewingEntity;
 import fun.wraq.common.equip.impl.RandomCurios;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.display.UsageOrGetWayDescriptionItem;
 import fun.wraq.common.registry.ModItems;
 import fun.wraq.common.util.ClientUtils;
-import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.common.util.ToolTipUtils;
 import fun.wraq.items.misc.PocketItem;
@@ -76,61 +73,6 @@ public class ToolTipEvent {
         }
         if (stack.getTagElement(Utils.MOD_ID) != null) {
             CompoundTag data = stack.getOrCreateTagElement(Utils.MOD_ID);
-            if (stack.is(ModItems.BREWING_NOTE.get())) {
-                Component[] Name = {
-                        Component.literal("平原根源").withStyle(ChatFormatting.GREEN),
-                        Component.literal("森林根源").withStyle(ChatFormatting.DARK_GREEN),
-                        Component.literal("湖泊根源").withStyle(ChatFormatting.BLUE),
-                        Component.literal("火山根源").withStyle(ChatFormatting.YELLOW),
-                        Component.literal("冰川根源").withStyle(ChatFormatting.AQUA),
-                        Component.literal("天空碎片").withStyle(CustomStyle.styleOfSky),
-                        Component.literal("唤魔之源").withStyle(CustomStyle.styleOfMana),
-                        Component.literal("下界能量").withStyle(CustomStyle.styleOfNether),
-                        Component.literal("大块黄金").withStyle(CustomStyle.styleOfGold),
-                        Component.literal("本源珍珠 - I").withStyle(CustomStyle.styleOfPlain),
-                        Component.literal("本源珍珠 - II").withStyle(CustomStyle.styleOfSky),
-                        Component.literal("本源珍珠 - III").withStyle(CustomStyle.styleOfNether),
-                        Component.literal("本源珍珠 - IV").withStyle(CustomStyle.styleOfEnd),
-                        Component.literal("本源珍珠 - V").withStyle(CustomStyle.styleOfSakura),
-                        Component.literal("本源珍珠 - VI").withStyle(CustomStyle.styleOfMoon),
-                };
-                String[] DataName = {
-                        "PlainBrewingExp",
-                        "ForestBrewingExp",
-                        "LakeBrewingExp",
-                        "VolcanoBrewingExp",
-                        "SnowBrewingExp",
-                        "SkyBrewingExp",
-                        "EvokerBrewingExp",
-                        "NetherBrewingExp",
-                        BrewingNote.ExpName.boss2Piece,
-                        BrewingNote.ExpName.pear1,
-                        BrewingNote.ExpName.pear2,
-                        BrewingNote.ExpName.pear3,
-                        BrewingNote.ExpName.pear4,
-                        BrewingNote.ExpName.pear5,
-                        BrewingNote.ExpName.pear6,
-                };
-                CompoundTag BrewingData = stack.getOrCreateTagElement(Utils.MOD_ID);
-                event.getToolTip().add(Component.literal(" "));
-                event.getToolTip().add(Component.literal("~当前酿造等阶: ").withStyle(ChatFormatting.WHITE).
-                        append(Utils.BrewingLevelName[HBrewingEntity.BrewingLevel(stack)]));
-                ComponentUtils.descriptionDash(event.getToolTip(), ChatFormatting.WHITE, CustomStyle.styleOfBrew, ChatFormatting.WHITE);
-                event.getToolTip().add(Component.literal(" 酿造经验明细:").withStyle(CustomStyle.styleOfBrew));
-                for (int i = 0; i < Name.length; i++) {
-                    if (i == 8)
-                        event.getToolTip().add(Component.literal(" 进阶酿造经验:").withStyle(CustomStyle.styleOfSakura));
-                    if (BrewingData.contains(DataName[i]))
-                        event.getToolTip().add(Component.literal("·").withStyle(ChatFormatting.GRAY).
-                                append(Name[i]).
-                                append(Component.literal("：" + String.valueOf(BrewingData.getInt(DataName[i]))).withStyle(ChatFormatting.WHITE)));
-                    else
-                        event.getToolTip().add(Component.literal("·").withStyle(ChatFormatting.GRAY).
-                                append(Name[i]).
-                                append(Component.literal("：" + String.valueOf(0)).withStyle(ChatFormatting.WHITE)));
-                }
-                ComponentUtils.descriptionDash(event.getToolTip(), ChatFormatting.WHITE, CustomStyle.styleOfBrew, ChatFormatting.WHITE);
-            }
             if (data.contains(InventoryCheck.owner)) {
                 event.getToolTip().add(Component.literal("「").withStyle(ChatFormatting.AQUA).
                         append(Component.literal("绑定于 " + data.getString(InventoryCheck.owner)).withStyle(CustomStyle.styleOfMoon)).

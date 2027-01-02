@@ -1,7 +1,5 @@
 package fun.wraq.blocks.entity;
 
-import fun.wraq.blocks.blocks.brew.BrewingNote;
-import fun.wraq.common.util.Utils;
 import fun.wraq.render.gui.blocks.BrewingMenu;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -25,10 +23,6 @@ public class HBrewingEntity extends BlockEntity implements MenuProvider {
         super(ModBlockEntities.HBrewing_BLOCK_ENTITY.get(), pos, state);
     }
 
-    public static int BrewingLevel(ItemStack stack) {
-        return BrewingNote.rank(stack.getOrCreateTagElement(Utils.MOD_ID));
-    }
-
     @Override
     public Component getDisplayName() {
         return Component.literal("酿造台");
@@ -42,7 +36,6 @@ public class HBrewingEntity extends BlockEntity implements MenuProvider {
             player.getInventory().placeItemBackInInventory(stack);
             setChanged();
         }
-        BrewingNote.importNotes(player);
         return new BrewingMenu(id, inventory, worldPosition);
     }
 

@@ -60,7 +60,6 @@ public class Display {
                 ModItems.WATER_BOTTLE.get(),
                 ModItems.PURIFIER.get(),
                 ModItems.PURIFIED_WATER.get(),
-                ModItems.BREWING_NOTE.get(),
                 ModItems.PLAIN_SOLIDIFIED_SOUL.get(),
                 ModItems.FOREST_SOLIDIFIED_SOUL.get(),
                 ModItems.LAKE_SOLIDIFIED_SOUL.get(),

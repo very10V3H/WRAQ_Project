@@ -71,7 +71,6 @@ public class CookingVillager {
 
     public static void submit(Player player) {
         ItemStack stack = cookingEntrustmentContentMap.get(Name.get(player));
-        int acceptTick = acceptTickMap.get(Name.get(player));
         int cookingLevel = CookingPlayerData.getPlayerCookingLevel(player);
         Compute.VBIncomeAndMSGSend(player, CookingValue.getMealSellValue(stack)
                 * 1.4 * (1 + cookingLevel * 0.1));

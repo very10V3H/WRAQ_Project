@@ -24,7 +24,6 @@ import fun.wraq.items.lotteries.FantasyCurio;
 import fun.wraq.items.m.BackSpawn;
 import fun.wraq.items.m.Main0;
 import fun.wraq.items.misc.PocketItem;
-import fun.wraq.items.mission.Daily;
 import fun.wraq.items.mission.IronLove;
 import fun.wraq.items.mob.MobArmor;
 import fun.wraq.items.money.GoldCoinBag;
@@ -682,18 +681,12 @@ public class ModItems {
     public static final RegistryObject<Item> BLACK_FOREST_MANA_CORE = ITEMS.register("blackforest_mana_core",
             () -> new BlackForestCore(new Item.Properties().rarity(CustomStyle.HuskBold)));
 
-    public static final RegistryObject<Item> DAILY_MISSION = ITEMS.register("dailymission",
-            () -> new Daily(new Item.Properties().rarity(Rarity.UNCOMMON).stacksTo(1)));
-
     public static final RegistryObject<Item> GOLD_COIN_BAG = ITEMS.register("goldcoinbag",
             () -> new GoldCoinBag(new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<Item> PURIFIER = ITEMS.register("purifier",
             () -> new Purifier(new Item.Properties()));
     public static final RegistryObject<Item> PURIFIED_WATER = ITEMS.register("purified_water",
             () -> new PurifiedWater(new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<Item> BREWING_NOTE = ITEMS.register("brewingnote",
-            () -> new BrewingNote(new Item.Properties().rarity(Rarity.RARE)));
-
     public static final RegistryObject<Item> PLAIN_SOLIDIFIED_SOUL = ITEMS.register("plain_solidified_soul",
             () -> new PlainSolidifiedSoul(new Item.Properties().rarity(CustomStyle.Plain)));
     public static final RegistryObject<Item> FOREST_SOLIDIFIED_SOUL = ITEMS.register("forest_solidified_soul",

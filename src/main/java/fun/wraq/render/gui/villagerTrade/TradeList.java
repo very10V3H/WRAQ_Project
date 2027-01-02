@@ -1045,18 +1045,15 @@ public class TradeList {
 
     public static void Brewing() {
         ItemStack[] itemStacks = {
-                new ItemStack(ModItems.BREWING_NOTE.get(), 1),
                 new ItemStack(ModItems.SOLIDIFIER.get(), 4),
                 new ItemStack(ModItems.PURIFIER.get(), 4),
                 new ItemStack(ModItems.SOLIDIFIER.get(), 8),
                 new ItemStack(ModItems.PURIFIER.get(), 8),
-
                 new ItemStack(ModItems.SOLIDIFIER.get(), 16),
                 new ItemStack(ModItems.PURIFIER.get(), 16),
                 new ItemStack(ModItems.STABILIZER.get(), 8),
                 new ItemStack(ModItems.CONCENTRATER.get(), 8),
                 new ItemStack(ModItems.SPLASHER.get(), 8),
-
                 new ItemStack(ModItems.WATER_BOTTLE.get(), 64)
         };
         List<ItemStack> contentList = new ArrayList<>();
@@ -1066,24 +1063,21 @@ public class TradeList {
         for (int i = 0; i < itemStacks.length; i++) {
             switch (i) {
                 case 0 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.GOLD_COIN.get(), 3));
+                    add(new ItemStack(Items.ANDESITE, 16));
                 }});
                 case 1 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(Items.ANDESITE, 64));
+                    add(new ItemStack(Items.DIORITE, 16));
                 }});
-                case 2 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(Items.DIORITE, 64));
-                }});
-                case 3, 4, 7, 8, 9, 10 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                case 2, 3, 6, 7, 8, 9 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 1));
+                }});
+                case 4 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
+                    add(new ItemStack(ModItems.GOLD_COIN.get(), 1));
+                    add(new ItemStack(Items.ANDESITE, 16));
                 }});
                 case 5 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
                     add(new ItemStack(ModItems.GOLD_COIN.get(), 1));
-                    add(new ItemStack(Items.ANDESITE, 64));
-                }});
-                case 6 -> tradeRecipeMap.put(itemStacks[i], new ArrayList<>() {{
-                    add(new ItemStack(ModItems.GOLD_COIN.get(), 1));
-                    add(new ItemStack(Items.DIORITE, 64));
+                    add(new ItemStack(Items.DIORITE, 16));
                 }});
             }
         }
