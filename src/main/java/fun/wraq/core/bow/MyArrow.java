@@ -267,9 +267,6 @@ public class MyArrow extends AbstractArrow {
             Quiver.onArrowHit(player);
             BowNewSkillBase2_1.onArrowHit(player, mob);
         }
-        if (myArrow.mainShoot) {
-            OnHitEffectPassiveEquip.hit(player, mob);
-        }
         if (DebugCommand.playerFlagMap.getOrDefault(player.getName().getString(), false)) {
             player.sendSystemMessage(Component.literal("DamageEnhance : " + damageEnhance));
             player.sendSystemMessage(Component.literal("DamageEnhances.PlayerFinalDamageEnhance(player,mob) : "

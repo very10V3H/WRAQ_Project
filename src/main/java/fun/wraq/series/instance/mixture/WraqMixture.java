@@ -1,7 +1,7 @@
 package fun.wraq.series.instance.mixture;
 
 import fun.wraq.common.Compute;
-import fun.wraq.common.equip.WraqPassiveEquip;
+import fun.wraq.common.equip.WraqSlotEquip;
 import fun.wraq.common.equip.WraqSceptre;
 import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.fast.Tick;
@@ -17,7 +17,7 @@ import net.minecraft.world.entity.player.Player;
 
 import java.util.*;
 
-public class WraqMixture extends WraqPassiveEquip implements ActiveItem {
+public class WraqMixture extends WraqSlotEquip implements ActiveItem {
 
     private final Component suffix;
     private final Style style;

@@ -11,10 +11,8 @@ import fun.wraq.process.system.element.equipAndCurios.waterElement.WaterElementS
 import fun.wraq.process.system.season.MySeason;
 import fun.wraq.series.instance.series.moon.MoonCurios;
 import fun.wraq.series.overworld.divine.equip.weapon.DivineWeaponCommon;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Map;
@@ -44,23 +42,10 @@ public class ElementValue {
     public static double getCommonRate(Player player, Map<Item, Double> elementValueMap, String attributeName, String type) {
         double value = 0;
         value += PlayerAttributes.computeAllEquipSlotBaseAttributeValue(player, elementValueMap, false);
-        value += QiLingJudge(player, elementValueMap);
         value += WraqCurios.CuriosAttribute.attributeValue(player, elementValueMap, attributeName);
         value += InCuriosOrEquipSlotAttributesModify.getAttributes(player, elementValueMap);
         value += DivineWeaponCommon.getEnhanceElementValue(player, type);
         value *= (1 + PlayerAttributes.getElementStrength(player));
-        return value;
-    }
-
-    public static double QiLingJudge(Player player, Map<Item, Double> map) {
-        double value = 0;
-        Inventory inventory = player.getInventory();
-        for (int i = 3; i < 9; i++) {
-            ItemStack itemStack = inventory.getItem(i);
-            Item item = itemStack.getItem();
-            if (map.containsKey(item) && Utils.passiveEquipTag.containsKey(item))
-                value += map.get(item);
-        }
         return value;
     }
 

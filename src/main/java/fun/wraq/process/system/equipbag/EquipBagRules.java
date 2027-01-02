@@ -2,6 +2,7 @@ package fun.wraq.process.system.equipbag;
 
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqArmor;
+import fun.wraq.common.equip.WraqSlotEquip;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.func.item.InventoryOperation;
 import net.minecraft.resources.ResourceLocation;
@@ -64,7 +65,7 @@ public final class EquipBagRules {
             return false;
         }
         return Utils.armorTag.containsKey(item) || Utils.mainHandTag.containsKey(item)
-                || Utils.offHandTag.containsKey(item) || Utils.passiveEquipTag.containsKey(item);
+                || Utils.offHandTag.containsKey(item) || item instanceof WraqSlotEquip;
     }
 
     /**

@@ -1,7 +1,7 @@
 package fun.wraq.series.instance.blade;
 
 import fun.wraq.common.Compute;
-import fun.wraq.common.equip.WraqPassiveEquip;
+import fun.wraq.common.equip.WraqSlotEquip;
 import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.ComponentUtils;
@@ -19,7 +19,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-public class WraqBlade extends WraqPassiveEquip implements ActiveItem {
+public class WraqBlade extends WraqSlotEquip implements ActiveItem {
 
     private final Component suffix;
     private final Style style;

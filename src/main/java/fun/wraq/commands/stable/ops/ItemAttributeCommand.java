@@ -348,7 +348,6 @@ public final class ItemAttributeCommand {
         addDouble(fields, "armorTag", Utils.armorTag);
         addDouble(fields, "powerTag", Utils.powerTag);
         addDouble(fields, "mobLevel", Utils.mobLevel);
-        addDouble(fields, "passiveEquipTag", Utils.passiveEquipTag);
 
         addInteger(fields, "levelRequire", Utils.levelRequire);
         addInteger(fields, "gemsTag", Utils.gemsTag);

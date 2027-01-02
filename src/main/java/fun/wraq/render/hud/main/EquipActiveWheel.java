@@ -10,7 +10,7 @@ import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.equip.WraqMainHandEquip;
 import fun.wraq.common.equip.WraqOffHandItem;
-import fun.wraq.common.equip.WraqPassiveEquip;
+import fun.wraq.common.equip.WraqSlotEquip;
 import fun.wraq.common.registry.KeyBoradInput;
 import fun.wraq.common.util.ClientUtils;
 import fun.wraq.common.util.Utils;
@@ -198,7 +198,7 @@ public final class EquipActiveWheel {
         Style style = item instanceof WraqArmor armor ? armor.getMainStyle()
                 : item instanceof WraqMainHandEquip weapon ? weapon.getMainStyle()
                 : item instanceof WraqOffHandItem offhand ? offhand.getMainStyle()
-                : item instanceof WraqPassiveEquip passive ? passive.getMainStyle() : Style.EMPTY;
+                : item instanceof WraqSlotEquip passive ? passive.getMainStyle() : Style.EMPTY;
         return style == null || style.getColor() == null ? 0xFFFFFF : style.getColor().getValue() & 0xFFFFFF;
     }
 
@@ -242,6 +242,24 @@ public final class EquipActiveWheel {
             drawSelection(g, stacks.get(SLOTS[selected]), cx + Math.round(X[selected]) + (selected < 4 ? -7 : 7),
                     cy + Math.round(Y[selected]), selected < 4);
         }
+        if (selecting != null) drawCursor(g, cx, cy);
+    }
+
+    private static void drawCursor(GuiGraphics g, int cx, int cy) {
+        double distance = Math.hypot(dx, dy);
+        if (distance == 0) return;
+        float length = (float) Math.min(17, distance / MC.getWindow().getGuiScale());
+        g.pose().pushPose();
+        g.pose().translate(0, 0, 300);
+        g.pose().pushPose();
+        g.pose().translate(cx, cy, 0);
+        g.pose().mulPose(com.mojang.math.Axis.ZP.rotation((float) Math.atan2(dy, dx)));
+        g.pose().scale(.25f, .25f, 1);
+        if (length > 3) g.fill(12, -1, Math.round(length * 4), 1, 0xCCFFFFFF);
+        g.pose().popPose();
+        drawDot(g, cx + (float)(length * dx / distance), cy + (float)(length * dy / distance), 0xFFFFFF, 0, 255);
+        g.pose().popPose();
+        g.flush();
     }
 
     private static void drawBars(GuiGraphics g, int cx, int cy, float partialTick, boolean rolling) {

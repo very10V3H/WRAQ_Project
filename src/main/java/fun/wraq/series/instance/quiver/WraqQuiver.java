@@ -1,7 +1,7 @@
 package fun.wraq.series.instance.quiver;
 
 import fun.wraq.common.equip.WraqBow;
-import fun.wraq.common.equip.WraqPassiveEquip;
+import fun.wraq.common.equip.WraqSlotEquip;
 import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.fast.Tick;
@@ -27,7 +27,7 @@ import net.minecraftforge.registries.RegistryObject;
 
 import java.util.*;
 
-public class WraqQuiver extends WraqPassiveEquip implements ActiveItem {
+public class WraqQuiver extends WraqSlotEquip implements ActiveItem {
 
     private final Component suffix;
     private final Style style;

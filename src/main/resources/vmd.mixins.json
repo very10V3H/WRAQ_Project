@@ -7,7 +7,8 @@
   "mixins": ["EntityGlowColorMixin", "SereneSeasonsSnowAndIceMixin", "BlazingBoneGravityMixin", "EquipmentMenuMixin", "CreativeEquipmentMixin",
     "WindCallerBlastMixin", "WindCallerUpdraftMixin"],
   "client": ["CreativeInventoryTabMixin", "ClientLevelTimeMixin", "ItemInHandRendererMixin", "MoBendsPlayerActionMixin", "PlayerRollingRendererMixin", "PlayerHeadLayerMixin", "SpawnWaypointRenderMixin",
-    "BossWaypointTeleportMixin", "BossMapTeleportMixin", "InventorySlotBorderMixin", "BackpackSlotBorderMixin", "MusicChannelMixin", "EquipActiveMouseMixin"],
+    "BossWaypointTeleportMixin", "BossMapTeleportMixin", "InventorySlotBorderMixin", "BackpackSlotBorderMixin", "MusicChannelMixin", "EquipActiveMouseMixin",
+    "HotbarOffhandMixin"],
   "injectors": {
     "defaultRequire": 1
   }

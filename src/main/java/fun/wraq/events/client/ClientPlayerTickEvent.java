@@ -2,6 +2,7 @@ package fun.wraq.events.client;
 
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.WraqArmor;
+import fun.wraq.common.equip.WraqSlotEquip;
 import fun.wraq.common.equip.WraqMainHandEquip;
 import fun.wraq.common.registry.KeyBoradInput;
 import fun.wraq.common.registry.ModItems;
@@ -194,7 +195,7 @@ public class ClientPlayerTickEvent {
                     ItemStack itemStack = inventory.getItem(i);
                     Item item = itemStack.getItem();
                     if (!(Utils.mainHandTag.containsKey(item) || Utils.armorTag.containsKey(item)
-                            || Utils.curiosList.contains(item) || Utils.passiveEquipTag.containsKey(item))) {
+                            || Utils.curiosList.contains(item) || item instanceof WraqSlotEquip)) {
                         if (!itemStack.is(ModItems.RAILWAY_PILLAR_SET_TOOL.get())) {
                             itemStack.resetHoverName();
                         }

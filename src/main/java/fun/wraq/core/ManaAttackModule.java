@@ -11,7 +11,6 @@ import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
 import fun.wraq.common.impl.onhit.OnHitEffectCurios;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
-import fun.wraq.common.impl.onhit.OnHitEffectPassiveEquip;
 import fun.wraq.common.registry.ModEntityType;
 import fun.wraq.common.util.ItemNbt;
 import fun.wraq.common.util.StringUtils;
@@ -167,7 +166,6 @@ public class ManaAttackModule {
             if (manaArrow.skillShot) AttackEffectHelper.triggerSkillHit(player, mob);
             else AttackEffectHelper.triggerNormalAttack(player, mob);
             OnHitEffectCurios.hit(player, mob);
-            OnHitEffectPassiveEquip.hit(player, mob);
             EnhanceNormalAttackModifier.onHitEffect(player, mob, 2);
             if (manaArrow.manaArrowHitEntity != null) {
                 manaArrow.manaArrowHitEntity.onHit(manaArrow, entity);

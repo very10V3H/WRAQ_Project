@@ -107,7 +107,7 @@ public class SellCommand implements Command<CommandSourceStack> {
                 || item instanceof WraqArmor
                 || item instanceof WraqCurios
                 || item instanceof WraqOffHandItem
-                || item instanceof WraqPassiveEquip
+                || item instanceof WraqSlotEquip
                 || item instanceof WraqPickaxe);
     }
 }

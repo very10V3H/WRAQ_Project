@@ -1,6 +1,6 @@
 package fun.wraq.series.overworld.divine.equip.passive;
 
-import fun.wraq.common.equip.WraqPassiveEquip;
+import fun.wraq.common.equip.WraqSlotEquip;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -10,7 +10,7 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
-public class GhastlyBow extends WraqPassiveEquip {
+public class GhastlyBow extends WraqSlotEquip {
 
     public GhastlyBow(Properties p_40524_) {
         super(p_40524_);

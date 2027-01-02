@@ -1,6 +1,6 @@
 package fun.wraq.series.overworld.divine.equip.passive;
 
-import fun.wraq.common.equip.WraqPassiveEquip;
+import fun.wraq.common.equip.WraqSlotEquip;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.render.toolTip.CustomStyle;
@@ -10,7 +10,7 @@ import net.minecraft.network.chat.Style;
 
 import java.util.List;
 
-public class GhastlySceptre extends WraqPassiveEquip {
+public class GhastlySceptre extends WraqSlotEquip {
 
     public GhastlySceptre(Properties properties) {
         super(properties);

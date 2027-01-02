@@ -284,18 +284,6 @@ public class InventoryOperation {
         }
     }
 
-    public static List<ItemStack> getPassiveEquip(Player player) {
-        List<ItemStack> passiveEquip = new ArrayList<>();
-        Inventory inventory = player.getInventory();
-        for (int i = 3; i < 9; i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (Utils.passiveEquipTag.containsKey(stack.getItem())) {
-                passiveEquip.add(stack);
-            }
-        }
-        return passiveEquip;
-    }
-
     public static List<ItemStack> getArmors(Player player) {
         return List.of(player.getItemBySlot(EquipmentSlot.HEAD),
                 player.getItemBySlot(EquipmentSlot.CHEST), player.getItemBySlot(EquipmentSlot.LEGS),

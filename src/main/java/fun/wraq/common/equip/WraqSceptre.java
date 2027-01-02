@@ -5,7 +5,6 @@ import fun.wraq.common.attribute.MobAttributes;
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.impl.onshoot.OnShootManaArrowCurios;
 import fun.wraq.common.impl.onshoot.OnShootManaArrowEquip;
-import fun.wraq.common.impl.onshoot.OnShootManaArrowPassiveEquip;
 import fun.wraq.common.registry.ModEntityType;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.StringUtils;
@@ -71,7 +70,6 @@ public abstract class WraqSceptre extends WraqMainHandEquip implements SceptreAt
             if (mainShoot) {
                 OnShootManaArrowEquip.shoot(player);
                 OnShootManaArrowCurios.shoot(player);
-                OnShootManaArrowPassiveEquip.shoot(player);
                 ManaNewSkillBase3_0.onShoot(player);
                 ManaCurios4.onShoot(player);
             }

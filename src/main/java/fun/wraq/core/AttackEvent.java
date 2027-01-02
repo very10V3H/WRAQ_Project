@@ -12,7 +12,6 @@ import fun.wraq.common.impl.attackeffect.AttackEffectHelper;
 import fun.wraq.common.impl.onhit.OnCritHitEffectEquip;
 import fun.wraq.common.impl.onhit.OnHitEffectCurios;
 import fun.wraq.common.impl.onhit.OnHitEffectEquip;
-import fun.wraq.common.impl.onhit.OnHitEffectPassiveEquip;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
@@ -334,7 +333,6 @@ public class AttackEvent {
             if (skillHit) AttackEffectHelper.triggerSkillHit(player, mob, effectRate);
             else AttackEffectHelper.triggerNormalAttack(player, mob, effectRate);
             OnHitEffectCurios.hit(player, mob);
-            OnHitEffectPassiveEquip.hit(player, mob);
             EnhanceNormalAttackModifier.onHitEffect(player, mob, 0);
             Compute.additionEffects(player, mob, damage + trueDamage, 0);
         }

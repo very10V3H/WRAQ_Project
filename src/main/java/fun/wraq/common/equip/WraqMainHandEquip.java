@@ -3,7 +3,6 @@ package fun.wraq.common.equip;
 import fun.wraq.blocks.blocks.forge.ForgeRecipe;
 import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.BasicAttributeDescription;
-import fun.wraq.common.equip.impl.WraqMainHandOrPassiveEquip;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.util.ComponentUtils;
@@ -36,9 +35,6 @@ public abstract class WraqMainHandEquip extends Item {
         Utils.mainHandTag.put(this, 1d);
         if (!(this instanceof ManageEquip) && !(this instanceof RandomLootEquip)) {
             Utils.weaponList.add(this);
-        }
-        if (this instanceof WraqMainHandOrPassiveEquip) {
-            Utils.passiveEquipTag.put(this, 1d);
         }
         if (this instanceof ForgeItem forgeItem && !forgeItem.forgeRecipe().isEmpty()) {
             ForgeRecipe.recipes.put(this, forgeItem.forgeRecipe());
@@ -122,15 +118,6 @@ public abstract class WraqMainHandEquip extends Item {
 
         if (!getAdditionalComponents(stack).isEmpty()) {
             components.addAll(getAdditionalComponents(stack));
-        }
-        if (this instanceof WraqMainHandOrPassiveEquip wraqMainHandOrPassiveEquip) {
-            ComponentUtils.descriptionPassive(components, Component.literal("伴魂").withStyle(CustomStyle.styleOfMoontain));
-            components.add(Te.m(" 若将这件装备放置于").
-                    append(Te.m("快捷使用栏", ChatFormatting.AQUA)));
-            components.add(Te.m(" 则将获得这件装备").
-                    append(Te.m(String.format("%.0f%%", wraqMainHandOrPassiveEquip.rate() * 100))).
-                    append(Te.m("的")).
-                    append(Te.m("基础属性", ChatFormatting.AQUA)));
         }
 
         if (shouldRenderAddition) {
