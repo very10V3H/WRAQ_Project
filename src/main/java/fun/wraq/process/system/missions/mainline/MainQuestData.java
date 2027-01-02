@@ -727,37 +727,37 @@ public final class MainQuestData {
                             Te.s("完成后回来找我。")),
                     List.of(
                             Te.s("火山村安静了。"),
-                            Te.s("去东洋塔看看，那里每天都有挑战。")),
+                            Te.s("去本源回廊看看，第四层有新的挑战。")),
                     "「我去清理」", "「交付」",
                     null,
                     "火山灰落进眼睛里可不好受。"));
 
     // =================================================================
-    // 第十二章 · 东洋塔
+    // 第十二章 · 本源回廊 IV
     // =================================================================
 
     public static final Stage MAIN_16 = new Stage(
             "main_16_east_tower", "MAIN_16_EAST_TOWER",
             NpcIds.MAIN_BEIBEI, null, Kind.OBJECTIVE,
-            Te.s("东洋塔", CustomStyle.styleOfHusk),
-            Te.s("完成东洋塔每日"),
+            Te.s("本源回廊 IV", CustomStyle.styleOfMoon),
+            Te.s("通关本源回廊第四层"),
             Te.s("天空城 · 贝贝"),
             Te.s("需完成 火山村"),
-            List.of(new Objective.Daily("东洋塔")),
+            List.of(new Objective.Tower(3, "本源回廊-IV", 1)),
             List.of(new Reward(() -> new ItemStack(ModItems.WORLD_SOUL_5.get(), 20))),
             wp("主线 · 天空城传送中枢", 1005, 226, -3),
-            wp("主线 · 东洋塔", 2335, 148, 17),
+            wp("主线 · 天空城传送中枢", 1005, 226, -3),
             Dialogue.byLine(
                     List.of(
-                            Te.s("东洋塔是每日挑战，完成一次即可。"),
-                            Te.s("塔里每一层都是硬仗，带好补给再进。"),
+                            Te.s("从物品栏进入本源回廊，通关一次第四层。"),
+                            Te.s("先清理风之高地的怪物，再击败城主和援军。"),
                             Te.s("完成后回来找我。")),
                     List.of(
-                            Te.s("东洋塔的记录已经更新。"),
+                            Te.s("本源回廊的记录已经更新。"),
                             Te.s("去旭升岛找 PM 托里，他管着那里的功能区。")),
                     "「我去挑战」", "「交付」",
                     null,
-                    "东洋塔的层数，你还能再往上走。"));
+                    "下次再试试更快通关吧。"));
 
     // =================================================================
     // 第十三章 · 旭升岛功能区
@@ -769,7 +769,7 @@ public final class MainQuestData {
             Te.s("旭升岛功能区", CustomStyle.styleOfSunIsland),
             Te.s("拜访 PM 托里"),
             Te.s("旭升岛 · 托里"),
-            Te.s("需完成 东洋塔"),
+            Te.s("需完成 本源回廊 IV"),
             List.of(new Objective.Talk(NpcIds.MAIN_TOLI)),
             List.of(new Reward(() -> new ItemStack(ModItems.COPPER_COIN.get(), 100))),
             wp("主线 · 旭升岛", 1807, 74, 341),
