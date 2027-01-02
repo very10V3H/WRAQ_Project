@@ -102,28 +102,19 @@ public class MoontainItems {
 
             )));
 
-    public static final RegistryObject<Item> SWORD = ITEMS.register("moontain_sword",
-            () -> new MoontainSword(new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> GEM = ITEMS.register("moontain_gem", fun.wraq.series.gems.MoontainGem::new);
 
-    public static final RegistryObject<Item> BOW = ITEMS.register("moontain_bow",
-            () -> new MoontainBow(new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> SWORD = fun.wraq.series.overworld.wind.WindItems.MOONTAIN_SWORD;
 
-    public static final RegistryObject<Item> SCEPTRE = ITEMS.register("moontain_sceptre",
-            () -> new MoontainSceptre(new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> BOW = fun.wraq.series.overworld.wind.WindItems.MOONTAIN_BOW;
 
-    public static final RegistryObject<Item> HELMET = ITEMS.register("moontain_helmet",
-            () -> new MoontainArmor(ModArmorMaterials.MOONTAIN, ArmorItem.Type.HELMET,
-                    new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> SCEPTRE = fun.wraq.series.overworld.wind.WindItems.MOONTAIN_SCEPTRE;
 
-    public static final RegistryObject<Item> CHEST = ITEMS.register("moontain_chest",
-            () -> new MoontainArmor(ModArmorMaterials.MOONTAIN, ArmorItem.Type.CHESTPLATE,
-                    new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> HELMET = fun.wraq.common.registry.ModItems.MOONTAIN_HELMET;
 
-    public static final RegistryObject<Item> LEGGINGS = ITEMS.register("moontain_leggings",
-            () -> new MoontainArmor(ModArmorMaterials.MOONTAIN, ArmorItem.Type.LEGGINGS,
-                    new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> CHEST = fun.wraq.common.registry.ModItems.MOONTAIN_CHEST;
 
-    public static final RegistryObject<Item> BOOTS = ITEMS.register("moontain_boots",
-            () -> new MoontainArmor(ModArmorMaterials.MOONTAIN, ArmorItem.Type.BOOTS,
-                    new Item.Properties().rarity(CustomStyle.MOONTAIN_ITALIC)));
+    public static final RegistryObject<Item> LEGGINGS = fun.wraq.common.registry.ModItems.MOONTAIN_LEGGINGS;
+
+    public static final RegistryObject<Item> BOOTS = fun.wraq.common.registry.ModItems.MOONTAIN_BOOTS;
 }

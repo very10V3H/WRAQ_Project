@@ -1,5 +1,8 @@
 package fun.wraq.common.attribute;
 
+import fun.wraq.series.gems.CastleGem;
+import fun.wraq.series.gems.MoontainGem;
+
 import fun.wraq.series.gems.EquipmentAmplifier;
 import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.Compute;
@@ -242,9 +245,6 @@ public class PlayerAttributes {
         exDamage += WraqCurios.CuriosAttribute.attributeValue(player, Utils.xpLevelAttackDamage,
                 StringUtils.RandomAttributes.xpLevelAttackDamage) * player.experienceLevel;
 
-        // 器灵属性加成
-        exDamage += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.attackDamage);
-        exDamage += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.xpLevelAttackDamage) * player.experienceLevel;
         exDamage += CastleAttackArmor.ExAttributeValue(player, CastleAttackArmor.ExAttackDamage);
         exDamage += CastleSwiftArmor.ExAttributeValue(player, CastleSwiftArmor.ExAttackDamage);
         exDamage += LifeElementSword.ExAttackDamage(player);
@@ -266,7 +266,6 @@ public class PlayerAttributes {
         exRate += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.percentAttackDamageEnhance)
                 + WraqCurios.CuriosAttribute.attributeValue(player, Utils.percentAttackDamageEnhance,
                 StringUtils.RandomAttributes.percentAttackDamage);
-        exRate += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.percentAttackDamageEnhance);
         exRate += computeAllEquipSlotBaseAttributeValue(player, Utils.percentAttackDamageEnhance, false);
         exRate += AlchemyPlayerData.getEnhanceRate(player, Utils.attackDamage);
         exRate += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerPercentAttackDamageModifier);
@@ -301,8 +300,6 @@ public class PlayerAttributes {
         critRate += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.critRate);
         critRate += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.critRate);
 
-        // 器灵属性加成
-        critRate += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.critRate);
 
         if (player.getEffect(ModEffects.CRITRATEUP.get()) != null && player.getEffect(ModEffects.CRITRATEUP.get()).getAmplifier() == 0)
             critRate += 0.2;
@@ -356,7 +353,6 @@ public class PlayerAttributes {
         // 精通：暴击伤害
         critDamage += MasteryBonusCache.stats(player).value(MasteryStat.CRIT_DAMAGE);
 
-        critDamage += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.critDamage); // 器灵属性加成
         critDamage += CastleAttackArmor.ExAttributeValue(player, CastleAttackArmor.ExCritDamage);
         critDamage += AttackCurios1.playerCritDamageUp(player);
         critDamage += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerCritDamageModifier);
@@ -483,7 +479,6 @@ public class PlayerAttributes {
 
         speedUp += WraqCurios.CuriosAttribute.attributeValue(player, Utils.movementSpeedWithoutBattle,
                 StringUtils.RandomAttributes.movementSpeed); // 新版饰品属性加成
-        speedUp += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.movementSpeedWithoutBattle); // 器灵属性加成
         speedUp += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerMovementSpeedWithoutBattleModifier);
         // 精通：脱战移速
         speedUp += MasteryCombat.outOfCombatMove(player);
@@ -505,7 +500,6 @@ public class PlayerAttributes {
         expUp += computeAllEquipSlotBaseAttributeValue(player, Utils.expUp, false);
         expUp += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.expUp);
         expUp += WraqCurios.CuriosAttribute.attributeValue(player, Utils.expUp, StringUtils.RandomAttributes.expUp); // 新版饰品属性加成
-        expUp += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.expUp); // 器灵属性加成
         int tier = PlanPlayer.getPlayerTier(player);
         expUp += new double[]{0, 1, 2, 3}[tier];
         expUp += LabourDayOldCoin.getExExpUp();
@@ -566,7 +560,6 @@ public class PlayerAttributes {
 
         exDefence += WraqCurios.CuriosAttribute.attributeValue(player, Utils.defence, StringUtils.RandomAttributes.defence); // 新版饰品属性加成
 
-        exDefence += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.defence); // 器灵属性加成
 
         exDefence += CastleAttackArmor.ExAttributeValue(player, CastleAttackArmor.ExDefence);
         exDefence += CastleManaArmor.ExAttributeValue(player, CastleManaArmor.ExDefence);
@@ -586,7 +579,6 @@ public class PlayerAttributes {
         exRate += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.percentDefenceEnhance) +
                 WraqCurios.CuriosAttribute.attributeValue(player, Utils.percentDefenceEnhance,
                         StringUtils.RandomAttributes.percentDefenceEnhance);
-        exRate += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.percentDefenceEnhance);
         exRate += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerPercentDefenceModifier);
         exRate += AlchemyPlayerData.getEnhanceRate(player, Utils.defence);
         exRate += InCuriosOrEquipSlotAttributesModify.getAttributes(player, Utils.percentDefenceEnhance);
@@ -646,7 +638,6 @@ public class PlayerAttributes {
         } //年兽鳞片
         swiftnessUp += WraqCurios.CuriosAttribute.attributeValue(player, Utils.swiftnessUp,
                 StringUtils.RandomAttributes.swiftnessUp); // 新版饰品属性加成
-        swiftnessUp += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.swiftnessUp); // 器灵属性加成
         swiftnessUp += CastleSwiftArmor.ExAttributeValue(player, CastleSwiftArmor.ExSwiftnessUp);
         swiftnessUp += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerSwiftnessModifier);
         // 请在上方添加
@@ -765,7 +756,6 @@ public class PlayerAttributes {
                 Utils.defencePenetration, StringUtils.RandomAttributes.defencePenetration)); // 新版饰品属性加成
         defenceRate *= (1 - StableTierAttributeModifier
                 .getModifierValue(player, StableTierAttributeModifier.playerDefencePenetration));
-        defenceRate *= (1 - WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.defencePenetration));
         defenceRate *= (1 - IceHolyCrest.getExDefencePenetration(player));
         defenceRate *= (1 - WhetstonePenetration.getExPenetration(player));
         defenceRate *= (1 - QuiverPenetration.getExPenetration(player));
@@ -792,8 +782,6 @@ public class PlayerAttributes {
         defencePenetration0 += WraqCurios.CuriosAttribute.attributeValue(player, Utils.xpLevelDefencePenetration0,
                 StringUtils.RandomAttributes.xpLevelDefencePenetration0) * player.experienceLevel;
 
-        // 器灵属性加成
-        defencePenetration0 += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.defencePenetration0);
 
         defencePenetration0 += computeAllEquipSlotBaseAttributeValue(player, Utils.defencePenetration0, false);
 
@@ -885,7 +873,6 @@ public class PlayerAttributes {
         maxHealth += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.maxHealth);
         maxHealth += WraqCurios.CuriosAttribute.attributeValue(player, Utils.maxHealth,
                 StringUtils.RandomAttributes.maxHealth); // 新版饰品属性加成
-        maxHealth += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.maxHealth); // 器灵属性加成
         maxHealth += CastleAttackArmor.ExAttributeValue(player, CastleAttackArmor.ExMaxHealth);
         maxHealth += CastleManaArmor.ExAttributeValue(player, CastleManaArmor.ExMaxHealth);
         maxHealth += CastleSwiftArmor.ExAttributeValue(player, CastleSwiftArmor.ExMaxHealth);
@@ -900,7 +887,6 @@ public class PlayerAttributes {
         exRate += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.percentMaxHealthEnhance) +
                 WraqCurios.CuriosAttribute.attributeValue(player, Utils.percentMaxHealthEnhance,
                         StringUtils.RandomAttributes.percentMaxHealthEnhance);
-        exRate += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.percentMaxHealthEnhance);
         exRate += Compute.getPlayerPotionEffectRate(player, ModEffects.GIANT.get(), 0.15, 0.25);
         exRate += AlchemyPlayerData.getEnhanceRate(player, Utils.maxHealth);
         exRate += InCuriosOrEquipSlotAttributesModify.getAttributes(player, Utils.percentMaxHealthEnhance);
@@ -954,7 +940,6 @@ public class PlayerAttributes {
         baseDamage += computeAllEquipSlotXpLevelAttributeValue(player, Utils.xpLevelManaDamage, true);
         exDamage += WraqCurios.CuriosAttribute.attributeValue(player, Utils.xpLevelManaDamage,
                 StringUtils.RandomAttributes.xpLevelManaDamage) * player.experienceLevel;
-        exDamage += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.xpLevelManaDamage) * player.experienceLevel;
         exDamage += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.manaDamage);
         exDamage += StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerManaDamageModifier);
 
@@ -986,7 +971,6 @@ public class PlayerAttributes {
         exDamage += baseDamage * EarthPower.PlayerDamageEnhance(player);
         exDamage += WraqCurios.CuriosAttribute.attributeValue(player, Utils.manaDamage, StringUtils.RandomAttributes.manaDamage); // 新版饰品属性加成
 
-        exDamage += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.manaDamage); // 器灵属性加成
         exDamage += CastleManaArmor.ExAttributeValue(player, CastleManaArmor.ExManaDamage);
         exDamage += LifeElementSceptre.ExManaDamage(player);
         /*exDamage += CastleNewRune.manaDamage(player);*/
@@ -1004,7 +988,6 @@ public class PlayerAttributes {
         exRate += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.percentManaDamageEnhance) +
                 WraqCurios.CuriosAttribute.attributeValue(player, Utils.percentManaDamageEnhance,
                         StringUtils.RandomAttributes.percentManaDamageEnhance);
-        exRate += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.percentManaDamageEnhance);
         exRate += computeAllEquipSlotBaseAttributeValue(player, Utils.percentManaDamageEnhance, false);
         exRate += AlchemyPlayerData.getEnhanceRate(player, Utils.manaDamage);
         exRate += StableAttributesModifier
@@ -1021,7 +1004,7 @@ public class PlayerAttributes {
         Utils.playerManaDamageBeforeTransform.put(player, totalDamage);
 
         if (player.getItemBySlot(EquipmentSlot.HEAD).is(ModItems.DEVIL_MANA_HELMET.get())) {
-            totalDamage *= 1.25;
+            totalDamage *= 1 + CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.HEAD), 0.25);
         }
 
         writeToCache(player, Utils.manaDamage, totalDamage);
@@ -1172,8 +1155,6 @@ public class PlayerAttributes {
         healthSteal += computeAllEquipSlotBaseAttributeValue(player, Utils.healthSteal, false);
         healthSteal += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.healthSteal);
 
-        // 器灵属性加成
-        healthSteal += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.healthSteal);
 
         if (player.getEffect(ModEffects.HEALSTEALUP.get()) != null && player.getEffect(ModEffects.HEALSTEALUP.get()).getAmplifier() == 0)
             healthSteal += 0.12;
@@ -1234,7 +1215,6 @@ public class PlayerAttributes {
 
         defenceRate *= (1 - WraqCurios.CuriosAttribute.attributeValue(player, Utils.manaPenetration,
                 StringUtils.RandomAttributes.manaPenetration)); // 新版饰品属性加成
-        defenceRate *= (1 - WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.manaPenetration));
         defenceRate *= (1 - StableAttributesModifier.getModifierValue(player, StableAttributesModifier.playerManaPenetrationModifier));
         defenceRate *= (1 - ManaCurios4.getExManaPenetrationRate(player));
         defenceRate *= (1 - MixturePenetration.getManaPenetration(player));
@@ -1272,7 +1252,6 @@ public class PlayerAttributes {
 
         manaPenetration0 += GemAttributes.getPlayerCurrentAllEquipGemsValue(player, Utils.manaPenetration0);
         manaPenetration0 += WraqCurios.CuriosAttribute.attributeValue(player, Utils.manaPenetration0, StringUtils.RandomAttributes.manaPenetration0); // 新版饰品属性加成
-        manaPenetration0 += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.manaPenetration0); // 器灵属性加成
         manaPenetration0 += InCuriosOrEquipSlotAttributesModify.getAttributes(player, Utils.manaPenetration0);
         manaPenetration0 += StableAttributesModifier.getModifierValue(player,
                 StableAttributesModifier.playerManaPenetration0Modifier);
@@ -1303,7 +1282,6 @@ public class PlayerAttributes {
 
         maxMana += computeAllEquipSlotBaseAttributeValue(player, Utils.maxMana, false);
         maxMana += WraqCurios.CuriosAttribute.attributeValue(player, Utils.maxMana, StringUtils.RandomAttributes.maxMana); // 新版饰品属性加成
-        maxMana += WraqPassiveEquip.PassiveEquip.getAttribute(player, Utils.maxMana); // 器灵属性加成
         maxMana += handleAllEquipRandomAttribute(player, StringUtils.RandomAttributes.maxMana);
         maxMana += InCuriosOrEquipSlotAttributesModify.getAttributes(player, Utils.maxMana);
         // 精通：最大法力值
@@ -1407,7 +1385,7 @@ public class PlayerAttributes {
         if (key.equals(StringUtils.RandomAttributes.manaDamage)) map = Utils.manaDamage;
         if (key.equals(StringUtils.RandomAttributes.maxHealth)) map = Utils.maxHealth;
         double extra = Compute.forgingValue(data, base, map);
-        return extra + (map == null ? base : EquipmentAmplifier.apply(stack, map, Source.BASE, base));
+        return extra + EquipmentAmplifier.apply(stack, map, Source.BASE, base);
     }
 
     public static double handleMainHandRandomAttribute(Player player, String attributeType) {
@@ -1499,10 +1477,13 @@ public class PlayerAttributes {
                 totalValue += SkyArmor.passive(player, equip, attributeMap);
                 checkSkyHeart = false;
             }
+            if (player.experienceLevel < Utils.levelRequire.getOrDefault(item, 0)) continue;
+            // Fixed base addition, including attributes absent from the receiving equipment.
+            var gem = MoontainGem.socket(equip);
+            if (gem != null) totalValue += gem.value(attributeMap);
             double traditionalValue = ForgeEquipUtils
                     .getTraditionalEquipBaseValue(equip, attributeMap, player, computeForge);
-            if ((attributeMap.containsKey(item) || traditionalValue != 0)
-                    && player.experienceLevel >= Utils.levelRequire.getOrDefault(item, 0)) {
+            if (attributeMap.containsKey(item) || traditionalValue != 0) {
                 double value = 0;
                 if (computeForge && equip.getTagElement(Utils.MOD_ID) != null && traditionalValue > 0) {
                     value += Compute.forgingValue(equip, traditionalValue, attributeMap);

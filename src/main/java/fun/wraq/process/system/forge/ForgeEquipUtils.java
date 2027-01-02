@@ -243,9 +243,11 @@ public class ForgeEquipUtils {
         }});
 
         List<Item> moontain_strong_hold = List.of(
+                fun.wraq.series.moontain.MoontainItems.GEM.get(),
                 ModItems.CASTLE_SWORD.get(),
                 ModItems.CASTLE_BOW.get(),
                 ModItems.CASTLE_SCEPTRE.get(),
+                ModItems.BLAZE_SWORD.get(), ModItems.BEACON_BOW.get(), ModItems.TREE_SCEPTRE.get(),
                 ModItems.CASTLE_ATTACK_CHEST.get(), ModItems.CASTLE_SWIFT_HELMET.get(),
                 ModItems.CASTLE_MANA_LEGGINGS.get(),
                 WardenItems.WARDEN_SHIELD.get(),

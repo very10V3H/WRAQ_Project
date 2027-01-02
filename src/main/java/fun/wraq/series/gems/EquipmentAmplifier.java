@@ -14,7 +14,9 @@ import java.math.RoundingMode;
 import java.util.Map;
 
 public interface EquipmentAmplifier {
-    enum Source { BASE, PASSIVE }
+    enum Source { BASE, PASSIVE, PERCENT_PASSIVE, ATTACK_EFFECT }
+
+    default boolean accepts(ItemStack stack) { return true; }
 
     double rate(Map<Item, Double> attribute, Source source);
 
@@ -40,15 +42,17 @@ public interface EquipmentAmplifier {
         return result;
     }
 
-    // Gem sockets store serialized default stacks. Cache the item, never the equipment or its NBT.
+    // Gem sockets store serialized default stacks. Cache only immutable gem stats, never mutable stacks.
     final class SocketCache {
-        private static final Map<String, Item> ITEMS = new ConcurrentHashMap<>();
+        record Socket(Item item, MoontainGem.Stats moontain) {}
+        private static final Map<String, Socket> ITEMS = new ConcurrentHashMap<>();
 
-        private static Item resolve(String encoded) {
+        static Socket resolve(String encoded) {
             if (encoded.isEmpty()) return null;
             return ITEMS.computeIfAbsent(encoded, key -> {
                 try {
-                    return Compute.getItemFromString(key).getItem();
+                    ItemStack gem = Compute.getItemFromString(key);
+                    return new Socket(gem.getItem(), MoontainGem.read(gem));
                 } catch (CommandSyntaxException invalidGem) {
                     return null;
                 }
@@ -63,8 +67,11 @@ public interface EquipmentAmplifier {
         if (data == null) return 0;
         double sum = 0;
         for (int i = 1; i <= WraqGem.MAX_SOCKETS; i++) {
-            Item item = SocketCache.resolve(data.getString("newGems" + i));
+            var socket = SocketCache.resolve(data.getString("newGems" + i));
+            if (socket == null) continue;
+            Item item = socket.item();
             if (!(item instanceof WraqGem gem && item instanceof EquipmentAmplifier amplifier)) continue;
+            if (!amplifier.accepts(stack)) continue;
             double extra = value * amplifier.rate(attribute, source);
             if (extra <= 0) continue;
             sum += extra;

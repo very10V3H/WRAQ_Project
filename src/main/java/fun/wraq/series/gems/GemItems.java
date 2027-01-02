@@ -224,19 +224,9 @@ public class GemItems {
     //* instance *//
 
     public static final RegistryObject<Item> CASTLE_ARMOR_GEM = ITEMS.register("castle_armor_gem",
-            () -> new WraqGem(new Item.Properties().rarity(CustomStyle.CastleBold), new ArrayList<>() {{
-                add(new WraqGem.AttributeMapValue(Utils.defencePenetration0, 8));
-                add(new WraqGem.AttributeMapValue(Utils.manaPenetration0, 8));
-            }}, CustomStyle.styleOfCastle, Component.literal("暗黑防具注能(仅可用于防具)")
-                    .withStyle(CustomStyle.styleOfCastleCrystal),
-                    ComponentUtils.getSuffixOfCastle()));
+            () -> new CastleGem(false));
     public static final RegistryObject<Item> CASTLE_WEAPON_GEM = ITEMS.register("castle_weapon_gem",
-            () -> new WraqGem(new Item.Properties().rarity(CustomStyle.CastleBold), new ArrayList<>() {{
-                add(new WraqGem.AttributeMapValue(Utils.defencePenetration, 0.1));
-                add(new WraqGem.AttributeMapValue(Utils.manaPenetration, 0.1));
-            }}, CustomStyle.styleOfCastle, Component.literal("暗黑武器蕴能(仅可用于主手)")
-                    .withStyle(CustomStyle.styleOfCastleCrystal),
-                    ComponentUtils.getSuffixOfCastle()));
+            () -> new CastleGem(true));
 
     public static final RegistryObject<Item> MOON_ATTACK_GEM = ITEMS.register("moon_attack_gem",
             () -> new WraqGem(new Item.Properties().rarity(CustomStyle.MoonBold), new ArrayList<>() {{

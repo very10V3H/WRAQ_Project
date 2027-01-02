@@ -1,6 +1,7 @@
 package fun.wraq.common.attribute;
 
 import fun.wraq.render.hud.main.HudUtils;
+import fun.wraq.series.gems.MoontainGem;
 import fun.wraq.series.gems.EquipmentAmplifier;
 import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
@@ -723,6 +724,19 @@ public class BasicAttributeDescription {
             event.getTooltipElements().add(index, Either.right(new NewTooltip.MyNewTooltip(mutableComponent, TraditionalTooltip.windElement)));
         }
 
+        var mountain = item instanceof MoontainGem ? MoontainGem.read(itemStack) : MoontainGem.socket(itemStack);
+        if (mountain != null) {
+            for (var bonus : mountain.bonuses()) {
+                var info = toolTipParameterMap.get(System.identityHashCode(bonus.attributeMap()));
+                if (info == null) continue;
+                String number = moontainBonusNumber(bonus, info);
+                var line = Component.literal(" " + info.attributeName).withStyle(info.style)
+                        .append(Component.literal(" +" + number).withStyle(CustomStyle.styleOfMoontain));
+                if (!(item instanceof MoontainGem)) line.append(Te.s(" 望山宝石", CustomStyle.styleOfMoontain));
+                event.getTooltipElements().add(++index, Either.right(new NewTooltip.MyNewTooltip(line, info.resourceLocation)));
+            }
+        }
+
         // 以下为新版宝石内容提示
         List<WraqGem> gemList = WraqGem.getEquipContainGemList(itemStack);
         int freeSockets = WraqGem.hasFreeSocket(data) ? 1 : 0;
@@ -754,6 +768,9 @@ public class BasicAttributeDescription {
                             }
                         }
                     }
+                    if (wraqGem instanceof MoontainGem && mountain != null) {
+                        event.getTooltipElements().add(index++, Either.left(mountain.origin()));
+                    }
                     if (wraqGem instanceof WraqPassiveGem wraqPassiveGem) {
                         for (int i = 0; i < wraqPassiveGem.getAdditionDescription().size(); i++) {
                             event.getTooltipElements().add(index + i, Either.left(wraqPassiveGem.getAdditionDescription().get(i)));
@@ -783,6 +800,17 @@ public class BasicAttributeDescription {
                 event.getTooltipElements().add(index++, Either.right(new TraditionalTooltip.MyTooltip(Component.literal(" [按住ALT查看宝石属性]").withStyle(ChatFormatting.LIGHT_PURPLE), -1)));
             }
         }
+    }
+
+    private static String moontainBonusNumber(WraqGem.AttributeMapValue bonus, ToolTipParameter info) {
+        return java.math.BigDecimal.valueOf(bonus.value() * (info.isPercent ? 100 : 1))
+                .setScale(3, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+                + (info.isPercent ? "%" : "");
+    }
+
+    public static String moontainBonusText(WraqGem.AttributeMapValue bonus) {
+        var info = toolTipParameterMap.get(System.identityHashCode(bonus.attributeMap()));
+        return info == null ? "" : info.attributeName + "+" + moontainBonusNumber(bonus, info);
     }
 
     public record ToolTipParameter(String attributeName, Style style, String valueFormat,
@@ -1137,7 +1165,7 @@ public class BasicAttributeDescription {
      */
     private static boolean isAttributeSectionItem(Item item) {
         return item instanceof WraqCurios || item instanceof WraqUniformCurios
-                || item instanceof SevenShadePiece || item instanceof WraqPassiveEquip
+                || item instanceof SevenShadePiece || item instanceof WraqSlotEquip
                 || item instanceof WraqPickaxe || item instanceof WraqMainHandEquip
                 || item instanceof WraqArmor
                 || item instanceof WraqGem // 宝石与被动宝石（WraqPassiveGem extends WraqGem）
