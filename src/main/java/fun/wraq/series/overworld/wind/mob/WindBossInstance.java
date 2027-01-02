@@ -29,7 +29,7 @@ public class WindBossInstance extends NoTeamInstance {
 
     private static WindBossInstance instance;
 
-    public static String mobName = "唤风者";
+    public static String mobName = "风暴术士";
     public Mob boss;
     public static final Style STYLE = CustomStyle.styleOfWind;
     public static final double MAX_HEALTH = 30000;
@@ -74,12 +74,16 @@ public class WindBossInstance extends NoTeamInstance {
 
     @Override
     public boolean allowReward(Player player) {
-        return NoTeamInstanceModule.getPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.sakuraBoss);
+        // 旧版锻造冰霜武器时已保存樱岛前置，沿用这份历史记录。
+        return NoTeamInstanceModule.getPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.frostEquipment)
+                || NoTeamInstanceModule.getPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.sakuraBoss);
     }
 
     @Override
     public Component allowRewardCondition() {
-        return NoTeamInstanceModule.AllowRewardCondition.ICE_KNIGHT_WEAPON;
+        return Te.s("需锻造以下任意一件装备才能领奖：", ModItems.ICE_SWORD.get().getDefaultInstance(),
+                "、", ModItems.ICE_BOW.get().getDefaultInstance(), "、", ModItems.ICE_SCEPTRE.get().getDefaultInstance(),
+                "、", ModItems.ICE_CHEST.get().getDefaultInstance());
     }
 
     @Override
@@ -89,7 +93,7 @@ public class WindBossInstance extends NoTeamInstance {
 
     @Override
     public int getRewardNeedCount() {
-        return 4;
+        return 3;
     }
 
     @Override

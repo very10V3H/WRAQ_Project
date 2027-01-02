@@ -166,6 +166,7 @@ public class WraqForge extends Item {
                             "重新锻造为 ", ForgeEquipUtils.getDescription(tier), " ", sameStack));
             Compute.clearPlayerScreen(player);
             MySound.soundToPlayer(player, SoundEvents.ANVIL_USE);
+            recordFrostEquipment(player, forgedItem);
             ForgeMasterQuest.onForge(player, forgedItem);
             return;
         }
@@ -262,6 +263,13 @@ public class WraqForge extends Item {
     private record OldEquipInfo(CompoundTag data, int oldTier) {
     }
 
+    private static void recordFrostEquipment(Player player, Item item) {
+        if (item == ModItems.ICE_SWORD.get() || item == ModItems.ICE_BOW.get()
+                || item == ModItems.ICE_SCEPTRE.get() || item == ModItems.ICE_CHEST.get()) {
+            NoTeamInstanceModule.putPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.frostEquipment, true);
+        }
+    }
+
     private static void judgeFrontAndGuideV2(Player player, ItemStack productItemStack) {
         // 前置条件判定
         Item item = productItemStack.getItem();
@@ -275,6 +283,7 @@ public class WraqForge extends Item {
                 ModItems.CASTLE_BOW.get(), ModItems.CASTLE_SCEPTRE.get());
         Set<Item> divineWeapons = Set.of(DivineIslandItems.DIVINE_SWORD_0.get(),
                 DivineIslandItems.DIVINE_BOW_0.get(), DivineIslandItems.DIVINE_SCEPTRE_0.get());
+        recordFrostEquipment(player, item);
         if (iceKnightEquips.contains(item)) {
             NoTeamInstanceModule.putPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.sakuraBoss, true);
             NoTeamInstanceModule.putPlayerAllowReward(player, NoTeamInstanceModule.AllowRewardKey.devil, true);

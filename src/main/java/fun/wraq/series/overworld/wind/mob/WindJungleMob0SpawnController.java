@@ -22,10 +22,10 @@ import java.util.List;
 
 public class WindJungleMob0SpawnController extends JungleMobSpawnController {
 
-    public static final String MOB_NAME = "唤风者仆从";
+    public static final String MOB_NAME = "唤风者";
     public static final Style STYLE = CustomStyle.styleOfWind;
     public static final int XP_LEVEL = 70;
-    public static final Vec3 spawnPos = new Vec3(1813, 159, -1553);
+    public static final Vec3 spawnPos = new Vec3(1844, 150, -1616);
 
     public static WindJungleMob0SpawnController instance;
 
@@ -33,8 +33,8 @@ public class WindJungleMob0SpawnController extends JungleMobSpawnController {
         if (instance == null) {
             instance = new WindJungleMob0SpawnController(Te.s(MOB_NAME, STYLE),
                     spawnPos.add(0, 1, 0),
-                    new Vec3(1838, 171, -1529),
-                    new Vec3(1782, 150, -1586), XP_LEVEL, 32, Tick.s(3));
+                    new Vec3(1900, 180, -1560),
+                    new Vec3(1774, 145, -1652), XP_LEVEL, 32, Tick.s(3));
         }
         return instance;
     }
@@ -69,7 +69,7 @@ public class WindJungleMob0SpawnController extends JungleMobSpawnController {
 
     @Override
     public Element.Unit getElementUnit() {
-        return new Element.Unit(Element.wind, 6);
+        return new Element.Unit(Element.wind, 2);
     }
 
     @Override
@@ -79,7 +79,8 @@ public class WindJungleMob0SpawnController extends JungleMobSpawnController {
                 new ItemAndRate(WindItems.WIND_SOUL.get(), 1),
                 new ItemAndRate(WindItems.WIND_BOOTS_0.get(), 0.01),
                 new ItemAndRate(ModItems.GOLD_COIN.get(), 1),
-                new ItemAndRate(ModItems.GEM_PIECE.get(), 1)
+                new ItemAndRate(ModItems.GEM_PIECE.get(), 1),
+                ItemAndRate.ofExp(50)
         );
     }
 }

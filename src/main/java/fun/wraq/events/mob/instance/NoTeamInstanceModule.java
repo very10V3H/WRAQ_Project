@@ -45,6 +45,7 @@ public class NoTeamInstanceModule {
         public static final String sakuraBoss = "allowRewardSakuraBoss";
         public static final String devil = "allowRewardDevil";
         public static final String moon = "allowRewardMoon";
+        public static final String frostEquipment = "forgedFrostEquipment";
         public static final String blackCastle = "allowRewardBlackCastle";
         public static final String moontainBoss = "allowRewardMoontainBoss";
         public static final String enderGuardian = "allowRewardEnderGuardian";
