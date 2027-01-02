@@ -33,20 +33,8 @@ public class ClientAttackEvent {
         // 左键已有专用处理，避免同一次点击重复发出远程普攻。
         if (event instanceof PlayerInteractEvent.LeftClickBlock
                 || event instanceof PlayerInteractEvent.LeftClickEmpty) return;
-        if (event.getSide().isClient()) {
-            Player player = event.getEntity();
-            if (IaijutsuClient.isChargingRangedSkill(player)) return;
-            Item item = player.getMainHandItem().getItem();
-            if (item instanceof WraqBow || item instanceof WraqSceptre) {
-                if (item instanceof WraqBow) {
-                    lastCombatInputTick = player.tickCount;
-                    ModNetworking.sendToServer(new BowAttackRequestC2SPacket());
-                }
-                if (item instanceof WraqSceptre && !(item instanceof Laser)) {
-                    lastCombatInputTick = player.tickCount;
-                    ModNetworking.sendToServer(new ManaAttackRequestC2SPacket());
-                }
-            }
+        if (event.getSide().isClient() && event.getEntity() == Minecraft.getInstance().player) {
+            requestAttack(event.getEntity(), false);
         }
     }
 
@@ -138,6 +126,8 @@ public class ClientAttackEvent {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
         if (player == null || !player.isAlive() || mc.level == null || mc.screen != null || mc.isPaused()) return;
+        // 原版右键交互有重复间隔，持续射击逐刻请求，由服务端判定攻速。
+        if (mc.options.keyUse.isDown()) requestAttack(player, false);
         if (!mc.options.keyAttack.isDown()) return;
 
         int currentTick = player.tickCount;
@@ -152,22 +142,25 @@ public class ClientAttackEvent {
 
     // 客户端侧左键发包
     public static void leftClick(Player player) {
+        requestAttack(player, true);
+    }
+
+    private static void requestAttack(Player player, boolean left) {
         if (IaijutsuClient.isChargingRangedSkill(player)) return;
         Item item = player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
         if (lastAttackTick == player.tickCount) return;
-        if (!(item instanceof WraqSword || item instanceof WraqBow || item instanceof WraqSceptre)) return;
+        if (left && item instanceof PreventLeftClickShoot) return;
+        if (left && item instanceof WraqSword) {
+            ModNetworking.sendToServer(new AttackRequestC2SPacket());
+        } else if (item instanceof WraqBow) {
+            ModNetworking.sendToServer(new BowAttackRequestC2SPacket());
+        } else if (item instanceof WraqSceptre && !(item instanceof Laser)) {
+            ModNetworking.sendToServer(new ManaAttackRequestC2SPacket());
+        } else {
+            return;
+        }
         lastAttackTick = player.tickCount;
         lastCombatInputTick = player.tickCount;
-        if (item instanceof WraqSword) {
-            ModNetworking.sendToServer(new AttackRequestC2SPacket());
-        }
-        if (item instanceof WraqBow && !(item instanceof PreventLeftClickShoot)) {
-            ModNetworking.sendToServer(new BowAttackRequestC2SPacket());
-        }
-        if (item instanceof WraqSceptre && !(item instanceof Laser)
-                && !(item instanceof PreventLeftClickShoot)) {
-            ModNetworking.sendToServer(new ManaAttackRequestC2SPacket());
-        }
     }
 
     public static void activeBowAndSceptre(Player player) {
