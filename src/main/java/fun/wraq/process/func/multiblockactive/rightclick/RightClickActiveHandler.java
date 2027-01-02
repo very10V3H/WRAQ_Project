@@ -59,7 +59,7 @@ public class RightClickActiveHandler {
                     List.of(new ItemStack(MoontainItems.CURIOS_FULL_RATE_ENHANCER.get())),
                     MoontainUtils.curiosEnhanceFullRateCondition, MoontainUtils.curiosEnhanceFullRateOperation,
                     List.of(Te.s("至多可以将", "望山饰品属性上限", CustomStyle.styleOfMoontain,
-                            "提升到", "5.0", CustomStyle.styleOfRed),
+                            "提升到", "3.0", CustomStyle.styleOfRed),
                             Te.s("每次提升", "0.1比例数值上限", ChatFormatting.AQUA))),
 
             new ItemDecomposer(Te.s("分解望山饰品", CustomStyle.styleOfMoontain), new Vec3(1926, 152, -931),

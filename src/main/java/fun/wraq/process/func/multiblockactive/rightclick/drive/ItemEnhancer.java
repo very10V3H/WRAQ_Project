@@ -38,9 +38,13 @@ public class ItemEnhancer extends RightClickActivation {
         ItemStack mainHandStack = player.getMainHandItem();
         if (InventoryOperation.checkPlayerHasItem(player, needMaterial)) {
             if (enhanceCondition.check(mainHandStack)) {
-                enhanceOperation.enhance(mainHandStack);
-                sendFormatMSG(player,Te.s("成功锻造了 ", mainHandStack.getDisplayName()));
-                MySound.soundToPlayer(player, SoundEvents.ANVIL_USE);
+                boolean success = enhanceOperation.enhance(mainHandStack);
+                if (success) {
+                    sendFormatMSG(player, Te.s("成功锻造了 ", mainHandStack.getDisplayName()));
+                    MySound.soundToPlayer(player, SoundEvents.ANVIL_USE);
+                } else {
+                    sendFormatMSG(player, Te.s("筑造失败，阶数不变，材料已消耗", ChatFormatting.RED));
+                }
                 InventoryOperation.removeItemWithoutCheck(player, needMaterial);
             } else {
                 sendFormatMSG(player, Te.s("锻造的物品不满足要求"));

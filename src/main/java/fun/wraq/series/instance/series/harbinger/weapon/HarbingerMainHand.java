@@ -60,6 +60,7 @@ public interface HarbingerMainHand extends BeforeRemoveMaterialOnForge, OnCauseF
 
     EnhanceOperation enhanceOperation = (stack -> {
         setMaxCount(stack, getMaxCount(stack) + 1);
+        return true;
     });
 
     EnhanceCondition enhanceCondition = (stack -> {

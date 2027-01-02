@@ -1,6 +1,8 @@
 package fun.wraq.process.system.forge;
 
 import fun.wraq.render.gui.trade.TradeUi;
+import fun.wraq.series.gems.MoontainGem;
+import fun.wraq.series.moontain.equip.MoontainEquip;
 
 import fun.wraq.blocks.blocks.forge.ForgeRecipe;
 import fun.wraq.common.equip.WraqArmor;
@@ -75,6 +77,9 @@ public class ForgeScreen extends WraqScreen {
     private record Heading(Category category, int y) {}
     private final List<Entry> entries = new ArrayList<>();
     private final List<Heading> headings = new ArrayList<>();
+    private Button previousSource, nextSource;
+    private MoontainGemRecipe.Choice source;
+    private ItemStack preview = ItemStack.EMPTY;
     private ItemStack selected = ItemStack.EMPTY;
     private ItemStack hoveredMaterialStack;
     private Button forgeButton;
@@ -106,6 +111,10 @@ public class ForgeScreen extends WraqScreen {
         }).bounds(left + 9, bottom - 23, 90, 18).build());
         forgeButton = addRenderableWidget(Button.builder(Component.literal("尝试锻造"), b -> submit(ItemStack.EMPTY))
                 .bounds(detailX - 36, bottom - 62, 72, 18).build());
+        previousSource = addRenderableWidget(Button.builder(Component.literal("←"), b -> cycleSource(-1))
+                .bounds(detailX - 65, bottom - 62, 18, 18).build());
+        nextSource = addRenderableWidget(Button.builder(Component.literal("→"), b -> cycleSource(1))
+                .bounds(detailX + 47, bottom - 62, 18, 18).build());
         reforgeButton = addRenderableWidget(Button.builder(Component.literal("重铸"), b -> submit(ItemStack.EMPTY))
                 .bounds(detailX - 36, bottom - 32, 72, 18).build());
         updateActions();
@@ -154,18 +163,51 @@ public class ForgeScreen extends WraqScreen {
         return bottom - top - 56;
     }
 
+    private void cycleSource(int step) {
+        if (mc.player == null) return;
+        var choices = MoontainGemRecipe.choices(mc.player);
+        int index = -1;
+        for (int i = 0; source != null && i < choices.size(); i++) {
+            var choice = choices.get(i);
+            if (source.slot() == choice.slot() && source.bag() == choice.bag()) index = i;
+        }
+        source = choices.isEmpty() ? null : choices.get(index < 0 ? 0 : Math.floorMod(index + step, choices.size()));
+        preview = source == null ? ItemStack.EMPTY : MoontainGem.create(source.source());
+        updateActions();
+    }
+
     private void submit(ItemStack hammer) {
+        if (selected.getItem() instanceof MoontainGem) {
+            if (source != null && forgeButton.active) {
+                ModNetworking.sendToServer(new ForgeC2SPacket(source.request()));
+                source = null;
+                preview = ItemStack.EMPTY;
+                updateActions();
+            }
+            return;
+        }
         if (!selected.isEmpty()) ModNetworking.sendToServer(new ForgeC2SPacket(selected, hammer));
     }
 
     private void updateActions() {
         forgeButton.visible = !selected.isEmpty() && ForgeEquipUtils.ignoresForgeQuality(selected.getItem());
+        boolean converting = selected.getItem() instanceof MoontainGem;
+        previousSource.visible = nextSource.visible = converting;
+        forgeButton.setY(bottom - (converting ? 32 : 62));
+        forgeButton.setMessage(Component.literal(converting ? "转为宝石" : "尝试锻造"));
+        forgeButton.active = !converting || (source != null && !source.socketed() && mc.player != null
+                && (mc.player.isCreative() || ForgeMaterials.count(mc.player, ModItems.COMPLETE_GEM.get()) >= MoontainGemRecipe.COST));
         reforgeButton.visible = !selected.isEmpty() && canReforge(selected);
     }
 
     @Override
     public void tick() {
         super.tick();
+        if (selected.getItem() instanceof MoontainGem && source != null && mc.player != null
+                && !source.current(mc.player)) {
+            source = null;
+            preview = ItemStack.EMPTY;
+        }
         updateActions();
     }
 
@@ -287,6 +329,7 @@ public class ForgeScreen extends WraqScreen {
             Entry hit = entryAt(x, y);
             if (hit != null) {
                 selected = hit.stack();
+                if (selected.getItem() instanceof MoontainGem) cycleSource(0);
                 setFocused(null);
                 updateActions();
                 return true;
@@ -372,8 +415,29 @@ public class ForgeScreen extends WraqScreen {
             drawName(graphics);
             int iconY = top + 48;
             graphics.fill(detailX - 11, iconY - 3, detailX + 11, iconY + 19, 0x99FFFFFF);
-            graphics.renderItem(selected, detailX - 8, iconY);
-            if (inside(x, y, detailX - 11, iconY - 3, 22, 22)) product = selected;
+            ItemStack output = selected;
+            if (selected.getItem() instanceof MoontainGem) {
+                String hint = "请选择望山武器或防具";
+                String location = "切换装备";
+                if (source != null) {
+                    output = preview;
+                    var stats = MoontainGem.read(output);
+                    hint = stats == null ? "无效的望山装备" : stats.origin().getString();
+                    location = (source.bag() ? "装备栏 " : "物品栏 ") + (source.slot() + 1);
+                    if (stats != null) {
+                        String bonus = stats.bonuses().stream()
+                                .map(fun.wraq.common.attribute.BasicAttributeDescription::moontainBonusText)
+                                .collect(java.util.stream.Collectors.joining("  "));
+                        graphics.drawString(font, bonus, detailX - font.width(bonus) / 2, bottom - 91, 0xFF005A51, false);
+                    }
+                }
+                graphics.drawString(font, hint, detailX - font.width(hint) / 2, bottom - 106, INK, false);
+                String warning = source == null ? "水晶 ×16 + 装备 ×1" : source.socketed() ? "请先拆下宝石" : "消耗原装备，继承50%";
+                graphics.drawString(font, warning, detailX - font.width(warning) / 2, bottom - 76, 0xFF903026, false);
+                graphics.drawString(font, location, detailX - font.width(location) / 2, bottom - 57, INK, false);
+            }
+            graphics.renderItem(output, detailX - 8, iconY);
+            if (inside(x, y, detailX - 11, iconY - 3, 22, 22)) product = output;
             tooltip = renderMaterialTree(graphics, selected, detailX - 8, iconY, x, y);
             if (!forgeButton.visible) {
                 List<ItemStack> hammers = getForgeHammers();
@@ -473,6 +537,10 @@ public class ForgeScreen extends WraqScreen {
     }
 
     private List<ItemStack> recipeFor(Item item) {
+        if (item instanceof MoontainGem) {
+            return source == null ? List.of(MoontainGemRecipe.crystals())
+                    : List.of(source.source().copy(), MoontainGemRecipe.crystals());
+        }
         List<ItemStack> recipe = item instanceof ForgeItem forgeItem
                 ? forgeItem.forgeRecipe() : ForgeRecipe.recipes.get(item);
         return recipe == null ? List.of() : recipe;
@@ -486,6 +554,7 @@ public class ForgeScreen extends WraqScreen {
     }
 
     private int materialCount(ItemStack material) {
+        if (source != null && selected.getItem() instanceof MoontainGem && material.getItem() instanceof MoontainEquip) return 1;
         if (material.is(ModItems.GOLDEN_VB.get())) return (int) ClientUtils.VBNUM;
         return mc.player == null ? 0 : ForgeMaterials.count(mc.player, material.getItem());
     }

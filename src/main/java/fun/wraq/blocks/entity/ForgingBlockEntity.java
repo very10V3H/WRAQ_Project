@@ -19,6 +19,8 @@ import fun.wraq.process.system.missions.side.ForgeMasterQuest;
 import fun.wraq.render.gui.blocks.ForgingBlockMenu;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.events.ForgePaper;
+import fun.wraq.series.gems.CastleGem;
+import fun.wraq.series.gems.MoontainGem;
 import fun.wraq.series.gems.GemItems;
 import fun.wraq.series.gems.WraqGem;
 import fun.wraq.series.instance.series.castle.CastleAttackArmor;
@@ -281,7 +283,8 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
             CompoundTag data = sword.getOrCreateTagElement(Utils.MOD_ID);
             data.putInt("newMaxSlot", WraqGem.MAX_SOCKETS);
             data.putInt("newSlot", 0);
-            data.putString("newGems1", Compute.getItemStackString(gem.getItem().getDefaultInstance()));
+            data.putString("newGems1", Compute.getItemStackString(gem.getItem() instanceof MoontainGem
+                    ? gem.copyWithCount(1) : gem.getItem().getDefaultInstance()));
 
             blockEntity.itemStackHandler.setStackInSlot(2, sword);
             blockEntity.itemStackHandler.extractItem(0, 1, false);
@@ -546,8 +549,8 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
 
         if (!WraqGem.hasFreeSocket(equip.getTagElement(Utils.MOD_ID))) return false;
 
-        boolean correctType = (!gem.getItem().equals(GemItems.CASTLE_WEAPON_GEM.get()) || Utils.mainHandTag.containsKey(equip.getItem()))
-                && (!gem.getItem().equals(GemItems.CASTLE_ARMOR_GEM.get()) || Utils.armorTag.containsKey(equip.getItem()));
+        if (gem.getItem() instanceof MoontainGem && !MoontainGem.canSocket(gem, equip)) return false;
+        boolean correctType = !(gem.getItem() instanceof CastleGem castleGem) || castleGem.accepts(equip);
         return hasGemInFirstSlot && canInsertItemIntoOutPutSlot(inventory) && hasSwordBowSceptreInSecondSlot &&
                 inventory.getItem(2).isEmpty() && correctType;
     }   //镶嵌
@@ -592,7 +595,8 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
             if (data.contains("Forging") && data.getInt("Forging") >= 32) return false;
         }
 
-        if ((Utils.mainHandTag.containsKey(equip.getItem())) || (Utils.armorTag.containsKey(equip.getItem()))) {
+        if (Utils.mainHandTag.containsKey(equip.getItem()) || Utils.armorTag.containsKey(equip.getItem())
+                || Utils.offHandTag.containsKey(equip.getItem())) {
             hasSwordInSecondSlot = true;
         }
 
@@ -628,7 +632,7 @@ public class ForgingBlockEntity extends BlockEntity implements MenuProvider, Dro
             }
         }
         boolean hasEquipCanBeForged = (Utils.mainHandTag.containsKey(equip.getItem()) ||
-                Utils.armorTag.containsKey(equip.getItem()));
+                Utils.armorTag.containsKey(equip.getItem()) || Utils.offHandTag.containsKey(equip.getItem()));
         return isForgePaperAndCanUse && data.contains("Forging")
                 && canInsertItemIntoOutPutSlot(inventory) && hasEquipCanBeForged &&
                 inventory.getItem(2).isEmpty() && !Compute.IsSoulEquip(equip);

@@ -31,7 +31,7 @@ public final class ForgeMaterials {
     private final Player player;
     private double vbCost;
 
-    private static boolean usable(Player player, ItemStack stack, Item item) {
+    static boolean usable(Player player, ItemStack stack, Item item) {
         return stack.is(item) && InventoryCheck.itemOwnerCorrect(player, stack)
                 && ExpiredSystem.checkValid(stack.copy());
     }
@@ -87,6 +87,10 @@ public final class ForgeMaterials {
     public ItemStack first(Item item) {
         List<Slot> slots = selected.get(item);
         return slots.isEmpty() ? ItemStack.EMPTY : slots.get(0).stack();
+    }
+
+    void selectEquipment(Container container, int slot) {
+        selected.put(container.getItem(slot).getItem(), List.of(new Slot(container, slot, 1)));
     }
 
     public void consume() {

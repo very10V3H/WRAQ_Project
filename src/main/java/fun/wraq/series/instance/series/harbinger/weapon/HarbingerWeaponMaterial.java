@@ -81,5 +81,6 @@ public class HarbingerWeaponMaterial extends WraqItem implements Decomposable {
 
     public static final EnhanceOperation enhanceOperation = (stack -> {
         setQualityTier(stack, getQualityTier(stack) + 1);
+        return true;
     });
 }

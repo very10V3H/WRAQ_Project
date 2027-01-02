@@ -1,6 +1,8 @@
 package fun.wraq.process.system.forge.networking;
 
 import fun.wraq.items.forge.WraqForge;
+import fun.wraq.process.system.forge.MoontainGemRecipe;
+import fun.wraq.series.gems.MoontainGem;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,6 +43,10 @@ public class ForgeC2SPacket {
             ServerPlayer serverPlayer = context.getSender();
             if (serverPlayer == null || ForgeEquipUtils.getPlayerInZoneItemList(serverPlayer).stream()
                     .noneMatch(stack -> stack.is(itemStack.getItem()))) return;
+            if (itemStack.getItem() instanceof MoontainGem) {
+                MoontainGemRecipe.forge(serverPlayer, itemStack);
+                return;
+            }
             try {
                 // 服务端会重新校验该锻造锤是否真的在玩家背包里，不能只信客户端
                 WraqForge.tryToForge(serverPlayer, itemStack.getItem(), hammer);
