@@ -72,7 +72,11 @@ public class SwordNewSkillFinal1 extends SkillV2FinalSkill implements SkillV2All
     }
 
     @Override protected boolean canRelease(Player p) {
-        return super.canRelease(p) && p.isAlive() && !p.isPassenger() && !p.isFallFlying()
+        return super.canRelease(p) && meetsPreviewConditions(p);
+    }
+
+    @Override protected boolean meetsPreviewConditions(Player p) {
+        return p.isAlive() && !p.isPassenger() && !p.isFallFlying()
                 && p.getMainHandItem().getItem() instanceof SwordAttribute && pick(p) != null;
     }
 

@@ -1,7 +1,6 @@
 package fun.wraq.process.system.skill.skillv2.fist;
 
 import fun.wraq.common.fast.Te;
-import fun.wraq.common.fast.Tick;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.core.AttackEvent;
@@ -47,11 +46,6 @@ public class FistNewSkillBase1_0 extends SkillV2BaseSkill implements SkillCharge
 
     public FistNewSkillBase1_0(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
         super(name, cooldownTick, manaCost, professionType, skillType, serial);
-    }
-
-    @Override
-    protected int getBaseCooldownTicks(int heldTicks) {
-        return heldTicks >= SkillCharge.HOLD_TICKS ? Tick.s(3) : super.getBaseCooldownTicks(heldTicks);
     }
 
     @Override

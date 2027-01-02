@@ -39,6 +39,8 @@ public class FistNewSkillFinal0 extends SkillV2FinalSkill
     /** 灵弹索敌半角（度） */
     public static final double SEEK_HALF_ANGLE = 60;
 
+    private static final java.util.Map<Player, Double> castEnhance = new java.util.WeakHashMap<>();
+
     public FistNewSkillFinal0(Component name, int cooldownTick, int manaCost, int professionType, int skillType, int serial) {
         super(name, cooldownTick, manaCost, professionType, skillType, serial);
     }
@@ -62,6 +64,7 @@ public class FistNewSkillFinal0 extends SkillV2FinalSkill
     @Override
     protected void releaseOperation(Player player) {
         // AI-Generated, 2026-12-13: 即时技能，不播动画、不占动画槽
+        castEnhance.put(player, getEnhanceRate(player));
         FistCombat.startFinal(player, Tick.s(getDurationSeconds(getPlayerSkillLevel(player))));
         MySound.soundToNearPlayer(player, SoundEvents.EVOKER_CAST_SPELL);
     }
@@ -82,7 +85,7 @@ public class FistNewSkillFinal0 extends SkillV2FinalSkill
         Vec3 origin = getOrbPosition(player, orbIndex);
         SpiritBullet bullet = SpiritBullet.shootFrom(player, origin, target,
                 (ORB_BASE_RATE + ORB_EACH_LEVEL_RATE * skillV2.getPlayerSkillLevel(player))
-                        * (1 + skillV2.getEnhanceRate(player)));
+                        * (1 + castEnhance.getOrDefault(player, 0.0)));
         // 灵环发射的灵弹同样施加「灵弹标记」，供「重击」消耗增伤/必暴
         bullet.setApplyMark(true);
         // 轮转发射的灵弹：与普通法球发射音效一致

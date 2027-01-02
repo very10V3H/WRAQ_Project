@@ -2,7 +2,6 @@ package fun.wraq.process.system.skill.skillv2.mana;
 
 import fun.wraq.common.util.EntityQueryUtil;
 import fun.wraq.common.fast.Te;
-import fun.wraq.common.fast.Tick;
 import fun.wraq.process.system.skill.skillv2.SkillCharge;
 import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import net.minecraft.world.item.ItemStack;
@@ -34,11 +33,6 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
     }
 
     @Override
-    protected int getBaseCooldownTicks(int heldTicks) {
-        return heldTicks >= SkillCharge.HOLD_TICKS ? Tick.s(6) : super.getBaseCooldownTicks(heldTicks);
-    }
-
-    @Override
     protected void releaseOperation(Player player) {
         releaseCharged(player, 0);
     }
@@ -47,6 +41,7 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
 
     @Override
     public void releaseCharged(Player player, int ticks) {
+        boolean charged = ticks >= SkillCharge.HOLD_TICKS;
         double scale = SkillCharge.scale(ticks);
         int skillLevel = getPlayerSkillLevelBySkillV2(player, this);
         double damage = ManaNewSkill.modifyDamage(player,
@@ -79,7 +74,8 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
                     Damage.causeRateApDamageWithElement(player, mob,
                             damage * scale * (1 + ManaCurios5.getExBaseDamageRate(player, mob))
                                     * (mobs.size() == 1 ? 2 : 1), true);
-                    ManaNewSkillPassive0.addCount(player, mob, 2);
+                    if (charged) ManaNewSkillPassive0.onManaPowerHit(player, mob);
+                    ManaNewSkillPassive0.addCount(player, mob, charged ? 3 : 2);
                 });
                 Element.giveResonanceElement(player);
             }
@@ -99,6 +95,8 @@ public class ManaNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Elem
         components.add(Te.s("蓄力", CustomStyle.styleOfPower));
         components.add(Te.s("0.25 - 1.5s", CustomStyle.styleOfMoon, "：松开时释放贯穿光束。"));
         components.add(Te.s("伤害、距离、范围和法力消耗", "至多提升100%", CustomStyle.styleOfPower));
+        components.add(Te.s("命中时额外引爆1层", " 渗", CustomStyle.styleOfMana,
+                "，随后施加3层", " 渗", CustomStyle.styleOfMana));
         components.add(SkillCharge.baseCooldownLine(getBaseCooldownTicks(SkillCharge.HOLD_TICKS)));
         return components;
     }

@@ -36,6 +36,7 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
     }
 
     public static Map<Player, Integer> effectExpiredTickMap = new WeakHashMap<>();
+    private static final Map<Player, Double> castEnhance = new WeakHashMap<>();
     public static Map<Player, Integer> effectTierMap = new WeakHashMap<>();
 
     @Override
@@ -43,6 +44,7 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
         int lastSeconds = getLastSeconds(getPlayerSkillLevel(player))
                 + (BrokenBlade.enhanceSwordSkillV2_4(player) ? 1 : 0);
         effectExpiredTickMap.put(player, Tick.get() + Tick.s(lastSeconds));
+        castEnhance.put(player, getEnhanceRate(player));
         effectTierMap.put(player, getPlayerSkillLevelBySkillV2(player, this));
         BuffSystem.sendEffectLastTime(player, getTexture1Url(), Tick.s(lastSeconds), 0, false);
         player.addEffect(new MobEffectInstance(MobEffects.GLOWING, Tick.s(lastSeconds)));
@@ -112,7 +114,7 @@ public class SwordNewSkillFinal0 extends SkillV2FinalSkill implements SkillV2All
                         Damage.causePhysicalSkillHit(player, mob,
                                 ((1.0 + effectTierMap.get(player) * 0.10
                                         + (BrokenBlade.enhanceSwordSkillV2_4(player) ? 1 : 0)))
-                                        * (1 + skillV2.getEnhanceRate(player)), false);
+                                        * (1 + castEnhance.getOrDefault(player, 0.0)), false);
                     }
                     super.onHitEntity(mob);
                 }

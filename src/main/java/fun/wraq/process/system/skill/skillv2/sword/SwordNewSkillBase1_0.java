@@ -30,7 +30,6 @@ public class SwordNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2All
 
     private static final int FULL_SLASH_TICKS = 15;
     private static final int MAX_HOLD_TICKS = 30;
-    private static final int CHARGED_COOLDOWN = Tick.s(6);
     private static final double BASE_DAMAGE = 1.5;
     private static final double DAMAGE_PER_LEVEL = 0.10;
 
@@ -46,17 +45,6 @@ public class SwordNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2All
     @Override
     protected void releaseOperation(Player player) {
         releaseCharged(player, 0);
-    }
-
-    @Override
-    protected int getBaseCooldownTicks(int heldTicks) {
-        return heldTicks >= SkillCharge.HOLD_TICKS ? CHARGED_COOLDOWN : super.getBaseCooldownTicks(heldTicks);
-    }
-
-    @Override
-    protected Component getBaseCooldownDescription() {
-        return Te.s(" 冷却时间:", getBaseCooldownTicks(0) / Tick.s(1) + "s/"
-                + CHARGED_COOLDOWN / Tick.s(1) + "s", ChatFormatting.AQUA);
     }
 
     @Override
@@ -103,10 +91,11 @@ public class SwordNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2All
         components.add(Te.s("伤害提升至",
                 getRateDescription(BASE_DAMAGE * 2, DAMAGE_PER_LEVEL * 2, level, CustomStyle.styleOfPower)));
         components.add(Te.s("在蓄力达0.75s时达到最大值。"));
-        components.add(SkillCharge.baseCooldownLine(CHARGED_COOLDOWN));
+        int chargedCooldown = getBaseCooldownTicks(SkillCharge.HOLD_TICKS);
+        components.add(SkillCharge.baseCooldownLine(chargedCooldown));
         if (ClientUtils.CoolDownC > 0) {
             double reduction = PlayerAttributes.cooldownReductionFromHaste(ClientUtils.CoolDownC);
-            int adjustedTicks = (int) (CHARGED_COOLDOWN * (1 - reduction));
+            int adjustedTicks = (int) (chargedCooldown * (1 - reduction));
             components.add(Te.s("计入技能急速后 ", String.format(Locale.ROOT, "%.2fs",
                     adjustedTicks / (double) Tick.s(1)), ChatFormatting.AQUA));
         }
