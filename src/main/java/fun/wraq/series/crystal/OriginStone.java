@@ -32,12 +32,15 @@ import java.util.Map;
 
 public class OriginStone extends WraqItem {
 
+    private static final boolean ENABLED = false;
+
     public OriginStone(Properties properties) {
         super(properties);
     }
 
     @Override
     public void appendHoverText(ItemStack itemStack, @Nullable Level level, List<Component> components, TooltipFlag tooltipFlag) {
+        if (!ENABLED) { components.add(Te.s("赌石暂时关闭。")); return; }
         components.add(Te.s("当拥有500w+VB时，才能购买/使用该物品."));
         components.add(Te.s("还未切开的宝石原石，右键切开概率获得:"));
         components.add(Te.s(" · 紫水晶", ChatFormatting.LIGHT_PURPLE, " 3%"));
@@ -70,6 +73,10 @@ public class OriginStone extends WraqItem {
 
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand interactionHand) {
+        if (!ENABLED) {
+            if (!level.isClientSide) sendMSG(player, Te.s("赌石暂时关闭。"));
+            return InteractionResultHolder.fail(player.getItemInHand(interactionHand));
+        }
         if (!level.isClientSide && interactionHand.equals(InteractionHand.MAIN_HAND)) {
             if (Compute.getCurrentVB(player) < 5000000) {
                 Compute.sendFormatMSG(player, Te.s("赌石", ChatFormatting.LIGHT_PURPLE),
@@ -143,6 +150,11 @@ public class OriginStone extends WraqItem {
     }
 
     public static void onPlayerRightClick(Player player) {
+        if (!ENABLED) {
+            player.sendSystemMessage(Te.s(Te.c(Te.s("「宝石交易」", CustomStyle.styleOfGold),
+                    "/vmd crystal trade", Te.s("向宝石商人出售/购买宝石")), " 赌石暂时关闭。"));
+            return;
+        }
         Compute.sendFormatMSG(player, Te.s("赌石", ChatFormatting.LIGHT_PURPLE),
                 Te.s("你也对各种颜色的宝石感兴趣吗？"));
         Compute.sendBlankLine(player, 3);
@@ -160,6 +172,7 @@ public class OriginStone extends WraqItem {
     }
 
     public static void tryToBuy(Player player) {
+        if (!ENABLED) { sendMSG(player, Te.s("赌石暂时关闭。")); return; }
         int discountNum = InventoryOperation.itemStackCount(player, CrystalItems.ORIGIN_STONE_DISCOUNT.get());
         if (discountNum >= 20) {
             InventoryOperation.removeItem(player, CrystalItems.ORIGIN_STONE_DISCOUNT.get(), 20);

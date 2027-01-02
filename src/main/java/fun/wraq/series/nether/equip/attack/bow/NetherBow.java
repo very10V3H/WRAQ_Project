@@ -67,7 +67,7 @@ public class NetherBow extends WraqBow {
         player.getCooldowns().addCooldown(this, Tick.s(30));
         Shield.providePlayerShield(player, Tick.s(10), PlayerAttributes.maxHealth(player) * 0.4);
         StableAttributesModifier.addM(player, StableAttributesModifier.playerAttackDamageModifier,
-                "NetherBowPassiveAttackDamage", 30, tick + Tick.s(10), "item/netherbow");
+                "NetherBowPassiveAttackDamage", 30, tick + Tick.s(10), "item/" + this);
     }
 
     @Override

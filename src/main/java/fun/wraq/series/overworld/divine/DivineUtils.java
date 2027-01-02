@@ -167,10 +167,11 @@ public class DivineUtils {
     }
 
     public static int getHolyLightCount(Player player) {
-        return holyLightCountMap.getOrDefault(Name.get(player), 0);
+        return player.isCreative() ? 0 : holyLightCountMap.getOrDefault(Name.get(player), 0);
     }
 
     public static void addHolyLightCount(Player player, int count) {
+        if (player.isCreative()) return;
         holyLightCountMap.compute(Name.get(player), (k, v) -> v == null ? count : Math.min(1000, v + count));
         BuffSystem.sendEffectLastTime(player, DivineIslandItems.DIVINE_RUNE_ARMOR.get(),
                 holyLightCountMap.get(Name.get(player)), true);
@@ -190,6 +191,7 @@ public class DivineUtils {
     }
 
     public static void onPlayerKillMob(Player player, Mob mob) {
+        if (player.isCreative()) return;
         if (isInDivineIsland(player)) {
             String mobName = MobSpawn.getMobOriginName(mob);
             if (MOB_NAME_SET.contains(mobName)) {
@@ -201,6 +203,7 @@ public class DivineUtils {
             if (RandomUtils.nextDouble(0, 1) < 0.1) {
                 MySound.soundToPlayer(player, SoundEvents.BLAZE_SHOOT);
                 Damage.createRangeEffectDot(player.level(), player.position(), 4, (eachPlayer -> {
+                    if (player.isCreative()) return;
                     Damage.decreasePlayerHealth(player, player.getMaxHealth() * 0.1,
                             Te.s("被", "圣光辐照", style, "飞升"));
                 }), style, Tick.get() + 20, 6, 80);
@@ -209,6 +212,10 @@ public class DivineUtils {
     }
 
     public static void handleHolyLightTick(Player player) {
+        if (player.isCreative()) {
+            if (holyLightCountMap.remove(Name.get(player)) != null) BuffSystem.removeEffectLastTime(player, DivineIslandItems.DIVINE_RUNE_ARMOR.get());
+            return;
+        }
         if (player.tickCount % 100 == 14 && !Damage.playerIsInBattle(player, Tick.s(60))) {
             if (getHolyLightCount(player) > 0) {
                 decreaseHolyLightCount(player, 10);
