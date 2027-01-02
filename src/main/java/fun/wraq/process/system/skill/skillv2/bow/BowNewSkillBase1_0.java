@@ -2,7 +2,6 @@ package fun.wraq.process.system.skill.skillv2.bow;
 
 import fun.wraq.common.equip.WraqBow;
 import fun.wraq.common.fast.Te;
-import fun.wraq.common.fast.Tick;
 import fun.wraq.process.system.skill.skillv2.SkillCharge;
 import net.minecraft.world.item.ItemStack;
 import fun.wraq.common.util.ComponentUtils;
@@ -25,11 +24,6 @@ public class BowNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Allow
     }
 
     @Override
-    protected int getBaseCooldownTicks(int heldTicks) {
-        return heldTicks >= SkillCharge.HOLD_TICKS ? Tick.s(6) : super.getBaseCooldownTicks(heldTicks);
-    }
-
-    @Override
     protected void releaseOperation(Player player) {
         releaseCharged(player, 0);
     }
@@ -49,7 +43,7 @@ public class BowNewSkillBase1_0 extends SkillV2BaseSkill implements SkillV2Allow
                 Item item = player.getMainHandItem().getItem();
                 if (item instanceof WraqBow wraqBow) {
                     double rate = (1.5 + skillLevel * .10) * (1 + getEnhanceRate(player));
-                    if (ticks < 5) wraqBow.shoot(player, rate, true, true, true);
+                    if (ticks < 5) wraqBow.shootSkillArrow(player, rate, true);
                     else wraqBow.shootCrystal(player, rate * scale, scale);
                 }
             }

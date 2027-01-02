@@ -209,7 +209,7 @@ public class SpiritBullet extends AbstractArrow {
                 if (!hitTargets.add(mob.getUUID())) {
                     continue;
                 }
-                Damage.causeRateAdDamageToMonsterWithCritJudge(player, mob, rate);
+                Damage.causePhysicalSkillHit(player, mob, rate, true);
                 if (applyMark) {
                     FistCombat.markTarget(player, mob, FistCombat.MARK_DURATION_TICK);
                 }
@@ -236,7 +236,7 @@ public class SpiritBullet extends AbstractArrow {
             if (hit == null || level().clip(new ClipContext(hit, mob.getBoundingBox().getCenter(),
                     ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) continue;
             hitTargets.add(mob.getUUID());
-            Damage.causeRateAdDamageToMonsterWithCritJudge(owner, mob, rate);
+            Damage.causePhysicalSkillHit(owner, mob, rate, true);
             if (mob.isAlive()) FistCombat.markTarget(owner, mob, FistCombat.MARK_DURATION_TICK);
         }
         remainingRange -= step;

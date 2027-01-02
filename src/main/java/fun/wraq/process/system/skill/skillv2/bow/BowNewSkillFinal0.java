@@ -24,7 +24,7 @@ public class BowNewSkillFinal0 extends SkillV2FinalSkill
     @Override
     protected void releaseOperation(Player player) {
         int skillLevel = getPlayerSkillLevelBySkillV2(player, this);
-        WraqQuiver.batchAddExShoot(player,
+        WraqQuiver.batchAddSkillShots(player,
                 getRate(skillLevel) * (1 + getEnhanceRate(player)),
                 getArrowCount(skillLevel) + BowCurios4.getExArrowCount(player));
     }

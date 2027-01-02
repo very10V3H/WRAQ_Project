@@ -44,7 +44,17 @@ public abstract class WraqBow extends WraqMainHandEquip implements BowAttribute 
 
     public void shoot(Player player, double rate, boolean mainShoot, boolean certainlyCritical, boolean noGravity,
                       MyArrowHitBlock myArrowHitBlock, MyArrowHitBlock myArrowHitBlockEntity) {
+        shoot(player, rate, mainShoot, certainlyCritical, noGravity, myArrowHitBlock, myArrowHitBlockEntity, false);
+    }
+
+    public void shootSkillArrow(Player player, double rate, boolean mainShoot) {
+        shoot(player, rate, mainShoot, mainShoot, mainShoot, null, null, true);
+    }
+
+    protected void shoot(Player player, double rate, boolean mainShoot, boolean certainlyCritical, boolean noGravity,
+                         MyArrowHitBlock myArrowHitBlock, MyArrowHitBlock myArrowHitBlockEntity, boolean skillShot) {
         MyArrow myArrow = summonArrow(player, rate);
+        myArrow.skillShot = skillShot;
         myArrow.mainShoot = mainShoot;
         myArrow.certainlyCritical = certainlyCritical;
         if (myArrowHitBlock != null) {
@@ -62,6 +72,7 @@ public abstract class WraqBow extends WraqMainHandEquip implements BowAttribute 
 
     public void shootCrystal(Player player, double rate, double scale) {
         MyArrow arrow = new MyArrow(player, true, rate, true);
+        arrow.skillShot = true;
         arrow.setNoGravity(true);
         prepareMainShot(player, arrow);
         MySound.soundToNearPlayer(player, SoundEvents.ARROW_SHOOT);

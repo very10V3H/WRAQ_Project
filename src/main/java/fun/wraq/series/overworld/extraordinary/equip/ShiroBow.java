@@ -63,8 +63,8 @@ public class ShiroBow extends WraqBow implements ForgeItem {
     }
 
     @Override
-    public void shoot(Player player, double rate, boolean mainShoot, boolean certainlyCritical, boolean noGravity,
-                      MyArrowHitBlock myArrowHitBlock, MyArrowHitBlock myArrowHitBlockEntity) {
+    protected void shoot(Player player, double rate, boolean mainShoot, boolean certainlyCritical, boolean noGravity,
+                      MyArrowHitBlock myArrowHitBlock, MyArrowHitBlock myArrowHitBlockEntity, boolean skillShot) {
         if (mainShoot) {
             OnShootArrowCurios.shoot(player);
             OnShootArrowEquip.shoot(player);
@@ -76,6 +76,7 @@ public class ShiroBow extends WraqBow implements ForgeItem {
         set.forEach(mob -> {
             MyArrow arrow = new MyArrow(player, true, finalRate, false);
             arrow.mainShoot = mainShoot;
+            arrow.skillShot = skillShot;
             MyArrow.causeDamage(arrow, mob, finalRate);
             DivineWeaponCommon.onKillMob(player, mob);
         });

@@ -97,25 +97,35 @@ public class WraqQuiver extends WraqPassiveEquip implements ActiveItem {
         return QuiverItems.ITEMS.getEntries().stream().map(RegistryObject::get).toList();
     }
 
-    private static final Map<Player, Queue<Double>> exShootRateQueueMap = new HashMap<>();
+    private record QueuedArrow(double rate, boolean skill) {}
+    private static final Map<Player, Queue<QueuedArrow>> exShootRateQueueMap = new HashMap<>();
 
     public static void addExShoot(Player player, double rate) {
         batchAddExShoot(player, rate, 1);
     }
 
     public static void batchAddExShoot(Player player, double rate, int count) {
+        enqueue(player, rate, count, false);
+    }
+
+    public static void batchAddSkillShots(Player player, double rate, int count) {
+        enqueue(player, rate, count, true);
+    }
+
+    private static void enqueue(Player player, double rate, int count, boolean skill) {
         exShootRateQueueMap.keySet().removeIf(p -> p == null || !p.isAlive());
-        Queue<Double> queue = exShootRateQueueMap.computeIfAbsent(player, p -> new ArrayDeque<>());
-        for (int i = 0; i < count; i++) queue.add(rate);
+        Queue<QueuedArrow> queue = exShootRateQueueMap.computeIfAbsent(player, p -> new ArrayDeque<>());
+        for (int i = 0; i < count; i++) queue.add(new QueuedArrow(rate, skill));
     }
 
     public static void handleServerPlayerTick(Player player) {
         if (exShootRateQueueMap.containsKey(player)) {
-            Queue<Double> queue = exShootRateQueueMap.get(player);
+            Queue<QueuedArrow> queue = exShootRateQueueMap.get(player);
             if (!queue.isEmpty()) {
-                double rate = queue.remove();
+                QueuedArrow shot = queue.remove();
                 if (player.getMainHandItem().getItem() instanceof WraqBow wraqBow) {
-                    wraqBow.shoot(player, rate, false);
+                    if (shot.skill()) wraqBow.shootSkillArrow(player, shot.rate(), false);
+                    else wraqBow.shoot(player, shot.rate(), false);
                     DelayOperationWithAnimation.addToQueue(new DelayOperationWithAnimation(
                             DelayOperationWithAnimation.Animation.bursts, Tick.get() + 1, player
                     ) {
