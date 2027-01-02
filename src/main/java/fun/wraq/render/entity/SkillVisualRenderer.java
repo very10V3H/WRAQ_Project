@@ -68,6 +68,8 @@ public final class SkillVisualRenderer {
             Vec3 side = IaijutsuWave.side(d), up = d.cross(side);
             double r = fx.size();
             switch (fx.kind()) {
+                case FROST_WAVE -> IceStormRenderer.frostWave(m, fx.from(), fx.size(), t);
+                case LIGHTNING, ELECTROCUTE -> lightning(m, fx, x, y, age, e.start);
                 case ORB, FLIGHT -> {
                     if (fx.kind() == ORB) r *= Math.min(1, .15 + age / 5);
                     else ribbon(m, p, p.subtract(d.scale(Math.min(3, age*1.6))), x, y, r, mana, .42);
@@ -98,6 +100,8 @@ public final class SkillVisualRenderer {
                         ribbon(m, tip, tail, x, y, .12*f, 0xff95fa, f);
                     }
                 }
+                case CASTLE_BEAM -> beam(m, fx, d, side, up, Math.max(0, age), CustomStyle.styleOfCastle.getColor().getValue());
+                case CASTLE_FRACTURE -> ManaSpaceRenderer.fracture(m, fx, d, side, up, age, CustomStyle.styleOfCastle.getColor().getValue());
                 case BEAM -> beam(m, fx, d, side, up, Math.max(0, age), mana);
                 case FRACTURE -> ManaSpaceRenderer.fracture(m, fx, d, side, up, age, mana);
                 case RIFT -> ManaSpaceRenderer.field(m, fx, age, mana);
@@ -108,11 +112,58 @@ public final class SkillVisualRenderer {
         }
     }
 
+    private static void lightning(Mesh m, SkillVisualS2CPacket fx, Vec3 x, Vec3 y, double age, long start) {
+        boolean red = fx.kind() == ELECTROCUTE;
+        int color = red ? 0xff1238 : CustomStyle.styleOfLightning.getColor().getValue();
+        Vec3 base = fx.to().add(0, .08, 0);
+        double fade = Math.max(0, 1 - age / fx.duration());
+        // 固定每段闪光的形状，第二次闪光重新分叉。
+        var random = new Random(start ^ base.hashCode() ^ (age >= 4 ? 931L : 0));
+        if (red) {
+            for (int i = 0; i < 3; i++) {
+                double angle = TURN * i / 3 + .3;
+                Vec3 tip = base.add(Math.cos(angle) * 1.4, 2.6, Math.sin(angle) * 1.4);
+                arc(m, x, y, tip, base.add(0, .8, 0), color, .06, fade, random, false);
+            }
+            if (age < 1) return;
+        }
+        double flash = fade * (age < 3 || age >= 4 ? 1 : .25);
+        arc(m, x, y, fx.from(), base, color, .14, flash, random, true);
+        m.glow(base.add(0, .75, 0), x.scale(1.6), y.scale(2.1), color, flash);
+        m.glow(base.add(0, .55, 0), x.scale(.6), y.scale(.95), 0xfff6ed, flash);
+        ring(m, base, new Vec3(1, 0, 0), new Vec3(0, 0, 1), .3 + 2 * (1 - fade), .14 * fade, color, flash);
+    }
+
+    private static void arc(Mesh m, Vec3 x, Vec3 y, Vec3 from, Vec3 to, int color, double width,
+                            double alpha, Random random, boolean branch) {
+        int steps = branch ? 24 : 6;
+        Vec3 prev = from;
+        for (int i = 1; i <= steps; i++) {
+            double t = i / (double) steps;
+            double jitter = (branch ? .85 : .24) * Math.sin(Math.PI * t);
+            Vec3 next = from.lerp(to, t).add((random.nextDouble() * 2 - 1) * jitter, 0,
+                    (random.nextDouble() * 2 - 1) * jitter);
+            Vec3 normal = next.subtract(prev).cross(x.cross(y)).normalize().scale(width);
+            for (int sign = -1; sign <= 1; sign += 2) {
+                Vec3 edge = normal.scale(sign);
+                m.strip(prev, next, edge.scale(3), edge.scale(3), color, alpha * .45, 0);
+                m.strip(prev, next, edge, edge, color, alpha, 0);
+                m.strip(prev, next, edge.scale(.32), edge.scale(.32), 0xffffff, alpha, 0);
+            }
+            if (branch && i % 5 == 0) {
+                Vec3 tip = next.add(random.nextDouble() * 4 - 2, -1.8, random.nextDouble() * 4 - 2);
+                arc(m, x, y, next, tip, color, width * .4, alpha * .8, random, false);
+            }
+            prev = next;
+        }
+    }
+
     private static void beam(Mesh m, SkillVisualS2CPacket fx, Vec3 d, Vec3 side, Vec3 up,
                              double age, int mana) {
         Vec3 start = fx.from(), end = fx.to();
         double length = start.distanceTo(end);
         if (length < .01) return;
+        boolean castle = fx.kind() == CASTLE_BEAM;
         double charge = fx.size();
         double fade = Math.max(0, Math.min(1, (fx.duration() - age) / 3));
         double radius = (.05 + .05 * charge) * fade;
@@ -127,7 +178,7 @@ public final class SkillVisualRenderer {
         for (int sign = -1; sign <= 1; sign += 2) {
             Vec3 a = base.scale(sign), b = tip.scale(sign);
             m.strip(start, end, a, b, mana, .65 * opacity, .42 * opacity);
-            m.strip(start, end, a, b, 0xffdfff, .35 * opacity, 0);
+            m.strip(start, end, a, b, castle ? mana : 0xffdfff, .35 * opacity, 0);
             m.strip(start.add(a), end.add(b), a, b, mana, .16 * opacity, 0);
         }
 
@@ -154,7 +205,7 @@ public final class SkillVisualRenderer {
                 m.strip(prev, next, halo, halo, mana, .44 * fade, 0);
                 m.strip(prev, next, halo.reverse(), halo.reverse(), mana, .44 * fade, 0);
                 m.strip(prev.subtract(core), next.subtract(core), core.scale(2), core.scale(2),
-                        0xefdfff, .92 * fade, .92 * fade);
+                        castle ? mana : 0xefdfff, .92 * fade, .92 * fade);
                 prev = next;
             }
         }

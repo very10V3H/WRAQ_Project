@@ -4,9 +4,12 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import fun.wraq.render.entity.IaijutsuRenderer.Mesh;
+import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.client.Minecraft;
+import fun.wraq.common.impl.entity.SkinSource;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
@@ -30,7 +33,8 @@ public final class BladeDanceRenderer {
     private record Cut(Vec3 center, int index, long start, Vec3 axis, Vec3 normal) {}
 
     private static final class Cast {
-        final AbstractClientPlayer player;
+        final LivingEntity player;
+        final boolean castle;
         Vec3 anchor;
         final long start;
         final List<Cut> cuts = new ArrayList<>();
@@ -39,12 +43,17 @@ public final class BladeDanceRenderer {
         BladeShadow shadow;
         long returnStart;
 
-        Cast(AbstractClientPlayer player, SkillVisualS2CPacket fx, long start) {
+        Cast(LivingEntity player, SkillVisualS2CPacket fx, long start) {
             this.player = player;
+            this.castle = player instanceof SkinSource skin && "castle_lord".equals(skin.getSkinFile());
             this.start = start;
             this.returnStart = start + RETURN_START;
             this.anchor = fx.from();
             this.center = fx.to();
+        }
+
+        int color(int original) {
+            return castle ? CustomStyle.styleOfCastle.getColor().getValue() : original;
         }
 
         void hit(SkillVisualS2CPacket fx, long time) {
@@ -69,7 +78,8 @@ public final class BladeDanceRenderer {
         if (level == null) return;
         if (fx.kind() == BLADE_END) {
             casts.remove(fx.id());
-        } else if (fx.kind() == BLADE_START && level.getEntity(fx.id()) instanceof AbstractClientPlayer p) {
+        } else if (fx.kind() == BLADE_START && level.getEntity(fx.id()) instanceof LivingEntity p
+                && (p instanceof AbstractClientPlayer || p instanceof SkinSource)) {
             casts.put(fx.id(), new Cast(p, fx, level.getGameTime()));
         } else if (fx.kind() == BLADE_HIT && casts.containsKey(fx.id())) {
             casts.get(fx.id()).hit(fx, level.getGameTime());
@@ -221,8 +231,8 @@ public final class BladeDanceRenderer {
     }
 
     static void draw(Mesh mesh, Vec3 x, Vec3 y, long now, float partial) {
-        int fire = IaijutsuClient.power();
         for (Cast cast : casts.values()) {
+            int fire = cast.color(IaijutsuClient.power());
             double age = now - cast.start + partial;
             if (age < FIRST) {
                 double f = age/FIRST;
@@ -246,7 +256,7 @@ public final class BladeDanceRenderer {
                         double fade = Math.sin(Math.PI * progress) * (1-i/9d)
                                 * Mth.clamp(head.distanceTo(mesh.camera()) - 1, 0, 1);
                         mesh.strip(head, tail, n.scale(.18), n.scale(.18), fire, fade, 0);
-                        mesh.strip(head, tail, n.scale(-.04), n.scale(-.04), 0xffefc9, fade, 0);
+                        mesh.strip(head, tail, n.scale(-.04), n.scale(-.04), cast.color(0xffefc9), fade, 0);
                         head = tail;
                     }
                 }
@@ -268,13 +278,13 @@ public final class BladeDanceRenderer {
                     double w = taper*(.1+.55*flash);
                     Vec3 trail = normal.scale(-w);
                     mesh.strip(p, q, trail, trail, fire, strength, 0);
-                    mesh.strip(p, q, trail.scale(-.43), trail.scale(-.43), 0xffae47, strength, 0);
+                    mesh.strip(p, q, trail.scale(-.43), trail.scale(-.43), cast.color(0xffae47), strength, 0);
                     Vec3 blade = normal.scale(.045*taper*(1+white+flash));
-                    mesh.strip(p, q, blade, blade, 0xfff6de, strength, strength*.55);
+                    mesh.strip(p, q, blade, blade, cast.color(0xfff6de), strength, strength*.55);
                 }
                 if (flash > 0) {
-                    mesh.glow(center, x.scale(1.8), y.scale(.12), 0xffecb5, flash);
-                    mesh.glow(center, x.scale(.12), y.scale(1.8), 0xffecb5, flash);
+                    mesh.glow(center, x.scale(1.8), y.scale(.12), cast.color(0xffecb5), flash);
+                    mesh.glow(center, x.scale(.12), y.scale(1.8), cast.color(0xffecb5), flash);
                 }
             }
         }
@@ -320,9 +330,9 @@ public final class BladeDanceRenderer {
                     for (int sign = -1; sign <= 1; sign += 2) {
                         Vec3 a = p.add(gap.scale(sign)), b = q.add(next.scale(sign));
                         Vec3 glow = n.scale(sign*(edge + .18*opening));
-                        mesh.strip(a, b, glow, glow, 0xff8426, .88*alpha, 0);
+                        mesh.strip(a, b, glow, glow, cast.color(0xff8426), .88*alpha, 0);
                         Vec3 rim = n.scale(sign*edge);
-                        mesh.strip(a, b, rim, rim, 0xfff3db, alpha, (.38+.61*flash)*alpha);
+                        mesh.strip(a, b, rim, rim, cast.color(0xfff3db), alpha, (.38+.61*flash)*alpha);
                     }
                     p = q;
                     gap = next;

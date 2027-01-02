@@ -14,8 +14,7 @@ import fun.wraq.series.newrunes.RuneItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
+import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -86,10 +85,7 @@ public class LightningNewRune extends WraqCurios implements RuneItem, UsageOrGet
             List<Mob> mobList = mob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 16, 16, 16));
             mobList.removeIf(mob1 -> mob1.distanceTo(mob) > 8);
             mobList.forEach(soleMob -> {
-                LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, soleMob.level());
-                lightningBolt.setVisualOnly(true);
-                lightningBolt.moveTo(soleMob.position());
-                soleMob.level().addFreshEntity(lightningBolt);
+                SkillVisualS2CPacket.lightning(soleMob.level(), soleMob.position(), false);
 
                 List<Mob> nearMobList = soleMob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(soleMob.position(), 4, 4, 4));
                 nearMobList.removeIf(mob1 -> mob1.distanceTo(soleMob) > 2);

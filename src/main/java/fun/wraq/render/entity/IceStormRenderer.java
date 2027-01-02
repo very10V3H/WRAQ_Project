@@ -125,6 +125,41 @@ public final class IceStormRenderer {
         }
     }
 
+    static void frostWave(Mesh m, Vec3 origin, double radius, double t) {
+        Vec3 center = origin.add(0, .09, 0);
+        double fade = Math.min(1, (1 - t) * 3);
+        double progress = Math.min(1, t * 1.35);
+        double front = radius * (1 - Math.pow(1 - progress, 2));
+        ring(m, center, front, Math.min(front, 1.6), .52 * fade);
+        ring(m, center, front, Math.min(front, .09), .92 * fade);
+        // 卷起的雪幕随冲击波向外推进，边缘分裂成冰晶。
+        for (int i = 0; i < 12; i++) {
+            double angle = i * TAU / 12 + .6 * t;
+            Vec3 prev = null;
+            for (int j = 0; j <= 12; j++) {
+                double f = j / 12.0;
+                double crest = Math.sin(Math.PI * f);
+                Vec3 p = center.add(radial(angle + f * .56, front * (.75 + f * .25)))
+                        .add(0, .35 * crest * progress, 0);
+                if (prev != null) {
+                    Vec3 lift = UP.scale((.4 + .22 * (i % 3)) * crest);
+                    m.strip(prev, p, lift, lift, ICE, .55 * fade * crest, 0);
+                    m.strip(prev, p, UP.scale(.06), UP.scale(.06), 0xeaffff, fade * crest, 0);
+                }
+                prev = p;
+            }
+        }
+        for (int i = 0; i < 84; i++) {
+            double a = i * 2.4 + t * .4;
+            double height = Math.sin(Math.PI * t) * (.25 + (i % 8) * .16);
+            Vec3 p = center.add(radial(a, front * (.45 + (i % 11) * .055))).add(0, height, 0);
+            Vec3 edge = radial(a + Math.PI / 2, .04 + .018 * (i % 4));
+            Vec3 tip = p.add(radial(a, .18)).add(0, .09 + .05 * (i % 4), 0);
+            m.strip(p, tip, edge, Vec3.ZERO, 0xf4ffff, fade, .2 * fade);
+            m.strip(p, tip, edge.scale(-1), Vec3.ZERO, ICE, fade, .1 * fade);
+        }
+    }
+
     private static void charge(Mesh m, Vec3 c, double t, double yaw) {
         double p = t / CHANNEL, spin = t * (.018 + .04 * p * p);
         double r = 3.2 * Math.min(1, .18 + t / 10);

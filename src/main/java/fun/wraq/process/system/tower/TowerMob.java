@@ -23,7 +23,7 @@ import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LightningBolt;
+import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import net.minecraft.world.entity.Mob;
 import fun.wraq.events.mob.instance.instances.element.IceInstance;
 import net.minecraft.world.entity.monster.Skeleton;
@@ -270,10 +270,7 @@ public class TowerMob {
                 mobList.forEach(mob -> {
                     if (mob.isAlive()) {
                         Damage.causeTrueDamageToPlayer(mob, player, player.getMaxHealth() * 0.1);
-                        LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, player.level());
-                        lightningBolt.setVisualOnly(true);
-                        lightningBolt.moveTo(player.position());
-                        player.level().addFreshEntity(lightningBolt);
+                        SkillVisualS2CPacket.lightning(player.level(), player.position(), false);
                     }
                 });
             }

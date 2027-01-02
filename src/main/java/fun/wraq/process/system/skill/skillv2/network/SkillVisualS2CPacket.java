@@ -12,10 +12,19 @@ import java.util.function.Supplier;
 public record SkillVisualS2CPacket(Kind kind, int id, Vec3 from, Vec3 to, double size, int duration,
                                    List<Vec3> hits) {
     public enum Kind { ORB, FLIGHT, IMPACT, BEAM, ARROW, STOP, BLADE_START, BLADE_HIT, BLADE_END,
-        FRACTURE, RIFT, RIFT_PULSE }
+        FRACTURE, RIFT, RIFT_PULSE, CASTLE_BEAM, CASTLE_FRACTURE, LIGHTNING, ELECTROCUTE, FROST_WAVE }
 
     public SkillVisualS2CPacket(Kind kind, int id, Vec3 from, Vec3 to, double size, int duration) {
         this(kind, id, from, to, size, duration, List.of());
+    }
+
+    public static void lightning(net.minecraft.world.level.Level level, Vec3 pos, boolean electrocute) {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        var packet = new SkillVisualS2CPacket(electrocute ? Kind.ELECTROCUTE : Kind.LIGHTNING,
+                0, pos.add(0, electrocute ? 12 : 36, 0), pos, 1, 9);
+        for (var viewer : server.players()) {
+            if (viewer.distanceToSqr(pos) <= 192 * 192) ModNetworking.sendToClient(packet, viewer);
+        }
     }
 
     public void send(Player player) {

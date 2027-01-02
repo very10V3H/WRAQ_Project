@@ -34,8 +34,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
+import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
@@ -189,11 +188,7 @@ public class LevelEvents {
                 List<Player> playerList = event.level.getEntitiesOfClass(Player.class, AABB.ofSize(new Vec3(1352, 80, 502), 150, 60, 100));
                 if (!playerList.isEmpty()) {
                     Random r = new Random();
-                    LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, event.level);
-                    lightningBolt.setVisualOnly(true);
-                    lightningBolt.moveTo(r.nextInt(1182, 1523), 63, r.nextInt(371, 633));
-                    lightningBolt.setSilent(true);
-                    event.level.addFreshEntity(lightningBolt);
+                    SkillVisualS2CPacket.lightning(event.level, new Vec3(r.nextInt(1182, 1523), 63, r.nextInt(371, 633)), false);
                 }
             }
             if (!Utils.MonsterAttributeDataProvider.isEmpty() && Utils.AttributeDataTick != Tick.get()) {

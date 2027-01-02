@@ -6,7 +6,10 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import fun.wraq.common.impl.entity.SkinSource;
+import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -22,16 +25,20 @@ import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
 import static fun.wraq.process.system.skill.skillv2.sword.SwordNewSkillFinal1.COUNT;
 
 // 独立模型避免修改真实玩家及 Mo' Bends 正在绘制的骨骼。
-final class BladeShadow implements RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private final PlayerModel<AbstractClientPlayer> model;
-    private final HumanoidArmorLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>,
-            HumanoidModel<AbstractClientPlayer>> armor;
-    private final ItemInHandLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> hands;
+final class BladeShadow implements RenderLayerParent<LivingEntity, PlayerModel<LivingEntity>> {
+    private final PlayerModel<LivingEntity> model;
+    private final int castleColor;
+    private final HumanoidArmorLayer<LivingEntity, PlayerModel<LivingEntity>,
+            HumanoidModel<LivingEntity>> armor;
+    private final ItemInHandLayer<LivingEntity, PlayerModel<LivingEntity>> hands;
 
-    BladeShadow(AbstractClientPlayer p) {
+    BladeShadow(LivingEntity p) {
+        castleColor = p instanceof SkinSource source && "castle_lord".equals(source.getSkinFile())
+                ? CustomStyle.styleOfCastle.getColor().getValue() : -1;
         var mc = Minecraft.getInstance();
         var models = mc.getEntityModels();
-        boolean slim = "slim".equals(p.getModelName());
+        boolean slim = p instanceof SkinSource skin ? skin.isSlim()
+                : "slim".equals(((AbstractClientPlayer) p).getModelName());
         model = new PlayerModel<>(models.bakeLayer(slim ? ModelLayers.PLAYER_SLIM : ModelLayers.PLAYER), slim);
         armor = new HumanoidArmorLayer<>(this,
                 new HumanoidModel<>(models.bakeLayer(slim ? ModelLayers.PLAYER_SLIM_INNER_ARMOR : ModelLayers.PLAYER_INNER_ARMOR)),
@@ -40,10 +47,13 @@ final class BladeShadow implements RenderLayerParent<AbstractClientPlayer, Playe
         hands = new ItemInHandLayer<>(this, mc.getEntityRenderDispatcher().getItemInHandRenderer());
     }
 
-    @Override public PlayerModel<AbstractClientPlayer> getModel() { return model; }
-    @Override public ResourceLocation getTextureLocation(AbstractClientPlayer p) { return p.getSkinTextureLocation(); }
+    @Override public PlayerModel<LivingEntity> getModel() { return model; }
+    @Override public ResourceLocation getTextureLocation(LivingEntity p) {
+        return p instanceof SkinSource skin ? NpcSkinCache.resolve(skin)
+                : ((AbstractClientPlayer) p).getSkinTextureLocation();
+    }
 
-    void draw(PoseStack stack, AbstractClientPlayer p, float t, int index, float alpha) {
+    void draw(PoseStack stack, LivingEntity p, float t, int index, float alpha) {
         if (alpha <= 0) return;
         stack.scale(-1,-1,1);
         stack.translate(0,-1.5,0);
@@ -116,18 +126,24 @@ final class BladeShadow implements RenderLayerParent<AbstractClientPlayer, Playe
         var source = Minecraft.getInstance().renderBuffers().bufferSource();
         int light = LightTexture.FULL_BRIGHT;
         var skin = source.getBuffer(RenderType.entityTranslucent(getTextureLocation(p)));
+        float red = castleColor < 0 ? 1 : (castleColor >> 16 & 255) / 255f;
+        float green = castleColor < 0 ? 1 : (castleColor >> 8 & 255) / 255f;
+        float blue = castleColor < 0 ? 1 : (castleColor & 255) / 255f;
         if (index == -1) {
             // 起势只画暗色人影，避免盔甲和手持物的裁切材质在淡出时分层消失。
-            model.renderToBuffer(stack, skin, light, OverlayTexture.NO_OVERLAY, .16f, .12f, .25f, alpha);
+            model.renderToBuffer(stack, skin, light, OverlayTexture.NO_OVERLAY,
+                    castleColor < 0 ? .16f : red, castleColor < 0 ? .12f : green, castleColor < 0 ? .25f : blue, alpha);
             source.endBatch();
             return;
         }
         float tint = index < 0 ? alpha : 0;
         model.renderToBuffer(stack, skin,
-                light, OverlayTexture.NO_OVERLAY, 1, .63f+.37f*tint, .34f+.66f*tint, alpha);
+                light, OverlayTexture.NO_OVERLAY, red, castleColor < 0 ? .63f+.37f*tint : green,
+                castleColor < 0 ? .34f+.66f*tint : blue, alpha);
         MultiBufferSource tinted = type -> new VertexConsumerWrapper(source.getBuffer(type)) {
             @Override public VertexConsumer color(int r, int g, int b, int a) {
-                parent.color(r, (int)(g*(.68+.32*tint)), (int)(b*(.38+.62*tint)), (int)(a*alpha));
+                if (castleColor >= 0) parent.color((int)(r*red), (int)(g*green), (int)(b*blue), (int)(a*alpha));
+                else parent.color(r, (int)(g*(.68+.32*tint)), (int)(b*(.38+.62*tint)), (int)(a*alpha));
                 return this;
             }
         };

@@ -23,15 +23,20 @@ final class ManaSpaceRenderer {
     }
 
     private static void crack(Mesh m, Vec3 a, Vec3 b, double width, int mana, double alpha) {
+        crack(m, a, b, width, mana, 0xffdbff, alpha);
+    }
+
+    private static void crack(Mesh m, Vec3 a, Vec3 b, double width, int mana, int core, double alpha) {
         double near = Math.min(a.distanceTo(m.camera()), b.distanceTo(m.camera()));
         alpha *= unit((near - .65) / 2.1);
         streak(m, a, b, width * 3, mana, .37 * alpha);
-        streak(m, a, b, width, 0xffdbff, alpha);
+        streak(m, a, b, width, core, alpha);
     }
 
     // 采样框与世界坐标轴对齐。每根主裂纹沿自身方向延伸至所在采样框的表面。
     static void fracture(Mesh m, SkillVisualS2CPacket fx, Vec3 d, Vec3 side, Vec3 up, double age, int mana) {
         if (age < 1 || age >= 7) return;
+        int core = fx.kind() == SkillVisualS2CPacket.Kind.CASTLE_FRACTURE ? mana : 0xffdbff;
         int samples = (int) Math.round(fx.from().distanceTo(fx.to()));
         int groups = Math.min(samples, 3 + samples / 5);
         double radius = fx.size() / 2;
@@ -56,10 +61,10 @@ final class ManaSpaceRenderer {
                     Vec3 next = center.add(axis.scale(extent * u * grow)).add(tangent.scale(radius * bend * grow));
                     double alpha = (.42 + .53 * flash) * fade * (1 - .35 * u);
                     if (age < 4 || (i + j + k) % 3 != 0) {
-                        crack(m, prev, next, .012 + .016 * flash, mana, alpha);
+                        crack(m, prev, next, .012 + .016 * flash, mana, core, alpha);
                         if (k == 2 || k == 3 && rays >= 5) {
                             Vec3 fork = next.add(tangent.scale((k == 2 ? .26 : -.16) * radius * grow));
-                            crack(m, prev, fork, .009, mana, .65 * alpha);
+                            crack(m, prev, fork, .009, mana, core, .65 * alpha);
                         }
                     }
                     prev = next;

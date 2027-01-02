@@ -18,7 +18,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
-import net.minecraft.world.entity.LightningBolt;
+import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Zombie;
 import net.minecraft.world.entity.player.Player;
@@ -36,6 +36,16 @@ import java.util.Random;
 
 @Mod.EventBusSubscriber
 public class LightningRecallEvent {
+    private static void strike(ServerLevel level, net.minecraft.world.phys.Vec3 pos, float damage) {
+        SkillVisualS2CPacket.lightning(level, pos, false);
+        AABB area = new AABB(pos.x - 3, pos.y - 3, pos.z - 3, pos.x + 3, pos.y + 9, pos.z + 3);
+        for (Player victim : level.getEntitiesOfClass(Player.class, area)) {
+            if (victim.isAlive() && !victim.isSpectator() && !victim.isCreative()) {
+                victim.hurt(level.damageSources().lightningBolt(), damage);
+            }
+        }
+    }
+
     @SubscribeEvent
     public static void Lightning(TickEvent.LevelTickEvent event) throws IOException {
         if (event.side.isServer()) {
@@ -185,18 +195,13 @@ public class LightningRecallEvent {
                         List<Player> playerList = level.getEntitiesOfClass(Player.class, AABB.ofSize(Utils.LightingRecallZombie.position(), 20, 20, 20));
                         for (Player player : playerList) {
                             if (player.position().distanceTo(Utils.LightingRecallZombie.position()) <= 2.5f) {
-                                LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level1);
-                                lightningBolt.setDamage(player.getMaxHealth() * 0.2f);
-                                lightningBolt.moveTo(player.position());
-                                level1.addFreshEntity(lightningBolt);
+                                strike(level1, player.position(), player.getMaxHealth() * 0.2f);
                             }
                         }
                     }
                     if (Tick.get() % 20 < random.nextInt(5)) {
-                        LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level1);
-                        lightningBolt.setDamage(400);
-                        lightningBolt.moveTo(PlatformX - 9 + random.nextInt(18), PlatformY, PlatformZ - 9 + random.nextInt(18));
-                        level1.addFreshEntity(lightningBolt);
+                        strike(level1, new net.minecraft.world.phys.Vec3(PlatformX - 9 + random.nextInt(18),
+                                PlatformY, PlatformZ - 9 + random.nextInt(18)), 400);
                     }
                 }
                 if (Utils.lightningRecall.recallTimeLimit > 0) Utils.lightningRecall.recallTimeLimit--;
