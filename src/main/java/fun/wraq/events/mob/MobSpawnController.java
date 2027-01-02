@@ -52,6 +52,7 @@ public abstract class MobSpawnController {
     public int preventRefreshDistance = 8;
     public boolean spawnFlag = false;
     protected boolean singleMobPerPoint = false;
+    protected boolean fixedSpawnLevel;
     private final Map<UUID, Vec3> spawnOrigins = new HashMap<>();
 
     /**
@@ -357,7 +358,7 @@ public abstract class MobSpawnController {
             // AI-Generated, 2026-12-13: 生成怪物的全套装备打上「不可破坏」，防止耐久被打掉
             makeEquipmentUnbreakable(mob);
 
-            int xpLevel = Math.max(1, averageLevel + 5 - r.nextInt(11));
+            int xpLevel = fixedSpawnLevel ? averageLevel : Math.max(1, averageLevel + 5 - r.nextInt(11));
             // 设置等级
             if (!posToAttrAndDropMap.isEmpty()) {
                 xpLevel = posToAttrAndDropMap.get(pos).xpLevel;

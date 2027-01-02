@@ -22,7 +22,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class MoontainChickenSpawnController extends MobSpawnController {
 
@@ -45,7 +44,7 @@ public class MoontainChickenSpawnController extends MobSpawnController {
             instance = new MoontainChickenSpawnController(spawnPos,
                     2066, 184, -773,
                     1933, 140, -834,
-                    world, 210);
+                    world, 90);
         }
         return instance;
     }
@@ -53,24 +52,24 @@ public class MoontainChickenSpawnController extends MobSpawnController {
     public MoontainChickenSpawnController(List<Vec3> canSpawnPos, int boundaryUpX, int boundaryUpY, int boundaryUpZ,
                                           int boundaryDownX, int boundaryDownY, int boundaryDownZ,
                                           Level level, int averageLevel) {
-        super(Te.s("望山翎凤", CustomStyle.styleOfMoontain), canSpawnPos,
+        super(Te.s(mobName, CustomStyle.styleOfMoontain), canSpawnPos,
                 boundaryUpX, boundaryUpY, boundaryUpZ,
                 boundaryDownX, boundaryDownY, boundaryDownZ, level, averageLevel);
+        fixedSpawnLevel = true;
+        singleMobPerPoint = true;
     }
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(0, 190, 190, 0.4, 3, 0.3, 65, 25, 400 * Math.pow(10, 4), 0.1);
+        return new MobAttributes(0, 100, 100, 0.2, 1, 0.05, 25, 1, 8000, 0.1);
     }
 
     @Override
     public Mob setMobItem() {
         Chicken chicken = new Chicken(EntityType.CHICKEN, this.level);
-        Random random = new Random();
-        int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         // 设置颜色与名称
         Style style = CustomStyle.styleOfMoontain;
-        MobSpawn.setMobCustomName(chicken, Te.s(mobName, style), xpLevel);
+        MobSpawn.setMobCustomName(chicken, Te.s(mobName, style), averageLevel);
         // 设置物品
         chicken.setItemSlot(EquipmentSlot.HEAD, Items.EMERALD_BLOCK.getDefaultInstance());
         return chicken;
@@ -90,6 +89,7 @@ public class MoontainChickenSpawnController extends MobSpawnController {
             add(new ItemAndRate(MoontainItems.STONE_FRAGMENT.get(), 0.4));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 1));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.06));
+            add(ItemAndRate.ofExp(10, averageLevel));
         }};
     }
 

@@ -62,15 +62,17 @@ public class MoontainBoss3Instance extends NoTeamInstance {
     }
 
     public MoontainBoss3Instance(Vec3 pos, double range, int delayTick, Vec3 armorStandPos, MutableComponent name) {
-        super(pos, range, delayTick, armorStandPos, name, 240);
+        super(pos, range, delayTick, armorStandPos, name, 110);
     }
 
     public static int leftLifeTimes = 0;
     public static int recoverFlag = 0;
     public static int stage = 0;
 
+    private double baseAttack;
+
     public double getRate() {
-        return 1 + stage * 0.25;
+        return 1 + stage * 0.10;
     }
 
     public static boolean beforeKill(Mob mob) {
@@ -90,30 +92,31 @@ public class MoontainBoss3Instance extends NoTeamInstance {
         Mob boss = mobList.get(0);
         if (recoverFlag == 1) {
             recoverFlag = 0;
-            MobSpawn.MobBaseAttributes.attackDamage.put(MobSpawn.getMobOriginName(boss), 7600 * getRate());
+            MobSpawn.MobBaseAttributes.attackDamage.put(boss.getName().getString(), baseAttack * getRate());
             Level level = boss.level();
             getNearPlayers(level)
                     .forEach(player -> {
                         double rate = Damage.afterProjectileResistance(player, getRate());
-                        Damage.causeAttackDamageToPlayer(boss, player, 10000 * rate);
-                        Damage.causeManaDamageToPlayer(boss, player, 5000 * rate, 0, 250);
+                        Damage.causeAttackDamageToPlayer(boss, player, 640 * rate);
+                        Damage.causeManaDamageToPlayer(boss, player, 400 * rate, 0, 50);
                         ParticleProvider.createLineEffectParticle(level, (int) boss.distanceTo(player) * 5,
                                 boss.getEyePosition(), player.getEyePosition(), CustomStyle.styleOfMoontain);
                         SpecialEffectOnPlayer.addHealingReduction(player, "MoontainBoss3HealingReduction",
-                                0.6, 100);
-                        Compute.sendFormatMSG(player, Te.s("望山武士", CustomStyle.styleOfMoontain),
+                                0.30, 60);
+                        Compute.sendFormatMSG(player, Te.s(mobName, CustomStyle.styleOfMoontain),
                                 Te.s(" - 回火 - " + (leftLifeTimes + 1), CustomStyle.styleOfMoontain));
                     });
             MySound.soundToNearPlayer(level, boss.getEyePosition(), SoundEvents.WITHER_AMBIENT);
+        } else {
+            skill0(boss);
         }
-        skill0(boss);
         skill1(boss);
         skill2(boss);
     }
 
 
     /**
-     * 每2秒对周围玩家造成5k物理伤害与3.5k魔法伤害，并施加炼狱之火
+     * 每2秒对周围玩家造成400物理伤害与240魔法伤害，并施加炼狱之火
      */
     public void skill0(Mob boss) {
         if (Tick.get() % 40 == 0) {
@@ -121,48 +124,43 @@ public class MoontainBoss3Instance extends NoTeamInstance {
             getNearPlayers(level)
                     .forEach(player -> {
                         double rate = Damage.afterProjectileResistance(player, getRate());
-                        Damage.causeAttackDamageToPlayer(boss, player, 10000 * rate);
-                        Damage.causeManaDamageToPlayer(boss, player, 5000 * rate, 0, 250);
+                        Damage.causeAttackDamageToPlayer(boss, player, 400 * rate);
+                        Damage.causeManaDamageToPlayer(boss, player, 240 * rate, 0, 50);
                         ParticleProvider.createLineEffectParticle(level, (int) boss.distanceTo(player) * 5,
                                 boss.getEyePosition(), player.getEyePosition(), CustomStyle.styleOfMoontain);
-                        player.addEffect(new MobEffectInstance(BornInChaosV1ModMobEffects.INFERNAL_FLAME.get(), 50));
+                        player.addEffect(new MobEffectInstance(BornInChaosV1ModMobEffects.INFERNAL_FLAME.get(), 20));
                     });
         }
     }
 
     /**
-     * 每5s对距离最近的玩家施加5s的40%重伤效果，并降低40%造成伤害
+     * 每5s对距离最近的玩家施加3秒重伤、减伤害和减速
      */
     public void skill1(Mob boss) {
         if (Tick.get() % 100 == 0) {
-            getNearPlayers(boss.level()).stream().min(new Comparator<Player>() {
-                @Override
-                public int compare(Player o1, Player o2) {
-                    return (int) (o1.distanceTo(boss) - o2.distanceTo(boss));
-                }
-            }).ifPresent(player -> {
-                SpecialEffectOnPlayer.addHealingReduction(player, "MoontainBoss3HealingReduction", 0.4, 100);
+            getNearPlayers(boss.level()).stream()
+                    .min(Comparator.comparingDouble(boss::distanceToSqr)).ifPresent(player -> {
+                SpecialEffectOnPlayer.addHealingReduction(player, "MoontainBoss3HealingReduction", 0.20, 60);
                 StableAttributesModifier.addM(player, StableAttributesModifier.playerMonsterControlDamageEffect,
-                        "MoontainBoss3DamageControl", -0.4, Tick.get() + 100);
-                BuffSystem.sendDebuffTime(player, "hud/damage_reduction", 100, 40, false);
+                        "MoontainBoss3DamageControl", -0.15, Tick.get() + 60);
+                BuffSystem.sendDebuffTime(player, "hud/damage_reduction", 60, 15, false);
                 ParticleProvider.createBreakBlockParticle(player, Blocks.DARK_PRISMARINE);
-                SpecialEffectOnPlayer.addSlowdownEffect(player, 0.6, 100, "MoontainBoss3SlowdownEffect");
+                SpecialEffectOnPlayer.addSlowdownEffect(player, 0.25, 60, "MoontainBoss3SlowdownEffect");
             });
         }
     }
 
-
     /**
-     * 每过一个阶段，削减附近玩家100护甲，40魔抗
+     * 每过一个阶段，削减附近玩家8护甲与8魔抗
      */
     public void skill2(Mob boss) {
         if (stage > 0 && Tick.get() % 20 == 0) {
             getNearPlayers(boss.level())
                     .forEach(player -> {
                         StableAttributesModifier.addM(player, StableAttributesModifier.playerDefenceDecreaseModifier,
-                                "MoontainBoss3DefenceReduction", 100 * stage, Tick.get() + 100);
+                                "MoontainBoss3DefenceReduction", 8 * stage, Tick.get() + 100);
                         StableAttributesModifier.addM(player, StableAttributesModifier.playerManaDefenceDecreaseModifier,
-                                "MoontainBoss3ManaDefenceReduction", 40 * stage, Tick.get() + 100);
+                                "MoontainBoss3ManaDefenceReduction", 8 * stage, Tick.get() + 100);
                         BuffSystem.sendDebuffTime(player, "hud/defence_reduction", 100, stage, false);
                     });
         }
@@ -170,17 +168,17 @@ public class MoontainBoss3Instance extends NoTeamInstance {
 
     @Override
     public MobAttributes getMainMobAttributes() {
-        double maxHealth = 2500 * Math.pow(10, 4) * (1 + 0.75 * (Math.max(1, players.size()) - 1));
-        return new MobAttributes(3800, 360, 360, 0.4, 3, 0.6, 175, 0, maxHealth, 0.45);
+        double maxHealth = 32000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
+        return new MobAttributes(1040, 175, 175, 0.2, 1, 0.3, 50, 0, maxHealth, 0.45);
     }
 
     @Override
     public void summonModule(Level level) {
         LordTheHeadlessEntity entity =
                 new LordTheHeadlessEntity(BornInChaosV1ModEntities.LORD_THE_HEADLESS.get(), level);
-        MobSpawn.setMobCustomName(entity, Te.s(mobName, style), 240);
-        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(entity), 240);
-        applyBossAttributes(entity, "main", getMainMobAttributes());
+        MobSpawn.setMobCustomName(entity, Te.s(mobName, style), this.level);
+        applyBossAttributes(entity, "main", this.level, getMainMobAttributes());
+        baseAttack = MobSpawn.MobBaseAttributes.getMobBaseAttribute(entity, MobSpawn.MobBaseAttributes.attackDamage);
         entity.setHealth(entity.getMaxHealth());
         entity.moveTo(pos);
         level.addFreshEntity(entity);
@@ -197,18 +195,21 @@ public class MoontainBoss3Instance extends NoTeamInstance {
         MobSpawn.setCanNotAddSlowDownOrImprison(entity);
     }
 
+    public static final double EQUIP_CHANCE = 0.05;
+    public static final double CURIO_CHANCE = 0.10;
+    public static final int GUARANTEE = 8;
     private final String PLAYER_LAST_GET_REWARD_TIMES_KEY = "PlayerLastGetMoontainBoss3RewardTimes";
 
     @Override
     public void exReward(Player player) {
         boolean getReward = false;
         SecureRandom secureRandom = new SecureRandom();
-        if (secureRandom.nextDouble() < 0.05) {
+        if (secureRandom.nextDouble() < EQUIP_CHANCE) {
             giveEquip(player, secureRandom);
             getReward = true;
         }
 
-        if (ItemAndRate.claimDailyCurio(player, getKillCountDataKey()) || secureRandom.nextDouble() < 0.1) {
+        if (ItemAndRate.claimDailyCurio(player, getKillCountDataKey()) || secureRandom.nextDouble() < CURIO_CHANCE) {
             giveCurios(player, secureRandom);
             getReward = true;
         }
@@ -219,9 +220,9 @@ public class MoontainBoss3Instance extends NoTeamInstance {
         } else {
             data.putInt(PLAYER_LAST_GET_REWARD_TIMES_KEY, data.getInt(PLAYER_LAST_GET_REWARD_TIMES_KEY) + 1);
             int times = data.getInt(PLAYER_LAST_GET_REWARD_TIMES_KEY);
-            if (times < 8) {
+            if (times < GUARANTEE) {
                 Compute.sendFormatMSG(player, Te.s("望山武魂", CustomStyle.styleOfMoontain),
-                        Te.s("再完成", String.valueOf(8 - times), CustomStyle.styleOfMoontain,
+                        Te.s("再完成", String.valueOf(GUARANTEE - times), CustomStyle.styleOfMoontain,
                                 "次挑战就能直接获得", "望山装备/望山饰品", CustomStyle.styleOfMoontain, "了!"));
             } else {
                 data.putInt(PLAYER_LAST_GET_REWARD_TIMES_KEY, 0);
@@ -287,11 +288,22 @@ public class MoontainBoss3Instance extends NoTeamInstance {
         return List.of(
                 new ItemAndRate(MoontainItems.STONE_FRAGMENT.get(), 16),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
-                new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1));
+                new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
+                ItemAndRate.ofExp(300));
     }
 
     @Override
-    public Item getSummonNeedItem() {
+    protected boolean requiresMarkerClick() {
+        return true;
+    }
+
+    @Override
+    protected Item getMarkerItem() {
+        return ModItems.WORLD_SOUL_2.get();
+    }
+
+    @Override
+    public Item getRewardNeedItem() {
         return MoontainItems.HEART.get();
     }
 
@@ -303,9 +315,10 @@ public class MoontainBoss3Instance extends NoTeamInstance {
     @Override
     public List<Component> getIntroduction() {
         List<Component> components = new ArrayList<>();
-        components.add(Te.s("1.", style, "每2s对周围玩家造成混合伤害，并施加炼狱之火。"));
-        components.add(Te.s("2.", style, "每5s对距离最近的玩家施加5s的40%重伤效果，并降低40%造成伤害。"));
-        components.add(Te.s("3.", style, "每当生命值为0%，阻止死亡，削减附近玩家双抗，至多5次。"));
+        components.add(Te.s("1.", style, "每2秒造成400物理和240魔法伤害，附加1秒炼狱之火。"));
+        components.add(Te.s("2.", style, "每5秒使最近玩家治疗降低20%、伤害降低15%、减速25%，持续3秒。"));
+        components.add(Te.s("3.", style, "满血复活4次，每次攻击与技能伤害提高10%，周围玩家双抗各降低8点，可叠加。"));
+        components.add(Te.s("4.", style, "复活时造成640物理和400魔法伤害，并降低30%治疗效果，持续3秒。"));
         return components;
     }
 

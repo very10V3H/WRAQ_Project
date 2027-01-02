@@ -3,6 +3,8 @@ package fun.wraq.render.gui.illustrate.mobinfo;
 import com.mojang.blaze3d.systems.RenderSystem;
 import fun.wraq.common.attribute.BasicAttributeDescription;
 import fun.wraq.common.attribute.MobAttributes;
+import fun.wraq.events.mob.instance.instances.moontain.MoontainBoss3Instance;
+import fun.wraq.series.moontain.equip.weapon.MoontainUtils;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.AttributeIcons;
 import fun.wraq.common.util.ClientUtils;
@@ -288,13 +290,15 @@ public class MobInfoGui extends Screen {
     }
 
     private static List<ItemAndRate> sortedDrops(MobInfo mobInfo) {
+        if (!mobInfo.groups.isEmpty()) return mobInfo.dropList;
         return mobInfo.dropList.stream()
                 .filter(drop -> !drop.getItemStack().isEmpty())
                 .sorted(Comparator.comparingDouble(ItemAndRate::getRate))
                 .toList();
     }
 
-    private static String formatRate(double rate) {
+    static String formatRate(double rate) {
+        if (rate > 1) return "×" + BasicAttributeDescription.getDecimal(rate, 3);
         return BasicAttributeDescription.getDecimal(rate * 100, 3) + "%";
     }
 
@@ -380,24 +384,49 @@ public class MobInfoGui extends Screen {
 
     public record Target(boolean boss, String id, Component label) {}
 
+    record DropGroup(String label, List<ItemAndRate> items) {}
+
+    private static DropGroup pool(String label, List<net.minecraft.world.item.Item> items, double chance) {
+        return new DropGroup(label + "  " + formatRate(chance), items.stream()
+                .map(item -> new ItemAndRate(item, chance / items.size())).toList());
+    }
+
     public record MobInfo(Component name, int mobLevel, List<ItemAndRate> dropList,
-                          List<Component> introduction, MobAttributes attributes, boolean team, List<Target> targets) {}
+                          List<Component> introduction, MobAttributes attributes, boolean team, List<Target> targets,
+                          List<DropGroup> groups) {
+        public MobInfo(Component name, int mobLevel, List<ItemAndRate> dropList, List<Component> introduction,
+                       MobAttributes attributes, boolean team, List<Target> targets) {
+            this(name, mobLevel, dropList, introduction, attributes, team, targets, List.of());
+        }
+    }
 
     public static List<MobInfo> mobInfoList = new ArrayList<>();
 
     public List<MobInfo> getMobInfoList() {
         if (mobInfoList.isEmpty()) {
             NoTeamInstanceModule.getAllInstance().forEach(noTeamInstance -> {
+                List<ItemAndRate> drops = noTeamInstance.getRewardList();
+                List<DropGroup> groups = List.of();
+                // 额外奖励由 exReward 独立结算，仅在图鉴展开各池，避免重复发奖。
+                if (noTeamInstance instanceof MoontainBoss3Instance) {
+                    drops = drops.stream().filter(drop -> !drop.getItemStack().isEmpty()).toList();
+                    double half = MoontainBoss3Instance.EQUIP_CHANCE / 2;
+                    groups = List.of(new DropGroup("常规掉落", drops),
+                            pool("武器", MoontainUtils.getMoontainWeapons(), half),
+                            pool("防具", MoontainUtils.getMoontainArmors(), half),
+                            pool("饰品", MoontainUtils.getMoontainCurios(), MoontainBoss3Instance.CURIO_CHANCE));
+                    drops = groups.stream().flatMap(group -> group.items().stream()).toList();
+                }
                 mobInfoList.add(new MobInfo(Te.s("领主级 - ", ChatFormatting.RED,
                         Utils.getLevelDescription(noTeamInstance.level), " ", noTeamInstance.name),
                         noTeamInstance.level,
-                        noTeamInstance.getRewardList(),
+                        drops,
                         noTeamInstance.getIntroduction(),
                         noTeamInstance.getMainMobAttributes(), false,
                         noTeamInstance.getAttributeProfiles().entrySet().stream()
                                 .sorted(java.util.Map.Entry.comparingByKey())
                                 .map(e -> new Target(true, noTeamInstance.getProfileId(e.getKey()), e.getValue()))
-                                .toList()));
+                                .toList(), groups));
             });
             MobSpawn.getAllControllers(false).forEach(mobSpawnController -> {
                 List<ItemAndRate> drops = mobSpawnController.getDropList();

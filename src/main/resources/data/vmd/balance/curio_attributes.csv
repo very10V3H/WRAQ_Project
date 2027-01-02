@@ -23,7 +23,7 @@ RUNE,SkyNewRune,sky_new_rune,腾云凌风符文,1,,,,0.1,,,,,,,,,,,,,,,,"暴击�
 # ===== NEW RUNES (chapter 3-6) =====
 RUNE,NetherNewRune,nether_new_rune,熔岩爆裂符文,1,,,,0.1,,,,,,,,,,,,,,,,,"击杀爆炸:8%maxHP物理+100%AD真伤(范围)",5,NORMAL
 RUNE,CastleNewRune,castle_new_rune,物法兼修符文,1,,,,,,200,,,,,,,,,,,,,,,"剑/弓获20%MD转AD;法杖获40%AD转MD(已禁用)",20,HIGH
-RUNE,MoonNewRune,moon_new_rune,明镜止水符文,1,,,,,,,,,,,,,,,0.08,,,,,,,"快捷栏4-9每空CD主动物品+6%通用增伤",18,REVIEW
+RUNE,MoonNewRune,moon_new_rune,明镜止水符文,1,120,,,,,,,,,,,,,,0.08,,,,,,,"快捷栏4-9每空CD主动物品+6%通用增伤",18,REVIEW
 
 # ===== CRESTS (章纹, RepeatableCurios maxSlotSize=16) =====
 CREST,ForestCrest,forest_crest,森林章纹,16,,,,"40-640/tier",,,,,,,,,,,,,,,,life,,"套装效果(shift查看)",0,NORMAL
@@ -83,7 +83,7 @@ RUNE,DarkRune,dark_rune,暗影符文,1,,,,,,200,,,,,,,,,0.08,,,,,,,"明镜止水
 CURIO,IceBelt,ice_belt,冰霜束带,1,135,,,,,,,,,,,,,,,,,,,ice,0.5,"随机6属性(攻击/防御/功能各2),满条率0.7",0,NORMAL
 CURIO,HarbingerCurio,harbinger_curio,先驱饰品,1,225,,,,,,,,,,,,,,,,,,,,"随机属性+受火元素怪伤害+12%双穿5s",6,NORMAL
 CURIO,MushroomCurio,mushroom_curio,蘑菇煲,1,,,,,,,,,,,,,,,,,,,,"饥饿≤8时消耗33%当前HP回满饥饿",0,NORMAL
-CURIO,MoonBelt,moon_belt,苍白之瀑,1,160,150,,,300,,,,,,10,,10,,,0.1,,,,,"10s充能存储2%输出+1000%承伤→释放真伤+护盾(10sCD)",20,REVIEW
+CURIO,MoonBelt,moon_belt,尘月玉缠,1,120,150,,,300,,,,,,10,,10,,,0.1,,,,,"10s充能存储2%输出+1000%承伤→释放真伤+护盾(10sCD)",20,REVIEW
 CURIO,CastleNecklace,castle_necklace,暗黑城堡项链,1,180,,,,,,,,,,,,,,,,,,,,"随机全属性6条,满条率1.0",0,NORMAL
 
 # ===== SPUR CHARMS (支线护符, serial 1-10, level 40-160) =====

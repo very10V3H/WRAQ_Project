@@ -1,6 +1,6 @@
 package fun.wraq.render.gui.illustrate.mobinfo;
 
-import fun.wraq.common.attribute.BasicAttributeDescription;
+import fun.wraq.events.mob.instance.instances.moontain.MoontainBoss3Instance;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.util.items.ItemAndRate;
 import net.minecraft.ChatFormatting;
@@ -57,6 +57,11 @@ public class MobDropDetailScreen extends Screen {
         graphics.drawCenteredString(font, Te.s(mobInfo.name(), " · 掉落物详情"),
                 this.width / 2, top + 12, 0xFFFFFFFF);
 
+        if (!mobInfo.groups().isEmpty()) {
+            renderMoontainDrops(graphics, top, mouseX, mouseY);
+            super.render(graphics, mouseX, mouseY, partialTick);
+            return;
+        }
         List<ItemAndRate> drops = mobInfo.dropList().stream()
                 .filter(drop -> !drop.getItemStack().isEmpty())
                 .sorted(Comparator.comparingDouble(ItemAndRate::getRate))
@@ -75,7 +80,7 @@ public class MobDropDetailScreen extends Screen {
                 graphics.renderItem(drop.getItemStack(), itemX - 8, itemY);
                 graphics.renderItemDecorations(font, drop.getItemStack(), itemX - 8, itemY);
                 ChatFormatting color = rateColor(drop.getRate());
-                graphics.drawCenteredString(font, formatRate(drop.getRate()),
+                graphics.drawCenteredString(font, MobInfoGui.formatRate(drop.getRate()),
                         itemX, itemY + 21, color.getColor() == null ? 0xFFFFFFFF : color.getColor());
                 if (mouseX >= itemX - 8 && mouseX < itemX + 8
                         && mouseY >= itemY && mouseY < itemY + 16) {
@@ -98,8 +103,28 @@ public class MobDropDetailScreen extends Screen {
         this.minecraft.setScreen(new MobInfoGui(returnPage));
     }
 
-    private static String formatRate(double rate) {
-        return BasicAttributeDescription.getDecimal(rate * 100, 3) + "%";
+    private void renderMoontainDrops(GuiGraphics graphics, int top, int mouseX, int mouseY) {
+        int center = width / 2;
+        int y = top + 34;
+        ItemAndRate hovered = null;
+        for (MobInfoGui.DropGroup group : mobInfo.groups()) {
+            graphics.drawString(font, group.label(), center - 145, y + 9, 0xFF82E4FF);
+            int x = center - 42;
+            for (ItemAndRate drop : group.items()) {
+                graphics.renderItem(drop.getItemStack(), x - 8, y);
+                graphics.drawCenteredString(font, MobInfoGui.formatRate(drop.getRate()), x, y + 18, 0xFFFFFFFF);
+                if (mouseX >= x - 8 && mouseX < x + 8 && mouseY >= y && mouseY < y + 16) hovered = drop;
+                x += 55;
+            }
+            y += 34;
+        }
+        graphics.drawCenteredString(font, Te.s("锻造任一暗黑城堡武器后，每次结算消耗 ",
+                MoontainBoss3Instance.getInstance().getRewardCostDescription()), center, y, 0xFF9FB3C8);
+        graphics.drawCenteredString(font, "装备与饰品独立判定，装备随机获得一件武器或防具", center, y + 13, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, "装备品质 2～6 占 95%，7～9 占 5%。每日首次结算必得随机饰品", center, y + 26, 0xFFFFFFFF);
+        graphics.drawCenteredString(font, "连续 " + MoontainBoss3Instance.GUARANTEE
+                + " 次均未获得装备或饰品时，保底补发一件，两类各占 50%", center, y + 39, 0xFFFFD780);
+        if (hovered != null) graphics.renderTooltip(font, hovered.getItemStack(), mouseX, mouseY);
     }
 
     private static ChatFormatting rateColor(double rate) {

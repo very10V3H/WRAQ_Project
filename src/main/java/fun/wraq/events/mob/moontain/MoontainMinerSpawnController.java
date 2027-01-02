@@ -26,7 +26,6 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 public class MoontainMinerSpawnController extends MobSpawnController {
 
@@ -51,36 +50,36 @@ public class MoontainMinerSpawnController extends MobSpawnController {
             instance = new MoontainMinerSpawnController(spawnPos,
                     2200, 190, -780,
                     2000, 120, -848,
-                    world, 230);
+                    world, 90);
         }
         return instance;
     }
 
     public MoontainMinerSpawnController(List<Vec3> canSpawnPos, int boundaryUpX, int boundaryUpY, int boundaryUpZ,
                                         int boundaryDownX, int boundaryDownY, int boundaryDownZ, Level level, int averageLevel) {
-        super(Te.s("望山矿工", CustomStyle.styleOfMoontain), canSpawnPos, boundaryUpX, boundaryUpY, boundaryUpZ, boundaryDownX, boundaryDownY, boundaryDownZ, level, averageLevel);
+        super(Te.s(mobName, CustomStyle.styleOfMoontain), canSpawnPos, boundaryUpX, boundaryUpY, boundaryUpZ, boundaryDownX, boundaryDownY, boundaryDownZ, level, averageLevel);
+        fixedSpawnLevel = true;
+        singleMobPerPoint = true;
     }
 
     @Override
     public MobAttributes getMobAttributes() {
-        return new MobAttributes(3500, 210, 210, 0.4, 3, 0.3, 80, 25, 600 * Math.pow(10, 4), 0.4);
+        return new MobAttributes(750, 135, 110, 0.2, 1, 0.05, 25, 1, 11000, 0.4);
     }
 
     @Override
     public Mob setMobItem() {
         ZombieVillager zombieVillager = new ZombieVillager(EntityType.ZOMBIE_VILLAGER, this.level);
-        Random random = new Random();
-        int xpLevel = Math.max(1, averageLevel + 5 - random.nextInt(11));
         // 设置颜色与名称
         Style style = CustomStyle.styleOfMoontain;
-        MobSpawn.setMobCustomName(zombieVillager, Te.s(mobName, style), xpLevel);
+        MobSpawn.setMobCustomName(zombieVillager, Te.s(mobName, style), averageLevel);
         zombieVillager.setVillagerData(new VillagerData(VillagerType.SNOW, VillagerProfession.ARMORER, 0));
         // 设置物品
         ItemStack[] itemStacks = {new ItemStack(Items.IRON_HELMET), new ItemStack(Items.CHAINMAIL_CHESTPLATE),
                 new ItemStack(Items.LEATHER_LEGGINGS), new ItemStack(Items.LEATHER_BOOTS)};
         EquipmentSlot[] equipmentSlots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
         for (int i = 0; i < itemStacks.length; i++) {
-            CompoundTag tag = itemStacks[i].getTag();
+            CompoundTag tag = itemStacks[i].getOrCreateTag();
             CompoundTag tag1 = new CompoundTag();
             tag1.putInt("color", style.getColor().getValue());
             tag.put("display", tag1);
@@ -100,6 +99,7 @@ public class MoontainMinerSpawnController extends MobSpawnController {
             add(new ItemAndRate(MoontainItems.STONE_FRAGMENT.get(), 0.4));
             add(new ItemAndRate(ModItems.SILVER_COIN.get(), 1.3));
             add(new ItemAndRate(ModItems.GEM_PIECE.get(), 0.06));
+            add(ItemAndRate.ofExp(10, averageLevel));
         }};
     }
 

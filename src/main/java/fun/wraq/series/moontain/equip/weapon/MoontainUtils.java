@@ -80,7 +80,9 @@ public class MoontainUtils {
         SecureRandom secureRandom = new SecureRandom();
         if (secureRandom.nextDouble() < (1 - qualityTier / 20d)) {
             ExBaseAttributeValueEquip.forgeThisTypeEquip(stack, getTraditionalAttributeMap(stack), 1);
+            return true;
         }
+        return false;
     });
 
     public static EnhanceCondition armorsEnhanceCondition = (stack -> {
@@ -95,7 +97,9 @@ public class MoontainUtils {
         SecureRandom secureRandom = new SecureRandom();
         if (secureRandom.nextDouble() < (1 - qualityTier / 20d)) {
             ExBaseAttributeValueEquip.forgeThisTypeEquip(stack, getTraditionalAttributeMap(stack), 1);
+            return true;
         }
+        return false;
     });
 
     public static List<Item> getMoontainCurios() {
@@ -124,14 +128,17 @@ public class MoontainUtils {
 
     public static EnhanceOperation curiosEnhanceRateOperation = (stack -> {
         MoontainCurios.enhanceAttributesRate(stack, 0.1);
+        return true;
     });
 
     public static EnhanceCondition curiosEnhanceFullRateCondition = (stack -> {
-        return RandomCurios.getFullRateByTag(stack) < 5;
+        double limit = RandomCurios.getFullRateByTag(stack);
+        return stack.getItem() instanceof MoontainCurios && limit > 0 && limit < MoontainCurios.MAX_RATE;
     });
 
     public static EnhanceOperation curiosEnhanceFullRateOperation = (stack -> {
         MoontainCurios.enhanceAttributesFullRate(stack, 0.1);
+        return true;
     });
 
     public static final List<Vec3> jumpPos = List.of(
@@ -145,7 +152,7 @@ public class MoontainUtils {
     public static void tick(Player player) {
         if (player.tickCount % 20 == 0 && player.isAlive()) {
             if (player.hasEffect(BornInChaosV1ModMobEffects.INFERNAL_FLAME.get())) {
-                Damage.decreasePlayerHealth(player, player.getMaxHealth() * 0.06,
+                Damage.decreasePlayerHealth(player, player.getMaxHealth() * 0.02,
                         Te.s("被", "望山黯魂", CustomStyle.styleOfMoontain, "吞噬了", ChatFormatting.RED));
             }
         }

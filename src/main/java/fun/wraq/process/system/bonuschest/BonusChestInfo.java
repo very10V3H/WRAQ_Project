@@ -908,7 +908,7 @@ public enum BonusChestInfo {
 
         public static final Map<Integer, Integer> ZONE_LEVEL_REQUIREMENT = new HashMap<>() {{
             put(SAKURA_ZONE_NUM, 100);
-            put(MOONTAIN_NUM, 160);
+            put(MOONTAIN_NUM, 90);
         }};
     }
 

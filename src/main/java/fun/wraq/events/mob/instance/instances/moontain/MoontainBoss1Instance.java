@@ -39,22 +39,21 @@ public class MoontainBoss1Instance extends NoTeamInstance {
     }
 
     public MoontainBoss1Instance(Vec3 pos, double range, int delayTick, Vec3 armorStandPos, MutableComponent name) {
-        super(pos, range, delayTick, armorStandPos, name, 200);
+        super(pos, range, delayTick, armorStandPos, name, 95);
     }
 
     @Override
     public MobAttributes getMainMobAttributes() {
-        double maxHealth = 750 * Math.pow(10, 4) * (1 + 0.75 * (Math.max(1, players.size()) - 1));
-        return new MobAttributes(2800, 240, 240, 0.4, 3, 0.4, 70, 0, maxHealth, 0.45);
+        double maxHealth = 40000 * (1 + 0.75 * (Math.max(1, players.size()) - 1));
+        return new MobAttributes(1000, 150, 150, 0.2, 1, 0.3, 50, 0, maxHealth, 0.45);
     }
 
     @Override
     public void summonModule(Level level) {
         SirPumpkinheadWithoutHorseEntity entity =
                 new SirPumpkinheadWithoutHorseEntity(BornInChaosV1ModEntities.SIR_PUMPKINHEAD_WITHOUT_HORSE.get(), level);
-        MobSpawn.setMobCustomName(entity, Te.s(mobName, style), 200);
-        MobSpawn.MobBaseAttributes.xpLevel.put(MobSpawn.getMobOriginName(entity), 200);
-        applyBossAttributes(entity, "main", getMainMobAttributes());
+        MobSpawn.setMobCustomName(entity, Te.s(mobName, style), this.level);
+        applyBossAttributes(entity, "main", this.level, getMainMobAttributes());
         entity.setHealth(entity.getMaxHealth());
         entity.moveTo(pos);
         level.addFreshEntity(entity);
@@ -78,11 +77,18 @@ public class MoontainBoss1Instance extends NoTeamInstance {
         return NoTeamInstanceModule.AllowRewardCondition.BLACK_CASTLE_WEAPON;
     }
 
+    @Override
+    public int getRewardNeedCount() {
+        return 3;
+    }
+
+    @Override
     public List<ItemAndRate> getRewardList() {
         return List.of(new ItemAndRate(MoontainItems.FRAGMENT.get(), 1),
                 new ItemAndRate(MoontainItems.STONE_FRAGMENT.get(), 6),
                 new ItemAndRate(ModItems.WORLD_SOUL_2.get(), 0.25),
-                new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1));
+                new ItemAndRate(ModItems.GOLD_COIN_BAG.get(), 0.1),
+                ItemAndRate.ofExp(150));
     }
 
     @Override
