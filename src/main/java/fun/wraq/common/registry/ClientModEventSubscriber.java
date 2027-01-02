@@ -21,6 +21,8 @@ import fun.wraq.process.system.teamInstance.NewTeamInstanceHud;
 import fun.wraq.render.hud.main.*;
 import fun.wraq.render.hud.ManaHud;
 import fun.wraq.render.entity.SkinMobRenderer;
+import fun.wraq.render.entity.DreadQueenPreviewRenderer;
+import fun.wraq.render.entity.MoonMirrorRenderer;
 import fun.wraq.render.entity.PlainRingRenderer;
 import top.theillusivec4.curios.api.client.CuriosRendererRegistry;
 import fun.wraq.render.entity.FrostIcicleRenderer;
@@ -88,6 +90,8 @@ public class ClientModEventSubscriber {
         // AI-Generated, 2026-12-12 Boss「普莱尼」：沿用同一套玩家模型渲染器，动作层（含移动循环）自动生效
         event.registerEntityRenderer(ModEntityType.PLAINIE.get(),
                 context -> new SkinMobRenderer<PlainieMob>(context));
+        event.registerEntityRenderer(ModEntityType.MOON_MIRROR.get(), MoonMirrorRenderer::new);
+        event.registerEntityRenderer(ModEntityType.DREAD_QUEEN_PREVIEW.get(), DreadQueenPreviewRenderer::new);
         event.registerEntityRenderer(ModEntityType.ICE_KNIGHT.get(),
                 context -> new SkinMobRenderer<IceKnight>(context));
         event.registerEntityRenderer(ModEntityType.FROST_ICICLE.get(), FrostIcicleRenderer::new);

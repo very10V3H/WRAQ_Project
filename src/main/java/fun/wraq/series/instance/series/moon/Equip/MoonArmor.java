@@ -14,7 +14,31 @@ import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
 
-public class MoonArmor extends WraqArmor implements ForgeItem {
+public class MoonArmor extends WraqArmor implements ForgeItem, fun.wraq.common.equip.impl.ActiveItem {
+
+    @Override public String equipActiveName() { return type == Type.HELMET ? "月引" : ""; }
+    @Override public double manaCost(net.minecraft.world.entity.player.Player player) { return 0; }
+
+    @Override
+    public void active(net.minecraft.world.entity.player.Player player) {
+        if (type == Type.HELMET && player instanceof net.minecraft.server.level.ServerPlayer server) {
+            MoonAbilities.gravity(server, this);
+        }
+    }
+
+    @Override
+    public List<Component> getAdditionalComponents(ItemStack stack) {
+        var lines = new java.util.ArrayList<Component>();
+        ComponentUtils.descriptionActive(lines, Component.literal(type == Type.HELMET ? "月引" : "踏月").withStyle(getMainStyle()));
+        if (type == Type.HELMET) {
+            lines.add(Component.literal(" 在脚下制造半径8格的引力区域，持续牵引敌人2秒。"));
+            ComponentUtils.coolDownTimeDescription(lines, 10);
+        } else {
+            lines.add(Component.literal(" 每移动1格积攒1层，最多50层。"));
+            lines.add(Component.literal(" 满层时双击空格，消耗全部层数飞行3秒。"));
+        }
+        return lines;
+    }
 
     public MoonArmor(ModArmorMaterials material, Type type, Properties properties) {
         super(material, type, properties);
@@ -26,7 +50,7 @@ public class MoonArmor extends WraqArmor implements ForgeItem {
             Utils.maxHealth.put(this, 800d);
             Utils.healthRecover.put(this, 50d);
         }
-        Utils.levelRequire.put(this, 160);
+        Utils.levelRequire.put(this, 120);
     }
 
     @Override
@@ -47,8 +71,8 @@ public class MoonArmor extends WraqArmor implements ForgeItem {
     @Override
     public List<ItemStack> forgeRecipe() {
         return List.of(
-                new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 8),
-                new ItemStack(OreItems.WRAQ_ORE_1_ITEM.get(), 64)
+                new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 4),
+                new ItemStack(OreItems.WRAQ_ORE_1_ITEM.get(), 32)
         );
     }
 }

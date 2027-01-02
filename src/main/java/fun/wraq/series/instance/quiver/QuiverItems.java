@@ -58,7 +58,7 @@ public class QuiverItems {
             () -> new WraqQuiver(new Item.Properties().stacksTo(1).rarity(CustomStyle.MoonItalic)
                     , CustomStyle.styleOfMoon
                     , ComponentUtils.getSuffixOfMoon()
-                    , 0.75, 5, 1, 160));
+                    , 0.75, 5, 1, 120));
 
     public static final RegistryObject<Item> QUIVER_CASTLE = ITEMS.register("quiver_castle",
             () -> new WraqQuiver(new Item.Properties().stacksTo(1).rarity(CustomStyle.CastleItalic)

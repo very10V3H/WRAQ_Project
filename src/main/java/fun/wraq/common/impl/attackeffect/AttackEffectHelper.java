@@ -1,6 +1,7 @@
 package fun.wraq.common.impl.attackeffect;
 
 import fun.wraq.process.func.damage.Damage;
+import fun.wraq.series.gems.CastleGem;
 import fun.wraq.process.func.item.InventoryOperation;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -47,7 +48,10 @@ public final class AttackEffectHelper {
 
     private static void trigger(Player player, LivingEntity target, Hit hit, double baseRate) {
         if (player == null || target == null || player.level().isClientSide || TRIGGERING.get()) return;
-        List<AttackEffectEquip> effects = getAttackEffects(player);
+        if ((hit == Hit.NORMAL || hit == Hit.SKILL_ARROW) && baseRate > 0 && target instanceof Mob mob) {
+            fun.wraq.series.instance.series.moon.Equip.MoonSword.onNormalHit(player, mob);
+        }
+        List<EquippedEffect> effects = getAttackEffects(player);
         TRIGGERING.set(true);
         try {
             if (hit != Hit.FIXED && target instanceof Mob mob) {
@@ -55,23 +59,23 @@ public final class AttackEffectHelper {
             }
             if (effects.isEmpty() || (hit == Hit.NORMAL && baseRate <= 0)) return;
             double rate = baseRate;
-            for (AttackEffectEquip effect : effects) {
-                if (hit == Hit.NORMAL || hit == Hit.SKILL_ARROW) rate += baseRate * effect.normalAttackEffectBonus();
-                if (hit == Hit.SKILL) rate += effect.skillHitEffectRate();
+            for (EquippedEffect entry : effects) {
+                if (hit == Hit.NORMAL || hit == Hit.SKILL_ARROW) rate += baseRate * entry.effect().normalAttackEffectBonus();
+                if (hit == Hit.SKILL) rate += entry.effect().skillHitEffectRate();
             }
             double damage = 0;
             if (rate > 0) {
                 // 先读取所有依赖当前法力值等状态的伤害，再执行资源消耗。
-                for (AttackEffectEquip effect : effects) {
-                    damage += effect.attackEffectDamage(player, target);
+                for (EquippedEffect entry : effects) {
+                    damage += entry.effect().attackEffectDamage(player, target) * entry.multiplier();
                 }
-                for (AttackEffectEquip effect : effects) {
-                    effect.onAttackEffect(player, target, rate);
+                for (EquippedEffect entry : effects) {
+                    entry.effect().onAttackEffect(player, target, rate * entry.multiplier());
                 }
             }
             if (hit == Hit.SKILL) {
-                for (AttackEffectEquip effect : effects) {
-                    if (effect.triggerableBySkillHit()) effect.onSkillHitEffect(player, target, 1.0);
+                for (EquippedEffect entry : effects) {
+                    if (entry.effect().triggerableBySkillHit()) entry.effect().onSkillHitEffect(player, target, 1.0);
                 }
             }
             causeAttackEffectDamage(player, target, fun.wraq.series.gems.EquipmentAmplifier.passive(player, damage) * rate);
@@ -84,14 +88,16 @@ public final class AttackEffectHelper {
         return !getAttackEffects(player).isEmpty();
     }
 
-    public static List<AttackEffectEquip> getAttackEffects(Player player) {
-        List<AttackEffectEquip> effects = new ArrayList<>();
+    private record EquippedEffect(AttackEffectEquip effect, double multiplier) {}
+
+    private static List<EquippedEffect> getAttackEffects(Player player) {
+        List<EquippedEffect> effects = new ArrayList<>();
         if (player == null) {
             return effects;
         }
         for (ItemStack stack : InventoryOperation.getDistinctAllEquipSlotItems(player)) {
             if (!stack.isEmpty() && stack.getItem() instanceof AttackEffectEquip attackEffectEquip) {
-                effects.add(attackEffectEquip);
+                effects.add(new EquippedEffect(attackEffectEquip, CastleGem.attackEffect(stack, 1)));
             }
         }
         return effects;

@@ -28,6 +28,7 @@ import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import fun.wraq.entities.entities.skinmob.PlainieFollower;
 import fun.wraq.entities.entities.skinmob.PlainieMob;
 import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
+import fun.wraq.entities.entities.MoonMirror;
 import fun.wraq.events.core.BlockEvent;
 import fun.wraq.events.mob.MobSpawn;
 import fun.wraq.events.mob.instance.NoTeamInstanceModule;
@@ -310,6 +311,8 @@ public class VMD {
         // AI-Generated, 2026-12-12 Boss「普莱尼」（战斗数值在 PlainieMob#defaultMobAttributes 里另登记一份）
         event.put(ModEntityType.PLAINIE.get(), PlainieMob.createAttributes().build());
         event.put(ModEntityType.ICE_KNIGHT.get(), VmdSkinMonster.createAttributes().build());
+        event.put(ModEntityType.MOON_MIRROR.get(), MoonMirror.createAttributes().build());
+        event.put(ModEntityType.DREAD_QUEEN_PREVIEW.get(), MoonMirror.createAttributes().build());
         // AI-Generated, 2026-12-12 「普莱尼信徒」（0.3 倍缩小版；战斗数值由副本按显示名登记）
         event.put(ModEntityType.PLAINIE_FOLLOWER.get(), PlainieFollower.createAttributes().build());
     }
@@ -603,6 +606,8 @@ public class VMD {
                     .forEach(event::accept);
         }
         if (event.getTabKey().equals(ModCreativeModeTab.MOONTAIN.getKey())) {
+            fun.wraq.series.moontain.equip.weapon.MoontainUtils.getMoontainWeapons().forEach(event::accept);
+            fun.wraq.series.moontain.equip.weapon.MoontainUtils.getMoontainArmors().forEach(event::accept);
             MoontainItems.ITEMS.getEntries()
                     .stream()
                     .map(entry -> entry.get().asItem())

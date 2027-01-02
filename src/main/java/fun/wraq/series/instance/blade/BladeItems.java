@@ -58,7 +58,7 @@ public class BladeItems {
             () -> new WraqBlade(new Item.Properties().stacksTo(1).rarity(CustomStyle.MoonItalic)
                     , CustomStyle.styleOfMoon
                     , ComponentUtils.getSuffixOfMoon()
-                    , 3.5, 160));
+                    , 3.5, 120));
 
     public static final RegistryObject<Item> BLADE_CASTLE = ITEMS.register("blade_castle",
             () -> new WraqBlade(new Item.Properties().stacksTo(1).rarity(CustomStyle.CastleItalic)

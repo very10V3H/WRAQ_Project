@@ -13,6 +13,7 @@ import fun.wraq.entities.entities.npc.VmdStandingNpc;
 import fun.wraq.entities.entities.skinmob.PlainieFollower;
 import fun.wraq.entities.entities.skinmob.FrostIcicle;
 import fun.wraq.entities.entities.skinmob.IceKnight;
+import fun.wraq.entities.entities.MoonMirror;
 import fun.wraq.entities.entities.skinmob.PlainieMob;
 import fun.wraq.entities.entities.skinmob.VmdSkinMonster;
 import fun.wraq.projectiles.firework.Firework;
@@ -205,6 +206,15 @@ public class ModEntityType {
                             .sized(0.6F, 1.8F)
                             .clientTrackingRange(10)
                             .build(new ResourceLocation(Utils.MOD_ID, "plainie").toString()));
+
+    public static final RegistryObject<EntityType<MoonMirror>> MOON_MIRROR = mirror("moon_mirror");
+    public static final RegistryObject<EntityType<MoonMirror>> DREAD_QUEEN_PREVIEW = mirror("dread_queen_preview");
+
+    private static RegistryObject<EntityType<MoonMirror>> mirror(String id) {
+        return ENTITY_TYPES.register(id, () -> EntityType.Builder.<MoonMirror>of(MoonMirror::new, MobCategory.MONSTER)
+                .sized(0.6F, 1.99F).clientTrackingRange(10)
+                .build(new ResourceLocation(Utils.MOD_ID, id).toString()));
+    }
 
     public static final RegistryObject<EntityType<IceKnight>> ICE_KNIGHT =
             ENTITY_TYPES.register("ice_knight",

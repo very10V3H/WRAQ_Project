@@ -22,6 +22,7 @@ public class MoonNewRune extends WraqCurios implements RuneItem, UsageOrGetWayDe
 
     public MoonNewRune(Properties properties) {
         super(properties);
+        Utils.levelRequire.put(this, 120);
         Utils.coolDownDecrease.put(this, 0.08);
     }
 

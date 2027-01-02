@@ -58,7 +58,7 @@ public class MixtureItems {
             () -> new WraqMixture(new Item.Properties().stacksTo(1).rarity(CustomStyle.MoonItalic)
                     , CustomStyle.styleOfMoon
                     , ComponentUtils.getSuffixOfMoon(), 2, 0.65,
-                    6, 13, 4.5, 160));
+                    6, 13, 4.5, 120));
 
     public static final RegistryObject<Item> MIXTURE_CASTLE = ITEMS.register("mixture_castle",
             () -> new WraqMixture(new Item.Properties().stacksTo(1).rarity(CustomStyle.CastleItalic)

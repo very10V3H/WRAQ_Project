@@ -16,7 +16,7 @@ public class MoonBelt extends WraqCurios {
         Utils.defencePenetration.put(this, 0.10);
         Utils.manaPenetration.put(this, 0.10);
         Utils.coolDownDecrease.put(this, 0.10);
-        Utils.levelRequire.put(this, 160);
+        Utils.levelRequire.put(this, 120);
     }
 
     @Override

@@ -45,7 +45,8 @@ public class ManaArrowSphereRenderer extends EntityRenderer<ManaArrow> {
         for (int layer = 0; layer < LAYERS; layer++) {
             poseStack.pushPose();
             poseStack.translate(0, entity.getBbHeight() / 2, 0);
-            poseStack.scale(SCALE * SCALES[layer], SCALE * SCALES[layer], SCALE * SCALES[layer]);
+            float radius = (entity.isLargeMoonOrb() ? .54f : SCALE) * SCALES[layer];
+            poseStack.scale(radius, radius, radius);
 
             Matrix4f mat = poseStack.last().pose();
             float intensity = INTENSITIES[layer];

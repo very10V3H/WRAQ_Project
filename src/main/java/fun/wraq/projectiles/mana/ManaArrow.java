@@ -1,6 +1,7 @@
 package fun.wraq.projectiles.mana;
 
 import fun.wraq.common.Compute;
+import fun.wraq.entities.entities.MoonMirror;
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.process.func.damage.Damage;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -25,6 +26,18 @@ public class ManaArrow extends AbstractArrow {
 
     private static final EntityDataAccessor<Integer> DATA_STYLE =
             SynchedEntityData.defineId(ManaArrow.class, EntityDataSerializers.INT);
+
+    private static final EntityDataAccessor<Boolean> LARGE_MOON_ORB =
+            SynchedEntityData.defineId(ManaArrow.class, EntityDataSerializers.BOOLEAN);
+
+    public void setLargeMoonOrb() { entityData.set(LARGE_MOON_ORB, true); }
+    public boolean isLargeMoonOrb() { return entityData.get(LARGE_MOON_ORB); }
+
+    @Override
+    protected boolean canHitEntity(Entity target) {
+        if (!(target instanceof Player) && (mob instanceof MoonMirror || getOwner() instanceof MoonMirror)) return false;
+        return super.canHitEntity(target);
+    }
 
     public double manaPenetration;
     public double manaPenetration0;
@@ -57,6 +70,7 @@ public class ManaArrow extends AbstractArrow {
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(DATA_STYLE, 0xFFAA88FF);
+        entityData.define(LARGE_MOON_ORB, false);
     }
 
     public ManaArrow(EntityType<? extends AbstractArrow> entityType, LivingEntity shooter, Level level,
@@ -133,6 +147,15 @@ public class ManaArrow extends AbstractArrow {
 
     @Override
     public void tick() {
+        if (mob instanceof MoonMirror && (!mob.isAlive() || tickCount > 80)) {
+            discard();
+            return;
+        }
+        // 引导中的法球固定在阵列位置，释放时由新投射物接替，避免静止箭矢被自动销毁。
+        if (isLargeMoonOrb() && getDeltaMovement().lengthSqr() < 1.0e-8) {
+            if (tickCount > 65) discard();
+            return;
+        }
         super.tick();
         if (this.player != null && !this.level().isClientSide && this.tickCount > 8) {
             if (AdjustOneTimes) {

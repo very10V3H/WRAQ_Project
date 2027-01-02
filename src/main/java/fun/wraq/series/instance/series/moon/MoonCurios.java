@@ -32,6 +32,7 @@ public class MoonCurios extends Item implements ICurioItem {
 
     public MoonCurios(Properties p_41383_) {
         super(p_41383_);
+        Utils.levelRequire.put(this, 120);
         Utils.curiosList.add(this);
         Display.souvenirsList.add(this);
     }
@@ -42,6 +43,7 @@ public class MoonCurios extends Item implements ICurioItem {
         CompoundTag data = stack.getOrCreateTagElement(Utils.MOD_ID);
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
         ComponentUtils.descriptionOfBasic(components);
+        components.add(Component.literal(" 等级需求: Lv.120").withStyle(style));
         ComponentUtils.descriptionDash(components, ChatFormatting.WHITE, style, ChatFormatting.WHITE);
         ComponentUtils.descriptionOfAddition(components);
         Compute.DescriptionPassive(components, Component.literal("朔望轮转").withStyle(style));
@@ -63,13 +65,13 @@ public class MoonCurios extends Item implements ICurioItem {
     }
 
     public static boolean isOn(Player player) {
-        return WraqCurios.CuriosAttribute.getDistinctCuriosSet(player).contains(ModItems.MOON_CURIOS.get());
+        return player.experienceLevel >= 120 && WraqCurios.CuriosAttribute.getDistinctCuriosSet(player).contains(ModItems.MOON_CURIOS.get());
     }
 
     public static WeakHashMap<Player, Integer> passiveCoolDownMap = new WeakHashMap<>();
 
     public static double Passive(Player player, Mob mob) {
-        if (WraqCurios.CuriosAttribute.getDistinctCuriosSet(player).contains(ModItems.MOON_CURIOS.get())) {
+        if (isOn(player)) {
             int TickCount = Tick.get();
             if (!passiveCoolDownMap.containsKey(player) || TickCount > passiveCoolDownMap.get(player)) {
                 passiveCoolDownMap.put(player, TickCount + 200);

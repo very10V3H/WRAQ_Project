@@ -35,7 +35,7 @@ public class MoonKnife extends WraqOffHandItem implements OnArrowHitEffectCurios
         Utils.critRate.put(this, 0.10);
         Utils.attackSpeedEnhance.put(this, 0.12);
         Utils.expUp.put(this, 0.30);
-        Utils.levelRequire.put(this, 160);
+        Utils.levelRequire.put(this, 120);
     }
 
     @Override
@@ -53,8 +53,8 @@ public class MoonKnife extends WraqOffHandItem implements OnArrowHitEffectCurios
                 append(Component.literal("当你对该敌人造成").withStyle(ChatFormatting.WHITE)).
                 append(Component.literal("7").withStyle(style)).
                 append(Component.literal("次伤害后，").withStyle(ChatFormatting.WHITE)));
-        components.add(Component.literal(" 你将会引爆标记，并对周围所有目标造成").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.getAutoAdaptTrueDamageDescription("1400%")));
+        components.add(Component.literal(" 引爆标记，对目标周围8格内的敌人造成").withStyle(ChatFormatting.WHITE).
+                append(ComponentUtils.getAutoAdaptTrueDamageDescription("350%")));
         components.add(Component.literal(" - 引爆标记后，你将获得持续3s的").withStyle(ChatFormatting.WHITE).
                 append(ComponentUtils.AttributeDescription.attackDamage("12%总")));
         return components;
@@ -95,12 +95,7 @@ public class MoonKnife extends WraqOffHandItem implements OnArrowHitEffectCurios
         PlayerMoonKnifeCountMap.put(player, ++count);
         if (count == 7) {
             PlayerMoonKnifeCountMap.put(player, 0);
-            List<Mob> mobList = mob.level().getEntitiesOfClass(Mob.class, AABB.ofSize(mob.position(), 15, 15, 15));
-            mobList.forEach(mob1 -> {
-                if (mob1.distanceTo(mob) < 6) {
-                    Damage.causeAutoAdaptionRateDamageToMob(player, mob1, 14, true);
-                }
-            });
+            MoonAbilities.detonate(player, mob);
             playerDamageEnhanceTickMap.put(player, TickCount + 60);
             BuffSystem.sendEffectLastTime(player, ModItems.MOON_SOUL.get(), 60);
             BuffSystem.removeMobEffectHudToNearPlayer(mob, ModItems.MOON_SOUL.get(), "MoonKnifeCount");

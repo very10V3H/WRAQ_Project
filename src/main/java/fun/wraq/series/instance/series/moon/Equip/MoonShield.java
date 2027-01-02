@@ -35,7 +35,7 @@ public class MoonShield extends WraqOffHandItem implements OnHitEffectEquip {
         Utils.maxHealth.put(this, 500d);
         Utils.expUp.put(this, 0.30);
         Utils.shieldTag.put(this, 1d);
-        Utils.levelRequire.put(this, 160);
+        Utils.levelRequire.put(this, 120);
     }
 
     @Override
@@ -52,8 +52,8 @@ public class MoonShield extends WraqOffHandItem implements OnHitEffectEquip {
                 append(Component.literal("当你对该敌人造成").withStyle(ChatFormatting.WHITE)).
                 append(Component.literal("7").withStyle(getMainStyle())).
                 append(Component.literal("次伤害后，").withStyle(ChatFormatting.WHITE)));
-        components.add(Component.literal(" 你将会引爆标记，并对该敌人造成").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.getAutoAdaptTrueDamageDescription("1400%")));
+        components.add(Component.literal(" 引爆标记，对目标周围8格内的敌人造成").withStyle(ChatFormatting.WHITE).
+                append(ComponentUtils.getAutoAdaptTrueDamageDescription("350%")));
         components.add(Component.literal(" - 引爆标记后，你将获得持续3s的").withStyle(ChatFormatting.WHITE).
                 append(ComponentUtils.AttributeDescription.attackDamage("12%总")));
         return components;
@@ -97,7 +97,7 @@ public class MoonShield extends WraqOffHandItem implements OnHitEffectEquip {
             playerDamageEnhanceTickMap.put(player, TickCount + 60);
             BuffSystem.sendEffectLastTime(player, ModItems.MOON_SOUL.get(), 60);
             BuffSystem.removeMobEffectHudToNearPlayer(mob, ModItems.MOON_SOUL.get(), "MoonShieldCount");
-            Damage.causeAutoAdaptionRateDamageToMob(player, mob, 14, true);
+            MoonAbilities.detonate(player, mob);
         } else {
             BuffSystem.sendMobEffectHudToNearPlayer(mob, ModItems.MOON_SOUL.get(), "MoonShieldCount", 8888, count, true);
         }

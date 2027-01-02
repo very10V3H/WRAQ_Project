@@ -599,8 +599,7 @@ public class Damage {
             if (DailyEndlessInstance.prohibitPlayerCauseDamage(player, mob)) return;
             if (SlimeKingEvent.isSlimeKing(mob)) return;
             /*Castle.CauseDamageRecord(player, livingEntity); */
-            if (MoonInstance.isMoonAttackImmune(player, (Mob) entity)) damage *= 0.5;
-            if (MoonInstance.isMoonManaImmune(player, (Mob) entity)) damage *= 0.5;
+            if (MoonInstance.isProtectedMirror(mob)) return;
             /*AttackEvent.DamageCount(player, (Mob) entity, 0, damage);*/
             // ---- // 测试新模式
             entity.hurt(entity.damageSources().playerAttack(player), 0);

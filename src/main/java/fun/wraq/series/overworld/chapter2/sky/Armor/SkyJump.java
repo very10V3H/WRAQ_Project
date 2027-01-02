@@ -58,6 +58,7 @@ public final class SkyJump {
     @Mod.EventBusSubscriber(modid = Utils.MOD_ID, value = Dist.CLIENT)
     public static final class Input {
         private static boolean held, jumped;
+        private static int lastPress = -20;
 
         @SubscribeEvent
         public static void onInput(MovementInputUpdateEvent event) {
@@ -65,6 +66,17 @@ public final class SkyJump {
             if (player.onGround()) jumped = false;
             boolean pressed = event.getInput().jumping && !held;
             held = event.getInput().jumping;
+            if (pressed) {
+                int interval = player.tickCount - lastPress;
+                lastPress = player.tickCount;
+                if (interval > 0 && interval <= 7 && player.experienceLevel >= 120
+                        && !player.getAbilities().mayfly
+                        && fun.wraq.common.attribute.PlayerAttributes.getEquipBagSlotItems(player).stream()
+                        .anyMatch(stack -> stack.is(ModItems.MOON_LEGGINGS.get()) || stack.is(ModItems.MOON_LEGGINGS_BELL.get()))) {
+                    ModNetworking.sendToServer(new fun.wraq.series.instance.series.moon.Equip.MoonAbilities.Request());
+                    lastPress = -20;
+                }
+            }
             if (pressed && !jumped && canJump(player)) {
                 jumped = true;
                 ModNetworking.sendToServer(new Request());

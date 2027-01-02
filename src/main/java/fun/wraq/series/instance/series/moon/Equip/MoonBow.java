@@ -31,7 +31,7 @@ public class MoonBow extends WraqBow implements OnHitEffectEquip, ForgeItem {
         super(properties);
         Utils.attackSpeedEnhance.put(this, 0.15);
         Utils.critRate.put(this, 0.15);
-        Utils.levelRequire.put(this, 160);
+        Utils.levelRequire.put(this, 120);
         this.tier = tier;
     }
 
@@ -45,7 +45,7 @@ public class MoonBow extends WraqBow implements OnHitEffectEquip, ForgeItem {
         List<Component> components = new ArrayList<>();
         Style style = getMainStyle();
         ComponentUtils.descriptionPassive(components, Component.literal("飓风").withStyle(style));
-        components.add(Te.s(" 你的", "普通箭矢攻击", CustomStyle.styleOfFlexible, "命中目标时，会对目标半径",
+        components.add(Te.s(" 你的", "近战、箭矢或法球普攻", CustomStyle.styleOfFlexible, "命中目标时，会对目标半径",
                 "6格", style, "内至多", "2个", style, "其他目标造成", "25%倍率", style, "的普通攻击伤害"));
         components.add(Te.s(" 该效果造成的伤害将对目标", ComponentUtils.getAttackEffectDescription(),
                 "（", "100%", CustomStyle.styleOfSea, "效能）"));
@@ -81,10 +81,10 @@ public class MoonBow extends WraqBow implements OnHitEffectEquip, ForgeItem {
     public List<ItemStack> forgeRecipe() {
         if (tier == 0) {
             return List.of(
-                    new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 12),
-                    new ItemStack(ModItems.GOLD_COIN.get(), 384),
-                    new ItemStack(PickaxeItems.TINKER_IRON.get(), 16),
-                    new ItemStack(PickaxeItems.TINKER_COPPER.get(), 16)
+                    new ItemStack(ModItems.MOON_COMPLETE_GEM.get(), 4),
+                    new ItemStack(ModItems.GOLD_COIN.get(), 128),
+                    new ItemStack(PickaxeItems.TINKER_IRON.get(), 6),
+                    new ItemStack(PickaxeItems.TINKER_COPPER.get(), 6)
             );
         }
         return List.of(
