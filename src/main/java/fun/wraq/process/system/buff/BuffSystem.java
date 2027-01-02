@@ -128,11 +128,20 @@ public class BuffSystem {
     }
 
     public static void sendMobEffectHudToNearPlayer(Mob mob, String url, String tag, int lastTick, int level, boolean forever) {
-        List<? extends Entity> list = Compute.getNearEntity(mob, Player.class, 16);
-        list.stream().filter(e -> e instanceof Player).forEach(p -> {
-            ServerPlayer serverPlayer = (ServerPlayer) p;
-            ModNetworking.sendToClient(new MobEffectHudS2CPacket(mob.getId(), url, tag, lastTick, level, forever), serverPlayer);
-        });
+        sendMobEffectHudToNearPlayer(mob, url, tag, lastTick, level, forever, null);
+    }
+
+    public static void sendMobEffectHudToNearPlayer(Mob mob, String url, String tag, int lastTick,
+                                                  int level, boolean forever, Player source) {
+        List<? extends Entity> nearby = Compute.getNearEntity(mob, Player.class, 16);
+        var packet = new MobEffectHudS2CPacket(mob.getId(), url, tag, lastTick, level, forever);
+        for (Entity entity : nearby) {
+            if (entity instanceof ServerPlayer viewer) ModNetworking.sendToClient(packet, viewer);
+        }
+        // 远程命中时，施加者也需要看到目标层数。
+        if (source instanceof ServerPlayer viewer && viewer.level() == mob.level() && !nearby.contains(viewer)) {
+            ModNetworking.sendToClient(packet, viewer);
+        }
     }
 
     public static void removeMobEffectHudToNearPlayer(Mob mob, Item icon, String tag) {

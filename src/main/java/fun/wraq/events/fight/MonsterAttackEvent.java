@@ -7,8 +7,6 @@ import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.damage.OnWithStandDamageCurios;
 import fun.wraq.common.impl.damage.OnWithStandDamageEquip;
-import fun.wraq.common.registry.ModItems;
-import fun.wraq.series.instance.series.castle.CastleManaArmor;
 import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.StringUtils;
 import fun.wraq.common.util.Utils;
@@ -20,10 +18,10 @@ import fun.wraq.networking.ModNetworking;
 import fun.wraq.networking.misc.SoundsPackets.SoundsS2CPacket;
 import fun.wraq.process.func.DelayOperationWithAnimation;
 import fun.wraq.process.func.damage.Damage;
-import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.process.system.teamInstance.instances.spring.SpringSnakeInstance;
 import fun.wraq.render.toolTip.CustomStyle;
 import fun.wraq.series.gems.passive.impl.GemOnWithstandDamage;
+import fun.wraq.series.instance.series.castle.CastleManaArmor;
 import fun.wraq.series.instance.series.devil.DevilAttackArmor;
 import fun.wraq.series.newrunes.chapter1.ForestNewRune;
 import fun.wraq.series.overworld.chapter7.star.StarBottle;
@@ -37,7 +35,6 @@ import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -61,6 +58,7 @@ public class MonsterAttackEvent {
         CompoundTag data = player.getPersistentData();
         damage *= DamageInfluence.modifyPlayerWithstandDamageRate(player, mob, damage);
         damage *= SkySkeletonSpawnController.getDamageRate(mob);
+        damage *= 1 - fun.wraq.series.instance.series.ice.IceArmor.chillPenalty(mob);
         if (data.contains(StringUtils.SakuraDemonSword)
                 && data.getInt(StringUtils.SakuraDemonSword) > Tick.get()) {
             damage = 0;
@@ -125,10 +123,10 @@ public class MonsterAttackEvent {
                 ModNetworking.sendToClient(new SoundsS2CPacket(2), (ServerPlayer) player);
             }
 
-            mineShield(player);
+            GemOnWithstandDamage.withStandDamage(player, mob, finalDamage);
+
             DevilAttackArmor.DevilAttackArmorPassive(player, mob); // 封魔者圣铠
             StarBottle.playerBattleTickMapRefresh(player);
-            GemOnWithstandDamage.withStandDamage(player, mob, finalDamage);
             SpringSnakeInstance.onPlayerWithstandDamage(player, mob);
             DivineUtils.onPlayerWithstandDamage(mob, player);
         }
@@ -201,14 +199,5 @@ public class MonsterAttackEvent {
         Random random = new Random();
         if (random.nextDouble(1) < CritRate) return 1 + Math.max(0, CritDamage * (1 - CritDamageDecrease));
         return 1;
-    }
-
-    public static void mineShield(Player player) {
-        if (player.getItemInHand(InteractionHand.OFF_HAND).is(ModItems.MINE_SHIELD.get())) {
-            fun.wraq.process.func.StableAttributesModifier.addEquipmentModifier(player, player.getOffhandItem(),
-                    fun.wraq.process.func.StableAttributesModifier.playerDefenceModifier,
-                    "mineShield", player.experienceLevel, Tick.get() + 100);
-            BuffSystem.sendEffectLastTime(player, ModItems.ORE_RUNE.get().getDefaultInstance(), 100);
-        }
     }
 }

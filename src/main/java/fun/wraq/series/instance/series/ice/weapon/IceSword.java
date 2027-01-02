@@ -56,7 +56,7 @@ public class IceSword extends WraqSword implements OnHitEffectEquip, OnCritHitEf
 
     @Override
     public void onHit(Player player, Mob mob) {
-        IceWeaponHelper.checkTenLayersBuff(player, mob, false);
+        IceWeaponHelper.checkTenLayersBuff(player, mob, this, false);
     }
 
     @Override

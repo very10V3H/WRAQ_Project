@@ -45,7 +45,7 @@ public class ForestSword extends WraqSword implements OnHitEffectEquip, AxeWeapo
         ComponentUtils.descriptionPassive(components, Component.literal("切割").withStyle(CustomStyle.styleOfForest));
         components.add(Te.s(" 每次普通攻击命中削减目标", ComponentUtils.AttributeDescription.defence("1%"),
                 "与", ComponentUtils.AttributeDescription.defence("1"), "，持续5秒，最多叠加",
-                "30", ChatFormatting.GRAY, "层", ChatFormatting.WHITE));
+                "20", ChatFormatting.GRAY, "层", ChatFormatting.WHITE));
         return components;
     }
 
@@ -57,8 +57,8 @@ public class ForestSword extends WraqSword implements OnHitEffectEquip, AxeWeapo
     @Override
     public void onHit(Player player, Mob mob) {
         StableTierAttributeModifier.addM(mob, StableTierAttributeModifier.percentDefence,
-                "forestSwordCutPercent", -0.01, Tick.get() + 100, 30);
+                "forestSwordCutPercent", -0.01, Tick.get() + 100, 20);
         StableTierAttributeModifier.addM(mob, StableTierAttributeModifier.mobDefence,
-                "forestSwordCutDefence", -1, Tick.get() + 100, 30);
+                "forestSwordCutDefence", -1, Tick.get() + 100, 20);
     }
 }

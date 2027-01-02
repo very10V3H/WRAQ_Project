@@ -7,10 +7,12 @@ import fun.wraq.common.registry.MySound;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.process.func.EffectOnMob;
 import fun.wraq.process.func.StableAttributesModifier;
+import fun.wraq.process.system.buff.BuffSystem;
 import fun.wraq.render.toolTip.CustomStyle;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.player.Player;
 
 import java.util.List;
@@ -52,6 +54,7 @@ public class IceWeaponHelper {
         EffectOnMob.addSlowDownEffect(mob, DURATION, 0.02 * stacks);
         StableAttributesModifier.addM(mob, StableAttributesModifier.mobCauseDamageRateModifier,
                 COLD_TAG + " damage reduce", -0.01 * stacks, stopTick);
+        BuffSystem.sendMobEffectHudToNearPlayer(mob, "hud/ice_element", COLD_TAG, DURATION, stacks, false, player);
         Compute.createIceParticle(mob);
         MySound.soundToNearPlayer(player, SoundEvents.SNOW_BREAK);
     }
@@ -59,10 +62,11 @@ public class IceWeaponHelper {
     /**
      * 对10层寒冰的目标造成伤害时获得增益，持续10s。
      */
-    public static void checkTenLayersBuff(Player player, Mob mob, boolean spell) {
+    public static void checkTenLayersBuff(Player player, Mob mob, Item weapon, boolean spell) {
         if (player.level().isClientSide) return;
         if (getLayers(mob) < MAX_LAYERS) return;
         int stopTick = Tick.get() + DURATION;
+        BuffSystem.sendEffectLastTime(player, weapon, DURATION);
         if (spell) {
             StableAttributesModifier.addM(player, StableAttributesModifier.playerManaPenetrationModifier,
                     COLD_TAG + " mana penetration", 0.25, stopTick);

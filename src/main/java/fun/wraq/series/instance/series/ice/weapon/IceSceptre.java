@@ -64,7 +64,7 @@ public class IceSceptre extends WraqSceptre implements OnPowerCauseDamageEquip, 
     @Override
     public void onCauseDamage(Player player, Mob mob) {
         IceWeaponHelper.addColdLayer(player, mob);
-        IceWeaponHelper.checkTenLayersBuff(player, mob, true);
+        IceWeaponHelper.checkTenLayersBuff(player, mob, this, true);
     }
 
 

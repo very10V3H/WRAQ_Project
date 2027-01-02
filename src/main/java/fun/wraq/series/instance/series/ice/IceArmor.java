@@ -7,17 +7,16 @@ import fun.wraq.common.equip.impl.ActiveItem;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
+import fun.wraq.common.util.AttributeIcons;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.EntityQueryUtil;
 import fun.wraq.common.util.Utils;
-import fun.wraq.process.func.particle.ParticleProvider;
+import fun.wraq.process.system.buff.BuffSystem;
+import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import fun.wraq.process.system.expired.ExpiredSystem;
 import fun.wraq.process.system.ore.PickaxeItems;
 import fun.wraq.render.toolTip.CustomStyle;
-import net.minecraft.core.particles.BlockParticleOption;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.world.entity.Mob;
@@ -31,9 +30,10 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 public class IceArmor extends WraqArmor implements ForgeItem, ActiveItem {
+    public static final String CHILL_TAG = "vmd:ice_heart_chill";
     private static final int SECONDS = 5;
     private static final int COOLDOWN_SECONDS = 10;
-    private static final int RADIUS = 6;
+    private static final int RADIUS = 8;
     private static final Map<Mob, Integer> chilledUntil = new WeakHashMap<>();
 
     public static double chillPenalty(Mob mob) {
@@ -56,15 +56,13 @@ public class IceArmor extends WraqArmor implements ForgeItem, ActiveItem {
 
     @Override
     public void active(Player player) {
-        if (!(player.level() instanceof ServerLevel level)
+        if (!(player.level() instanceof ServerLevel)
                 || player.experienceLevel < Utils.levelRequire.get(this)) return;
         if (fun.wraq.common.attribute.PlayerAttributes.getEquipBagSlotItems(player).stream()
                 .noneMatch(stack -> stack.is(this) && ExpiredSystem.isExpiredDateValid(stack))) return;
         Compute.equipmentActiveCooldown(player, this, COOLDOWN_SECONDS);
-        // 碎冰从脚下迸发，雪花环标示实际作用范围。
-        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, Blocks.PACKED_ICE.defaultBlockState()),
-                player.getX(), player.getY() + 0.25, player.getZ(), 24, 0.45, 0.15, 0.45, 0.18);
-        ParticleProvider.EntityEffectVerticleCircleParticle(player, 0.55, RADIUS, 64, ParticleTypes.SNOWFLAKE, 0);
+        new SkillVisualS2CPacket(SkillVisualS2CPacket.Kind.FROST_WAVE, 0, player.position(),
+                player.position(), RADIUS, 16).send(player);
         int duration = Tick.s(SECONDS);
         for (Mob enemy : player.level().getEntitiesOfClass(Mob.class, player.getBoundingBox().inflate(RADIUS))) {
             if (!enemy.isAlive() || player.isAlliedTo(enemy) || enemy.distanceToSqr(player) > RADIUS * RADIUS) continue;
@@ -73,8 +71,8 @@ public class IceArmor extends WraqArmor implements ForgeItem, ActiveItem {
             chilledUntil.put(enemy, enemy.tickCount + duration);
             // 缓慢 I 降低 15% 移速，同等级效果刷新持续时间。
             Compute.addSlowDownEffect(enemy, duration, 0);
-            level.sendParticles(ParticleTypes.SNOWFLAKE, enemy.getX(), enemy.getY(0.6), enemy.getZ(),
-                    8, 0.35, 0.4, 0.35, 0.03);
+            BuffSystem.sendMobEffectHudToNearPlayer(enemy, "item/diamond_chestplate", CHILL_TAG,
+                    duration, 0, false, player);
         }
     }
 
@@ -86,6 +84,7 @@ public class IceArmor extends WraqArmor implements ForgeItem, ActiveItem {
         lines.add(ComponentUtils.AttributeDescription.movementSpeedDecrease("15%"));
         lines.add(ComponentUtils.AttributeDescription.critRate("15%"));
         lines.add(ComponentUtils.AttributeDescription.critDamage("15%"));
+        lines.add(AttributeIcons.line(AttributeIcons.COMMON_DAMAGE, " 造成伤害 -15%").withStyle(getMainStyle()));
         lines.add(Component.literal(" 持续" + SECONDS + "秒，冷却" + COOLDOWN_SECONDS + "秒。"));
         return lines;
     }

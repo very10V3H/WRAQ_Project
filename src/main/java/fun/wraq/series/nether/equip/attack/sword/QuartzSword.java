@@ -16,8 +16,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
+import fun.wraq.process.system.skill.skillv2.network.SkillVisualS2CPacket;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
@@ -32,7 +31,11 @@ import java.util.WeakHashMap;
 public class QuartzSword extends WraqSword implements AttackEffectEquip {
 
     private static final int MAX_CHARGE = 100;
+    private static final double MOVE_CHARGE_PER_TICK = 15.0 / 20;
     private static final Map<Player, Double> CHARGE = new WeakHashMap<>();
+    private static final Map<Player, MovementSample> LAST_MOVEMENT = new WeakHashMap<>();
+
+    private record MovementSample(long tick, double x, double z) {}
 
     public QuartzSword(Properties properties) {
         super(properties);
@@ -50,7 +53,8 @@ public class QuartzSword extends WraqSword implements AttackEffectEquip {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         ComponentUtils.descriptionPassive(components, Te.s("夸塔兹能量涌动", getMainStyle()));
-        components.add(Te.s(" 攻击、移动为电刃充能，状态栏显示充能百分比。"));
+        components.add(Te.s(" 攻击可为电刃充能，移动时每秒充能15%。"));
+        components.add(Te.s(" 状态栏显示当前充能百分比。"));
         components.add(Component.literal("当充能满时，下次普攻命中时会对范围内的所有目标造成").withStyle(ChatFormatting.WHITE).
                 append(ComponentUtils.AttributeDescription.attackDamage("100%")).
                 append(Component.literal("的普攻伤害。").withStyle(ChatFormatting.WHITE)));
@@ -65,10 +69,20 @@ public class QuartzSword extends WraqSword implements AttackEffectEquip {
     @Override
     public void tick(Player player) {
         if (player.level().isClientSide) return;
-        boolean moving = player.getDeltaMovement().horizontalDistanceSqr() > 0.0025;
+        // 服务端玩家的水平速度不一定反映客户端移动，按相邻游戏刻的实际位置判断。
+        long tick = player.level().getGameTime();
+        MovementSample last = LAST_MOVEMENT.get(player);
+        if (last != null && last.tick() == tick) return;
+        LAST_MOVEMENT.put(player, new MovementSample(tick, player.getX(), player.getZ()));
+        boolean moving = false;
+        if (last != null && last.tick() + 1 == tick) {
+            double dx = player.getX() - last.x();
+            double dz = player.getZ() - last.z();
+            moving = dx * dx + dz * dz > 0.0025;
+        }
         double before = CHARGE.getOrDefault(player, 0d);
         if (moving && before < MAX_CHARGE) {
-            addCharge(player, 1);
+            addCharge(player, MOVE_CHARGE_PER_TICK);
         }
         double charge = CHARGE.getOrDefault(player, 0d);
         // 装备期间刷新短时图标；卸下后自动消失，满充时立即更新。
@@ -94,13 +108,7 @@ public class QuartzSword extends WraqSword implements AttackEffectEquip {
         }
         for (Mob mob : mobList) {
             Damage.causeAttackDamageToMonster(player, mob, PlayerAttributes.attackDamage(player) * rate);
-            LightningBolt lightningBolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
-            lightningBolt.setCause(player instanceof ServerPlayer serverPlayer ? serverPlayer : null);
-            lightningBolt.setSilent(true);
-            lightningBolt.setVisualOnly(true);
-            lightningBolt.setDamage(0);
-            lightningBolt.moveTo(mob.position());
-            level.addFreshEntity(lightningBolt);
+            SkillVisualS2CPacket.lightning(level, mob.position(), false);
         }
         MySound.soundToNearPlayer(player, ModSounds.Nether_Power.get());
     }

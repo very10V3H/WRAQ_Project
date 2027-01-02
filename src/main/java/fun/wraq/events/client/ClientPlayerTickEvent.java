@@ -35,6 +35,7 @@ import fun.wraq.process.system.element.piece.ElementPieceRecipe;
 import fun.wraq.process.system.endlessinstance.DailyEndlessInstance;
 import fun.wraq.process.system.endlessinstance.EndlessCoreScreen;
 import fun.wraq.process.system.entrustment.mob.MobKillEntrustmentHud;
+import fun.wraq.series.instance.series.ice.IceArmor;
 import fun.wraq.process.system.forge.ForgeScreen;
 import fun.wraq.process.system.missions.MissionScreen;
 import fun.wraq.process.system.skill.skillv2.SkillV2;
@@ -69,6 +70,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -121,6 +123,18 @@ public class ClientPlayerTickEvent {
                 ClientUtils.clientMobEffectMap.clear();
             }
             ClientUtils.clientPlayerTick = mc.player.tickCount;
+            if (player.tickCount % 5 == 0) {
+                ClientUtils.clientMobEffectMap.forEach((mob, effects) -> {
+                    if (mob.level() != player.level() || effects.stream().noneMatch(effect ->
+                            IceArmor.CHILL_TAG.equals(effect.tag())
+                                    && ClientUtils.clientPlayerTick - effect.startTick() < effect.lastTick())) return;
+                    double angle = mob.getId() + player.tickCount * .21;
+                    double radius = mob.getBbWidth() * .55;
+                    mob.level().addParticle(ParticleTypes.SNOWFLAKE,
+                            mob.getX() + Math.cos(angle) * radius, mob.getY() + .1,
+                            mob.getZ() + Math.sin(angle) * radius, 0, .045, 0);
+                });
+            }
 
             if (DailyEndlessInstance.clientLastTick > 0) DailyEndlessInstance.clientLastTick --;
 

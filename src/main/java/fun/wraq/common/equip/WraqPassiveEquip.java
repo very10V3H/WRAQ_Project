@@ -4,7 +4,6 @@ import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.BasicAttributeDescription;
 import fun.wraq.common.equip.impl.WraqMainHandOrPassiveEquip;
 import fun.wraq.common.fast.Te;
-import fun.wraq.common.registry.ItemTier;
 import fun.wraq.common.util.ComponentUtils;
 import fun.wraq.common.util.Utils;
 import fun.wraq.process.system.forge.ForgeEquipUtils;
@@ -22,7 +21,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.PickaxeItem;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -32,10 +30,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 
-public abstract class WraqPassiveEquip extends PickaxeItem {
+public abstract class WraqPassiveEquip extends Item {
 
-    public WraqPassiveEquip(Properties p_40524_) {
-        super(ItemTier.VMaterial, 2, 0, p_40524_);
+    public WraqPassiveEquip(Properties properties) {
+        super(properties.stacksTo(1));
         Utils.passiveEquipTag.put(this, 1d);
         if (!(this instanceof WraqBlade || this instanceof WraqMixture || this instanceof WraqQuiver)) {
             Utils.weaponList.add(this);
