@@ -1,5 +1,7 @@
 package fun.wraq.series.nether.equip.attack.sword;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqSword;
 import fun.wraq.common.fast.Te;
@@ -38,10 +40,10 @@ public class ManaSword extends WraqSword implements AttackEffectEquip {
         ComponentUtils.descriptionPassive(components, Te.s("魔力灌注", style));
         components.add(Te.s(" 拥有超过", ComponentUtils.AttributeDescription.maxMana("40%"),
                 "时，每次普攻会消耗", ComponentUtils.AttributeDescription.manaValue("10"),
-                "，使普攻附带", ComponentUtils.AttributeDescription.manaDamageValue("20%攻击力"), "。"));
+                "，使普攻附带", ComponentUtils.AttributeDescription.manaDamageValue(CastleGem.effectText(stack, 20) + "%攻击力"), "。"));
         ComponentUtils.descriptionPassive(components, Te.s("魔力渴望", style));
         components.add(Te.s(" 当生命值满时，每次普攻都会获得",
-                ComponentUtils.AttributeDescription.manaRecover("3"), "。"));
+                ComponentUtils.AttributeDescription.manaRecover(CastleGem.effectText(stack, 3)), "。"));
         return components;
     }
 

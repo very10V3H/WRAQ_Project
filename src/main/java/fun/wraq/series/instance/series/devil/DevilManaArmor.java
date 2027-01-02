@@ -1,5 +1,7 @@
 package fun.wraq.series.instance.series.devil;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
@@ -36,7 +38,7 @@ public class DevilManaArmor extends WraqArmor implements ForgeItem {
         Style style = getMainStyle();
         ComponentUtils.descriptionPassive(components, Te.s("唤魔者之威", style));
         components.add(Component.literal(" 提升").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.manaDamage("25%")));
+                append(ComponentUtils.AttributeDescription.manaDamage(CastleGem.percent(stack, 0.25))));
         return components;
     }
 

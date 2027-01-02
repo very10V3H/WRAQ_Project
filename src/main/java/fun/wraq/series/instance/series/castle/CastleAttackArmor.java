@@ -1,5 +1,7 @@
 package fun.wraq.series.instance.series.castle;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
@@ -46,7 +48,7 @@ public class CastleAttackArmor extends WraqArmor implements ForgeItem {
     public List<Component> getAdditionalComponents(ItemStack stack) {
         List<Component> components = new ArrayList<>();
         ComponentUtils.descriptionPassive(components, Te.s("近卫", getMainStyle()));
-        components.add(Te.s(" 距离攻击者4格内，获得", ComponentUtils.AttributeDescription.damageDirectDecrease("30%")));
+        components.add(Te.s(" 距离攻击者4格内，获得", ComponentUtils.AttributeDescription.damageDirectDecrease(CastleGem.percent(stack, 0.3))));
         components.add(Te.s(" 随距离增大线性衰减，16格及以外为0。"));
         return components;
     }
@@ -154,9 +156,9 @@ public class CastleAttackArmor extends WraqArmor implements ForgeItem {
     @Override
     public List<ItemStack> forgeRecipe() {
         return new ArrayList<>() {{
-            add(new ItemStack(ModItems.CASTLE_ARMOR_PIECE.get(), 24));
-            add(new ItemStack(ModItems.CASTLE_PIECE.get(), 128));
-            add(new ItemStack(ModItems.BLAZE_RUNE.get(), 24));
+            add(new ItemStack(ModItems.CASTLE_ARMOR_PIECE.get(), 3));
+            add(new ItemStack(ModItems.CASTLE_PIECE.get(), 32));
+            add(new ItemStack(ModItems.BLAZE_RUNE.get(), 1));
         }};
     }
 }

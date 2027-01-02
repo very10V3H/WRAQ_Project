@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.chapter1.forest;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.series.gems.EquipmentAmplifier;
 import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.Compute;
@@ -59,7 +61,7 @@ public class ForestArmor extends WraqArmor implements IgnoreForgeQuality {
             ComponentUtils.descriptionPassive(components,
                     Component.literal("林间复苏").withStyle(CustomStyle.styleOfForest));
             components.add(Component.literal(" 每秒回复").withStyle(ChatFormatting.WHITE).
-                    append(ComponentUtils.AttributeDescription.lossHealth("0.5%")));
+                    append(ComponentUtils.AttributeDescription.lossHealth(CastleGem.percent(stack, 0.005))));
         }
         return components;
     }
@@ -73,7 +75,7 @@ public class ForestArmor extends WraqArmor implements IgnoreForgeQuality {
     public void tick(Player player) {
         if (type.equals(Type.LEGGINGS) && player.tickCount % 20 == 0
                 && player.getHealth() < player.getMaxHealth()) {
-            Compute.playerHeal(player, (player.getMaxHealth() - player.getHealth()) * 0.005);
+            Compute.playerHeal(player, (player.getMaxHealth() - player.getHealth()) * CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.LEGS), 0.005));
         }
         super.tick(player);
     }

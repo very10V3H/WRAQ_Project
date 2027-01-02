@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.sakura.Slime;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.Compute;
 import fun.wraq.common.registry.ModArmorMaterials;
 import fun.wraq.common.registry.ModItems;
@@ -42,7 +44,7 @@ public class SlimeBoots extends WraqArmor implements ForgeItem {
                 append(Component.literal("跳跃提升！").withStyle(style)));
         Compute.DescriptionPassive(components, Component.literal("史莱姆缓冲！").withStyle(style));
         components.add(Component.literal(" 使你受到的伤害直接减少等同于你的").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.maxHealth("2.5%")).
+                append(ComponentUtils.AttributeDescription.maxHealth(CastleGem.percent(stack, 0.025))).
                 append(Component.literal("的数额！").withStyle(ChatFormatting.WHITE)));
         return components;
     }

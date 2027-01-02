@@ -1,5 +1,7 @@
 package fun.wraq.series.instance.series.taboo;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModArmorMaterials;
@@ -45,7 +47,7 @@ public class TabooAttackArmor extends WraqArmor implements ForgeItem {
                 append(Component.literal("则消耗").withStyle(ChatFormatting.WHITE)).
                 append(ComponentUtils.AttributeDescription.manaValue("2%")).
                 append(Component.literal("来使即将到来的").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.damageDirectDecrease("25%")));
+                append(ComponentUtils.AttributeDescription.damageDirectDecrease(CastleGem.percent(stack, 0.25))));
         return components;
     }
 
@@ -71,7 +73,7 @@ public class TabooAttackArmor extends WraqArmor implements ForgeItem {
         double maxMana = Mana.getPlayerMaxManaNum(player);
         if (Mana.getPlayerCurrentManaNum(player) / maxMana > 0.4) {
             Mana.addOrCostPlayerMana(player, -maxMana * 0.02);
-            return -0.25;
+            return -CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.LEGS), 0.25);
         }
         return 0;
     }

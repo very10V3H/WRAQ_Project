@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.chapter2.manaArmor.LifeMana;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.series.gems.EquipmentAmplifier;
 import fun.wraq.series.gems.EquipmentAmplifier.Source;
 import fun.wraq.common.Compute;
@@ -61,14 +63,14 @@ public class LifeManaArmor extends WraqArmor implements ForgeItem {
             ComponentUtils.descriptionPassive(components,
                     Component.literal("生机复苏").withStyle(CustomStyle.styleOfLife));
             components.add(Component.literal(" 每秒回复").withStyle(ChatFormatting.WHITE)
-                    .append(ComponentUtils.AttributeDescription.lossHealth("0.8%")));
+                    .append(ComponentUtils.AttributeDescription.lossHealth(CastleGem.percent(stack, 0.008))));
         }
         if (type.equals(Type.BOOTS)) {
             ComponentUtils.descriptionPassive(components,
                     Component.literal("生机疾行").withStyle(CustomStyle.styleOfLife));
             components.add(Component.literal(" 每损失1%生命值提供")
                     .withStyle(ChatFormatting.WHITE)
-                    .append(ComponentUtils.AttributeDescription.movementSpeed("1.5%")));
+                    .append(ComponentUtils.AttributeDescription.movementSpeed(CastleGem.percent(stack, 0.015))));
         }
         return components;
     }
@@ -82,7 +84,7 @@ public class LifeManaArmor extends WraqArmor implements ForgeItem {
     public void tick(Player player) {
         if (type.equals(Type.LEGGINGS) && player.tickCount % 20 == 0
                 && player.getHealth() < player.getMaxHealth()) {
-            Compute.playerHeal(player, (player.getMaxHealth() - player.getHealth()) * 0.008);
+            Compute.playerHeal(player, (player.getMaxHealth() - player.getHealth()) * CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.LEGS), 0.008));
         }
         super.tick(player);
     }
@@ -131,6 +133,6 @@ public class LifeManaArmor extends WraqArmor implements ForgeItem {
         if (!(player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof LifeManaArmor)) {
             return 0;
         }
-        return (1 - Math.min(1, player.getHealth() / player.getMaxHealth())) * 1.5;
+        return (1 - Math.min(1, player.getHealth() / player.getMaxHealth())) * CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.FEET), 1.5);
     }
 }

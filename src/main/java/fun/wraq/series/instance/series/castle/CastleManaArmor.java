@@ -1,5 +1,7 @@
 package fun.wraq.series.instance.series.castle;
 
+import fun.wraq.series.gems.CastleGem;
+
 
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqArmor;
@@ -50,8 +52,8 @@ public class CastleManaArmor extends WraqArmor implements ForgeItem {
         List<Component> components = new ArrayList<>();
         ComponentUtils.descriptionPassive(components, Te.s("转化", getMainStyle()));
         components.add(Te.s(" 受到魔法伤害时，获得持续5s的"));
-        components.add(Te.s(" ", ComponentUtils.AttributeDescription.healthRecover("1%"), "与",
-                ComponentUtils.AttributeDescription.manaRecover("1%"), "。"));
+        components.add(Te.s(" ", ComponentUtils.AttributeDescription.healthRecover(CastleGem.percent(stack, 0.01)), "与",
+                ComponentUtils.AttributeDescription.manaRecover(CastleGem.percent(stack, 0.01)), "。"));
         return components;
     }
 
@@ -61,12 +63,13 @@ public class CastleManaArmor extends WraqArmor implements ForgeItem {
     }
 
     public static void onMagicDamage(Player player) {
-        if (PlayerAttributes.getAllEquipSlotItems(player).stream().noneMatch(stack -> stack.is(ModItems.CASTLE_MANA_LEGGINGS.get()))) return;
+        double recovery = CastleGem.equippedArmorBonus(player, ModItems.CASTLE_MANA_LEGGINGS.get(), 0.01);
+        if (recovery == 0) return;
         int end = Tick.get() + Tick.s(5);
         StableAttributesModifier.addM(player, StableAttributesModifier.playerPercentHealthRecoverModifier,
-                "castle_conversion", 0.01, end, ModItems.CASTLE_MANA_LEGGINGS.get());
+                "castle_conversion", recovery, end, ModItems.CASTLE_MANA_LEGGINGS.get());
         StableAttributesModifier.addM(player, StableAttributesModifier.playerPercentManaRecoverModifier,
-                "castle_conversion", 0.01, end);
+                "castle_conversion", recovery, end);
     }
 
     public static String attributeType = "attributeType"; // 锁定类型
@@ -165,9 +168,9 @@ public class CastleManaArmor extends WraqArmor implements ForgeItem {
     @Override
     public List<ItemStack> forgeRecipe() {
         return new ArrayList<>() {{
-            add(new ItemStack(ModItems.CASTLE_ARMOR_PIECE.get(), 24));
-            add(new ItemStack(ModItems.CASTLE_PIECE.get(), 128));
-            add(new ItemStack(ModItems.TREE_RUNE.get(), 24));
+            add(new ItemStack(ModItems.CASTLE_ARMOR_PIECE.get(), 3));
+            add(new ItemStack(ModItems.CASTLE_PIECE.get(), 32));
+            add(new ItemStack(ModItems.TREE_RUNE.get(), 1));
         }};
     }
 }

@@ -1,5 +1,7 @@
 package fun.wraq.common.attribute;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.Compute;
 import fun.wraq.common.equip.BowAttribute;
 import fun.wraq.common.equip.SceptreAttribute;
@@ -230,15 +232,15 @@ public class DamageInfluence {
         rate *= (1 + GemWithstandDamageRateModifier.modifyPlayerWithstandDamageRate(player, mob, damage));
         rate *= (1 + TabooAttackArmor.modifyPlayerWithstandDamageRate(player));
         // 近卫和警备按攻击者与玩家的距离分别结算，同类防具只计一次。
-        boolean guard = false, sentry = false;
+        double guard = 0, sentry = 0;
         for (var stack : PlayerAttributes.getAllEquipSlotItems(player)) {
-            guard |= stack.getItem() instanceof CastleAttackArmor;
-            sentry |= stack.getItem() instanceof CastleSwiftArmor;
+            if (stack.getItem() instanceof CastleAttackArmor) guard = Math.max(guard, CastleGem.armorBonus(stack, 0.30));
+            if (stack.getItem() instanceof CastleSwiftArmor) sentry = Math.max(sentry, CastleGem.armorBonus(stack, 0.20));
         }
-        if (guard || sentry) {
+        if (guard > 0 || sentry > 0) {
             double far = Math.max(0, Math.min(1, (player.distanceTo(mob) - 4.0) / 12.0));
-            if (guard) rate *= 1 - 0.30 * (1 - far);
-            if (sentry) rate *= 1 - 0.20 * far;
+            rate *= 1 - guard * (1 - far);
+            rate *= 1 - sentry * far;
         }
         return rate;
     }

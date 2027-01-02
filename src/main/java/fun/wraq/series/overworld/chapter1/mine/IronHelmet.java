@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.chapter1.mine;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.damage.OnWithStandDamageEquip;
@@ -39,7 +41,7 @@ public class IronHelmet extends WraqArmor implements IgnoreForgeQuality, OnWithS
         List<Component> components = new ArrayList<>();
         ComponentUtils.descriptionPassive(components, Component.literal("铁铁铁铁铁头").withStyle(getMainStyle()));
         components.add(Component.literal(" 受到伤害后，获得").withStyle(ChatFormatting.WHITE)
-                .append(ComponentUtils.AttributeDescription.healthRecover(REGEN_PERCENT + "%"))
+                .append(ComponentUtils.AttributeDescription.healthRecover(CastleGem.percent(stack, REGEN_PERCENT / 100.0)))
                 .append("，持续" + DURATION_SECONDS + "s。"));
         return components;
     }
@@ -54,7 +56,8 @@ public class IronHelmet extends WraqArmor implements IgnoreForgeQuality, OnWithS
         if (player instanceof ServerPlayer && player.isAlive()
                 && damage > 0 && damage < player.getHealth()) {
             StableAttributesModifier.addM(player, StableAttributesModifier.playerPercentHealthRecoverModifier,
-                    "vmd:iron_helmet", REGEN_PERCENT / 100.0, Tick.get() + DURATION_SECONDS * 20, this);
+                    "vmd:iron_helmet", CastleGem.equippedArmorBonus(player, this, REGEN_PERCENT / 100.0),
+                    Tick.get() + DURATION_SECONDS * 20, this);
         }
     }
 }

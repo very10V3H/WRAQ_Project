@@ -1,5 +1,7 @@
 package fun.wraq.series.nether.equip.attack.sword;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.equip.WraqSword;
@@ -56,7 +58,7 @@ public class QuartzSword extends WraqSword implements AttackEffectEquip {
         components.add(Te.s(" 攻击可为电刃充能，移动时每秒充能15%。"));
         components.add(Te.s(" 状态栏显示当前充能百分比。"));
         components.add(Component.literal("当充能满时，下次普攻命中时会对范围内的所有目标造成").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.attackDamage("100%")).
+                append(ComponentUtils.AttributeDescription.attackDamage(CastleGem.effectText(stack, 100) + "%")).
                 append(Component.literal("的普攻伤害。").withStyle(ChatFormatting.WHITE)));
         return components;
     }

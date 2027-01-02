@@ -1,5 +1,7 @@
 package fun.wraq.series.instance.series.taboo;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.display.ForgeItem;
@@ -47,7 +49,7 @@ public class TabooSwiftArmor extends WraqArmor implements ForgeItem {
                 append(Component.literal("则消耗").withStyle(ChatFormatting.WHITE)).
                 append(ComponentUtils.AttributeDescription.manaValue("2%")).
                 append(Component.literal("，来使本次普攻伤害提升").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.commonDamage("25%")));
+                append(ComponentUtils.AttributeDescription.commonDamage(CastleGem.percent(stack, 0.25))));
         return components;
     }
 
@@ -72,7 +74,7 @@ public class TabooSwiftArmor extends WraqArmor implements ForgeItem {
         if (Mana.getPlayerCurrentManaNum(player) / maxMana > 0.4) {
             Mana.addOrCostPlayerMana(player, -maxMana * 0.02);
             StableAttributesModifier.addM(player, StableAttributesModifier.playerCommonDamageEnhance,
-                    "TabooSwiftArmor normal attack", 0.25, Tick.get() + 100);
+                    "TabooSwiftArmor normal attack", CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.HEAD), 0.25), Tick.get() + 100);
         }
     }
 

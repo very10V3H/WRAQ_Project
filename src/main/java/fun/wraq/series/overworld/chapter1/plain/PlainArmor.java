@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.chapter1.plain;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.impl.forge.IgnoreForgeQuality;
 import fun.wraq.common.util.ComponentUtils;
@@ -48,7 +50,7 @@ public class PlainArmor extends WraqArmor implements IgnoreForgeQuality {
             ComponentUtils.descriptionPassive(components,
                     Component.literal("平原之风").withStyle(CustomStyle.styleOfPlain));
             components.add(Component.literal(" 每1%已损失生命值提供").withStyle(ChatFormatting.WHITE).
-                    append(ComponentUtils.AttributeDescription.movementSpeed("1%")));
+                    append(ComponentUtils.AttributeDescription.movementSpeed(CastleGem.percent(stack, 0.01))));
         }
         return components;
     }
@@ -65,6 +67,6 @@ public class PlainArmor extends WraqArmor implements IgnoreForgeQuality {
         if (!(player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof PlainArmor)) {
             return 0;
         }
-        return 1 - Math.min(1, player.getHealth() / player.getMaxHealth());
+        return CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.FEET), 1 - Math.min(1, player.getHealth() / player.getMaxHealth()));
     }
 }

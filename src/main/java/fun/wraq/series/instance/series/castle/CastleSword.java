@@ -1,5 +1,7 @@
 package fun.wraq.series.instance.series.castle;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqSword;
 import fun.wraq.common.impl.display.ForgeItem;
 import fun.wraq.common.registry.ModItems;
@@ -44,7 +46,7 @@ public class CastleSword extends WraqSword implements ForgeItem, CastleWeapon {
                 .append(Component.literal("普通攻击").withStyle(CustomStyle.styleOfPower))
                 .append(ComponentUtils.getAttackEffectDescription())
                 .append(Component.literal("，造成").withStyle(ChatFormatting.WHITE))
-                .append(ComponentUtils.AttributeDescription.manaDamageValue("100"))
+                .append(ComponentUtils.AttributeDescription.manaDamageValue(CastleGem.effectText(stack, 100)))
                 .append(Component.literal("。").withStyle(ChatFormatting.WHITE)));
         components.add(Component.literal(" 普通攻击命中时，额外施加").withStyle(ChatFormatting.WHITE)
                 .append(Component.literal("25%").withStyle(CustomStyle.styleOfSea))
@@ -66,10 +68,10 @@ public class CastleSword extends WraqSword implements ForgeItem, CastleWeapon {
     public List<ItemStack> forgeRecipe() {
         if (tier == 0) {
             return List.of(
-                    new ItemStack(ModItems.CASTLE_SWORD_PIECE.get(), 12),
-                    new ItemStack(ModItems.CASTLE_PIECE.get(), 192),
-                    new ItemStack(ModItems.BLAZE_RUNE.get(), 8),
-                    new ItemStack(PickaxeItems.TINKER_GOLD.get(), 12)
+                    new ItemStack(ModItems.CASTLE_SWORD_PIECE.get(), 1),
+                    new ItemStack(ModItems.CASTLE_PIECE.get(), 48),
+                    new ItemStack(ModItems.BLAZE_RUNE.get(), 1),
+                    new ItemStack(PickaxeItems.TINKER_GOLD.get(), 4)
             );
         }
         return List.of(

@@ -1,5 +1,7 @@
 package fun.wraq.series.instance.series.taboo;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.display.ForgeItem;
@@ -42,7 +44,7 @@ public class TabooManaArmor extends WraqArmor implements InCuriosOrEquipSlotAttr
         Style style = getMainStyle();
         ComponentUtils.descriptionPassive(components, Te.s("禁忌秘法-涌动", style));
         components.add(Component.literal(" 根据你最近5s内消耗的").withStyle(ChatFormatting.WHITE).
-                append(ComponentUtils.AttributeDescription.manaValue("4%")).
+                append(ComponentUtils.AttributeDescription.manaValue(CastleGem.percent(stack, 0.04))).
                 append(Component.literal("来提供等量").withStyle(ChatFormatting.WHITE)).
                 append(ComponentUtils.AttributeDescription.adaptivePower("", true)));
         return components;
@@ -86,7 +88,7 @@ public class TabooManaArmor extends WraqArmor implements InCuriosOrEquipSlotAttr
 
     @Override
     public List<Attribute> getAttributes(Player player, ItemStack stack) {
-        return List.of(new Attribute(Utils.adaptivePower, getStoredTotalValue(player) * 0.04));
+        return List.of(new Attribute(Utils.adaptivePower, getStoredTotalValue(player) * CastleGem.armorBonus(stack, 0.04)));
     }
 
     private double getStoredTotalValue(Player player) {

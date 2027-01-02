@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.divine.equip.armor;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.attribute.PlayerAttributes;
 import fun.wraq.common.registry.ModItems;
@@ -51,7 +53,7 @@ public class DivineArmor extends WraqArmor implements DivineArmorCommon {
 
     @Override
     public List<Component> getAdditionalComponents(ItemStack stack) {
-        return DivineArmorCommon.getDescription(stack, maxRate, maxCount);
+        return DivineArmorCommon.getDescription(stack, CastleGem.armorBonus(stack, maxRate), maxCount);
     }
 
     @Override
@@ -90,7 +92,7 @@ public class DivineArmor extends WraqArmor implements DivineArmorCommon {
         if (stack == null) {
             return 0;
         }
-        return DivineArmorCommon.getCommonEnhanceRate(stack, maxRate, maxCount);
+        return DivineArmorCommon.getCommonEnhanceRate(stack, CastleGem.armorBonus(stack, maxRate), maxCount);
     }
 
     @Override

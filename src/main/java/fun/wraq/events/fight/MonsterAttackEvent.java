@@ -1,5 +1,7 @@
 package fun.wraq.events.fight;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.Compute;
 import fun.wraq.common.attribute.DamageInfluence;
 import fun.wraq.common.attribute.MobAttributes;
@@ -85,7 +87,7 @@ public class MonsterAttackEvent {
 
         // 史莱姆鞋子 伤害削减
         if (SlimeBoots.IsOn(player) && damage > 0) {
-            damage -= player.getMaxHealth() * 0.025;
+            damage -= player.getMaxHealth() * CastleGem.armorBonus(player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.FEET), 0.025);
             ClientboundSoundPacket clientboundSoundPacket =
                     new ClientboundSoundPacket(Holder.direct(SoundEvents.SLIME_HURT), SoundSource.PLAYERS, player.getX(), player.getY(), player.getZ(), 0.4f, 0.4f, 0);
             ((ServerPlayer) player).connection.send(clientboundSoundPacket);

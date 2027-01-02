@@ -1,5 +1,7 @@
 package fun.wraq.series.overworld.cold.sc4;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.display.ForgeItem;
@@ -50,7 +52,7 @@ public class ColdIronArmor extends WraqArmor implements ForgeItem {
 
     public static double getPlayerCritDamageReductionRate(Player player) {
         if (player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof ColdIronArmor armor) {
-            return getCritDamageReductionRate[armor.tier];
+            return CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.HEAD), getCritDamageReductionRate[armor.tier]);
         }
         return 0;
     }
@@ -59,7 +61,7 @@ public class ColdIronArmor extends WraqArmor implements ForgeItem {
 
     public static double getWithstandDamageRate(Player player) {
         if (player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof ColdIronArmor armor) {
-            return -getWithstandDamageReductionRate[armor.tier];
+            return -CastleGem.armorBonus(player.getItemBySlot(EquipmentSlot.CHEST), getWithstandDamageReductionRate[armor.tier]);
         }
         return 0;
     }
@@ -71,12 +73,12 @@ public class ColdIronArmor extends WraqArmor implements ForgeItem {
         if (getType().equals(Type.HELMET)) {
             components.add(Te.s(" ",
                     ComponentUtils.AttributeDescription.critDamage(
-                            "减少" + String.format("%.0f%%", getCritDamageReductionRate[tier] * 100) + "受到的")));
+                            "减少" + CastleGem.percent(stack, getCritDamageReductionRate[tier]) + "受到的")));
         }
         if (getType().equals(Type.CHESTPLATE)) {
             components.add(Te.s(" ",
                     ComponentUtils.AttributeDescription.damageTaken(
-                            "减少" + String.format("%.0f%%", getWithstandDamageReductionRate[tier] * 100))));
+                            "减少" + CastleGem.percent(stack, getWithstandDamageReductionRate[tier]))));
         }
         if (getType().equals(Type.LEGGINGS)) {
             if (tier >= 2) {

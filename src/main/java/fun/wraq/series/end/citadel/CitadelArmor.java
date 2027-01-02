@@ -1,5 +1,7 @@
 package fun.wraq.series.end.citadel;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Te;
 import fun.wraq.common.impl.display.ForgeItem;
@@ -40,8 +42,8 @@ public class CitadelArmor extends WraqArmor implements InCuriosOrEquipSlotAttrib
         List<Component> components = new ArrayList<>();
         ComponentUtils.solePassiveDescription(components, Te.s("影遁", getMainStyle()));
         components.add(Te.s(" 按住shift时", CustomStyle.styleOfStone, "为你提供:"));
-        components.add(Te.s(" ", ComponentUtils.AttributeDescription.toughness("30%")));
-        components.add(Te.s(" ", ComponentUtils.AttributeDescription.healAmplification("25%")));
+        components.add(Te.s(" ", ComponentUtils.AttributeDescription.toughness(CastleGem.percent(stack, 0.3))));
+        components.add(Te.s(" ", ComponentUtils.AttributeDescription.healAmplification(CastleGem.percent(stack, 0.25))));
         return components;
     }
 
@@ -56,8 +58,8 @@ public class CitadelArmor extends WraqArmor implements InCuriosOrEquipSlotAttrib
             return List.of();
         }
         return List.of(
-                new Attribute(Utils.toughness, 0.3),
-                new Attribute(Utils.healingAmplification, 0.25)
+                new Attribute(Utils.toughness, CastleGem.armorBonus(stack, 0.3)),
+                new Attribute(Utils.healingAmplification, CastleGem.armorBonus(stack, 0.25))
         );
     }
 

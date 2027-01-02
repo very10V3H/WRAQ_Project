@@ -1,5 +1,7 @@
 package fun.wraq.series.instance.series.devil;
 
+import fun.wraq.series.gems.CastleGem;
+
 import fun.wraq.common.equip.WraqArmor;
 import fun.wraq.common.fast.Tick;
 import fun.wraq.common.impl.display.ForgeItem;
@@ -50,7 +52,7 @@ public class DevilSwiftArmor extends WraqArmor implements InCuriosOrEquipSlotAtt
         components.add(Component.literal(" 每层提供1").withStyle(ChatFormatting.WHITE).
                 append(ComponentUtils.AttributeDescription.manaRecover("")).
                 append(Component.literal("与").withStyle(ChatFormatting.WHITE)).
-                append(ComponentUtils.AttributeDescription.movementSpeed("1%")));
+                append(ComponentUtils.AttributeDescription.movementSpeed(CastleGem.percent(stack, 0.01))));
         return components;
     }
 
@@ -82,7 +84,7 @@ public class DevilSwiftArmor extends WraqArmor implements InCuriosOrEquipSlotAtt
         }
         return List.of(
                 new Attribute(Utils.manaRecover, layers),
-                new Attribute(Utils.movementSpeedCommon, layers * 0.01)
+                new Attribute(Utils.movementSpeedCommon, layers * CastleGem.armorBonus(stack, 0.01))
         );
     }
 
